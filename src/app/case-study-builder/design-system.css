@@ -216,3 +216,32 @@
 /* Number */
 .csb-canvas .csb-doc-main :is(.csb-bar-val,.csb-bar-col b,.csb-ab-bars em,.csb-ab-sub){font-family:var(--ts-font)!important;font-size:var(--ts-num)!important;font-weight:var(--ts-num-w)!important;letter-spacing:0!important;font-variant-numeric:tabular-nums}
 }
+
+/* ── Flows and comparisons ─────────────────────────────────────────────── */
+@layer csb-system{
+/* Subtitle */
+.csb-canvas .csb-doc-main :is(.csb-ufd-cap strong,.csb-fc-name,.csb-apple-issue-opportunities h4,.csb-race-app figcaption strong){font-size:var(--ts-sub)!important;font-weight:var(--ts-sub-w)!important;letter-spacing:var(--ts-sub-ls)!important;line-height:var(--ts-sub-lh)!important}
+.csb-canvas .csb-doc-main .csb-race-app figcaption strong i{font-size:var(--ts-label)!important;font-weight:var(--ts-label-w)!important;letter-spacing:0!important;font-style:normal}
+.csb-canvas .csb-doc-main .csb-story-section:not(.csb-variant-dark) .csb-race-app figcaption strong i{color:var(--t-graphite,#44403b)!important}
+
+/* Body */
+.csb-canvas .csb-doc-main :is(.csb-fc-summary,.csb-fc-summary strong,.csb-fc-summary span,.csb-apple-issue-opportunities p){font-size:var(--ts-body)!important;font-weight:var(--ts-body-w)!important;letter-spacing:0!important}
+
+/* Caption */
+.csb-canvas .csb-doc-main :is(.csb-ufd-cap,.csb-ufd-steps span,.csb-fc-task,.csb-fc-unit,.csb-fx-feat,.csb-fx-row.is-total small){font-size:var(--ts-caption)!important;font-weight:var(--ts-caption-w)!important;letter-spacing:0!important;line-height:var(--ts-caption-lh)!important}
+.csb-canvas .csb-doc-main .csb-fx-row.is-total .csb-fx-feat{font-size:var(--ts-label)!important;font-weight:var(--ts-label-w)!important}
+
+/* Label */
+.csb-canvas .csb-doc-main :is(
+  .csb-uf-elabel,.csb-uf-label,.csb-uf-tag,.csb-fc-stage,.csb-fc-label,.csb-fx-prod,.csb-fx-group,.csb-fx-key,.csb-comparison-top>span,
+  .csb-apple-issue-legend span,.csb-apple-issue-node p,.csb-apple-issue-opportunities small,.csb-race-tabs button,.csb-race-view button
+){font-family:var(--ts-font)!important;font-size:var(--ts-label)!important;font-weight:var(--ts-label-w)!important;line-height:var(--ts-label-lh)!important;letter-spacing:0!important;text-transform:none!important}
+.csb-canvas .csb-doc-main .csb-story-section:not(.csb-variant-dark) :is(.csb-comparison-top>span,.csb-apple-issue-opportunities small,.csb-fx-group){color:var(--t-graphite,#44403b)!important}
+.csb-canvas .csb-doc-main .csb-apple-issue-opportunities small::before{content:"";display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%;background:var(--issue,#64d2ff);vertical-align:1px}
+/* Issue nodes sit on a dark card: their titles use the paper colour so they show */
+.csb-canvas .csb-doc-main .csb-apple-issue-node h3{color:var(--t-paper,#fdfcfc)!important}
+
+/* Number */
+.csb-canvas .csb-doc-main :is(.csb-flow-dot,.csb-fc-stage i){font-family:var(--ts-font)!important;font-size:var(--ts-num)!important;font-weight:var(--ts-num-w)!important;letter-spacing:0!important;font-variant-numeric:tabular-nums}
+.csb-canvas .csb-doc-main .csb-story-section:not(.csb-variant-dark) .csb-flow-dot{color:var(--t-muted,#6f6961)!important}
+}
