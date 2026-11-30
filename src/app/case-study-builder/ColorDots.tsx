@@ -23,11 +23,11 @@ export function ColorDots({ options, value, onChange, custom, label, compact }: 
   </div>;
 }
 
-/* Black or white text, whichever reads better on a colour. */
+/* Black or white text, whichever has more contrast on a colour (they tie at a luminance of about 0.18). */
 export function inkOn(hex: string) {
   const m = /^#?([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i.exec(hex.trim()); if (!m) return '#fdfcfc';
   const [r, g, b] = m.slice(1).map(x => { const c = parseInt(x, 16) / 255; return c <= .03928 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4; });
-  return .2126 * r + .7152 * g + .0722 * b > .45 ? '#000000' : '#fdfcfc';
+  return .2126 * r + .7152 * g + .0722 * b > .179 ? '#000000' : '#fdfcfc';
 }
 
 /* Bubble colours: ink, the page accents, warm grey, or custom. Stored as a real hex with its text colour. */

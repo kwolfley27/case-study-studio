@@ -1,4 +1,5 @@
 import { ImagePlus, Plus, Trash2 } from 'lucide-react';
+import { inkOn } from './ColorDots';
 import { EditableText } from './EditableText';
 import { Media } from './Media';
 import { useFonts } from './TypeSpecimen';
@@ -35,12 +36,7 @@ export const defaultBrandItems = (): Item[] => [
 
 const HEX = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i;
 export const normHex = (v: string) => { const m = v.trim().match(HEX); if (!m) return ''; const h = m[1].length === 3 ? m[1].split('').map(c => c + c).join('') : m[1]; return `#${h.toUpperCase()}`; };
-// White or near-black text, whichever reads better on the swatch.
-const inkOn = (hex: string) => {
-  const h = normHex(hex); if (!h) return '#1c1917';
-  const [r, g, b] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(c => c <= .03928 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4);
-  return .2126 * r + .7152 * g + .0722 * b < .45 ? '#fff' : '#1c1917';
-};
+// Swatch text uses the shared inkOn (ColorDots): black or white, whichever has more contrast.
 
 export function Brand({ section, editorMode }: { section: CaseStudySection; editorMode: boolean }) {
   const o = section.options ?? {};
