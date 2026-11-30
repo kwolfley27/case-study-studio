@@ -1,0 +1,103 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   Case Study Studio design system
+   One type scale, one set of warm neutrals and one rhythm for every section.
+   Every section reads its text styles from the tokens below, so changing a
+   token changes the whole page. A brand (Page settings) can still swap the
+   fonts, the heading weight and the colours, because the tokens fall back to
+   the brand values first.
+
+   Title      32 / 300 / -0.022em   section titles
+   Lead       24 / 300 / -0.015em   statements, quotes, big item titles
+   Subtitle   17 / 500 / -0.01em    card, step and item titles
+   Body       16 / 400 / 1.75       paragraphs
+   Caption    14 / 400 / 1.5        supporting text, notes, list items in cards
+   Label      13 / 500              small labels, tags, eyebrows, axis names
+   Stat       44 / 300 / -0.03em    big numbers, always left aligned
+   Number     13 / 400 tabular      step counters, pins, values on charts
+
+   Colours: ink for titles and numbers, graphite for labels, body for
+   paragraphs, muted for captions and small numbers. The accent colour is for
+   visuals only (bars, dots, highlights), never for text.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+.csb-canvas{
+  --ts-font:var(--brand-body,"Inter",-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif);
+  --ts-title:clamp(26px,2.4cqw + 11px,32px); --ts-title-w:var(--brand-weight,300); --ts-title-ls:-.022em; --ts-title-lh:1.15;
+  --ts-lead:clamp(20px,1.3cqw + 13px,24px);   --ts-lead-w:300; --ts-lead-ls:-.015em; --ts-lead-lh:1.35;
+  --ts-sub:17px;     --ts-sub-w:500;  --ts-sub-ls:-.01em; --ts-sub-lh:1.35;
+  --ts-body:16px;    --ts-body-w:400; --ts-body-lh:1.75;
+  --ts-caption:14px; --ts-caption-w:400; --ts-caption-lh:1.5;
+  --ts-label:13px;   --ts-label-w:500; --ts-label-lh:1.35;
+  --ts-stat:clamp(36px,2cqw + 27px,44px); --ts-stat-w:300; --ts-stat-ls:-.03em; --ts-stat-lh:1.05;
+  --ts-num:13px;     --ts-num-w:400;
+}
+
+/* The rules below live in their own cascade layer. Important rules in a layer
+   win over the older one-off rules in apple-style.css however specific those
+   are, so each part of a section gets exactly one style: the one listed here. */
+@layer csb-system{
+/* ── Section header: label, title, intro ───────────────────────────────── */
+.csb-canvas .csb-doc-main .csb-story-section .csb-section-intro h2{font-size:var(--ts-title)!important;font-weight:var(--ts-title-w)!important;letter-spacing:var(--ts-title-ls)!important;line-height:var(--ts-title-lh)!important}
+.csb-canvas .csb-doc-main .csb-story-section .csb-section-intro .csb-eyebrow,
+.csb-canvas .csb-doc-main .csb-story-section .csb-section-intro .csb-eyebrow *{font-family:var(--ts-font)!important;font-size:var(--ts-label)!important;font-weight:var(--ts-label-w)!important;line-height:var(--ts-label-lh)!important;letter-spacing:0!important;text-transform:none!important}
+.csb-canvas .csb-doc-main .csb-story-section:not(.csb-variant-dark) .csb-section-intro .csb-eyebrow{color:var(--t-graphite,#44403b)!important}
+.csb-canvas .csb-doc-main .csb-story-section.csb-variant-dark:not(:has(.csb-psf)) .csb-section-intro .csb-eyebrow{color:var(--t-muted,#a59f97)!important}
+.csb-canvas .csb-doc-main .csb-story-section.csb-variant-dark:has(.csb-psf) .csb-section-intro .csb-eyebrow{color:var(--t-graphite,#44403b)!important}
+.csb-canvas .csb-doc-main .csb-story-section .csb-section-intro .csb-eyebrow::first-letter,.csb-side-nav a::first-letter{text-transform:uppercase}
+
+/* ── Roles ─────────────────────────────────────────────────────────────────
+   Each list below names the parts of every section that share one style.
+   To restyle a part, move it to another list rather than adding an override. */
+
+/* Body: paragraphs */
+.csb-canvas .csb-doc-main :is(
+  .csb-section-body,.csb-editorial-statement p,.csb-research-card p,.csb-abf-summary,.csb-flow-step p,.csb-comparison-panel p,.csb-metric p,.csb-findings p,
+  .csb-detail dd,.csb-detail dd span,.csb-built-empty
+){font-size:var(--ts-body)!important;font-weight:var(--ts-body-w)!important;line-height:var(--ts-body-lh)!important;letter-spacing:0!important}
+.csb-canvas .csb-doc-main :is(.csb-section-body,.csb-editorial-statement p,.csb-research-card p,.csb-abf-summary,.csb-flow-step p,.csb-comparison-panel p,.csb-metric p,.csb-findings p,.csb-detail dd){color:var(--t-body,#67615a)!important}
+
+/* Lead: statements and large item titles */
+.csb-canvas .csb-doc-main :is(
+  .csb-psf .csb-ps-sentence,.csb-psf .csb-ps-mark,.csb-psf:not(.is-sticker) .csb-psf-bubble p,.csb-rm-month
+){font-size:var(--ts-lead)!important;font-weight:var(--ts-lead-w)!important;letter-spacing:var(--ts-lead-ls)!important;line-height:var(--ts-lead-lh)!important}
+
+/* Subtitle: item titles */
+.csb-canvas .csb-doc-main :is(
+  .csb-research-card h3,.csb-flow-step h3,.csb-comparison-panel h3,.csb-metric h3,.csb-findings h3,.csb-kind-annotated h3,.csb-apple-annotation-side h3,.csb-abf-title,
+  .csb-wt-label strong,.csb-rm-card .csb-rm-card-title
+){font-size:var(--ts-sub)!important;font-weight:var(--ts-sub-w)!important;letter-spacing:var(--ts-sub-ls)!important;line-height:var(--ts-sub-lh)!important}
+.csb-canvas .csb-doc-main .csb-story-section:not(.csb-variant-dark) :is(.csb-research-card h3,.csb-flow-step h3,.csb-comparison-panel h3,.csb-metric h3,.csb-findings h3,.csb-kind-annotated h3,.csb-apple-annotation-side h3,.csb-abf-title,.csb-rm-card .csb-rm-card-title){color:var(--t-ink,#0f0e0d)!important}
+
+/* Caption: supporting text */
+.csb-canvas .csb-doc-main :is(
+  .csb-research-evidence,.csb-comparison-top span,.csb-apple-annotation-side p,.csb-carousel-card figcaption span,.csb-ab-verdict small,.csb-abf-legend,.csb-abf-legend span,.csb-abf-stats dt,
+  .csb-wt-label p,.csb-rm-card li,.csb-hero small
+){font-size:var(--ts-caption)!important;font-weight:var(--ts-caption-w)!important;line-height:var(--ts-caption-lh)!important;letter-spacing:0!important}
+.csb-canvas .csb-doc-main .csb-story-section:not(.csb-variant-dark) .csb-rm-card li{color:var(--t-muted,#6f6961)!important}
+
+/* Label: small labels, tags and names */
+.csb-canvas .csb-doc-main :is(
+  .csb-detail dt,.csb-cover-label,.csb-psf-ask,
+  .csb-wt-heads span,.csb-wt-chip,.csb-wt-sweep b,.csb-rm-lane-name,.csb-rm-milestone>span,.csb-rm-week em
+){font-family:var(--ts-font)!important;font-size:var(--ts-label)!important;font-weight:var(--ts-label-w)!important;line-height:var(--ts-label-lh)!important;letter-spacing:0!important;text-transform:none!important}
+.csb-canvas .csb-doc-main .csb-story-section:not(.csb-variant-dark) :is(.csb-detail dt,.csb-wt-heads span,.csb-rm-lane-name,.csb-rm-week em){color:var(--t-graphite,#44403b)!important}
+
+/* Number: step counters, dates and small values */
+.csb-canvas .csb-doc-main :is(
+  .csb-wt-num,.csb-rm-week,.csb-rm-week span,.csb-research-problem .csb-research-card small
+){font-family:var(--ts-font)!important;font-size:var(--ts-num)!important;font-weight:var(--ts-num-w)!important;letter-spacing:0!important;text-transform:none!important;font-variant-numeric:tabular-nums}
+.csb-canvas .csb-doc-main .csb-story-section:not(.csb-variant-dark) :is(.csb-rm-week span,.csb-research-problem .csb-research-card small){color:var(--t-muted,#6f6961)!important}
+/* Timeline: phase colours stay on the bars and chips, the text stays neutral */
+.csb-canvas .csb-doc-main .csb-story-section:not(.csb-variant-dark) .csb-wt-label strong{color:var(--t-ink,#0f0e0d)!important}
+.csb-canvas .csb-doc-main .csb-story-section:not(.csb-variant-dark) .csb-wt-num{color:var(--t-muted,#6f6961)!important}
+}
+
+/* Text on an accent fill (timeline chips): the fill is darkened a touch so white text stays readable */
+@layer csb-system{
+.csb-canvas .csb-doc-main :is(.csb-wt-chip,.csb-wt-sweep b){background:color-mix(in srgb,var(--wt-tone,var(--csb-accent)) 88%,#000)!important}
+.csb-canvas .csb-doc-main .csb-wt-sweep b{background:color-mix(in srgb,var(--csb-accent) 88%,#000)!important;font-style:normal!important}
+/* Chips the timeline hasn't reached yet: a quiet stone chip with readable text instead of a faded one */
+.csb-canvas .csb-doc-main .csb-story-section:not(.csb-variant-dark) .csb-wt-chip.is-ahead{filter:none!important;background:var(--t-stone,#ebe8e4)!important;color:var(--t-graphite,#44403b)!important;box-shadow:none!important}
+/* On phones the week sits inside each chip */
+.csb-canvas .csb-doc-main :is(.csb-wt-chip small){font-size:var(--ts-label)!important;font-weight:var(--ts-label-w)!important;letter-spacing:0!important}
+}

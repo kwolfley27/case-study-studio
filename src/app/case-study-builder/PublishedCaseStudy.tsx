@@ -6,6 +6,7 @@ import type { BuilderStudy } from "./model";
 import { publishedJsonUrl } from "./Publish";
 import "./case-study-builder.css";
 import "./apple-style.css";
+import "./design-system.css";
 
 // embed: shown inside katelynwolfley.design. The page drops its "← Portfolio" link; a back arrow sits at the top of the side menu
 // (or top-left when the menu has no room) and asks the site to go back.
