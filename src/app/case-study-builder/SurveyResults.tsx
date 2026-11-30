@@ -65,7 +65,7 @@ function QuestionBlock({ section, question, index }: { section: CaseStudySection
 
 export function SurveyResults({ section }: { section: CaseStudySection }) {
   const source = section.surveySource;
-  if (!source?.questions.length) return <div className="csb-survey-empty"><span>RESEARCH DATA</span><strong>Connect one of your surveys, or Google Forms</strong><p>Select this section, then choose a survey and its questions in the right-hand panel.</p></div>;
+  if (!source?.questions.length) return <div className="csb-survey-empty"><span>Research data</span><strong>Connect one of your surveys, or Google Forms</strong><p>Select this section, then choose a survey and its questions in the right-hand panel.</p></div>;
   return <div className={`csb-sv ${source.questions.length === 1 ? 'is-single' : ''}`}>
     <div className="csb-sv-grid">{source.questions.map((q, i) => <QuestionBlock key={`${q.sourceName}-${i}`} section={section} question={q} index={i} />)}</div>
     <p className="csb-survey-source-note">{source.studyTitle ? `Source: “${source.studyTitle}” survey` : 'Source: Google Forms responses'} · {source.totalResponses} response{source.totalResponses === 1 ? '' : 's'} · updated {new Date(source.updatedAt).toLocaleDateString()}</p>
