@@ -474,13 +474,13 @@
 /* ── Work timeline: phase rows × week columns ───────────────────── */
 .csb-wt{--wt-label:clamp(108px,17cqw,160px);--wt-cols:var(--wt-label) repeat(var(--wt-units),minmax(0,1fr));display:grid;gap:8px}
 .csb-wt-heads,.csb-wt-lane{display:grid;grid-template-columns:var(--wt-cols)}
-.csb-wt-heads span{padding:0 0 6px 10px;font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--t-muted,#6f6961);border-left:1px solid transparent}
+.csb-wt-heads span{padding:0 0 6px 10px;color:var(--t-muted,#6f6961);border-left:1px solid transparent}
 .csb-wt-lane{position:relative;row-gap:6px;padding:12px 0;border-radius:18px;background:color-mix(in srgb,var(--wt-tone) 7%,#fff);transition:opacity .3s ease}
 .csb-variant-tinted .csb-wt-lane{background:var(--t-paper,#fff)}
 .csb-variant-dark .csb-wt-lane{background:color-mix(in srgb,var(--wt-tone) 18%,#111)}
 .csb-wt-lane.is-dim{opacity:.35}
 .csb-wt-label{grid-column:1;align-self:center;padding:2px 14px 2px 18px;display:grid;gap:2px;text-align:left;position:relative;z-index:1}
-.csb-wt-num{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:10.5px;letter-spacing:.1em;color:var(--wt-tone)}
+.csb-wt-num{font-variant-numeric:tabular-nums}
 .csb-wt-label strong{font-size:clamp(15px,1.8cqw,18px);font-weight:600;letter-spacing:-.015em;color:var(--wt-tone)}
 .csb-wt-label p{margin:2px 0 0;white-space:pre-line;font-size:12px;line-height:1.4;color:var(--t-body,#67615a)}
 .csb-variant-dark .csb-wt-label p{color:var(--t-dim,#a59f97)}
@@ -518,7 +518,7 @@
   --t-paper:#fdfcfc;--t-surface:#f5f3f1;--t-stone:#ebe8e4;--t-line:#e6e2dd;--t-line2:#ebe8e4;
   --t-ink:#0f0e0d;--t-graphite:#44403b;--t-body:#67615a;--t-muted:#6f6961;--t-dim:#a59f97;--t-night:#161411;
   --csb-white:#fdfcfc;--csb-gray:#f5f3f1;--csb-black:#161411;--csb-text:#0f0e0d;--csb-secondary:#67615a;--csb-rule:#e6e2dd;--csb-ink:#0f0e0d;--csb-muted:#67615a;--csb-line:#ebe8e4;
-  --ed-display:"Inter",ui-sans-serif,system-ui,sans-serif;--ed-mono:"Geist Mono",ui-monospace,"SF Mono",Menlo,monospace;
+  --ed-display:"Inter",ui-sans-serif,system-ui,sans-serif;--ed-mono:"Inter",ui-sans-serif,system-ui,sans-serif;
   background:var(--t-paper);color:var(--t-ink);font-family:var(--brand-body,var(--ed-display));letter-spacing:0;
   -webkit-font-smoothing:antialiased;
 }
@@ -621,7 +621,7 @@
 .csb-wt.is-sweep{position:relative}
 .csb-wt-sweep{position:absolute;top:22px;bottom:0;left:var(--wt-label);right:0;pointer-events:none;z-index:3}
 .csb-wt-sweep i{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:linear-gradient(var(--csb-accent),color-mix(in srgb,var(--csb-accent) 10%,transparent));border-radius:2px}
-.csb-wt-sweep b{position:absolute;top:-22px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:3px 8px;border-radius:9999px;background:var(--csb-accent-fill,var(--csb-accent));color:#fff;font:500 10.5px/1 var(--ed-mono,ui-monospace,monospace);letter-spacing:.06em;text-transform:uppercase}
+.csb-wt-sweep b{position:absolute;top:-22px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:3px 8px;border-radius:9999px;background:var(--csb-accent-fill,var(--csb-accent));color:#fff;line-height:1}
 .csb-wt-chip{transition:opacity .45s ease,filter .45s ease}
 .csb-wt-chip.is-ahead{filter:saturate(.25) opacity(.32)}
 @container (max-width:620px){.csb-wt-sweep{display:none}.csb-wt-chip.is-ahead{filter:none}}
@@ -1375,7 +1375,7 @@ html.csb-presenting .csb-hx{min-height:calc(100vh / var(--present-zoom,1));scrol
 .csb-sv-col i.is-top{background:var(--csb-accent-fill,var(--csb-accent))}
 .csb-sv-col em{position:relative;margin-bottom:6px;font-style:normal;font-size:12.5px;color:var(--t-muted,#777169);font-variant-numeric:tabular-nums}
 .csb-sv-avg{position:absolute;bottom:-1px;top:0;width:0;border-left:1.5px dashed var(--t-ink,#000);pointer-events:none}
-.csb-sv-avg b{position:absolute;top:-2px;left:6px;font:500 10.5px/1 var(--ed-mono,ui-monospace,monospace);letter-spacing:.06em;text-transform:uppercase;color:var(--t-ink,#000)}
+.csb-sv-avg b{position:absolute;top:-2px;left:6px;line-height:1;color:var(--t-ink,#000)}
 .csb-sv-axis{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:clamp(6px,1.2cqw,12px);text-align:center;font-size:13px;color:var(--t-body,#44403b)}
 .csb-sv-ends{display:flex;justify-content:space-between;font-size:12px;color:var(--t-muted,#777169)}
 .csb-variant-dark .csb-sv-avg{border-color:var(--t-paper,#fdfcfc)}.csb-variant-dark .csb-sv-avg b{color:var(--t-paper,#fdfcfc)}
@@ -1457,8 +1457,8 @@ html.csb-presenting .csb-hx{min-height:calc(100vh / var(--present-zoom,1));scrol
 .csb-rm-scroll{overflow-x:auto;padding-bottom:10px;scrollbar-width:thin;scrollbar-color:var(--rm-line) transparent}
 .csb-rm-grid{display:grid;grid-template-rows:auto auto 40px;min-width:100%;width:max-content;position:relative}
 .csb-rm-month{margin:0 6px;padding:0 6px 12px;border-bottom:1px solid var(--rm-line);font-family:var(--brand-display,var(--ed-display,"Inter",ui-sans-serif,system-ui,sans-serif));font-weight:300;font-size:clamp(20px,2vw,26px);letter-spacing:-.02em;line-height:1.1}
-.csb-rm-week{display:flex;align-items:baseline;gap:8px;padding:12px 12px 10px;font:400 12.5px/1 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.02em;color:var(--rm-muted)}
-.csb-rm-week em{font:400 11.5px/1 "Inter",ui-sans-serif,system-ui,sans-serif;font-style:normal;color:var(--rm-faint)}
+.csb-rm-week{display:flex;align-items:baseline;gap:8px;padding:12px 12px 10px;line-height:1;color:var(--rm-muted)}
+.csb-rm-week em{font-style:normal;color:var(--rm-faint)}
 .csb-rm-week.is-off span{color:var(--rm-faint)}
 .csb-rm-time{align-self:end;height:1px;margin:0 12px;background:var(--rm-line);position:relative}
 .csb-rm-time i{position:absolute;left:0;right:0;top:-.5px;height:2px;border-radius:2px;background:currentColor;transform-origin:left center}
@@ -2100,7 +2100,6 @@ button.csb-fx-cell:hover .csb-fx-mark{transform:scale(1.25)}
 
 /* Apple-style labels: no monospace, no all-caps tracking. Eyebrows and small labels use the sans in
    sentence case (as written), quiet weight and warm grey. */
-.csb-canvas{--ed-mono:"Inter",-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
 .csb-canvas :is(.csb-eyebrow,.csb-side-nav a,.csb-ss-note small,.csb-more-label,.csb-type-meta span,.csb-bar-col b,.csb-wt-heads span,.csb-wt-num,.csb-detail dt,.csb-detail li i,.csb-detail-solo i,.csb-jm-stage small,.csb-jm-scope small,.csb-jm-label small,.csb-ab-tag,.csb-ab-num,.csb-ab-verdict small,.csb-ab-bars small,.csb-ae-count,.csb-sc-progress,.csb-sc-step small,.csb-pf-facts dt,.csb-af-green small,.csb-af-pink small,.csb-af-unsorted small,.csb-sv-n,.csb-sv-avg b,.csb-rm-week,.csb-rm-weeks button,.csb-fc-stage i,.csb-fx-group,.csb-jtbd-row.is-head,.csb-jtbd-job i,.csb-section-numeral,.csb-section-index,.csb-hero-meta,.csb-hero-footer,.csb-quote-attribution,.csb-comparison-top,.csb-canvas-end>span:last-child,.csb-findings-number,.csb-apple-annotation-side small,.csb-research-card>small,.csb-survey-source-note,.csb-survey-question-heading>span,.csb-survey-card-meta span:last-child,.csb-survey-bar small,.csb-annot-pin,.csb-flow-dot,.csb-gallery-placeholder>span,.csb-af-outline){font-family:"Inter",-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif!important;text-transform:none!important;letter-spacing:-.005em!important;font-variant-numeric:tabular-nums}
 .csb-canvas .csb-eyebrow{font-size:15px!important;font-weight:500!important;line-height:1.4!important;color:var(--t-graphite,#44403b)!important}
 .csb-canvas .csb-variant-dark .csb-eyebrow{color:var(--t-muted,#a59f97)!important}
@@ -3748,10 +3747,9 @@ html body .csb-psf-bubble :is(p,p *,.csb-psf-ask,.csb-psf-ask *):not([data-tone]
    steps between label → title → paragraph → list, and findings with accent
    numbers and smaller, quieter descriptions. */
 .csb-canvas .csb-doc-main .csb-section-intro{max-width:none!important;margin-bottom:clamp(28px,4cqw,40px)!important}
-.csb-canvas .csb-doc-main .csb-section-intro .csb-eyebrow,.csb-canvas .csb-doc-main .csb-section-intro .csb-eyebrow *{text-transform:uppercase!important;letter-spacing:.2em!important;font-size:12px!important;font-weight:500!important;color:var(--t-muted,#6f6961)!important}
 .csb-canvas .csb-doc-main .csb-section-intro .csb-eyebrow{margin-bottom:18px!important}
-.csb-canvas .csb-doc-main .csb-story-section:not(.csb-kind-details) .csb-section-intro h2{max-width:min(100%,780px)!important;text-wrap:pretty!important;margin-bottom:22px!important;font-size:clamp(22px,2.4cqw,26px)!important;line-height:1.3!important;letter-spacing:-.012em!important}
-.csb-canvas .csb-doc-main .csb-section-intro .csb-section-body{max-width:min(100%,800px)!important;font-size:16px!important;line-height:1.75!important;color:var(--t-body,#5a5751)}
+.csb-canvas .csb-doc-main .csb-story-section:not(.csb-kind-details) .csb-section-intro h2{max-width:min(100%,780px)!important;text-wrap:pretty!important;margin-bottom:22px!important}
+.csb-canvas .csb-doc-main .csb-section-intro .csb-section-body{max-width:min(100%,800px)!important}
 .csb-canvas .csb-doc-main .csb-editorial-statement,.csb-canvas .csb-doc-main .csb-editorial-statement.is-reading{max-width:min(100%,800px)!important}
 /* numbered findings */
 .csb-canvas .csb-doc-main .csb-findings{margin-top:0!important}
@@ -3759,8 +3757,6 @@ html body .csb-psf-bubble :is(p,p *,.csb-psf-ask,.csb-psf-ask *):not([data-tone]
 .csb-canvas .csb-doc-main .csb-findings .csb-findings-number{font-family:inherit!important;font-size:14px!important;font-weight:700!important;color:var(--csb-accent,#fe8002)!important;padding-top:2px}
 .csb-canvas .csb-doc-main .csb-findings h3{margin:0 0 8px!important;font-size:16.5px!important;font-weight:600!important;line-height:1.35!important;letter-spacing:-.005em!important;color:var(--t-ink,#1c1917)}
 .csb-canvas .csb-doc-main .csb-findings p{max-width:660px;font-size:14.5px!important;line-height:1.65!important;color:var(--t-body,#5a5751)}
-.csb-canvas .csb-doc-main .csb-story-section:not(.csb-kind-details) .csb-section-intro h2{font-weight:max(var(--brand-weight,650),650)!important}
-.csb-canvas .csb-doc-main .csb-findings h3{font-weight:650!important}
 
 /* ── Column centered on the page ──
    With the side menu showing, the reading column is always centered on the whole window.
@@ -3769,8 +3765,6 @@ html body .csb-psf-bubble :is(p,p *,.csb-psf-ask,.csb-psf-ask *):not([data-tone]
   .csb-canvas.has-side-nav .csb-doc-main{--nav-room:240px;width:min(920px,calc(100% - 2 * var(--nav-room)));margin-left:calc((100% - min(920px,100% - 2 * var(--nav-room))) / 2);margin-right:0;max-width:none}
 }
 /* Weight and color closer to the original: slightly larger, darker title; darker body text */
-.csb-canvas .csb-doc-main .csb-story-section:not(.csb-kind-details) .csb-section-intro h2{font-size:clamp(22px,2.7cqw,26px)!important}
-.csb-canvas .csb-doc-main .csb-story-section:not(.csb-variant-dark) :is(.csb-section-intro .csb-section-body,.csb-findings p,.csb-editorial-statement p){color:#57534e}
 .csb-canvas .csb-doc-main .csb-findings li{padding-block:clamp(22px,2.8cqw,28px)}
 .csb-canvas .csb-doc-main .csb-section-intro{margin-bottom:clamp(24px,3.4cqw,34px)!important}
 /* No orphans (browsers that support it; the published page also glues the last two words) */
@@ -3917,15 +3911,6 @@ html body .csb-psf-bubble :is(p,p *,.csb-psf-ask,.csb-psf-ask *):not([data-tone]
 /* The card background fades away, so its bottom padding counts toward the gap: the space after the bubble matches the space between other sections */
 .csb-canvas .csb-doc-main .csb-story-section.csb-kind-problem:has(.csb-psf:not(.is-static)){padding-bottom:max(8px,clamp(36px,5.6cqw,52px) - clamp(28px,4cqw,44px))!important}
 
-/* ── One type scale across sections (matching the editorial story text) ──
-   Item titles 17px semibold · body 16px / 28px · labels and evidence 14px.
-   Display moments keep their size: problem statement, How might we, quotes, metric numbers, insight headlines. */
-.csb-canvas .csb-doc-main{--ts-title:17px;--ts-body:16px;--ts-body-lh:1.75;--ts-meta:14px}
-.csb-canvas .csb-doc-main :is(.csb-research-card h3,.csb-flow-step h3,.csb-comparison-panel h3,.csb-metric h3,.csb-findings h3,.csb-kind-annotated h3){font-size:var(--ts-title)!important;line-height:1.35!important;font-weight:600!important;letter-spacing:-.01em!important}
-.csb-canvas .csb-doc-main :is(.csb-research-card p,.csb-flow-step p,.csb-comparison-panel p,.csb-metric p,.csb-findings p,.csb-kind-annotated .csb-apple-annotated p:not(.csb-annot-hint),.csb-detail dd,.csb-editorial-statement p){font-size:var(--ts-body)!important;line-height:var(--ts-body-lh)!important;font-weight:400!important;letter-spacing:0!important}
-.csb-canvas .csb-doc-main :is(.csb-research-evidence,.csb-comparison-top span,.csb-detail dt){font-size:var(--ts-meta)!important;line-height:1.5!important}
-.csb-canvas .csb-doc-main .csb-story-section:not(.csb-variant-dark) :is(.csb-research-card h3,.csb-flow-step h3,.csb-comparison-panel h3,.csb-metric h3,.csb-findings h3,.csb-kind-annotated h3){color:var(--t-ink,#1c1917)!important}
-.csb-canvas .csb-doc-main .csb-story-section:not(.csb-variant-dark) :is(.csb-research-card p,.csb-flow-step p,.csb-comparison-panel p,.csb-metric p,.csb-findings p,.csb-detail dd,.csb-editorial-statement p){color:#57534e!important}
 .csb-canvas .csb-doc-main .csb-editorial-statement p{max-width:40em}
 /* While editing (no transition), the bubble has the same width as on the page, so the question wraps the same */
 .csb-canvas .csb-doc-main .csb-psf.is-static .csb-psf-hmw{justify-items:start!important}
@@ -4205,18 +4190,6 @@ html.csb-presenting :is(.csb-embed-back,.csb-portfolio-link){display:none!import
 .csb-canvas .csb-ab .csb-ab-handle{width:44px;height:44px;margin:-22px 0 0 -22px;background:var(--abd)!important;color:var(--abd-ink)!important;box-shadow:0 0 0 1px rgba(0,0,0,.12),0 2px 6px rgba(0,0,0,.16),0 10px 24px -6px rgba(0,0,0,.35)!important}
 .csb-canvas .csb-ab .csb-ab-handle :is(svg,path){color:inherit;stroke:currentColor}
 
-/* ── Type system, one pass ────────────────────────────────────────────────
-   Display: hero title, problem statement, How might we, Thanks for reading (their own sizes, kept).
-   Section title 24 / 650.  Item title 17 / 600 / -0.01em.
-   Body 16 / 1.75, #57534e, no extra tracking.  Notes 15 / 1.55.  Meta and captions 14 / 1.5, no extra tracking.
-   Eyebrows one colour. This removes the stray +0.08px / ±0.16px tracking and the 17px A/B summary. */
-.csb-canvas .csb-doc-main :is(.csb-section-body,.csb-editorial-statement p,.csb-research-card p,.csb-abf-summary){font-size:var(--ts-body,16px)!important;line-height:1.75!important;font-weight:400!important;letter-spacing:0!important;color:#57534e!important}
-.csb-canvas .csb-doc-main :is(.csb-research-card h3,.csb-apple-annotation-side h3,.csb-abf-title){font-size:17px!important;line-height:1.35!important;font-weight:600!important;letter-spacing:-.01em!important}
-.csb-canvas .csb-doc-main .csb-apple-annotation-side p{font-size:15px!important;line-height:1.55!important;letter-spacing:0!important}
-.csb-canvas .csb-doc-main :is(.csb-carousel-card figcaption span,.csb-ab-verdict small,.csb-abf-legend,.csb-abf-legend span,.csb-abf-stats dt,.csb-hero small){font-size:14px!important;line-height:1.5!important;letter-spacing:0!important}
-.csb-canvas .csb-doc-main .csb-carousel-card figcaption strong{letter-spacing:0!important}
-.csb-canvas .csb-doc-main .csb-eyebrow:not(.csb-hero .csb-eyebrow){color:#67615a!important}
-
 /* ── Footer: full width, sitting at the very bottom of the page, above the side menu ── */
 .csb-published{overflow-x:clip}
 .csb-canvas .csb-doc-main>.csb-canvas-end{position:relative;z-index:6;width:100vw;max-width:none!important;margin:clamp(48px,8vh,96px) 0 0 calc(50% - 50vw)!important;border-radius:0!important;padding:clamp(64px,10vh,112px) clamp(20px,4vw,48px) clamp(40px,6vh,64px)!important;box-sizing:border-box}
@@ -4225,12 +4198,6 @@ html.csb-presenting :is(.csb-embed-back,.csb-portfolio-link){display:none!import
 .csb-canvas .csb-doc-main>.csb-canvas-end .csb-more-label.csb-more-label{color:#a8a29e!important;letter-spacing:0!important}
 /* In the editor the footer stays inside the preview column */
 .csb-canvas-editable .csb-doc-main>.csb-canvas-end{width:auto;margin-left:0!important}
-
-/* Section labels in sentence case (no all-caps, no wide tracking): "Why it mattered", not "WHY IT MATTERED".
-   The first letter is capitalised for you, so "original menu design" shows as "Original menu design". */
-.csb-canvas .csb-doc-main :is(.csb-eyebrow,.csb-section-intro .csb-eyebrow *){text-transform:none!important;letter-spacing:0!important}
-.csb-canvas .csb-doc-main .csb-eyebrow:not(.csb-hero .csb-eyebrow){font-size:14px!important;font-weight:500!important;line-height:1.4!important}
-.csb-canvas .csb-doc-main .csb-eyebrow::first-letter,.csb-side-nav a::first-letter{text-transform:uppercase}
 
 /* ── Evolution strip ── one screen in full, then the changed part of each other screen, in order */
 .csb-evo{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,4cqw,48px);align-items:start;margin-top:clamp(24px,4cqw,40px)}

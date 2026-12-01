@@ -67,6 +67,7 @@ const ResearchWorkspace = lazy(() => import("./research/ResearchWorkspace").then
 import { freshCopy, newId, saveStudy } from "./studyLibrary";
 import "./case-study-builder.css";
 import "./apple-style.css";
+import "./design-system.css";
 
 const STORAGE_KEY = "katelyn-case-study-builder-v1";
 const NOTION_DATABASE_URL = "https://www.notion.so/";
