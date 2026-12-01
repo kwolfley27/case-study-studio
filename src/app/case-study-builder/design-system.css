@@ -6,7 +6,7 @@
    fonts, the heading weight and the colours, because the tokens fall back to
    the brand values first.
 
-   Title      32 / 300 / -0.022em   section titles
+   Title      24 / 650 / -0.012em   section titles (bold reads faster at this size)
    Lead       24 / 300 / -0.015em   statements, quotes, big item titles
    Subtitle   17 / 500 / -0.01em    card, step and item titles
    Body       16 / 400 / 1.75       paragraphs
@@ -22,7 +22,7 @@
 
 .csb-canvas{
   --ts-font:var(--brand-body,"Inter",-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif);
-  --ts-title:clamp(26px,2.4cqw + 11px,32px); --ts-title-w:var(--brand-weight,300); --ts-title-ls:-.022em; --ts-title-lh:1.15;
+  --ts-title:clamp(22px,.6cqw + 19px,24px); --ts-title-w:var(--brand-weight,650); --ts-title-ls:-.012em; --ts-title-lh:1.25;
   --ts-lead:clamp(20px,1.3cqw + 13px,24px);   --ts-lead-w:300; --ts-lead-ls:-.015em; --ts-lead-lh:1.35;
   --ts-sub:17px;     --ts-sub-w:500;  --ts-sub-ls:-.01em; --ts-sub-lh:1.35;
   --ts-body:16px;    --ts-body-w:400; --ts-body-lh:1.75;
@@ -244,4 +244,53 @@
 /* Number */
 .csb-canvas .csb-doc-main :is(.csb-flow-dot,.csb-fc-stage i){font-family:var(--ts-font)!important;font-size:var(--ts-num)!important;font-weight:var(--ts-num-w)!important;letter-spacing:0!important;font-variant-numeric:tabular-nums}
 .csb-canvas .csb-doc-main .csb-story-section:not(.csb-variant-dark) .csb-flow-dot{color:var(--t-muted,#6f6961)!important}
+}
+
+/* Keyboard focus on flow comparison steps: a ring around the step's dot, like the journey map points */
+@layer csb-system{
+.csb-canvas .csb-fc-step:focus-visible .csb-fc-stop{box-shadow:0 0 0 3px var(--t-paper,#fdfcfc),0 0 0 5px var(--t-ink,#0f0e0d)!important}
+}
+
+/* ── Brand and design system sections ──────────────────────────────────────
+   Font samples (the big "Aa", the font names and sample lines) keep the
+   font, size and weight they are showing off. Everything around them follows
+   the system. */
+@layer csb-system{
+.csb-canvas .csb-doc-main :is(.csb-brand-label,.csb-brand-swatch strong,.csb-type-meta strong,.csb-type-meta span){font-family:var(--ts-font)!important;font-size:var(--ts-label)!important;font-weight:var(--ts-label-w)!important;line-height:var(--ts-label-lh)!important;letter-spacing:0!important;text-transform:none!important}
+.csb-canvas .csb-doc-main .csb-type-styles li{font-size:var(--ts-label)!important;letter-spacing:0!important}
+.csb-canvas .csb-doc-main :is(.csb-brand-font p,.csb-type-use){font-size:var(--ts-caption)!important;font-weight:var(--ts-caption-w)!important;letter-spacing:0!important;line-height:var(--ts-caption-lh)!important}
+.csb-canvas .csb-doc-main .csb-story-section:not(.csb-variant-dark) .csb-type-use{color:var(--t-muted,#6f6961)!important}
+.csb-canvas .csb-doc-main .csb-story-section:not(.csb-variant-dark) .csb-brand-label{color:var(--t-graphite,#44403b)!important}
+.csb-canvas .csb-doc-main .csb-brand-swatch span{font-family:var(--ts-font)!important;font-size:var(--ts-num)!important;font-weight:var(--ts-num-w)!important;letter-spacing:0!important;font-variant-numeric:tabular-nums}
+}
+
+/* ── Shapes: 20px cards, 28px for large stages ─────────────────────────────
+   Device frames, screenshots, sticky notes and speech bubbles keep their own
+   shapes. A brand radius (Page settings) still wins when one is set. */
+@layer csb-system{
+.csb-canvas .csb-doc-main :is(.csb-brand-card,.csb-brand-swatch,.csb-built-empty,.csb-ab-results,.csb-rm-card,.csb-rm-break,.csb-wt-lane,.csb-survey-empty,.csb-apple-issue-node,.csb-psf-bg){border-radius:var(--brand-radius,20px)!important}
+.csb-canvas .csb-doc-main :is(.csb-cover-media,.csb-em-board,.csb-full-media-stage){border-radius:var(--brand-radius,28px)!important}
+}
+
+/* ── Dark sections ─────────────────────────────────────────────────────────
+   Text that sits on the dark background turns light. Cards that stay light
+   inside a dark section (boards, lanes, empty slots) keep dark text. */
+@layer csb-system{
+.csb-canvas .csb-doc-main .csb-variant-dark :is(
+  .csb-metric-number,.csb-metric-number *,.csb-sv-lead strong,.csb-sv-lead strong *,.csb-gap-conclusion p,
+  .csb-apple-annotation-side h3,.csb-carousel-card figcaption strong,.csb-comparison h3,.csb-detail dd span,.csb-findings h3,.csb-flow-step h3,.csb-jm-stage h3,.csb-sc-progress b,.csb-race-tabs button,.csb-race-app figcaption strong i
+){color:var(--t-surface,#f5f3f1)!important}
+.csb-canvas .csb-doc-main .csb-variant-dark :is(.csb-jtbd-glue,.csb-findings .csb-findings-number,.csb-flow-dot,.csb-comparison-top>span,.csb-rm-week span,.csb-rm-week em){color:#a59f97!important}
+.csb-canvas .csb-doc-main .csb-variant-dark :is(
+  .csb-em-pg-card .csb-em-label strong,.csb-interviews-people strong,.csb-ivc-text,.csb-apple-annotated-empty strong,.csb-trio-cap strong,.csb-survey-empty strong,.csb-jm-scope p
+){color:#0f0e0d!important}
+.csb-canvas .csb-doc-main .csb-variant-dark .csb-it-track button.is-on{color:#f5f3f1!important}
+.csb-canvas .csb-doc-main .csb-variant-dark :is(
+  .csb-em-pg-card .csb-em-notes li,.csb-interviews-summary,.csb-ivc-note,.csb-trio-cap span,.csb-ss-empty span,.csb-wt-label p,.csb-psf .csb-ps-sentence
+){color:#67615a!important}
+.csb-canvas .csb-doc-main .csb-variant-dark .csb-survey-empty p{color:#44403b!important}
+.csb-canvas .csb-doc-main .csb-variant-dark :is(
+  .csb-ab-switch button:not(.is-on):not([aria-pressed=true]),.csb-ab-empty span,.csb-ae-photo-empty span,.csb-apple-annotated-empty span,.csb-carousel-empty span,.csb-interviews-people small,.csb-ivc-label,
+  .csb-it-track button:not(.is-on),.csb-jm-scope small,.csb-survey-empty>span,.csb-wt-num,.csb-phone-empty,.csb-phone-empty *
+){color:#44403b!important}
 }
