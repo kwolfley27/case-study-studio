@@ -192,3 +192,27 @@
 .csb-canvas .csb-doc-main :is(.csb-apple-annotation-side small,.csb-apple-annotation-side small *,.csb-annot-pin,.csb-annot-pin *){font-family:var(--ts-font)!important;font-size:var(--ts-num)!important;font-weight:var(--ts-num-w)!important;letter-spacing:0!important;font-variant-numeric:tabular-nums}
 .csb-canvas .csb-doc-main .csb-ss-idle{font-size:var(--ts-caption)!important;font-weight:var(--ts-caption-w)!important;letter-spacing:0!important}
 }
+
+/* ── Number sections ───────────────────────────────────────────────────── */
+@layer csb-system{
+/* Stat: big numbers, left aligned, one size everywhere */
+.csb-canvas .csb-doc-main :is(
+  .csb-metric-number,.csb-tsr-ring strong,.csb-tsr-ring strong span,.csb-ab-lift,.csb-fc-count strong,.csb-fx-row.is-total strong
+){font-size:var(--ts-stat)!important;font-weight:var(--ts-stat-w)!important;letter-spacing:var(--ts-stat-ls)!important;line-height:var(--ts-stat-lh)!important;font-variant-numeric:tabular-nums}
+.csb-canvas .csb-doc-main :is(.csb-metric-number,.csb-ab-lift,.csb-fc-count strong){text-align:left!important}
+
+/* Lead */
+.csb-canvas .csb-doc-main :is(.csb-ins-col h3,.csb-ins-col h3 *,.csb-ab-empty strong){font-size:var(--ts-lead)!important;font-weight:var(--ts-lead-w)!important;letter-spacing:var(--ts-lead-ls)!important;line-height:var(--ts-lead-lh)!important}
+
+/* Caption */
+.csb-canvas .csb-doc-main :is(.csb-tsr-detail,.csb-ab-empty span){font-size:var(--ts-caption)!important;font-weight:var(--ts-caption-w)!important;letter-spacing:0!important;line-height:var(--ts-caption-lh)!important}
+.csb-canvas .csb-doc-main .csb-story-section:not(.csb-variant-dark) .csb-tsr-detail{color:var(--t-muted,#6f6961)!important}
+.csb-canvas .csb-doc-main .csb-story-section:not(.csb-variant-dark) .csb-ab-empty span{color:var(--t-graphite,#44403b)!important}
+
+/* Label */
+.csb-canvas .csb-doc-main :is(.csb-ins-label,.csb-tsr-key,.csb-ab-tag,.csb-ab-pill,.csb-ab-bars small,.csb-ab-toggle button,.csb-ab-switch button){font-family:var(--ts-font)!important;font-size:var(--ts-label)!important;font-weight:var(--ts-label-w)!important;line-height:var(--ts-label-lh)!important;letter-spacing:0!important;text-transform:none!important}
+.csb-canvas .csb-doc-main .csb-story-section:not(.csb-variant-dark) :is(.csb-ins-label,.csb-tsr-key){color:var(--t-graphite,#44403b)!important}
+
+/* Number */
+.csb-canvas .csb-doc-main :is(.csb-bar-val,.csb-bar-col b,.csb-ab-bars em,.csb-ab-sub){font-family:var(--ts-font)!important;font-size:var(--ts-num)!important;font-weight:var(--ts-num-w)!important;letter-spacing:0!important;font-variant-numeric:tabular-nums}
+}
