@@ -153,3 +153,42 @@
 /* Statements at lead size keep a comfortable line length */
 .csb-canvas .csb-doc-main :is(.csb-jtbd-statement,.csb-gap-conclusion p){max-width:28em!important;margin-inline:auto!important;text-wrap:balance}
 }
+
+/* ── Screen sections ───────────────────────────────────────────────────── */
+@layer csb-system{
+/* Lead */
+.csb-canvas .csb-doc-main :is(.csb-sc-step h3,.csb-sc-step-note,.csb-it-copy h3){font-size:var(--ts-lead)!important;font-weight:var(--ts-lead-w)!important;letter-spacing:var(--ts-lead-ls)!important;line-height:var(--ts-lead-lh)!important}
+.csb-canvas .csb-doc-main .csb-story-section:not(.csb-variant-dark) .csb-it-copy h3{color:var(--t-ink,#0f0e0d)!important}
+
+/* Subtitle */
+.csb-canvas .csb-doc-main :is(
+  .csb-sc-caption strong,.csb-apple-annotated-empty strong,.csb-sg-name strong,.csb-sg-card figcaption strong,.csb-trio-cap strong,
+  .csb-carousel-empty strong,.csb-carousel-card figcaption strong,.csb-phone-figure figcaption strong,.csb-gallery-caption strong
+){font-size:var(--ts-sub)!important;font-weight:var(--ts-sub-w)!important;letter-spacing:var(--ts-sub-ls)!important;line-height:var(--ts-sub-lh)!important}
+
+/* Body */
+.csb-canvas .csb-doc-main :is(.csb-sc-step p:not(.csb-sc-step-note),.csb-it-detail,.csb-gb-none){font-size:var(--ts-body)!important;font-weight:var(--ts-body-w)!important;letter-spacing:0!important}
+.csb-canvas .csb-doc-main .csb-story-section:not(.csb-variant-dark) .csb-gb-none{color:var(--t-muted,#6f6961)!important}
+
+/* Caption */
+.csb-canvas .csb-doc-main :is(
+  .csb-sc-caption span,.csb-rec-caption,.csb-apple-annotated-empty span,.csb-sg-count,.csb-sg-name small,.csb-sg-card figcaption span,.csb-trio-cap span,
+  .csb-full-media-caption span,.csb-proto-caption,.csb-carousel-empty span,.csb-phone-figure figcaption span,.csb-gallery-caption span,.csb-ss-empty span,
+  .csb-it-stat,.csb-it-why,.csb-try-hint
+){font-size:var(--ts-caption)!important;font-weight:var(--ts-caption-w)!important;letter-spacing:0!important;line-height:var(--ts-caption-lh)!important}
+
+/* Label */
+.csb-canvas .csb-doc-main :is(
+  .csb-sg-tag,.csb-full-media-caption strong,.csb-gallery-placeholder>span,.csb-ss-empty strong,.csb-it-count,.csb-it-why span,.csb-it-track span,.csb-try-bar button
+){font-family:var(--ts-font)!important;font-size:var(--ts-label)!important;font-weight:var(--ts-label-w)!important;line-height:var(--ts-label-lh)!important;letter-spacing:0!important;text-transform:none!important}
+.csb-canvas .csb-doc-main .csb-story-section:not(.csb-variant-dark) .csb-gallery-placeholder>span{color:var(--t-graphite,#44403b)!important}
+
+/* Number */
+.csb-canvas .csb-doc-main :is(.csb-sc-progress,.csb-sc-progress b,.csb-sc-step small){font-family:var(--ts-font)!important;font-size:var(--ts-num)!important;font-weight:var(--ts-num-w)!important;letter-spacing:0!important;font-variant-numeric:tabular-nums}
+
+/* The browser bar inside a screen recording mockup uses the page font */
+.csb-canvas .csb-rec-bar span{font-family:var(--ts-font)!important}
+/* Phone layout: note numbers and the scroll hint */
+.csb-canvas .csb-doc-main :is(.csb-apple-annotation-side small,.csb-apple-annotation-side small *,.csb-annot-pin,.csb-annot-pin *){font-family:var(--ts-font)!important;font-size:var(--ts-num)!important;font-weight:var(--ts-num-w)!important;letter-spacing:0!important;font-variant-numeric:tabular-nums}
+.csb-canvas .csb-doc-main .csb-ss-idle{font-size:var(--ts-caption)!important;font-weight:var(--ts-caption-w)!important;letter-spacing:0!important}
+}
