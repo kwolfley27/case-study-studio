@@ -6,7 +6,7 @@
    fonts, the heading weight and the colours, because the tokens fall back to
    the brand values first.
 
-   Title      32 / 300 / -0.022em   section titles
+   Title      24 / 650 / -0.012em   section titles (bold reads faster at this size)
    Lead       24 / 300 / -0.015em   statements, quotes, big item titles
    Subtitle   17 / 500 / -0.01em    card, step and item titles
    Body       16 / 400 / 1.75       paragraphs
@@ -22,7 +22,7 @@
 
 .csb-canvas{
   --ts-font:var(--brand-body,"Inter",-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif);
-  --ts-title:clamp(26px,2.4cqw + 11px,32px); --ts-title-w:var(--brand-weight,300); --ts-title-ls:-.022em; --ts-title-lh:1.15;
+  --ts-title:clamp(22px,.6cqw + 19px,24px); --ts-title-w:var(--brand-weight,650); --ts-title-ls:-.012em; --ts-title-lh:1.25;
   --ts-lead:clamp(20px,1.3cqw + 13px,24px);   --ts-lead-w:300; --ts-lead-ls:-.015em; --ts-lead-lh:1.35;
   --ts-sub:17px;     --ts-sub-w:500;  --ts-sub-ls:-.01em; --ts-sub-lh:1.35;
   --ts-body:16px;    --ts-body-w:400; --ts-body-lh:1.75;
