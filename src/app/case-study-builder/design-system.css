@@ -101,3 +101,55 @@
 /* On phones the week sits inside each chip */
 .csb-canvas .csb-doc-main :is(.csb-wt-chip small){font-size:var(--ts-label)!important;font-weight:var(--ts-label-w)!important;letter-spacing:0!important}
 }
+
+/* ── Research sections ─────────────────────────────────────────────────── */
+@layer csb-system{
+/* Lead: statements, quotes and big group titles */
+.csb-canvas .csb-doc-main :is(
+  .csb-kind-persona h3,.csb-kind-persona blockquote,.csb-em-label strong,.csb-af-green h3,.csb-ae-letter,.csb-ae-insight,.csb-ae-photo-empty strong,
+  .csb-jtbd-statement,.csb-jtbd-statement span,.csb-quote-0 blockquote,.csb-gap-conclusion p,.csb-survey-empty strong
+){font-size:var(--ts-lead)!important;font-weight:var(--ts-lead-w)!important;letter-spacing:var(--ts-lead-ls)!important;line-height:var(--ts-lead-lh)!important}
+.csb-canvas .csb-doc-main .csb-story-section:not(.csb-variant-dark) .csb-gap-conclusion p{color:var(--t-ink,#0f0e0d)!important}
+.csb-canvas .csb-doc-main .csb-story-section:not(.csb-variant-dark) .csb-jtbd-glue{color:var(--t-muted,#6f6961)!important}
+
+/* Subtitle: names, questions and card titles */
+.csb-canvas .csb-doc-main :is(
+  .csb-interviews-people strong,.csb-pf-card h4,.csb-jm-stage h3,.csb-em-user strong,.csb-af-pink h4,.csb-jtbd-job,.csb-sv-q h3
+){font-size:var(--ts-sub)!important;font-weight:var(--ts-sub-w)!important;letter-spacing:var(--ts-sub-ls)!important;line-height:var(--ts-sub-lh)!important}
+
+/* Body */
+.csb-canvas .csb-doc-main :is(
+  .csb-interviews-summary,.csb-ivc-text,.csb-iq-list p,.csb-pf-text,.csb-af-blue,.csb-ae-name,.csb-ae-text,.csb-quote:not(.csb-quote-0) blockquote
+){font-size:var(--ts-body)!important;font-weight:var(--ts-body-w)!important;letter-spacing:0!important}
+.csb-canvas .csb-doc-main :is(.csb-ae-name,.csb-quote:not(.csb-quote-0) blockquote){line-height:1.55!important}
+
+/* Caption */
+.csb-canvas .csb-doc-main :is(
+  .csb-interviews-people small,.csb-ivc-note,.csb-survey-empty p,.csb-pf-id>p,.csb-pf-facts dd,.csb-pf-list>p,
+  .csb-jm-scope p,.csb-jm-list li,.csb-jm-quotes li,.csb-em-notes li,.csb-em-user small,.csb-af-paper,.csb-ae-figure figcaption,.csb-ae-figure figcaption span,.csb-ae-photo-empty span,.csb-ae-text small,
+  .csb-radar-criteria,.csb-pm-q,.csb-jtbd-tool,.csb-jtbd-reason,.csb-jtbd-barrier,.csb-quote-attribution,
+  .csb-sv-lead>span,.csb-sv-takeaway,.csb-sv-label,.csb-survey-source-note
+){font-size:var(--ts-caption)!important;font-weight:var(--ts-caption-w)!important;letter-spacing:0!important;line-height:var(--ts-caption-lh)!important}
+.csb-canvas .csb-doc-main .csb-story-section:not(.csb-variant-dark) :is(.csb-interviews-people small,.csb-pm-q,.csb-quote-attribution){color:var(--t-muted,#6f6961)!important}
+
+/* Label */
+.csb-canvas .csb-doc-main :is(
+  .csb-ivc-label,.csb-survey-empty>span,.csb-pf-facts dt,.csb-pf-chips li,.csb-jm-scope small,.csb-jm-label small,.csb-jm-label strong,.csb-jm-scale span,.csb-jm-word,
+  .csb-af-green small,.csb-af-pink small,.csb-ae-mark,.csb-radar-criteria strong,.csb-pm-y,.csb-pm-x,.csb-pm-dot>span,.csb-jtbd-row.is-head span,
+  .csb-gap-conclusion strong,.csb-sv-avg b,.csb-sv-ends span
+){font-family:var(--ts-font)!important;font-size:var(--ts-label)!important;font-weight:var(--ts-label-w)!important;line-height:var(--ts-label-lh)!important;letter-spacing:0!important;text-transform:none!important}
+.csb-canvas .csb-doc-main .csb-story-section:not(.csb-variant-dark) :is(.csb-ivc-label,.csb-survey-empty>span,.csb-pf-facts dt,.csb-jm-scope small,.csb-jm-label small,.csb-af-green small,.csb-af-pink small,.csb-radar-criteria strong,.csb-pm-y,.csb-pm-x,.csb-jtbd-row.is-head span,.csb-gap-conclusion strong,.csb-sv-ends span){color:var(--t-graphite,#44403b)!important}
+.csb-canvas .csb-doc-main .csb-ivc-label::first-letter{text-transform:uppercase}
+
+/* Stat */
+.csb-canvas .csb-doc-main :is(.csb-sv-lead strong,.csb-sv-lead strong *){font-size:var(--ts-stat)!important;font-weight:var(--ts-stat-w)!important;letter-spacing:var(--ts-stat-ls)!important;line-height:var(--ts-stat-lh)!important}
+.csb-canvas .csb-doc-main .csb-story-section:not(.csb-variant-dark) .csb-sv-lead strong{color:var(--t-ink,#0f0e0d)!important}
+
+/* Number */
+.csb-canvas .csb-doc-main :is(
+  .csb-findings .csb-findings-number,.csb-jm-stage small,.csb-ae-count,.csb-jtbd-job i,.csb-sv-col em,.csb-sv-axis span,.csb-sv-n,.csb-sv-pct
+){font-family:var(--ts-font)!important;font-size:var(--ts-num)!important;font-weight:var(--ts-num-w)!important;letter-spacing:0!important;text-transform:none!important;font-variant-numeric:tabular-nums}
+.csb-canvas .csb-doc-main .csb-story-section:not(.csb-variant-dark) :is(.csb-findings .csb-findings-number,.csb-jm-stage small,.csb-ae-count,.csb-jtbd-job i){color:var(--t-muted,#6f6961)!important}
+/* Statements at lead size keep a comfortable line length */
+.csb-canvas .csb-doc-main :is(.csb-jtbd-statement,.csb-gap-conclusion p){max-width:28em!important;margin-inline:auto!important;text-wrap:balance}
+}
