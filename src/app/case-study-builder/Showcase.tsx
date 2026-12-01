@@ -1,3 +1,4 @@
+import type React from 'react';
 import { useContext, useEffect, useState } from 'react';
 import { Media } from './Media';
 import { motion } from 'motion/react';
@@ -35,7 +36,8 @@ function Card({ section, item, index, i }: { section: CaseStudySection; item: It
 }
 
 export function ComponentShowcase({ section }: { section: CaseStudySection }) {
-  return <div className={`csb-show ${section.options?.columns === 3 ? 'is-cols-3' : ''}`}>{section.items.map((item, i) => <Card key={i} section={section} item={item} index={i} i={i} />)}</div>;
+  const cols = Number(section.options?.columns) || 0;
+  return <div className={`csb-show ${cols >= 3 ? 'is-cols-3' : ''}`} style={cols >= 3 ? { '--show-n': Math.min(4, cols) } as React.CSSProperties : undefined}>{section.items.map((item, i) => <Card key={i} section={section} item={item} index={i} i={i} />)}</div>;
 }
 
 /* ---------- Figma import ---------- */
