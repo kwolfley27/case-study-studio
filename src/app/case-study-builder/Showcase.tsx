@@ -35,7 +35,7 @@ function Card({ section, item, index, i }: { section: CaseStudySection; item: It
 }
 
 export function ComponentShowcase({ section }: { section: CaseStudySection }) {
-  return <div className="csb-show">{section.items.map((item, i) => <Card key={i} section={section} item={item} index={i} i={i} />)}</div>;
+  return <div className={`csb-show ${section.options?.columns === 3 ? 'is-cols-3' : ''}`}>{section.items.map((item, i) => <Card key={i} section={section} item={item} index={i} i={i} />)}</div>;
 }
 
 /* ---------- Figma import ---------- */

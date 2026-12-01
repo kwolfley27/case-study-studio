@@ -294,3 +294,10 @@
   .csb-it-track button:not(.is-on),.csb-jm-scope small,.csb-survey-empty>span,.csb-wt-num,.csb-phone-empty,.csb-phone-empty *
 ){color:#44403b!important}
 }
+
+/* Row layouts (screen story as a row, three column showcase) follow the same roles */
+@layer csb-system{
+.csb-canvas .csb-doc-main .csb-sc-row-copy h3{font-size:var(--ts-sub)!important;font-weight:var(--ts-sub-w)!important;letter-spacing:var(--ts-sub-ls)!important;line-height:var(--ts-sub-lh)!important;color:var(--t-ink,#000)}
+.csb-canvas .csb-doc-main .csb-sc-row-copy p{font-size:var(--ts-caption)!important;font-weight:var(--ts-caption-w)!important;line-height:var(--ts-caption-lh)!important;letter-spacing:0!important;color:var(--t-body,#67615a)}
+.csb-canvas .csb-doc-main .csb-sc-row-copy small{font-family:var(--ts-font)!important;font-size:var(--ts-num)!important;font-weight:var(--ts-num-w)!important;letter-spacing:0!important;font-variant-numeric:tabular-nums;color:var(--t-muted,#6f6961)}
+}
