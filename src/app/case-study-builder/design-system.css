@@ -246,6 +246,11 @@
 .csb-canvas .csb-doc-main .csb-story-section:not(.csb-variant-dark) .csb-flow-dot{color:var(--t-muted,#6f6961)!important}
 }
 
+/* Keyboard focus on flow comparison steps: a ring around the step's dot, like the journey map points */
+@layer csb-system{
+.csb-canvas .csb-fc-step:focus-visible .csb-fc-stop{box-shadow:0 0 0 3px var(--t-paper,#fdfcfc),0 0 0 5px var(--t-ink,#0f0e0d)!important}
+}
+
 /* ── Brand and design system sections ──────────────────────────────────────
    Font samples (the big "Aa", the font names and sample lines) keep the
    font, size and weight they are showing off. Everything around them follows
