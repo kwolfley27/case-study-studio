@@ -1,3 +1,4 @@
+import type React from 'react';
 import { useContext, useEffect, useRef, useState } from 'react';
 import { Media } from './Media';
 import { AnimatePresence, motion, useMotionValue, useMotionValueEvent, useTransform, type MotionValue } from 'motion/react';
@@ -193,6 +194,13 @@ export function ScreenStory({ section }: { section: CaseStudySection }) {
     pick(); scroller.addEventListener('scroll', on, { passive: true }); window.addEventListener('resize', on);
     return () => { scroller.removeEventListener('scroll', on); window.removeEventListener('resize', on); if (raf) cancelAnimationFrame(raf); };
   }, [steps.length]);
+  // Row: every screen side by side with its step underneath, so a short flow reads in one glance instead of a long scroll.
+  if (section.options?.layout === 'row') return <ol className="csb-sc-row" style={{ '--row-n': Math.min(4, Math.max(2, section.items.length)) } as React.CSSProperties}>
+    {section.items.map((item, i) => <li key={i} className="csb-sc-row-item">
+      <Screen section={section} index={i} spot={-1} side="below" outlines={!!edit} />
+      <div className="csb-sc-row-copy"><small>{String(i + 1).padStart(2, '0')}</small><h3><EditableText field={`items.${i}.title`} value={item?.title || ''} /></h3><p><EditableText field={`items.${i}.detail`} value={item?.detail || ''} /></p></div>
+    </li>)}
+  </ol>;
   return <div className="csb-sc-story">
     <div className="csb-sc-steps" ref={list}>{steps.map(s => <StoryStep key={`${s.screen}-${s.spot}`} section={section} step={s} />)}</div>
     <div className="csb-sc-sticky">

@@ -4356,3 +4356,17 @@ html:not(.csb-presenting) .csb-canvas .csb-doc-main .csb-story-section.csb-varia
 .csb-annot-pin.is-in{opacity:1;scale:1;transition:opacity .35s ease-out,scale .45s cubic-bezier(.22,1,.36,1)}
 /* The phone keeps its column's width; tall notes beside it can't stretch it wider via its aspect ratio. */
 .csb-apple-annotated:not(.is-desktop) .csb-apple-annotated-phone{align-self:start;width:100%;height:auto;min-width:0}
+
+/* Screen story as a row, and a three column component showcase: shorter pages that use the width */
+.csb-sc-row{list-style:none;margin:clamp(20px,3cqw,32px) 0 0;padding:0;display:grid;grid-template-columns:repeat(var(--row-n,4),minmax(0,1fr));gap:clamp(16px,2.4cqw,32px);text-align:left}
+.csb-sc-row-item{display:grid;gap:16px;align-content:start}
+.csb-sc-row-item > :first-child{max-width:240px;width:100%;justify-self:center}
+.csb-sc-row-copy{display:grid;gap:4px}
+.csb-sc-row-copy h3,.csb-sc-row-copy p{margin:0}
+@container (max-width:700px){.csb-sc-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.csb-show.is-cols-3{grid-template-columns:repeat(var(--show-n,3),minmax(0,1fr))}
+.csb-show.is-cols-3 .csb-show-card.is-wide{grid-column:1/-1}
+.csb-show.is-cols-3 .csb-show-stage{min-height:clamp(180px,20cqw,260px);padding:clamp(20px,3cqw,32px) clamp(14px,2cqw,24px)}
+.csb-show.is-cols-3 .csb-show-stage img{max-height:clamp(160px,18cqw,240px)}
+.csb-show.is-cols-3 figcaption{padding:0 clamp(16px,2cqw,22px) clamp(16px,2cqw,20px)}
+@container (max-width:700px){.csb-show.is-cols-3{grid-template-columns:repeat(2,minmax(0,1fr))}.csb-show.is-cols-3 .csb-show-card.is-wide{grid-column:1/-1}}
