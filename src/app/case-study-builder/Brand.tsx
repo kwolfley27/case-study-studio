@@ -38,6 +38,7 @@ const HEX = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i;
 export const normHex = (v: string) => { const m = v.trim().match(HEX); if (!m) return ''; const h = m[1].length === 3 ? m[1].split('').map(c => c + c).join('') : m[1]; return `#${h.toUpperCase()}`; };
 // Swatch text uses the shared inkOn (ColorDots): black or white, whichever has more contrast.
 
+const GLYPHS = 'Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm Nn Oo Pp Qq Rr Ss Tt Uu Vv Ww Xx Yy Zz 0123456789';
 export function Brand({ section, editorMode }: { section: CaseStudySection; editorMode: boolean }) {
   const o = section.options ?? {};
   const all = section.items.map((it, i) => ({ it, i }));
@@ -63,6 +64,8 @@ export function Brand({ section, editorMode }: { section: CaseStudySection; edit
        The type tile is filled with the first brand colour; colours sit in one joined strip; options.boardUi
        shows a few real interface pieces so the brand is seen in use. */
     const colors = of('primary');
+    /* options.boardInk = 'white' puts white text on the brand colours (the owner's call, even where contrast is low). */
+    const ink = (hex: string) => o.boardInk === 'white' ? '#FFFFFF' : inkOn(hex);
     const lead = normHex(colors[0]?.it.value ?? '') || '#DDDDDD';
     const tint2 = normHex(colors[1]?.it.value ?? '') || lead;
     const shots = Array.isArray(o.boardWide) ? (o.boardWide as unknown[]).map(String).filter(u => /^https:\/\//.test(u)).slice(0, 2) : [];
@@ -73,15 +76,15 @@ export function Brand({ section, editorMode }: { section: CaseStudySection; edit
           <div className={`csb-brand-wordmark ${logo.it.image ? 'has-image' : ''}`} data-image-slot={`${section.id}:${logo.i}`}>{logo.it.image ? <Media src={logo.it.image} alt={`${logo.it.title || 'Brand'} logo`} loading="lazy" /> : null}</div>
           {(logo.it.detail || logo.it.value) && <p className="csb-bb-note"><EditableText field={`items.${logo.i}.detail`} value={logo.it.detail} />{logo.it.value ? <> <EditableText field={`items.${logo.i}.value.0`} value={logo.it.value.split('\n')[0]} /></> : null}</p>}
         </div>}
-        {fonts.length > 0 && <div className="csb-bb-card is-type" style={{ background: lead, color: inkOn(lead) }}>
-          <span className="csb-bb-wm" aria-hidden="true" style={{ fontFamily: `"${fonts[0].it.font?.family || fonts[0].it.title}",system-ui,sans-serif` }}>Aa</span>
+        {fonts.length > 0 && <div className="csb-bb-card is-type" style={{ background: lead, color: ink(lead) }}>
           {fonts.map(({ it, i }) => { const fam = it.font?.family || it.title; return <div key={i} className="csb-bb-face">
             <strong style={{ fontFamily: `"${fam}",system-ui,sans-serif`, fontWeight: it.font?.weight ?? 500 }}>{fam}</strong>
             <span><EditableText field={`items.${i}.detail`} value={it.detail} /></span>
+            <p className="csb-bb-glyphs" aria-hidden="true" style={{ fontFamily: `"${fam}",system-ui,sans-serif`, fontWeight: it.font?.weight ?? 500 }}>{GLYPHS}</p>
           </div>; })}
         </div>}
         {subs.length > 0 && <div className="csb-bb-card is-icons">{subs.map(({ it, i }) => <span key={i} className={`csb-bb-icon ${it.value === 'dark' ? 'is-dark' : ''}`} data-image-slot={`${section.id}:${i}`}>{it.image ? <Media src={it.image} alt={`App icon, ${it.value === 'dark' ? 'dark' : 'light'}`} loading="lazy" /> : null}</span>)}</div>}
-        {colors.length > 0 && <div className="csb-bb-card is-strip">{colors.map(({ it, i }) => { const hex = normHex(it.value ?? '') || '#DDDDDD'; return <div key={i} className="csb-bb-chip" style={{ background: hex, color: inkOn(hex) }}><strong><EditableText field={`items.${i}.title`} value={it.title} /></strong><span>{hex}</span></div>; })}</div>}
+        {colors.length > 0 && <div className="csb-bb-card is-strip">{colors.map(({ it, i }) => { const hex = normHex(it.value ?? '') || '#DDDDDD'; return <div key={i} className="csb-bb-chip" style={{ background: hex, color: ink(hex) }}><strong><EditableText field={`items.${i}.title`} value={it.title} /></strong><span>{hex}</span></div>; })}</div>}
         {ui.length > 0 && <div className="csb-bb-card is-ui" role="group" aria-label={String(o.boardUiLabel ?? 'Pieces of the dashboard')}>{(() => { const isLead = (u: string) => /ring-|sidenav/.test(u); const lead = ui.find(isLead); return <>{lead && <img className="csb-bb-lead" src={lead} alt="" loading="lazy" />}<div className="csb-bb-ui-side">{ui.filter(u => u !== lead).map((u, k) => <img key={k} src={u} alt="" loading="lazy" />)}</div></>; })()}</div>}
         {shots.map((u, k) => <figure key={u} className={`csb-bb-card is-shot is-shot-${k + 1}`}><img src={u} alt={k === 0 ? 'Attendance overview cards from the teacher dashboard' : 'Student list with status and alert pills'} loading="lazy" /></figure>)}
         {o.boardImage && <figure className="csb-bb-card is-image"><Media src={String(o.boardImage)} alt={String(o.boardCaption ?? 'Brand in use')} loading="lazy" />{o.boardCaption && <figcaption><EditableText field="options.boardCaption" value={String(o.boardCaption)} /></figcaption>}</figure>}
