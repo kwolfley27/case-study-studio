@@ -188,7 +188,8 @@ function TokenChain({ section }: { section: CaseStudySection }) {
   const rows = section.items.filter(it => it.group === 'state');
   const facts = String(o.tokenFacts ?? '').split('|').map(x => x.trim()).filter(Boolean);
   const pick = (r: string[], k: number, f: string) => r[k] || f;
-  return <div className={`csb-tc ${dark ? 'is-dark' : ''}`}>
+  const tokensOn = rows.some(it => it.alias || it.tokens);
+  return <div className={`csb-tc ${dark ? 'is-dark' : ''} ${tokensOn ? '' : 'is-short'}`}>
     <div className="csb-tc-bar">
       {facts.length > 0 && <ul className="csb-tc-facts">{facts.map(f => <li key={f}>{f}</li>)}</ul>}
       <div className="csb-tc-mode" role="group" aria-label="Color mode">
@@ -196,8 +197,8 @@ function TokenChain({ section }: { section: CaseStudySection }) {
         <button type="button" aria-pressed={dark} onClick={() => setDark(true)}>Dark</button>
       </div>
     </div>
-    <div className="csb-tc-head" aria-hidden="true"><span>Brand</span><span>Scale</span><span>Alias</span><span>Mapped</span><span>In the dashboard</span></div>
-    {rows.map((it, r) => { const ramp = (it.ramp ?? '').split(',').map(h => normHex(h.trim())).filter(Boolean); const base = normHex(it.value ?? '') || ramp[5] || '#888888'; const key = ramp.findIndex(h => h.toUpperCase() === base.toUpperCase());
+    <div className="csb-tc-head" aria-hidden="true"><span>Brand</span><span>Scale</span>{tokensOn && <><span>Alias</span><span>Mapped</span></>}<span>In the dashboard</span></div>
+    {rows.map((it, r) => { const raw = (it.ramp ?? '').split(',').map(h => normHex(h.trim())).filter(Boolean); const ramp = raw.length > 1 && lum(raw[0]) < lum(raw[raw.length - 1]) ? [...raw].reverse() : raw; const base = normHex(it.value ?? '') || ramp[5] || '#888888'; const key = ramp.findIndex(h => h.toUpperCase() === base.toUpperCase());
       const toks = (it.tokens ?? '').split(',').map(t => t.trim()).filter(Boolean);
       const d0 = r * .18; const ease = [0.22, 1, 0.36, 1] as const;
       const show = (delay: number) => reduce ? {} : { initial: { opacity: 0, y: 6 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, amount: .6 }, transition: { delay: d0 + delay, duration: .45, ease } };
@@ -206,8 +207,8 @@ function TokenChain({ section }: { section: CaseStudySection }) {
         <div className="csb-tc-src">{it.tag ? <i style={{ background: normHex(it.tag) }} aria-hidden="true" /> : <i className="is-new" aria-hidden="true">+</i>}<span><strong>{it.detail || 'New'}</strong><small>{it.tag ? normHex(it.tag) : 'Added for this status'}</small></span></div>
         <div className="csb-tc-ramp" role="img" aria-label={`${it.detail} scale, ${ramp.length} steps`}>{[...ramp].reverse().map((h, k) => { const idx = ramp.length - 1 - k; const dist = Math.abs(idx - (key < 0 ? 5 : key));
           return <motion.i key={k} className={idx === key ? 'is-key' : ''} style={{ background: h }} {...(reduce ? {} : { initial: { scaleY: 0, opacity: 0 }, whileInView: { scaleY: 1, opacity: 1 }, viewport: { once: true, amount: .6 }, transition: { delay: d0 + dist * .05, duration: .4, ease } })} />; })}</div>
-        <motion.div className="csb-tc-alias" {...show(.45)}>{it.alias ? <span>{it.alias}</span> : null}</motion.div>
-        <motion.ul className="csb-tc-mapped" {...show(.6)}>{toks.map(t => <li key={t}>{t}</li>)}</motion.ul>
+        {tokensOn && <motion.div className="csb-tc-alias" {...show(.45)}>{it.alias ? <span>{it.alias}</span> : null}</motion.div>}
+        {tokensOn && <motion.ul className="csb-tc-mapped" {...show(.6)}>{toks.map(t => <li key={t}>{t}</li>)}</motion.ul>}
         <motion.div className="csb-tc-use" {...(reduce ? {} : { initial: { opacity: 0, scale: .9 }, whileInView: { opacity: 1, scale: 1 }, viewport: { once: true, amount: .6 }, transition: { delay: d0 + .8, type: 'spring', stiffness: 380, damping: 22 } })}>
           <span className="csb-bmap-pill" style={pill}>{it.title}<svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
         </motion.div>

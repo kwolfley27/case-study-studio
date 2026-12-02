@@ -4847,3 +4847,4 @@ html:not(.csb-presenting) .csb-canvas .csb-doc-main .csb-story-section.csb-varia
 }
 @media (prefers-reduced-motion:reduce){.csb-tc-use,.csb-tc .csb-bmap-pill{transition:none}}
 @container (max-width:760px){.csb-tc-mapped{display:flex;flex-wrap:wrap;gap:2px 12px}}
+.csb-tc.is-short .csb-tc-head,.csb-tc.is-short .csb-tc-row{grid-template-columns:minmax(140px,1fr) minmax(150px,2fr) minmax(120px,.9fr)}
