@@ -1,3 +1,4 @@
+import { useHoverFocus } from './HoverFocus';
 import { LegacyCompare } from './LegacyRoster';
 import { RoutineDemo } from './RoutineDemo';
 import { ProcessSteps } from './ProcessSteps';
@@ -396,6 +397,7 @@ export function CaseStudyCanvas({ study, selectedSectionId, onSelectSection, edi
   const articleRef = useRef<HTMLElement>(null);
   useSolidElements(articleRef, study.gradOffEls, !!(study.accentGradient && study.accent2));
   useScrollAffordance(articleRef, !editorMode);
+  useHoverFocus(articleRef, !editorMode && !bare);
   useReadingFocus(articleRef, !editorMode && !bare && study.focusMode !== false);
   usePageScale(articleRef, editorMode);
   return <StudyMeta.Provider value={{ slug: study.slug, published: !!(study as { publishedAt?: string }).publishedAt || !editorMode, title: study.title }}><MotionPrefs.Provider value={{ force: forceMotion, level: study.motion ?? "expressive" }}><article ref={articleRef} data-devices-page={study.deviceStyle === "frameless" ? "frameless" : undefined} className={`csb-motion-${study.motion ?? "expressive"} csb-canvas csb-theme-${study.theme ?? "editorial"} ${editorMode ? "csb-canvas-editable" : ""} ${showNav ? "has-side-nav" : ""}`} data-brand={study.brand ? "" : undefined} data-grad={study.accentGradient && study.accent2 ? "" : undefined} data-nograd={study.accentGradient && study.gradientOff?.length ? study.gradientOff.join(" ") : undefined} style={{ ...brandStyleVars(study.brand), "--csb-accent": study.accent, "--csb-accent-2": study.accent2 || study.accent, ...(study.accentGradient && study.accent2 ? { "--csb-accent-fill": `linear-gradient(120deg, ${study.accent}, ${study.accent2})`, "--csb-accent-grad-v": `linear-gradient(to top, ${study.accent}, ${study.accent2})` } : {}) } as React.CSSProperties}>

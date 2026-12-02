@@ -41,7 +41,7 @@ export function Iterations({ section }: { section: CaseStudySection }) {
   const stat = String(section.options?.stat ?? '');
   const flatRatio = useWidestRatio(items.map(x => x.image).filter(Boolean) as string[], device === 'none');
   if (!it) return null;
-  if (device === 'none' && items.some(x => x.spots?.length)) return <IterationsRail section={section} />;
+  if (device === 'none' && (items.some(x => x.spots?.length) || section.options?.rail)) return <IterationsRail section={section} />;
   return <div className={`csb-it is-${device} ${items.some(x => x.spots?.length) ? 'is-big' : ''}`} onKeyDown={e => { if (e.key === 'ArrowRight') { e.preventDefault(); go(at + 1); } if (e.key === 'ArrowLeft') { e.preventDefault(); go(at - 1); } }}>
     <div className="csb-it-text">
       {stat && <p className="csb-it-stat"><EditableText field="options.stat" value={stat} /></p>}
@@ -110,7 +110,7 @@ function IterationsRail({ section }: { section: CaseStudySection }) {
   const rail = useRef<HTMLDivElement>(null);
   const [at, setAt] = useState(0);
   const [open, setOpen] = useState<string | null>(null);
-  const tag = String(section.options?.stageTag ?? '');
+  const tag = String(section.options?.stageTag || section.options?.stat || '');
   useEffect(() => {
     const el = rail.current; if (!el) return;
     const onScroll = () => { const cards = Array.from(el.children) as HTMLElement[]; let best = 0, d = Infinity; cards.forEach((c, i) => { const x = Math.abs(c.offsetLeft - cards[0].offsetLeft - el.scrollLeft); if (x < d) { d = x; best = i; } }); setAt(best); };
