@@ -5,6 +5,7 @@ import { ABTest } from "./ABTest";
 import { Media } from "./Media";
 import { TaskSuccess } from "./TaskSuccess";
 import { Roadmap } from "./Roadmap";
+import { ChapterMap } from "./ChapterMap";
 import { FlowCompare } from "./FlowCompare";
 import { FlowDiff, UserFlow } from "./UserFlow";
 import { useSolidElements } from "./GradientElements";
@@ -180,6 +181,7 @@ function SectionVisual({ section, editorMode, onUploadMedia, onSetPrototype }: {
     case "featureCompare": return <FeatureCompare section={section} editorMode={editorMode} />;
     case "positioning": return <Positioning section={section} editorMode={editorMode} />;
     case "roadmap": return <Roadmap section={section} editorMode={editorMode} />;
+    case "chapterMap": return <ChapterMap section={section} />;
     case "taskSuccess": return <TaskSuccess section={section} />;
     case "abtest": return <ABTest section={section} editorMode={editorMode} />;
     case "rows": return <ResearchVisual section={{ ...section, kind: "problem" }} />;
