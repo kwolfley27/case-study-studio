@@ -65,7 +65,7 @@ export function Iterations({ section }: { section: CaseStudySection }) {
           {device === 'none'
             ? <div className="csb-it-flat" style={flatRatio ? { aspectRatio: flatRatio } : undefined} data-image-slot={`${section.id}:${at}`}>{it.image ? <img src={it.image} alt={it.title} /> : <span>Add version {at + 1}</span>}
                 {it.image && section.options?.stageTag ? <em className="csb-it-stagetag">{String(section.options.stageTag)}</em> : null}
-                {it.image && it.spots?.map((s, i) => <motion.span key={i} className={`csb-it-spot ${s.x + s.w / 2 > .62 ? 'is-right' : ''} ${s.y < .08 ? 'is-below' : ''}`} style={{ left: `${s.x * 100}%`, top: `${s.y * 100}%`, width: `${s.w * 100}%`, height: `${s.h * 100}%` }} initial={expressive ? { opacity: 0, scale: .96 } : false} animate={{ opacity: 1, scale: 1 }} transition={{ delay: .25 + i * .12, duration: .35, ease: [0.22, 1, 0.36, 1] }}><b>{s.note}</b></motion.span>)}
+                {it.image && it.spots?.map((s, i) => <motion.span key={i} className={`csb-it-spot ${s.x + s.w / 2 > .62 ? 'is-right' : ''} ${s.y < .12 ? 'is-below' : ''}`} style={{ left: `${s.x * 100}%`, top: `${s.y * 100}%`, width: `${s.w * 100}%`, height: `${s.h * 100}%` }} initial={expressive ? { opacity: 0, scale: .96 } : false} animate={{ opacity: 1, scale: 1 }} transition={{ delay: .25 + i * .12, duration: .35, ease: [0.22, 1, 0.36, 1] }}><b>{s.note}</b></motion.span>)}
               </div>
             : <DeviceFrame frame={device} image={it.image} alt={it.title} slot={`${section.id}:${at}`} hint={`Add version ${at + 1}`} />}
         </motion.div>
