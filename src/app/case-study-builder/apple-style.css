@@ -4518,3 +4518,9 @@ html:not(.csb-presenting) .csb-canvas .csb-doc-main .csb-story-section.csb-varia
 .csb-ab-switch::-webkit-scrollbar{display:none}
 .csb-ab-switch button{white-space:nowrap;flex:none}
 @media (max-width:480px){.csb-ab-switch button{padding:7px 11px}}
+/* Bar chart: the value column grows to fit the longest value ("About 3 hours") and every row shares it, so the tracks stay the same length and nothing runs past the column */
+.csb-mbars{grid-template-columns:minmax(0,1fr) minmax(clamp(150px,16cqw,200px),max-content);column-gap:clamp(16px,2.4cqw,28px)}
+.csb-mbars li{grid-column:1/-1;grid-template-columns:subgrid;row-gap:10px;column-gap:clamp(16px,2.4cqw,28px)}
+.csb-mbars-label{grid-column:1/-1}
+.csb-mbars-row{grid-column:1/-1;grid-template-columns:subgrid}
+@container (max-width:620px){.csb-mbars,.csb-mbars li,.csb-mbars-row{grid-template-columns:minmax(0,1fr)}}
