@@ -4453,3 +4453,7 @@ html:not(.csb-presenting) .csb-canvas .csb-doc-main .csb-story-section.csb-varia
 .csb-mbars-range{position:absolute;top:0;bottom:0;right:0;background:rgba(253,252,252,.3)}
 .csb-mbars-value{font:300 clamp(28px,1.6cqw + 16px,40px)/1.05 Inter,-apple-system,system-ui,sans-serif;letter-spacing:-.02em;color:var(--t-ink,#0f0e0d);white-space:nowrap}
 @container (max-width:620px){.csb-mbars-row{grid-template-columns:1fr}.csb-mbars-value{order:-1}}
+/* Interview cards: all of a person's cards show at once, stacked, so nothing is cut off at the edge */
+.csb-ivc-nav{display:none!important}
+.csb-ivc-track{grid-auto-flow:row!important;grid-auto-columns:auto!important;grid-template-columns:1fr;overflow:visible!important;scroll-snap-type:none!important;gap:18px!important;padding-bottom:0!important}
+.csb-ivc-card{gap:6px!important;padding:2px 0 2px 16px!important}
