@@ -307,3 +307,7 @@
 .csb-canvas .csb-doc-main .csb-chmap-copy strong{font-size:var(--ts-sub)!important;font-weight:var(--ts-sub-w)!important;letter-spacing:var(--ts-sub-ls)!important;line-height:var(--ts-sub-lh)!important;color:var(--t-ink,#000)}
 .csb-canvas .csb-doc-main .csb-chmap-copy span{font-size:var(--ts-caption)!important;font-weight:var(--ts-caption-w)!important;line-height:var(--ts-caption-lh)!important;letter-spacing:0!important;color:var(--t-body,#67615a)}
 }
+
+@layer csb-system{
+.csb-canvas .csb-doc-main .csb-mbars-label{font-size:var(--ts-label)!important;font-weight:var(--ts-label-w,500)!important;letter-spacing:0!important;color:var(--t-graphite,#44403b)}
+}

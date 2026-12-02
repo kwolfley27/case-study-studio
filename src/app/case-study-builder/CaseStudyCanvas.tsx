@@ -106,7 +106,27 @@ function SectionIntro({ section, index }: { section: CaseStudySection; index: nu
 function Metrics({ section }: { section: CaseStudySection }) {
   const items = section.items.slice(0, section.layout?.count ?? section.items.length);
   const expressive = useExpressive();
+  if (section.options?.visual === "bars") return <MetricBars section={section} items={items} />;
   return <div className={`csb-metric-grid ${expressive ? "is-expressive" : ""}`} style={{ "--csb-metric-columns": Math.min(3, items.length) } as React.CSSProperties}>{items.map((item, index) => <Enter key={index} className="csb-metric"><motion.span className="csb-metric-number" initial={expressive ? { opacity: 0, scale: .82, filter: "blur(12px)" } : false} whileInView={{ opacity: 1, scale: 1, filter: "blur(0px)" }} viewport={{ once: true, amount: .6 }} transition={{ duration: 1, delay: index * .14, ease: [0.22, 1, 0.36, 1] }} style={{ display: "inline-block", transformOrigin: "left bottom" }}><EditableText field={`items.${index}.value`} value={item.value || ""}><AnimatedValue value={item.value || "—"} duration={expressive ? 1800 : 1000} delay={expressive ? index * 140 : 0} /></EditableText></motion.span>{expressive && <motion.i className="csb-metric-bar" initial={{ scaleX: 0 }} whileInView={{ scaleX: 1 }} viewport={{ once: true, amount: .6 }} transition={{ duration: 1.2, delay: .35 + index * .14, ease: [0.22, 1, 0.36, 1] }} />}<h3><EditableText field={`items.${index}.title`} value={item.title} /></h3><p><EditableText field={`items.${index}.detail`} value={item.detail} /></p></Enter>)}</div>;
+}
+
+/* Stats as bars: each item's tag holds its length ("300-420" for a range, "45" for one value), so a big difference reads at a glance. The new version is drawn in the accent. */
+function MetricBars({ section, items }: { section: CaseStudySection; items: CaseStudySection["items"] }) {
+  const reduce = useReducedMotion();
+  const spans = items.map(it => { const [a, b] = String(it.tag ?? "").split(/\s*-\s*/).map(Number); return { lo: Number.isFinite(b) ? a : 0, hi: Number.isFinite(b) ? b : (Number.isFinite(a) ? a : 0) }; });
+  const max = Math.max(1, ...spans.map(x => x.hi));
+  return <ol className="csb-mbars">{items.map((it, i) => { const { lo, hi } = spans[i]; const last = i === items.length - 1;
+    return <li key={i} className={last ? "is-new" : ""}>
+      <span className="csb-mbars-label"><EditableText field={`items.${i}.title`} value={it.title} /></span>
+      <span className="csb-mbars-row">
+        <span className="csb-mbars-track" aria-hidden="true">
+          <motion.span className="csb-mbars-fill" style={{ width: `${(hi / max) * 100}%`, transformOrigin: "left" }} initial={reduce ? false : { scaleX: 0 }} whileInView={{ scaleX: 1 }} viewport={{ once: true, amount: .6 }} transition={{ duration: 1.1, delay: i * .15, ease: [0.22, 1, 0.36, 1] }}>
+            {lo > 0 && <i className="csb-mbars-range" style={{ left: `${(lo / hi) * 100}%` }} />}
+          </motion.span>
+        </span>
+        <span className="csb-mbars-value"><EditableText field={`items.${i}.value`} value={it.value || ""} /></span>
+      </span>
+    </li>; })}</ol>;
 }
 
 function Flow({ section }: { section: CaseStudySection }) {

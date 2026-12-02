@@ -4442,3 +4442,14 @@ html:not(.csb-presenting) .csb-canvas .csb-doc-main .csb-story-section.csb-varia
 .csb-canvas:has(.csb-chmap) .csb-phase-step .csb-section-intro>div::before{display:none}
 /* Wide screens: the side menu already says which chapter you're in, so the chapter column goes and the content sits in the normal column */
 @container csbview (min-width:1241px){.csb-canvas.has-side-nav:has(.csb-chmap) .csb-phase{display:block}.csb-canvas.has-side-nav:has(.csb-chmap) .csb-phase-nav{display:none}}
+
+/* Stats as bars */
+.csb-mbars{list-style:none;margin:clamp(20px,3cqw,32px) 0 0;padding:0;display:grid;gap:clamp(20px,2.6cqw,28px)}
+.csb-mbars li{display:grid;gap:10px}
+.csb-mbars-row{display:grid;grid-template-columns:minmax(0,1fr) clamp(170px,18cqw,220px);align-items:center;gap:clamp(16px,2.4cqw,28px)}
+.csb-mbars-track{position:relative;height:clamp(28px,3cqw,40px);border-radius:10px;background:var(--t-surface,#f5f3f1);overflow:hidden}
+.csb-mbars-fill{position:absolute;left:0;top:0;bottom:0;display:block;min-width:8px;border-radius:10px;background:var(--t-graphite,#44403b)}
+.csb-mbars li.is-new .csb-mbars-fill{background:var(--csb-accent-fill,var(--csb-accent,#c8553d))}
+.csb-mbars-range{position:absolute;top:0;bottom:0;right:0;background:rgba(253,252,252,.3)}
+.csb-mbars-value{font:300 clamp(28px,1.6cqw + 16px,40px)/1.05 Inter,-apple-system,system-ui,sans-serif;letter-spacing:-.02em;color:var(--t-ink,#0f0e0d);white-space:nowrap}
+@container (max-width:620px){.csb-mbars-row{grid-template-columns:1fr}.csb-mbars-value{order:-1}}
