@@ -4634,3 +4634,10 @@ html:not(.csb-presenting) .csb-canvas .csb-doc-main .csb-story-section.csb-varia
 .csb-bb-tile.is-image figcaption{position:absolute;left:14px;right:14px;bottom:10px;font-size:13px;color:var(--t-body,#67615a);text-align:center}
 @container (max-width:700px){.csb-bboard.has-image{grid-template-columns:repeat(2,minmax(0,1fr))}.csb-bboard.has-image .csb-bb-tile.is-logo{grid-column:1/-1;grid-row:auto}.csb-bboard.has-image .csb-bb-tile.is-mark{grid-column:auto;grid-row:auto}.csb-bb-tile.is-image{grid-column:1/-1;grid-row:auto;aspect-ratio:4/5}}
 @container (max-width:700px){.csb-bboard .csb-bb-tile.is-mark,.csb-bboard.has-image .csb-bb-tile.is-mark{grid-column:1/-1}}
+/* Gallery, four across (options.fourUp): small photo cards with a short caption; two across on a phone */
+.csb-canvas .csb-doc-main .csb-gallery-adjustable.is-four{--cols:4;--csb-gallery-gap:16px;row-gap:24px}
+@container (max-width:700px){.csb-canvas .csb-doc-main .csb-gallery-adjustable.is-four{--cols:2}}
+@container (max-width:460px){.csb-canvas .csb-doc-main .csb-gallery-adjustable.is-four{--cols:2}}
+.csb-canvas .csb-doc-main .csb-gallery.is-four .csb-gallery-image{aspect-ratio:3/2!important;border-radius:16px!important;overflow:hidden;display:block}
+.csb-canvas .csb-doc-main .csb-gallery.is-four .csb-gallery-image img{width:100%!important;height:100%!important;max-height:none!important;object-fit:cover!important}
+.csb-canvas .csb-doc-main .csb-gallery.is-four .csb-gallery-caption{margin-top:12px;gap:4px}
