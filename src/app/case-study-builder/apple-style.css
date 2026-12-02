@@ -4984,3 +4984,9 @@ html:not(.csb-presenting) .csb-canvas .csb-doc-main .csb-story-section.csb-varia
   .csb-proc-step small{align-self:end;margin-top:8px}
 }
 @media (prefers-reduced-motion:reduce){.csb-proc-icon,.csb-proc-step h3,.csb-proc-rail i{transition:none}}
+/* Each draft card keeps its own width, so a wide screenshot can't push it under the next one. */
+.csb-itr-card{min-width:0;grid-template-columns:minmax(0,1fr)}
+.csb-itr-shot,.csb-itr-inner,.csb-itr-inner img{min-width:0;max-width:100%}
+.csb-itr-inner img{object-fit:initial;height:auto}
+/* Leader lines: a white halo keeps them readable where they cross the screen, and a small end dot meets each note. */
+.csb-canvas .csb-apple-annotated.is-size-l.has-leaders .csb-annot-lines path{filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff)}

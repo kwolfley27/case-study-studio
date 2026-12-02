@@ -318,7 +318,7 @@ export function AnnotatedScreen({ section }: { section: CaseStudySection }) {
         setPaths(points.map(([x, y], k) => {
           const el = els[k]; if (!el) return '';
           const r = rc(el); const px = screenBox.left - box.left + screenBox.width * x / 100; const py = screenBox.top - box.top + screenBox.height * y / 100;
-          const nx = Math.min(Math.max(px, r.left - box.left + 6), r.right - box.left - 24); const ny = r.top - box.top - 2;
+          let nx = Math.min(Math.max(px, r.left - box.left + 6), r.right - box.left - 24); if (Math.abs(nx - px) < 40) nx = px; const ny = r.top - box.top - 2;
           const ey = bottom + 18 + k * 8;
           return Math.abs(nx - px) < 1 ? `M${px.toFixed(1)},${py.toFixed(1)} V${ny.toFixed(1)}` : `M${px.toFixed(1)},${py.toFixed(1)} V${ey.toFixed(1)} H${nx.toFixed(1)} V${ny.toFixed(1)}`;
         }));
