@@ -37,7 +37,10 @@ export function RoutineDemo({ section }: { section: CaseStudySection }) {
 
   const jump = (i: number) => { setPlaying(false); setStep(i); setPhase(i >= 1 ? 2 : 0); };
   const fixed = step === 2 || (step === 1 && phase === 2) || !!reduce && step >= 1;
-  const submitted = step === 2;
+  // Step 3: the button shows "Submit Attendance" right away, is pressed after a beat, then reads "Submitted".
+  const [pressed, setPressed] = useState(false);
+  useEffect(() => { if (step !== 2) { setPressed(false); return; } if (reduce) { setPressed(true); return; } const t = window.setTimeout(() => setPressed(true), 1300); return () => window.clearTimeout(t); }, [step, reduce, loop]);
+  const submitted = step === 2 && pressed;
   const maya: Row = { name: 'Maya Torres', status: fixed ? 'Excused' : 'Absent' };
   const absent: Row[] = [maya, { name: 'Jordan Ellis', status: 'Excused' }, { name: 'Priya Shah', status: 'Excused' }];
   const present: Row[] = [{ name: 'Ava Martinez', status: 'Present' }, { name: 'Ben Carter', status: 'Tardy' }, { name: 'Chloe Nguyen', status: 'Present' }];
@@ -57,8 +60,8 @@ export function RoutineDemo({ section }: { section: CaseStudySection }) {
     <div className={`rd-screen is-${focus}`} role="img" aria-label={`Teacher dashboard demo, step ${step + 1}: ${items[step]?.title ?? ''}`}>
       <div className="rd-top">
         <div><small>Period 2 | Biology 1</small><strong>Classroom Attendance</strong></div>
-        <motion.span className={`rd-submit ${submitted ? 'is-done' : ''}`} animate={submitted && !reduce ? { scale: [1, .96, 1] } : { scale: 1 }} transition={{ delay: 1.2, duration: .35 }}>
-          <AnimatePresence mode="wait" initial={false}>{submitted ? <motion.span key="d" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ delay: reduce ? 0 : 1.5 }}><Check size={14} strokeWidth={2.4} /> Submitted</motion.span> : <motion.span key="s" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>Submit Attendance</motion.span>}</AnimatePresence>
+        <motion.span className={`rd-submit ${submitted ? 'is-done' : ''}`} animate={submitted && !reduce ? { scale: [1, .96, 1] } : { scale: 1 }} transition={{ duration: .3 }}>
+          <AnimatePresence mode="popLayout" initial={false}>{submitted ? <motion.span key="d" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: .2 }}><Check size={14} strokeWidth={2.4} /> Submitted</motion.span> : <motion.span key="s" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: .2 }}>Submit Attendance</motion.span>}</AnimatePresence>
         </motion.span>
       </div>
       <LayoutGroup>

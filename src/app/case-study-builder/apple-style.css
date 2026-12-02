@@ -5192,3 +5192,15 @@ html:not(.csb-presenting) .csb-canvas .csb-doc-main .csb-story-section.csb-varia
    so none looks cropped by accident. */
 .csb-itr-shot{aspect-ratio:16/10!important}
 .csb-itr-shot::before{content:"";position:absolute;left:1px;right:1px;bottom:1px;height:18%;z-index:2;border-radius:0 0 20px 20px;background:linear-gradient(rgba(253,252,252,0),#fdfcfc);pointer-events:none}
+/* Hover focus: everything but the design you're resting on steps back a little. */
+.csb-story-section,.csb-hero,.csb-side-nav,.csb-section-inner>*,.csb-phase-open,.csb-itr-head,.csb-itr-copy{transition:opacity .5s ease}
+.is-hover-focus :is(.csb-story-section,.csb-hero,.csb-phase-open):not(:has(.is-focus-target)){opacity:.35!important}
+.is-hover-focus .csb-side-nav{opacity:.4!important}
+.is-hover-focus .csb-story-section:has(.is-focus-target) .csb-section-inner>*:not(:has(.is-focus-target)):not(.is-focus-target){opacity:.55!important}
+.is-hover-focus .csb-itr:has(.is-focus-target) .csb-itr-head{opacity:.55!important}
+.is-focus-target{transition:box-shadow .5s ease}
+@media (prefers-reduced-motion:reduce){.csb-story-section,.csb-hero,.csb-section-inner>*{transition:none}}
+
+/* Annotation dots across the case study use the study's accent (AttendEase: brand orange), so they match. */
+.csb-canvas .csb-annot-pin{background:var(--csb-accent-fill,var(--csb-accent))!important}
+.csb-canvas .csb-it-spot i{background:var(--csb-accent-fill,var(--csb-accent))!important;color:#fff!important}
