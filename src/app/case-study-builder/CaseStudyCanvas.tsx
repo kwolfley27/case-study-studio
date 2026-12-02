@@ -184,6 +184,19 @@ function Comparison({ section }: { section: CaseStudySection }) {
   return <div className="csb-comparison">{section.items.slice(0, 2).map((item, index) => <Enter key={index} className={`csb-comparison-panel ${index === 1 ? "is-after" : ""}`}><div className="csb-comparison-top"><span>{index === 0 ? "Before" : "After"}</span></div><h3><EditableText field={`items.${index}.title`} value={item.title} /></h3><p><EditableText field={`items.${index}.detail`} value={item.detail} /></p></Enter>)}</div>;
 }
 
+/* A spotlight on a gallery picture: the rest of the picture dims as it scrolls into view and a ring marks the part the caption talks about. */
+function GallerySpot({ id, spot }: { id: string; spot: { x: number; y: number; w: number; h: number } }) {
+  const reduce = useReducedMotion();
+  const anim = (d: number) => reduce ? {} : { initial: { opacity: 0 }, whileInView: { opacity: 1 }, viewport: { once: true, amount: .7 }, transition: { duration: .6, delay: d, ease: [0.22, 1, 0.36, 1] as const } };
+  return <>
+    <motion.svg className="csb-gal-dim" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" {...anim(.2)}>
+      <defs><mask id={`gal-m-${id}`}><rect width="100" height="100" fill="#fff" /><rect x={spot.x * 100} y={spot.y * 100} width={spot.w * 100} height={spot.h * 100} rx="1.2" fill="#000" /></mask></defs>
+      <rect width="100" height="100" fill="#1c1917" fillOpacity=".42" mask={`url(#gal-m-${id})`} />
+    </motion.svg>
+    <motion.span className="csb-gal-ring" aria-hidden="true" style={{ left: `${spot.x * 100}%`, top: `${spot.y * 100}%`, width: `${spot.w * 100}%`, height: `${spot.h * 100}%` }} {...anim(.35)} />
+  </>;
+}
+
 function Gallery({ section }: { section: CaseStudySection }) {
   const layout = section.layout;
   const columns = layout?.columns ?? 1;
@@ -191,7 +204,7 @@ function Gallery({ section }: { section: CaseStudySection }) {
   const phones = layout?.presentation === "phones";
   return <div className={`csb-gallery csb-gallery-adjustable ${phones ? "is-phones" : ""} ${layout?.fit === "fill" ? "is-fill" : "is-hug"}`} style={{ "--csb-gallery-columns": columns, "--csb-gallery-gap": `${layout?.gap ?? 20}px`, "--csb-gallery-scale": (layout?.scale ?? 100) / 100 } as React.CSSProperties}>{items.map((item, index) => {
     const size = layout?.pattern === "bento" ? item.tileSize ?? (index === 0 ? "wide" : "standard") : "standard";
-    return <Enter key={index} className={`csb-gallery-card csb-tile-${size}`}><div className={`csb-gallery-image ${item.image ? "has-image" : ""}`} data-image-slot={`${section.id}:${index}`}>{phones ? <IPhone className="csb-gallery-phone"><div className="csb-gallery-phone-screen">{item.image ? <Media src={item.image} alt={item.title} loading="lazy" /> : <span>Drop screen {String(index + 1).padStart(2, "0")}</span>}</div></IPhone> : item.image ? <Media src={item.image} alt={item.title} loading="lazy" /> : <div className="csb-gallery-placeholder"><span>Visual {String(index + 1).padStart(2, "0")}</span><div className="csb-gallery-placeholder-shape" /></div>}</div><div className="csb-gallery-caption"><strong><EditableText field={`items.${index}.title`} value={item.title} /></strong><span><EditableText field={`items.${index}.detail`} value={item.detail} /></span></div></Enter>;
+    return <Enter key={index} className={`csb-gallery-card csb-tile-${size}`}><div className={`csb-gallery-image ${item.image ? "has-image" : ""}`} data-image-slot={`${section.id}:${index}`}>{phones ? <IPhone className="csb-gallery-phone"><div className="csb-gallery-phone-screen">{item.image ? <Media src={item.image} alt={item.title} loading="lazy" /> : <span>Drop screen {String(index + 1).padStart(2, "0")}</span>}</div></IPhone> : item.image ? <><Media src={item.image} alt={item.title} loading="lazy" />{item.spots?.[0] && <GallerySpot id={`${section.id}-${index}`} spot={item.spots[0]} />}</> : <div className="csb-gallery-placeholder"><span>Visual {String(index + 1).padStart(2, "0")}</span><div className="csb-gallery-placeholder-shape" /></div>}</div><div className="csb-gallery-caption"><strong><EditableText field={`items.${index}.title`} value={item.title} /></strong><span><EditableText field={`items.${index}.detail`} value={item.detail} /></span></div></Enter>;
   })}</div>;
 }
 
