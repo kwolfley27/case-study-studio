@@ -1,3 +1,4 @@
+import { ProcessSteps } from './ProcessSteps';
 import { IPhone } from './IPhone';
 import { FlowRace } from './FlowRace';
 import { BuiltView } from './Built';
@@ -286,7 +287,7 @@ function SectionVisual({ section, editorMode, onUploadMedia, onSetPrototype }: {
     case "fullMedia": return <FullWidthMedia section={section} editorMode={editorMode} onUploadMedia={onUploadMedia} />;
     case "survey": return <SurveyResults section={section} />;
     case "metrics": return <Metrics section={section} />;
-    case "flow": return <Flow section={section} />;
+    case "flow": return section.options?.process ? <ProcessSteps section={section} /> : <Flow section={section} />;
     case "quotes": return <QuotesView section={section} />;
     case "insights": return <Insights section={section} />;
     case "iterations": return <Iterations section={section} />;
