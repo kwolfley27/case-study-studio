@@ -4564,3 +4564,19 @@ html:not(.csb-presenting) .csb-canvas .csb-doc-main .csb-story-section.csb-varia
 @container (max-width:520px){.csb-canvas .csb-doc-main .csb-cover{padding-top:84px}}
 /* Present mode is for sharing a laptop screen, so phones and small tablets don't show the button */
 @media (max-width:760px){.csb-present-open{display:none!important}}
+/* Bar chart, compact: one line per row (label, thin bar, value), so a chart supports the section instead of filling it.
+   Every row shares the same three columns, so the bars start and end together. Phones put the label above its bar. */
+.csb-mbars{grid-template-columns:max-content minmax(0,1fr) max-content;column-gap:clamp(16px,2.4cqw,24px);row-gap:14px;margin-top:clamp(20px,3cqw,28px)}
+.csb-mbars li{grid-column:1/-1;display:grid;grid-template-columns:subgrid;align-items:center;row-gap:0;column-gap:clamp(16px,2.4cqw,24px)}
+.csb-mbars-label{grid-column:1}
+.csb-mbars-row{grid-column:2/4;display:grid;grid-template-columns:subgrid;align-items:center;column-gap:clamp(16px,2.4cqw,24px)}
+.csb-mbars-track{height:10px;border-radius:5px}
+.csb-mbars-fill{border-radius:5px;min-width:6px}
+.csb-mbars-value{order:0;font:300 var(--ts-lead,22px)/1.2 Inter,-apple-system,system-ui,sans-serif;letter-spacing:-.015em}
+@container (max-width:620px){
+  .csb-mbars{grid-template-columns:minmax(0,1fr) max-content;row-gap:16px}
+  .csb-mbars li{grid-column:1/-1;grid-template-columns:subgrid;row-gap:6px}
+  .csb-mbars-label{grid-column:1/-1}
+  .csb-mbars-row{grid-column:1/-1;grid-template-columns:subgrid}
+  .csb-mbars-value{order:0;font-size:18px}
+}
