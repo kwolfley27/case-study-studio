@@ -100,7 +100,7 @@ function SectionIntro({ section, index }: { section: CaseStudySection; index: nu
   const editing = !!useContext(EditingContext).edit;
   const showBody = section.kind !== "narrative" && !o.hideBody && (editing || !!(section.body || "").trim());
   if (o.hideEyebrow && o.hideTitle && !showBody) return null;
-  return <div className="csb-section-intro"><span className="csb-section-index">{String(index + 1).padStart(2, "0")}</span><div>{!o.hideEyebrow && <p className="csb-eyebrow"><EditableText field="eyebrow" value={section.eyebrow} /></p>}{!o.hideTitle && <h2><EditableText field="title" value={section.title} /></h2>}{showBody && <p className="csb-section-body"><EditableText field="body" value={section.body} /></p>}</div></div>;
+  return <div className="csb-section-intro"><span className="csb-section-index">{String(index + 1).padStart(2, "0")}</span><div>{!o.hideEyebrow && <p className="csb-eyebrow"><EditableText field="eyebrow" value={section.eyebrow} /></p>}{!o.hideTitle && <h2><EditableText field="title" value={section.title}>{linkify(section.title, section.links)}</EditableText></h2>}{showBody && <p className="csb-section-body"><EditableText field="body" value={section.body}>{linkify(section.body, section.links)}</EditableText></p>}</div></div>;
 }
 
 function Metrics({ section }: { section: CaseStudySection }) {
@@ -109,6 +109,23 @@ function Metrics({ section }: { section: CaseStudySection }) {
   if (section.options?.visual === "bars") return <MetricBars section={section} items={items} />;
   if (section.options?.visual === "day") return <MetricDay section={section} items={items} />;
   return <div className={`csb-metric-grid ${expressive ? "is-expressive" : ""}`} style={{ "--csb-metric-columns": Math.min(3, items.length) } as React.CSSProperties}>{items.map((item, index) => <Enter key={index} className="csb-metric"><motion.span className="csb-metric-number" initial={expressive ? { opacity: 0, scale: .82, filter: "blur(12px)" } : false} whileInView={{ opacity: 1, scale: 1, filter: "blur(0px)" }} viewport={{ once: true, amount: .6 }} transition={{ duration: 1, delay: index * .14, ease: [0.22, 1, 0.36, 1] }} style={{ display: "inline-block", transformOrigin: "left bottom" }}><EditableText field={`items.${index}.value`} value={item.value || ""}><AnimatedValue value={item.value || "—"} duration={expressive ? 1800 : 1000} delay={expressive ? index * 140 : 0} /></EditableText></motion.span>{expressive && <motion.i className="csb-metric-bar" initial={{ scaleX: 0 }} whileInView={{ scaleX: 1 }} viewport={{ once: true, amount: .6 }} transition={{ duration: 1.2, delay: .35 + index * .14, ease: [0.22, 1, 0.36, 1] }} />}<h3><EditableText field={`items.${index}.title`} value={item.title} /></h3><p><EditableText field={`items.${index}.detail`} value={item.detail} /></p></Enter>)}</div>;
+}
+
+/* Words in a title or intro that link out (section.links). Only https links; they open in a new tab.
+   Returns undefined when nothing matches, so the plain text shows. The link keeps its last two words together. */
+function linkify(text: string, links?: Array<{ text: string; url: string }>): React.ReactNode | undefined {
+  const usable = (links ?? []).filter(l => l.text?.trim() && /^https:\/\//.test(l.url ?? "") && text.includes(l.text));
+  if (!usable.length) return undefined;
+  let parts: React.ReactNode[] = [text];
+  usable.forEach((l, k) => {
+    parts = parts.flatMap(part => {
+      if (typeof part !== "string") return [part];
+      const at = part.indexOf(l.text);
+      if (at < 0) return [part];
+      return [part.slice(0, at), <a key={`l${k}`} className="csb-inline-link" href={l.url} target="_blank" rel="noopener noreferrer">{l.text.replace(/ (\S+)$/, "\u00A0$1")}<span className="csb-sr-only"> (opens in a new tab)</span></a>, part.slice(at + l.text.length)];
+    });
+  });
+  return <>{parts}</>;
 }
 
 /* A school day of roll call: each class's roll call laid end to end, before and after, and the time that comes back.
