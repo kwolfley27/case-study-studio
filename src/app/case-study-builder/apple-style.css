@@ -5115,3 +5115,48 @@ html:not(.csb-presenting) .csb-canvas .csb-doc-main .csb-story-section.csb-varia
 .csb-itr-card:not(.is-on) .csb-it-spots{display:none}
 .csb-itr-rail{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 64px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 64px),transparent)}
 @container (max-width:560px){.lr-stage{height:600px}.lr-after .csb-la-card:nth-child(2) .csb-la-rings{display:none}}
+/* The real dashboard, drawn at 1200px and scaled to fit (like a screenshot, but sharp). */
+.ae-fit{position:relative;height:100%;overflow:hidden;border-radius:14px;border:1px solid #d9d4ce;background:#fff}
+.ae{transform-origin:top left;font-family:Poppins,Inter,system-ui,sans-serif;color:#1c1b1a;background:#fff}
+.ae-chrome{display:flex;gap:8px;align-items:center;height:34px;padding:0 14px;background:#ececec;border-bottom:1px solid #ddd}
+.ae-chrome i{width:11px;height:11px;border-radius:50%;background:#cfcfcf}
+.ae-body{display:grid;grid-template-columns:230px 1fr;min-height:900px}
+.ae-side{border-right:1px solid #eee;padding:14px 10px}
+.ae-logo{display:flex;align-items:center;justify-content:space-between;height:44px;padding:0 6px 10px;margin:0 -10px 14px;border-bottom:1px solid #eee;color:#67615a}
+.ae-logo img{height:26px;width:auto;margin-left:8px}
+.ae-logo strong{margin-left:8px;color:#FE8002;font-size:20px}
+.ae-side ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.ae-side li{display:flex;align-items:center;gap:12px;height:38px;padding:0 12px;border-radius:10px;font-size:13.5px;color:#44403b}
+.ae-side li.is-on{background:#FFEEDB;color:#B05400}
+.ae-main{display:grid;grid-template-rows:auto 1fr;background:#fafafa}
+.ae-top{display:flex;align-items:center;gap:14px;height:62px;padding:0 24px;background:#fff;border-bottom:1px solid #eee;color:#67615a}
+.ae-search{display:inline-flex;align-items:center;gap:8px;width:280px;height:36px;padding:0 12px;border:1px solid #e5e5e5;border-radius:10px;background:#fafafa;font:400 13px/1 Inter,system-ui,sans-serif;color:#9a948d}
+.ae-search.is-small{width:250px;height:34px;margin-left:auto;background:#fff;font-size:12px}
+.ae-sp{flex:1}
+.ae-avatar{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#FE8002;color:#fff;font:500 12px/1 Inter,system-ui,sans-serif}
+.ae-content{padding:28px 40px}
+.ae-head{display:flex;align-items:flex-end;gap:16px;margin-bottom:22px}
+.ae-head small{font-size:14px;color:#1c1b1a}
+.ae-head h4{margin:4px 0 0;font:500 26px/1.2 Poppins,Inter,system-ui,sans-serif}
+.ae-submit{display:inline-flex;align-items:center;height:36px;padding:0 18px;border-radius:8px;background:#5CBE5E;color:#fff;font:600 13px/1 Poppins,Inter,system-ui,sans-serif}
+.ae-cols{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+.ae-card{background:#fff;border:1px solid #eee;border-radius:14px;padding:0 16px 8px}
+.ae-card>p{margin:0 -16px;padding:14px 16px;border-bottom:1px solid #f0f0f0;font:600 14px/1 Inter,system-ui,sans-serif}
+.ae-rings{display:flex;gap:30px;padding:18px 0 16px 24px;border-bottom:1px solid #f0f0f0}
+.ae-rings .csb-la-ring svg{width:92px}.ae-rings .csb-la-ring strong{height:92px;font-size:24px}.ae-rings .csb-la-ring figcaption{font-size:13px}
+.ae-card ul{list-style:none;margin:0;padding:0}
+.ae-card li{display:flex;align-items:center;gap:12px;height:46px;border-bottom:1px solid #f3f3f3;font:500 13.5px/1 Inter,system-ui,sans-serif}
+.ae-card li>i{width:30px;height:30px;border-radius:50%;background:#efefef}
+.ae-pill{display:inline-flex;align-items:center;justify-content:space-between;gap:6px;width:112px;height:28px;margin-left:auto;padding:0 10px;border:1px solid;border-radius:7px;font:500 12px/1 Inter,system-ui,sans-serif}
+.lr-switch button:focus-visible{outline:2px solid #000;outline-offset:2px}.lr-switch button:focus:not(:focus-visible){outline:none}
+.ae.is-narrow .ae-body{grid-template-columns:1fr;min-height:0}
+.ae.is-narrow .ae-side,.ae.is-narrow .ae-top .ae-search,.ae.is-narrow .ae-head .ae-search{display:none}
+.ae.is-narrow .ae-content{padding:16px}
+.ae.is-narrow .ae-cols{grid-template-columns:1fr;gap:12px}
+.ae.is-narrow .ae-head h4{font-size:20px}
+.ae.is-narrow .ae-head .ae-submit{margin-left:auto;height:32px;padding:0 12px;font-size:12px}
+.ae.is-narrow .ae-top{height:48px}
+.ae.is-narrow .ae-rings{padding:12px 0 12px 8px}
+.ae.is-narrow .ae-rings .csb-la-ring svg{width:72px}.ae.is-narrow .ae-rings .csb-la-ring strong{height:72px;font-size:20px}
+@container (max-width:560px){.lr-stage{height:640px}}
+.ae-submit{white-space:nowrap}

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useInView } from 'motion/react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useReducedMotion } from './MotionKit';
-import { LiveAttendance } from './LiveAttendance';
+import { AttendEaseScreen } from './AttendEaseScreen';
 
 /*
   A simplified, unbranded recreation of a typical school attendance screen: a long roster where the
@@ -39,7 +39,7 @@ export function LegacyRoster({ onDone }: { onDone?: () => void }) {
 
 /* Before and after in one frame: the roster crawls by hand for a few rows, then the view switches to
    AttendEase, where the camera has already marked most of the class. The switch above never moves. */
-export function LegacyCompare({ note }: { note?: string }) {
+export function LegacyCompare({ note, logo }: { note?: string; logo?: string }) {
   const reduce = useReducedMotion();
   const [view, setView] = useState<'before' | 'after'>('before');
   const [touched, setTouched] = useState(false);
@@ -53,9 +53,8 @@ export function LegacyCompare({ note }: { note?: string }) {
       <AnimatePresence mode="wait" initial={false}>
         {view === 'before'
           ? <motion.div key="b" className="lr-pane" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduce ? 0 : .5 }}><LegacyRoster onDone={touched || reduce ? undefined : () => setView('after')} /></motion.div>
-          : <motion.div key="a" className="lr-pane lr-after" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduce ? 0 : .5 }}>
-              <div className="lr-after-top"><div><small>Period 2 | Biology 1</small><strong>Classroom Attendance</strong></div><span>Marked by the camera as students walked in</span></div>
-              <LiveAttendance />
+          : <motion.div key="a" className="lr-pane" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduce ? 0 : .5 }}>
+              <AttendEaseScreen logo={logo} />
             </motion.div>}
       </AnimatePresence>
     </div>
