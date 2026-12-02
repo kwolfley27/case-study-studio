@@ -4602,3 +4602,5 @@ html:not(.csb-presenting) .csb-canvas .csb-doc-main .csb-story-section.csb-varia
 .csb-canvas .csb-doc-main .csb-metric-grid.is-no-lines .csb-metric{border-top:0;padding-top:0}
 /* A logo exported on white sits cleanly on the card instead of showing a white box */
 .csb-brand-wordmark.has-image img{mix-blend-mode:multiply}
+/* With the side menu showing, annotated screens widen less, so their callouts keep clear of the menu */
+.csb-canvas.has-side-nav .csb-doc-main .csb-apple-annotated.is-desktop{--ann-w:min(1160px,100vw - 2 * 330px)}
