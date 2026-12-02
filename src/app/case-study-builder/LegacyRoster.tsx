@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useInView } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
 import { useReducedMotion } from './MotionKit';
+import { LiveAttendance } from './LiveAttendance';
 
 /*
   A simplified, unbranded recreation of a typical school attendance screen: a long roster where the
@@ -10,14 +12,14 @@ const NAMES = ['Abbott, Liam', 'Alvarez, Sofia', 'Brooks, Daniel', 'Carter, Ben'
 const COLS = ['P', 'A', 'T', 'E'] as const;
 const TOTAL = 29;
 
-export function LegacyRoster() {
+export function LegacyRoster({ onDone }: { onDone?: () => void }) {
   const reduce = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { amount: .4 });
   const [done, setDone] = useState(reduce ? 6 : 0);
   useEffect(() => {
     if (!inView || reduce) return;
-    const t = window.setTimeout(() => setDone(d => d >= NAMES.length ? 0 : d + 1), done >= NAMES.length ? 2600 : 900);
+    const t = window.setTimeout(() => { if (done >= 8 && onDone) { onDone(); return; } setDone(d => d >= NAMES.length ? 0 : d + 1); }, done >= NAMES.length ? 2600 : 900);
     return () => window.clearTimeout(t);
   }, [inView, reduce, done]);
   const mark = (i: number) => i === 6 ? 'A' : i === 10 ? 'T' : 'P';
@@ -32,5 +34,31 @@ export function LegacyRoster() {
         <td><span className="lr-input" /></td>
       </tr>)}</tbody>
     </table>
+  </div>;
+}
+
+/* Before and after in one frame: the roster crawls by hand for a few rows, then the view switches to
+   AttendEase, where the camera has already marked most of the class. The switch above never moves. */
+export function LegacyCompare({ note }: { note?: string }) {
+  const reduce = useReducedMotion();
+  const [view, setView] = useState<'before' | 'after'>('before');
+  const [touched, setTouched] = useState(false);
+  const pick = (v: 'before' | 'after') => { setTouched(true); setView(v); };
+  return <div className="lr-wrap">
+    <div className="lr-switch" role="tablist" aria-label="Compare">
+      <button type="button" role="tab" aria-selected={view === 'before'} onClick={() => pick('before')}>Today, by hand</button>
+      <button type="button" role="tab" aria-selected={view === 'after'} onClick={() => pick('after')}>With AttendEase</button>
+    </div>
+    <div className="lr-stage">
+      <AnimatePresence mode="wait" initial={false}>
+        {view === 'before'
+          ? <motion.div key="b" className="lr-pane" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduce ? 0 : .5 }}><LegacyRoster onDone={touched || reduce ? undefined : () => setView('after')} /></motion.div>
+          : <motion.div key="a" className="lr-pane lr-after" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduce ? 0 : .5 }}>
+              <div className="lr-after-top"><div><small>Period 2 | Biology 1</small><strong>Classroom Attendance</strong></div><span>Marked by the camera as students walked in</span></div>
+              <LiveAttendance />
+            </motion.div>}
+      </AnimatePresence>
+    </div>
+    {note ? <p className="lr-note">{note}</p> : null}
   </div>;
 }
