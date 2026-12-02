@@ -83,6 +83,8 @@ export interface CaseStudySection {
   prototype?: { url: string; device: "phone" | "laptop"; hideUi?: boolean; /* the prototype frame size, so the device screen matches it */ size?: { w: number; h: number }; /** Zoom the embed to crop away Figma's own margin (1 = none). */ zoom?: number };
   fit?: "contain" | "cover";
   criteria?: string;
+  /** Words in the title or intro text that link out, e.g. { text: "Crocker Innovation Fellowship", url: "https://…" }. Only https links are used. */
+  links?: Array<{ text: string; url: string }>;
   columns?: 2 | 3 | 4;
   templateId?: string;
   sourcePageId?: string;

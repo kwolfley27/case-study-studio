@@ -4582,7 +4582,9 @@ html:not(.csb-presenting) .csb-canvas .csb-doc-main .csb-story-section.csb-varia
 }
 
 /* Linked lines in a column card: plain text until hovered or focused, then the line darkens and an arrow slides in */
-.csb-col-lines{display:grid;justify-items:start;gap:2px}
+.csb-col-lines{list-style:none;margin:0;padding:0;display:grid;justify-items:start;gap:2px}
+.csb-col-lines li{display:flex;align-items:center;gap:12px}
+.csb-col-lines li::before{content:"";flex:none;width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.45}
 .csb-col-line,.csb-col-link{display:inline-flex;align-items:center;gap:6px;min-height:28px}
 .csb-col-link{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;min-height:28px;cursor:pointer;font:inherit;color:inherit;border-radius:6px;transition:color .2s}
 .csb-col-link svg{opacity:0;transform:translateX(-4px);transition:opacity .2s,transform .25s cubic-bezier(.22,1,.36,1);color:var(--csb-accent,#c8553d)}
@@ -4591,3 +4593,8 @@ html:not(.csb-presenting) .csb-canvas .csb-doc-main .csb-story-section.csb-varia
 .csb-col-link:focus-visible{outline:2px solid var(--t-ink,#0f0e0d);outline-offset:2px}
 @media (hover:none){.csb-col-link svg{opacity:.55;transform:none}}
 @media (prefers-reduced-motion:reduce){.csb-col-link,.csb-col-link svg{transition:none}}
+/* Words in a title or intro that link out: a quiet underline that warms to the accent on hover */
+.csb-inline-link{color:inherit;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:.18em;text-decoration-color:color-mix(in srgb,currentColor 28%,transparent);transition:text-decoration-color .2s,color .2s;border-radius:4px}
+.csb-inline-link:hover{text-decoration-color:var(--csb-accent,#c8553d)}
+.csb-inline-link:focus-visible{outline:2px solid var(--t-ink,#0f0e0d);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.csb-inline-link{transition:none}}

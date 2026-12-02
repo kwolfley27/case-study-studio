@@ -51,10 +51,10 @@
 
 /* Body: paragraphs */
 .csb-canvas .csb-doc-main :is(
-  .csb-section-body,.csb-editorial-statement p,.csb-research-card p,.csb-abf-summary,.csb-flow-step p,.csb-comparison-panel p,.csb-metric p,.csb-findings p,
+  .csb-section-body,.csb-editorial-statement p,.csb-research-card p,.csb-research-card .csb-col-lines,.csb-abf-summary,.csb-flow-step p,.csb-comparison-panel p,.csb-metric p,.csb-findings p,
   .csb-detail dd,.csb-detail dd span,.csb-built-empty
 ){font-size:var(--ts-body)!important;font-weight:var(--ts-body-w)!important;line-height:var(--ts-body-lh)!important;letter-spacing:0!important}
-.csb-canvas .csb-doc-main :is(.csb-section-body,.csb-editorial-statement p,.csb-research-card p,.csb-abf-summary,.csb-flow-step p,.csb-comparison-panel p,.csb-metric p,.csb-findings p,.csb-detail dd){color:var(--t-body,#67615a)!important}
+.csb-canvas .csb-doc-main :is(.csb-section-body,.csb-editorial-statement p,.csb-research-card p,.csb-research-card .csb-col-lines,.csb-abf-summary,.csb-flow-step p,.csb-comparison-panel p,.csb-metric p,.csb-findings p,.csb-detail dd){color:var(--t-body,#67615a)!important}
 
 /* Lead: statements and large item titles */
 .csb-canvas .csb-doc-main :is(
