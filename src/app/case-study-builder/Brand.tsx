@@ -59,6 +59,20 @@ export function Brand({ section, editorMode }: { section: CaseStudySection; edit
       </div>
     </div>; };
 
+  if (o.layout === 'mapping') {
+    /* Brand → system: each status colour traced from the brand colour it came from (or marked as new),
+       through the scale built from it, to the component that uses it. */
+    const rows = of('state');
+    return <div className="csb-bmap">
+      <div className="csb-bmap-head" aria-hidden="true"><span>{String(o['label:from'] ?? 'From the brand')}</span><span>{String(o['label:scale'] ?? 'Scale I built')}</span><span>{String(o['label:use'] ?? 'In the dashboard')}</span></div>
+      {rows.map(({ it, i }) => { const src = normHex(it.tag ?? ''); const ramp = (it.ramp ?? '').split(',').map(h => normHex(h.trim())).filter(Boolean);
+        return <div key={i} className="csb-bmap-row">
+          <div className="csb-bmap-src">{src ? <i style={{ background: src }} aria-hidden="true" /> : <i className="is-new" aria-hidden="true">+</i>}<span><strong>{it.detail || 'New'}</strong><small>{src || 'Added for this status'}</small></span></div>
+          <div className="csb-bmap-ramp" role="img" aria-label={`${it.title} scale, ${ramp.length} steps`}>{ramp.map((h, k) => <i key={k} style={{ background: h }} className={h.toUpperCase() === (normHex(it.value ?? '') || '').toUpperCase() ? 'is-key' : ''} />)}</div>
+          <div className="csb-bmap-use">{it.image ? <img src={it.image} alt={`${it.title} status pill`} loading="lazy" /> : <strong>{it.title}</strong>}</div>
+        </div>; })}
+    </div>;
+  }
   if (o.layout === 'board') {
     /* Brand board: white tiles floating on a soft wash of the brand's own colours, like a studio brand sheet.
        The type tile is filled with the first brand colour; colours sit in one joined strip; options.boardUi
@@ -76,7 +90,7 @@ export function Brand({ section, editorMode }: { section: CaseStudySection; edit
           <div className={`csb-brand-wordmark ${logo.it.image ? 'has-image' : ''}`} data-image-slot={`${section.id}:${logo.i}`}>{logo.it.image ? <Media src={logo.it.image} alt={`${logo.it.title || 'Brand'} logo`} loading="lazy" /> : null}</div>
           {(logo.it.detail || logo.it.value) && <p className="csb-bb-note"><EditableText field={`items.${logo.i}.detail`} value={logo.it.detail} />{logo.it.value ? <> <EditableText field={`items.${logo.i}.value.0`} value={logo.it.value.split('\n')[0]} /></> : null}</p>}
         </div>}
-        {fonts.length > 0 && <div className="csb-bb-card is-type" style={{ background: lead, color: ink(lead) }}>
+        {fonts.length > 0 && <div className="csb-bb-card is-type">
           {fonts.map(({ it, i }) => { const fam = it.font?.family || it.title; return <div key={i} className="csb-bb-face">
             <strong style={{ fontFamily: `"${fam}",system-ui,sans-serif`, fontWeight: it.font?.weight ?? 500 }}>{fam}</strong>
             <span><EditableText field={`items.${i}.detail`} value={it.detail} /></span>
