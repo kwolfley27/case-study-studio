@@ -4725,3 +4725,11 @@ html:not(.csb-presenting) .csb-canvas .csb-doc-main .csb-story-section.csb-varia
   .csb-bb-card.is-shot-2 img{aspect-ratio:1.7;object-fit:cover;object-position:left top}
 }
 .csb-bstage[class*="has-shots-"] .csb-bb-card.is-ui .csb-bb-ui-side img{height:auto;width:min(100%,150px)}
+/* Type card: each face with its name, role and an A–Z specimen, side by side. */
+.csb-bb-card.is-type{grid-template-columns:repeat(2,minmax(0,1fr));align-content:center;column-gap:clamp(20px,3cqw,40px)}
+.csb-bb-face{align-content:start;gap:4px}
+.csb-bb-face > span{opacity:.9}
+.csb-bb-glyphs{margin:12px 0 0;font-size:clamp(17px,1.6cqw,21px);line-height:1.5;letter-spacing:.02em;word-spacing:.15em;opacity:.92}
+@container (max-width:700px){.csb-bb-card.is-type{grid-template-columns:minmax(0,1fr);row-gap:24px}}
+.csb-bstage[class*="has-shots-"] .csb-bb-card.is-ui .csb-bb-ui-side img[src*="button-"]{width:min(100%,164px);height:auto}
+.csb-bstage[class*="has-shots-"] .csb-bb-card.is-ui .csb-bb-ui-side{width:100%}
