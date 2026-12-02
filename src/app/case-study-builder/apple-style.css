@@ -4524,3 +4524,5 @@ html:not(.csb-presenting) .csb-canvas .csb-doc-main .csb-story-section.csb-varia
 .csb-mbars-label{grid-column:1/-1}
 .csb-mbars-row{grid-column:1/-1;grid-template-columns:subgrid}
 @container (max-width:620px){.csb-mbars,.csb-mbars li,.csb-mbars-row{grid-template-columns:minmax(0,1fr)}}
+/* Versions without a device frame: the stage is just the screenshot, so it doesn't reserve phone height and leave a gap above and below */
+.csb-it.is-none .csb-it-screen{min-height:0}
