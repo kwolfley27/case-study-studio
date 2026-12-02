@@ -4388,3 +4388,12 @@ html:not(.csb-presenting) .csb-canvas .csb-doc-main .csb-story-section.csb-varia
 .csb-phase-map{all:unset;cursor:pointer;display:inline-flex;align-items:center;min-height:28px;margin:0 0 14px;font:500 13px/1 Inter,-apple-system,system-ui,sans-serif;color:var(--t-muted,#6f6961);text-decoration:underline;text-underline-offset:3px}
 .csb-phase-map:hover{color:var(--t-ink,#0f0e0d)}
 .csb-phase-map:focus-visible{outline:2px solid var(--t-ink,#0f0e0d);outline-offset:2px;border-radius:4px}
+/* Chapters in the side menu: one entry per chapter, opening to its sections while you read it */
+.csb-side-sub{list-style:none;margin:0 0 6px;padding:0 0 0 12px;display:grid;gap:0}
+.csb-side-nav .csb-side-sub a{padding-top:6px;padding-bottom:6px}
+.csb-phase-nav .csb-phase-map{border:0;background:none;padding:0;height:auto;min-height:28px;margin:0 0 12px;color:var(--t-muted,#6f6961)}
+.csb-phase-nav .csb-phase-map:hover{color:var(--t-ink,#0f0e0d)}
+.csb-side-nav .csb-side-sub{position:static;width:auto;top:auto;left:auto}
+/* With a case study map, the side menu lists the chapters, so the pinned step list beside each chapter would repeat it */
+.csb-canvas:has(.csb-chmap) .csb-phase-nav ol{display:none}
+.csb-side-nav .csb-side-sub a{padding-left:24px}
