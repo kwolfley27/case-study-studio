@@ -4739,3 +4739,47 @@ html:not(.csb-presenting) .csb-canvas .csb-doc-main .csb-story-section.csb-varia
 .csb-bb-chip{border-radius:20px;box-shadow:0 1px 2px rgba(40,30,20,.05),0 8px 24px -12px rgba(40,30,20,.16)}
 .csb-bb-card.is-logo .csb-brand-wordmark{width:min(92%,480px)}
 .csb-bstage.has-image .csb-bb-card.is-logo{padding:clamp(18px,2cqw,28px)}
+/* Iterations: annotations that point at the part of the screen that changed. */
+.csb-it-flat{position:relative}
+.csb-it-spot{position:absolute;border:2px solid var(--csb-accent,#e8590c);border-radius:10px;background:color-mix(in srgb,var(--csb-accent,#e8590c) 7%,transparent);pointer-events:none}
+.csb-it-spot b{position:absolute;left:-2px;bottom:calc(100% + 6px);white-space:nowrap;padding:4px 10px;border-radius:999px;background:#000;color:#fff;font:500 12px/1.3 Inter,system-ui,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.csb-it-spot.is-right b{left:auto;right:-2px}
+.csb-it-spot.is-below b{bottom:auto;top:calc(100% + 6px)}
+@container (max-width:560px){.csb-it-spot b{font-size:11px;padding:3px 8px}.csb-it-spot{border-width:1.5px;border-radius:6px}}
+@media (prefers-reduced-motion:reduce){.csb-it-spot{transition:none}}
+/* Type card: a calm white card (the brand colours already live in the strip), and a 6-column board so the banners column, and with it the type row, stay shorter. */
+.csb-bb-card.is-type{background:#fff;color:#000;min-height:0;padding:clamp(20px,2.4cqw,30px)}
+.csb-bb-card.is-type .csb-bb-face > span{color:#67615a;opacity:1}
+.csb-bb-card.is-type .csb-bb-glyphs{color:#44403b;opacity:1;margin-top:10px}
+.csb-bstage.has-image{grid-template-columns:repeat(6,minmax(0,1fr))}
+.csb-bstage.has-image.has-ui.has-shots-2{grid-template-areas:"logo logo logo icon ban ban" "type type type type ban ban" "strip shot1 shot1 shot1 shot1 shot1" "ui shot2 shot2 shot2 shot2 shot2"}
+.csb-bstage.has-image.has-ui.has-shots-1{grid-template-areas:"logo logo logo icon ban ban" "type type type type ban ban" "strip shot1 shot1 shot1 shot1 shot1" "ui ui ui ui ui ui"}
+.csb-bstage.has-image:not(.has-shots-1):not(.has-shots-2){grid-template-areas:"logo logo logo icon ban ban" "type type type type ban ban" "strip ui ui ui ui ui"}
+@container (max-width:700px){.csb-bstage.has-image,.csb-bstage.has-image.has-ui.has-shots-1,.csb-bstage.has-image.has-ui.has-shots-2,.csb-bstage.has-image:not(.has-shots-1):not(.has-shots-2){grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container (max-width:700px){
+  .csb-bstage.has-image.has-ui.has-shots-2{grid-template-areas:"logo logo" "icon icon" "type type" "strip strip" "shot1 shot1" "shot2 shot2" "ui ui" "ban ban"}
+  .csb-bstage.has-image.has-ui.has-shots-1{grid-template-areas:"logo logo" "icon icon" "type type" "strip strip" "shot1 shot1" "ui ui" "ban ban"}
+  .csb-bstage.has-image:not(.has-shots-1):not(.has-shots-2){grid-template-areas:"logo logo" "icon icon" "type type" "strip strip" "ui ui" "ban ban"}
+}
+/* Brand → system mapping rows. */
+.csb-bmap{margin-top:clamp(20px,3cqw,32px);display:grid;gap:10px}
+.csb-bmap-head,.csb-bmap-row{display:grid;grid-template-columns:minmax(150px,1.1fr) minmax(0,2.2fr) minmax(130px,1fr);align-items:center;column-gap:clamp(16px,3cqw,40px)}
+.csb-bmap-head{padding:0 18px;font-size:13px;color:#67615a}
+.csb-bmap-row{padding:14px 18px;border-radius:20px;background:#fff;box-shadow:0 0 0 1px rgba(40,30,20,.06),0 8px 24px -14px rgba(40,30,20,.14)}
+.csb-bmap-src{display:flex;align-items:center;gap:12px;min-width:0}
+.csb-bmap-src i{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:16px;color:#67615a}
+.csb-bmap-src i.is-new{background:#f5f3f1;box-shadow:inset 0 0 0 1px #ebe8e4}
+.csb-bmap-src span{display:grid;gap:1px;min-width:0}
+.csb-bmap-src strong{font:500 15px/1.3 Inter,system-ui,sans-serif;color:#000}
+.csb-bmap-src small{font-size:13px;color:#67615a;font-variant-numeric:tabular-nums}
+.csb-bmap-ramp{display:flex;height:28px;border-radius:8px;overflow:hidden}
+.csb-bmap-ramp i{flex:1;position:relative}
+.csb-bmap-ramp i.is-key{flex:1.6}
+.csb-bmap-use{display:flex;justify-content:flex-start}
+.csb-bmap-use img{height:28px;width:auto;display:block}
+@container (max-width:640px){
+  .csb-bmap-head{display:none}
+  .csb-bmap-row{grid-template-columns:minmax(0,1fr) auto;row-gap:12px}
+  .csb-bmap-ramp{grid-column:1/-1;grid-row:2;height:20px}
+}
+.csb-it-stagetag{position:absolute;left:12px;bottom:12px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.94);color:#44403b;font:500 12px/1.3 Inter,system-ui,sans-serif;font-style:normal;box-shadow:0 0 0 1px #ebe8e4}
