@@ -4905,3 +4905,13 @@ html:not(.csb-presenting) .csb-canvas .csb-doc-main .csb-story-section.csb-varia
 .csb-bstage[class*="has-shots-"] .csb-bb-card.is-ui .csb-ln{width:100%}
 .csb-bb-card.is-icons .csb-bb-icon:only-child{width:clamp(72px,7cqw,96px)}
 @container (max-width:700px){.csb-bstage.has-image:has(.is-coded){grid-template-columns:repeat(2,minmax(0,1fr))}.csb-bstage[class*="has-shots-"] .csb-bb-card.is-ui{display:grid}.csb-bb-card.is-ui .csb-ln{display:block}}
+/* Big iterations, compact: the screen is cropped to 16:9 from the top, the reason sits beside the change, and spots follow the image, not the crop. */
+.csb-canvas .csb-it.is-big .csb-it-flat{aspect-ratio:16/9!important;clip-path:inset(-24px -24px 0 -24px round 0 0 20px 20px)}
+.csb-it-spots{position:absolute;left:0;top:0;width:100%;pointer-events:none}
+.csb-it-spots .csb-it-spot{pointer-events:auto}
+.csb-it.is-big .csb-it-copy{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);column-gap:clamp(24px,4cqw,48px);align-content:start;max-width:none}
+.csb-it.is-big .csb-it-copy>*{grid-column:1}
+.csb-it.is-big .csb-it-copy .csb-it-why{grid-column:2;grid-row:1/span 3;align-self:start;margin:0;padding:0 0 0 clamp(16px,2cqw,24px);border:0;border-left:1px solid #ebe8e4}
+.csb-it.is-big .csb-it-text{row-gap:clamp(12px,1.6cqw,18px)}
+@container (max-width:640px){.csb-it.is-big .csb-it-copy{grid-template-columns:minmax(0,1fr)}.csb-it.is-big .csb-it-copy .csb-it-why{grid-column:1;grid-row:auto;padding:12px 0 0;border-left:0;border-top:1px solid #ebe8e4;margin-top:4px}}
+.csb-canvas .csb-it.is-big .csb-it-flat{min-height:0;display:block}.csb-canvas .csb-it.is-big .csb-it-flat>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}
