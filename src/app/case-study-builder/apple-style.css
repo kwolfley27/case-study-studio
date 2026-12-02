@@ -4959,3 +4959,28 @@ html:not(.csb-presenting) .csb-canvas .csb-doc-main .csb-story-section.csb-varia
 .csb-itr-shot{clip-path:inset(-28px -28px -1px -28px round 0 0 20px 20px);overflow:visible}
 .csb-itr-inner{border-radius:20px}
 .csb-itr-shot .csb-it-spots{z-index:3}
+/* Process steps: icons on a rail; each step lights up in turn and the line fills to the next. */
+.csb-proc{position:relative;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:clamp(16px,2.4cqw,32px);margin:0;padding:0;list-style:none}
+.csb-proc-rail{position:absolute;left:calc(50% / var(--n));right:calc(50% / var(--n));top:31px;height:2px;background:#ebe8e4;border-radius:2px;overflow:hidden}
+.csb-proc-rail i{position:absolute;inset:0;background:#000;transform-origin:left;transform:scaleX(var(--fill,0));transition:transform .9s cubic-bezier(.22,1,.36,1)}
+.csb-proc-step{position:relative;display:grid;justify-items:center;text-align:center;align-content:start}
+.csb-proc-node{position:relative;display:grid;place-items:center;width:64px;height:64px;margin:0 0 16px;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer}
+.csb-proc-node:focus-visible{outline:2px solid #000;outline-offset:4px}
+.csb-proc-icon{position:relative;z-index:1;display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:#f5f3f1;border:1px solid #ebe8e4;color:#67615a;transition:background .4s,color .4s,border-color .4s,transform .4s}
+.csb-proc-icon b{font:500 18px/1 Inter,system-ui,sans-serif}
+.csb-proc-pulse{position:absolute;inset:0;border-radius:50%;border:2px solid #000}
+.csb-proc-step.is-on .csb-proc-icon{background:#000;border-color:#000;color:#fff;transform:scale(1.06)}
+.csb-proc-step.is-done .csb-proc-icon{background:#fff;border-color:#000;color:#000}
+.csb-proc-step small{color:#67615a;font:500 13px/1.3 Inter,system-ui,sans-serif;margin-bottom:6px}
+.csb-proc-step h3{margin:0;max-width:24ch;color:#67615a;font:400 17px/1.4 Inter,system-ui,sans-serif;transition:color .4s}
+.csb-proc-step.is-on h3,.csb-proc-step.is-done h3{color:#000}
+.csb-proc-step p{margin:6px 0 0;max-width:28ch;color:#67615a;font:400 15px/1.5 Inter,system-ui,sans-serif}
+@container (max-width:640px){
+  .csb-proc{grid-template-columns:minmax(0,1fr);gap:22px}
+  .csb-proc-rail{left:31px;right:auto;top:32px;bottom:32px;width:2px;height:auto}
+  .csb-proc-rail i{transform-origin:top;transform:scaleY(var(--fill,0))}
+  .csb-proc-step{grid-template-columns:64px minmax(0,1fr);column-gap:16px;justify-items:start;text-align:left}
+  .csb-proc-node{grid-row:1/4;margin:0}
+  .csb-proc-step small{align-self:end;margin-top:8px}
+}
+@media (prefers-reduced-motion:reduce){.csb-proc-icon,.csb-proc-step h3,.csb-proc-rail i{transition:none}}
