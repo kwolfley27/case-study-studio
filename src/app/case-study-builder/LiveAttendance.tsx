@@ -1,14 +1,15 @@
-import { motion } from 'motion/react';
+import { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, LayoutGroup, motion, useInView } from 'motion/react';
 import { ClipboardCheck, GraduationCap, Users, History, Settings, UserCog } from 'lucide-react';
-import { CountUp, useReducedMotion } from './MotionKit';
+import { useReducedMotion } from './MotionKit';
 
 /*
   The final teacher view, rebuilt in code so it can animate on the brand board: absent and present side by side,
   each with count rings and a few rows. Arcs show each count as a share of the class. Colours come from the
   AttendEase tokens (light mode). Names are made up, like the mockups.
 */
-type Status = 'Present' | 'Tardy' | 'Absent' | 'Excused';
-const PILL: Record<Status, { bg: string; border: string; text: string }> = {
+export type Status = 'Present' | 'Tardy' | 'Absent' | 'Excused';
+export const PILL: Record<Status, { bg: string; border: string; text: string }> = {
   Present: { bg: '#EBF9ED', border: '#61CE71', text: '#277A34' },
   Tardy: { bg: '#FFF2E6', border: '#FE9935', text: '#9E5206' },
   Absent: { bg: '#FCEAE9', border: '#E95551', text: '#B82421' },
@@ -19,38 +20,56 @@ const CLASS = 29;
 const INK: Record<string, string> = { '#E32A26': '#B82421', '#31A2FF': '#23669E', '#39C24E': '#277A34', '#E9B115': '#8A6508' };
 const ease = [0.22, 1, 0.36, 1] as const;
 
-function Ring({ n, label, color, delay }: { n: number; label: string; color: string; delay: number }) {
+export function Ring({ n, label, color, delay, seen }: { n: number; label: string; color: string; delay: number; seen: boolean }) {
   const reduce = useReducedMotion();
   const r = 34, c = 2 * Math.PI * r, share = n / CLASS;
   return <figure className="csb-la-ring">
     <svg viewBox="0 0 80 80" width="80" height="80" aria-hidden="true">
       <circle cx="40" cy="40" r={r} fill="none" stroke="#F2F1EF" strokeWidth="6" />
-      <motion.circle cx="40" cy="40" r={r} fill="none" stroke={color} strokeWidth="6" strokeLinecap="butt" transform="rotate(-90 40 40)"
-        strokeDasharray={c} initial={reduce ? false : { strokeDashoffset: c }} whileInView={{ strokeDashoffset: c * (1 - share) }} viewport={{ once: true, amount: .6 }}
-        style={reduce ? { strokeDashoffset: c * (1 - share) } : undefined} transition={{ delay, duration: 1.1, ease }} />
+      <motion.circle cx="40" cy="40" r={r} fill="none" stroke={color} strokeWidth="6" strokeLinecap="round" transform="rotate(-90 40 40)"
+        strokeDasharray={c} initial={reduce ? false : { strokeDashoffset: c }} animate={{ strokeDashoffset: seen || reduce ? c * (1 - share) + (n ? 0 : .01) : c }}
+        transition={{ delay: reduce ? 0 : delay, duration: reduce ? 0 : 1.1, ease }} />
     </svg>
-    <strong style={{ color: INK[color] ?? color }}><CountUp value={String(n)} duration={900} delay={delay * 1000} /></strong>
+    <strong style={{ color: INK[color] ?? color }}><AnimatePresence mode="popLayout" initial={false}><motion.span key={n} initial={reduce ? false : { y: 10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -10, opacity: 0 }} transition={{ duration: .45, ease }}>{n}</motion.span></AnimatePresence></strong>
     <figcaption>{label}</figcaption>
   </figure>;
 }
 
-function Card({ title, total, rings, rows, more, delay }: { title: string; total: number; rings: Array<{ n: number; label: string; color: string }>; rows: Array<{ name: string; status: Status }>; more?: number; delay: number }) {
+type Row = { name: string; status: Status; note?: string; fresh?: boolean };
+export const TINT = ['#F3E8DD', '#E4EEF5', '#ECE6F3', '#E6F0E6', '#F5E6E8', '#EDEBE6'];
+export const initials = (n: string) => n.split(' ').map(w => w[0]).join('');
+
+function Card({ title, total, rings, rows, more, delay, seen }: { title: string; total: number; rings: Array<{ n: number; label: string; color: string }>; rows: Row[]; more?: number; delay: number; seen: boolean }) {
   const reduce = useReducedMotion();
-  const show = (d: number) => reduce ? {} : { initial: { opacity: 0, y: 8 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, amount: .4 }, transition: { delay: delay + d, duration: .4, ease } };
   return <div className="csb-bb-card csb-la-card" role="group" aria-label={`${title} ${total}`}>
-    <p className="csb-la-head">{title} <span><CountUp value={String(total)} duration={900} delay={delay * 1000} /></span></p>
-    <div className="csb-la-rings">{rings.map((x, i) => <Ring key={x.label} {...x} delay={delay + .15 + i * .15} />)}</div>
-    <ul className="csb-la-rows">{rows.map((x, i) => { const p = PILL[x.status]; return <motion.li key={x.name} {...show(.7 + i * .1)}><i aria-hidden="true" /><span>{x.name}</span><b style={{ background: p.bg, borderColor: p.border, color: p.text }}>{x.status}<svg viewBox="0 0 12 12" width="9" height="9" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg></b></motion.li>; })}</ul>
-    {more ? <motion.p className="csb-la-more" {...show(1.1)}>+ {more} more</motion.p> : null}
+    <p className="csb-la-head">{title} <AnimatePresence mode="popLayout" initial={false}><motion.span key={total} initial={reduce ? false : { y: 8, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -8, opacity: 0 }} transition={{ duration: .45, ease }}>{total}</motion.span></AnimatePresence></p>
+    <div className="csb-la-rings">{rings.map((x, i) => <Ring key={x.label} {...x} seen={seen} delay={delay + .15 + i * .15} />)}</div>
+    <ul className="csb-la-rows">{rows.map((x, i) => { const p = PILL[x.status]; return <motion.li key={x.name} layoutId={reduce ? undefined : `la-${x.name}`} className={x.fresh ? 'is-fresh' : ''}
+      initial={reduce ? false : { opacity: 0, y: 8 }} animate={seen || reduce ? { opacity: 1, y: 0 } : { opacity: 0, y: 8 }} transition={{ delay: x.fresh ? 0 : delay + .6 + i * .08, duration: .5, ease, layout: { duration: .8, ease } }}>
+      <i aria-hidden="true" style={{ background: TINT[x.name.length % TINT.length] }}>{initials(x.name)}</i>
+      <span><em>{x.name}</em>{x.note ? <small>{x.note}</small> : null}</span>
+      <b style={{ background: p.bg, borderColor: p.border, color: p.text }}>{x.status}<svg viewBox="0 0 12 12" width="9" height="9" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg></b></motion.li>; })}</ul>
+    {more ? <p className="csb-la-more">+ {more} more</p> : null}
   </div>;
 }
 
+/* A small story plays once it's on screen: Maya walks in late, the camera marks her Tardy,
+   and she moves from Absent to Present while every count updates. Reduced motion shows the end state. */
 export function LiveAttendance() {
-  return <div className="csb-la">
-    <Card title="Absent" total={3} delay={0} rings={[{ n: 1, label: 'Unexcused', color: '#E32A26' }, { n: 2, label: 'Excused', color: '#31A2FF' }]}
-      rows={[{ name: 'Maya Torres', status: 'Absent' }, { name: 'Jordan Ellis', status: 'Excused' }, { name: 'Priya Shah', status: 'Excused' }]} />
-    <Card title="Present" total={26} delay={.25} rings={[{ n: 23, label: 'On time', color: '#39C24E' }, { n: 3, label: 'Tardy', color: '#E9B115' }]}
-      rows={[{ name: 'Ava Martinez', status: 'Present' }, { name: 'Ben Carter', status: 'Tardy' }, { name: 'Chloe Nguyen', status: 'Present' }]} more={23} />
+  const reduce = useReducedMotion();
+  const ref = useRef<HTMLDivElement>(null);
+  const seen = useInView(ref, { once: true, amount: .4 });
+  const [arrived, setArrived] = useState(false);
+  useEffect(() => { if (!seen || reduce) return; const t = window.setTimeout(() => setArrived(true), 2600); return () => window.clearTimeout(t); }, [seen, reduce]);
+  const late = arrived || !!reduce;
+  const maya: Row = { name: 'Maya Torres', status: late ? 'Tardy' : 'Absent', note: late ? 'Seen by camera · just now' : 'Not seen yet', fresh: late && !reduce };
+  const absentRows: Row[] = [...(late ? [] : [maya]), { name: 'Jordan Ellis', status: 'Excused', note: 'Excused by the office' }, { name: 'Priya Shah', status: 'Excused', note: 'Excused by the office' }];
+  const presentRows: Row[] = [...(late ? [maya] : []), { name: 'Ava Martinez', status: 'Present', note: 'Seen by camera · 7:58' }, { name: 'Ben Carter', status: 'Tardy', note: 'Seen by camera · 8:04' }, ...(late ? [] : [{ name: 'Chloe Nguyen', status: 'Present' as Status, note: 'Seen by camera · 7:59' }])];
+  return <div className="csb-la" ref={ref}>
+    <LayoutGroup>
+      <Card title="Absent" total={late ? 2 : 3} delay={0} seen={seen} rings={[{ n: late ? 0 : 1, label: 'Unexcused', color: '#E32A26' }, { n: 2, label: 'Excused', color: '#31A2FF' }]} rows={absentRows} />
+      <Card title="Present" total={late ? 27 : 26} delay={.25} seen={seen} rings={[{ n: 23, label: 'On time', color: '#39C24E' }, { n: late ? 4 : 3, label: 'Tardy', color: '#E9B115' }]} rows={presentRows} more={late ? 24 : 23} />
+    </LayoutGroup>
   </div>;
 }
 
