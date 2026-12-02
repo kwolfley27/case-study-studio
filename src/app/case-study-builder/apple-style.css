@@ -4853,3 +4853,13 @@ html:not(.csb-presenting) .csb-canvas .csb-doc-main .csb-story-section.csb-varia
 /* Chapter opener on the major third scale (16 × 1.25ⁿ): label 13, title 39 → 61. */
 .csb-phase-open p{font-size:13px;letter-spacing:.01em}
 .csb-phase-open h2{font-size:clamp(39px,4cqw + 20px,61px)}
+/* Iterations: steady controls. The text block holds the height of the longest version, and on big layouts the arrows sit on the version track. */
+.csb-it-copywrap{display:grid}
+.csb-it-copywrap>*{grid-area:1/1;min-width:0}
+.csb-it-sizer{visibility:hidden;pointer-events:none}
+.csb-it.is-big .csb-it-text{grid-template-areas:"stat stat" "track arrows" "copy copy";align-items:center;row-gap:clamp(16px,2cqw,24px)}
+.csb-it.is-big .csb-it-stat{grid-area:stat}
+.csb-it.is-big .csb-it-track{grid-area:track;grid-column:auto}
+.csb-it.is-big .csb-it-arrows{grid-area:arrows;align-self:center;margin:0}
+.csb-it.is-big .csb-it-copywrap{grid-area:copy}
+@container (max-width:560px){.csb-it.is-big .csb-it-text{grid-template-columns:minmax(0,1fr) auto}}
