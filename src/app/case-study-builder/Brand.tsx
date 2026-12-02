@@ -58,6 +58,24 @@ export function Brand({ section, editorMode }: { section: CaseStudySection; edit
       </div>
     </div>; };
 
+  if (o.layout === 'board') {
+    const dark = subs.find(x => x.it.value === 'dark') ?? subs[0]; const light = subs.find(x => x !== dark);
+    const colors = of('primary');
+    return <div className={`csb-bboard ${o.boardImage ? 'has-image' : ''}`}>
+      {logo && <div className="csb-bb-tile is-logo">
+        <div className={`csb-brand-wordmark ${logo.it.image ? 'has-image' : ''}`} data-image-slot={`${section.id}:${logo.i}`}>{logo.it.image ? <Media src={logo.it.image} alt={`${logo.it.title || 'Brand'} logo`} loading="lazy" /> : null}</div>
+        <p className="csb-bb-note"><EditableText field={`items.${logo.i}.detail`} value={logo.it.detail} />{logo.it.value ? <> <EditableText field={`items.${logo.i}.value.0`} value={logo.it.value.split('\n')[0]} /></> : null}</p>
+      </div>}
+      {dark && <div className="csb-bb-tile is-mark" data-image-slot={`${section.id}:${dark.i}`}>{dark.it.image ? <Media src={dark.it.image} alt="App icon" loading="lazy" /> : null}{light?.it.image && <span className="csb-bb-mini" data-image-slot={`${section.id}:${light.i}`}><Media src={light.it.image} alt="App icon, light" loading="lazy" /></span>}</div>}
+      {colors.map(({ it, i }) => { const hex = normHex(it.value ?? '') || '#DDDDDD'; return <div key={i} className="csb-bb-tile is-color" style={{ background: hex, color: inkOn(hex) }}><strong><EditableText field={`items.${i}.title`} value={it.title} /></strong><span>{hex}</span></div>; })}
+      {fonts.map(({ it, i }, k) => { const fam = it.font?.family || it.title; return <div key={i} className={`csb-bb-tile is-font ${k === 0 ? 'is-first' : ''}`}>
+        <span className="csb-bb-aa" style={{ fontFamily: `"${fam}",system-ui,sans-serif`, fontWeight: it.font?.weight ?? 500 }}>Aa</span>
+        <strong style={{ fontFamily: `"${fam}",system-ui,sans-serif` }}>{fam}</strong><span><EditableText field={`items.${i}.detail`} value={it.detail} /></span>
+      </div>; })}
+      {o.boardImage && <figure className="csb-bb-tile is-image"><Media src={String(o.boardImage)} alt={String(o.boardCaption ?? 'Brand in use')} loading="lazy" />{o.boardCaption && <figcaption><EditableText field="options.boardCaption" value={String(o.boardCaption)} /></figcaption>}</figure>}
+      {o.typeNote && <p className="csb-bb-typenote"><EditableText field="options.typeNote" value={String(o.typeNote)} /></p>}
+    </div>;
+  }
   return <div className="csb-brand">
     {(showLogo || showType) && <div className={`csb-brand-cards ${showLogo && showType ? '' : 'is-single'}`}>
       {showLogo && <div className="csb-brand-card is-logo">
