@@ -4733,3 +4733,9 @@ html:not(.csb-presenting) .csb-canvas .csb-doc-main .csb-story-section.csb-varia
 @container (max-width:700px){.csb-bb-card.is-type{grid-template-columns:minmax(0,1fr);row-gap:24px}}
 .csb-bstage[class*="has-shots-"] .csb-bb-card.is-ui .csb-bb-ui-side img[src*="button-"]{width:min(100%,164px);height:auto}
 .csb-bstage[class*="has-shots-"] .csb-bb-card.is-ui .csb-bb-ui-side{width:100%}
+/* Specimen on one line; the two brand colours as separate cards so they never touch. */
+.csb-bb-glyphs{white-space:nowrap;overflow:hidden;font-size:clamp(20px,2cqw,26px);margin-top:14px}
+.csb-bb-card.is-strip{background:none;box-shadow:none;overflow:visible;gap:var(--bb-gap)}
+.csb-bb-chip{border-radius:20px;box-shadow:0 1px 2px rgba(40,30,20,.05),0 8px 24px -12px rgba(40,30,20,.16)}
+.csb-bb-card.is-logo .csb-brand-wordmark{width:min(92%,480px)}
+.csb-bstage.has-image .csb-bb-card.is-logo{padding:clamp(18px,2cqw,28px)}
