@@ -5204,3 +5204,9 @@ html:not(.csb-presenting) .csb-canvas .csb-doc-main .csb-story-section.csb-varia
 /* Annotation dots across the case study use the study's accent (AttendEase: brand orange), so they match. */
 .csb-canvas .csb-annot-pin{background:var(--csb-accent-fill,var(--csb-accent))!important}
 .csb-canvas .csb-it-spot i{background:var(--csb-accent-fill,var(--csb-accent))!important;color:#fff!important}
+/* Present mode: the routine demo fits one laptop screen (only the current step's caption shows, rows a touch tighter). */
+.csb-presenting .rd-tabs button:not(.is-on) small{visibility:hidden;height:0}
+.csb-presenting .rd-rows>li{min-height:36px}
+.csb-presenting .rd-rings .csb-la-ring svg{width:52px}.csb-presenting .rd-rings .csb-la-ring strong{height:52px;font-size:16px}
+.csb-presenting .rd-screen{padding:18px 22px}
+.csb-presenting .rd{gap:14px}
