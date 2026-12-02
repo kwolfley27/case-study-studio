@@ -4783,3 +4783,14 @@ html:not(.csb-presenting) .csb-canvas .csb-doc-main .csb-story-section.csb-varia
   .csb-bmap-ramp{grid-column:1/-1;grid-row:2;height:20px}
 }
 .csb-it-stagetag{position:absolute;left:12px;bottom:12px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.94);color:#44403b;font:500 12px/1.3 Inter,system-ui,sans-serif;font-style:normal;box-shadow:0 0 0 1px #ebe8e4}
+/* Annotated screen, large: the screen runs full width with numbered dots, and the notes sit in a row beneath it. */
+.csb-canvas .csb-apple-annotated.is-size-l{--annot-stacked:1;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:28px clamp(20px,3cqw,40px)!important;align-items:start}
+.csb-canvas .csb-apple-annotated.is-size-l .csb-apple-annotated-phone{grid-column:1/-1;grid-row:1;width:100%!important;max-width:none!important;margin:0}
+.csb-canvas .csb-apple-annotated.is-size-l .csb-apple-annotation-side{display:contents!important}
+.csb-canvas .csb-apple-annotated.is-size-l .csb-apple-annotation-side>div{position:static!important;text-align:left!important}
+.csb-canvas .csb-apple-annotated.is-size-l .csb-apple-annotation-side>div p{margin-left:0!important;max-width:none!important}
+.csb-canvas .csb-apple-annotated.is-size-l .csb-apple-annotation-side>div small{display:inline-grid!important;place-items:center;width:22px;height:22px;margin-bottom:8px;border-radius:50%;background:#000!important;color:#fdfcfc!important;font:500 11px/1 Inter,ui-sans-serif,system-ui,sans-serif!important}
+.csb-canvas .csb-apple-annotated.is-size-l .csb-annot-lines{display:none}
+.csb-canvas .csb-apple-annotated.is-size-l .csb-annot-pin{width:24px!important;height:24px!important;margin:-12px 0 0 -12px!important}
+.csb-canvas .csb-apple-annotated.is-size-l .csb-annot-pin b{display:block;color:#fdfcfc;font:500 11.5px/1 Inter,ui-sans-serif,system-ui,sans-serif}
+@container (max-width:640px){.csb-canvas .csb-apple-annotated.is-size-l{grid-template-columns:minmax(0,1fr)!important}}

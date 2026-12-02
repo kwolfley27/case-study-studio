@@ -356,7 +356,7 @@ export function AnnotatedScreen({ section }: { section: CaseStudySection }) {
 
   // Screen size: a width you dragged to (custom), or the Small / Medium presets.
   const customW = desktop ? Number(section.options?.screenWidth) || 0 : 0;
-  const size = customW ? ' is-size-c' : desktop && (section.options?.screenSize === 's' || section.options?.screenSize === 'm') ? ` is-size-${section.options.screenSize}` : '';
+  const size = section.options?.screenSize === 'l' ? ' is-size-l' : customW ? ' is-size-c' : desktop && (section.options?.screenSize === 's' || section.options?.screenSize === 'm') ? ` is-size-${section.options.screenSize}` : '';
   // Drag the screen's corner (while editing) to any width; it saves when you let go.
   const startResize = (event: React.PointerEvent) => {
     if (!edit || !phone.current || !wrap.current) return;
