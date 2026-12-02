@@ -4641,3 +4641,14 @@ html:not(.csb-presenting) .csb-canvas .csb-doc-main .csb-story-section.csb-varia
 .csb-canvas .csb-doc-main .csb-gallery.is-four .csb-gallery-image{aspect-ratio:3/2!important;border-radius:16px!important;overflow:hidden;display:block}
 .csb-canvas .csb-doc-main .csb-gallery.is-four .csb-gallery-image img{width:100%!important;height:100%!important;max-height:none!important;object-fit:cover!important}
 .csb-canvas .csb-doc-main .csb-gallery.is-four .csb-gallery-caption{margin-top:12px;gap:4px}
+/* Brand board app icons: light and dark versions side by side at the same size */
+.csb-bb-tile.is-mark{background:var(--t-surface,#f5f3f1);display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+.csb-bb-icon{width:clamp(52px,5cqw,68px);aspect-ratio:1;border-radius:22%;overflow:hidden;background:#fff;box-shadow:0 0 0 1px var(--t-line2,#ebe8e4)}
+.csb-bb-icon.is-dark{background:#1c1b1a;box-shadow:none}
+.csb-bb-icon img{width:100%;height:100%;object-fit:cover;display:block}
+.csb-bboard.has-image .csb-bb-tile.is-logo{grid-column:1/3}
+.csb-bboard.has-image .csb-bb-tile.is-mark{grid-column:3/5}
+.csb-bboard:not(.has-image) .csb-bb-tile.is-logo{grid-column:span 2}.csb-bboard:not(.has-image) .csb-bb-tile.is-mark{grid-column:span 2}
+.csb-bb-tile.is-mark{flex-wrap:nowrap}
+@container (max-width:700px){.csb-bboard .csb-bb-tile.is-logo,.csb-bboard.has-image .csb-bb-tile.is-logo,.csb-bboard .csb-bb-tile.is-mark,.csb-bboard.has-image .csb-bb-tile.is-mark{grid-column:1/-1}}
+.csb-bb-icon{width:clamp(60px,7cqw,88px)}
