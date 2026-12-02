@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useInView } from 'motion/react';
 import { AnimatePresence, motion } from 'motion/react';
-import { PenLine, ScanFace } from 'lucide-react';
 import { useReducedMotion } from './MotionKit';
 import { AttendEaseScreen } from './AttendEaseScreen';
 
@@ -42,19 +41,24 @@ export function LegacyRoster({ onDone }: { onDone?: () => void }) {
    AttendEase, where the camera has already marked most of the class. The switch above never moves. */
 export function LegacyCompare({ note, logo }: { note?: string; logo?: string }) {
   const reduce = useReducedMotion();
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { amount: .4 });
   const [view, setView] = useState<'before' | 'after'>('before');
   const [touched, setTouched] = useState(false);
+  const auto = inView && !touched && !reduce;
+  // While it's on screen, the view flips every 7 seconds; choosing one stops the flipping.
+  useEffect(() => { if (!auto) return; const t = window.setTimeout(() => setView(v => v === 'before' ? 'after' : 'before'), 7000); return () => window.clearTimeout(t); }, [auto, view]);
   const pick = (v: 'before' | 'after') => { setTouched(true); setView(v); };
-  return <div className="lr-wrap">
-    <div className="lr-switch" role="tablist" aria-label="Compare">
-      <button type="button" role="tab" aria-selected={view === 'before'} onClick={() => pick('before')}><PenLine size={15} aria-hidden="true" />Today, by hand</button>
-      <button type="button" role="tab" aria-selected={view === 'after'} onClick={() => pick('after')}><ScanFace size={15} aria-hidden="true" />With AttendEase
-        {view === 'before' && !touched && !reduce ? <motion.i className="lr-switch-progress" aria-hidden="true" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 8.6, ease: 'linear' }} /> : null}</button>
-    </div>
+  const tab = (v: 'before' | 'after', label: string) => <button type="button" role="tab" aria-selected={view === v} onClick={() => pick(v)}>
+    {label}
+    <span className="lr-tab-track" aria-hidden="true">{view === v ? (auto ? <motion.i key={view} initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 7, ease: 'linear' }} /> : <i style={{ transform: 'scaleX(1)' }} />) : null}</span>
+  </button>;
+  return <div className="lr-wrap" ref={ref}>
+    <div className="lr-tabs2" role="tablist" aria-label="Compare">{tab('before', 'Today, by hand')}{tab('after', 'With AttendEase')}</div>
     <div className="lr-stage">
       <AnimatePresence mode="wait" initial={false}>
         {view === 'before'
-          ? <motion.div key="b" className="lr-pane" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduce ? 0 : .5 }}><LegacyRoster onDone={touched || reduce ? undefined : () => setView('after')} /></motion.div>
+          ? <motion.div key="b" className="lr-pane" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduce ? 0 : .5 }}><LegacyRoster /></motion.div>
           : <motion.div key="a" className="lr-pane" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduce ? 0 : .5 }}>
               <AttendEaseScreen logo={logo} />
             </motion.div>}

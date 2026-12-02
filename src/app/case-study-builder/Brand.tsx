@@ -184,7 +184,8 @@ export function BrandControls({ section, onChange }: { section: CaseStudySection
    alias (e.g. "Present/500"), tokens ("Surface/present,Border/present,Text/present"). */
 function TokenChain({ section }: { section: CaseStudySection }) {
   const o = section.options ?? {};
-  const reduce = useReducedMotion();
+  // Shown still: the token chain reads better without motion.
+  const reduce = true;
   const [dark, setDark] = useState(false);
   const rows = section.items.filter(it => it.group === 'state');
   const facts = String(o.tokenFacts ?? '').split('|').map(x => x.trim()).filter(Boolean);
