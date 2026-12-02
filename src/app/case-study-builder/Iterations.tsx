@@ -31,6 +31,8 @@ export function Iterations({ section }: { section: CaseStudySection }) {
   const { edit } = useContext(EditingContext);
   const items = section.items;
   const [k, setK] = useState(0);
+  const [openSpot, setOpenSpot] = useState<number | null>(null);
+  useEffect(() => setOpenSpot(null), [k]);
   const dir = useRef(1);
   const at = Math.min(k, Math.max(0, items.length - 1));
   const it = items[at];
@@ -39,7 +41,7 @@ export function Iterations({ section }: { section: CaseStudySection }) {
   const stat = String(section.options?.stat ?? '');
   const flatRatio = useWidestRatio(items.map(x => x.image).filter(Boolean) as string[], device === 'none');
   if (!it) return null;
-  return <div className={`csb-it is-${device}`} onKeyDown={e => { if (e.key === 'ArrowRight') { e.preventDefault(); go(at + 1); } if (e.key === 'ArrowLeft') { e.preventDefault(); go(at - 1); } }}>
+  return <div className={`csb-it is-${device} ${items.some(x => x.spots?.length) ? 'is-big' : ''}`} onKeyDown={e => { if (e.key === 'ArrowRight') { e.preventDefault(); go(at + 1); } if (e.key === 'ArrowLeft') { e.preventDefault(); go(at - 1); } }}>
     <div className="csb-it-text">
       {stat && <p className="csb-it-stat"><EditableText field="options.stat" value={stat} /></p>}
       <div className="csb-it-track" role="tablist" aria-label="Versions">
@@ -65,7 +67,7 @@ export function Iterations({ section }: { section: CaseStudySection }) {
           {device === 'none'
             ? <div className="csb-it-flat" style={flatRatio ? { aspectRatio: flatRatio } : undefined} data-image-slot={`${section.id}:${at}`}>{it.image ? <img src={it.image} alt={it.title} /> : <span>Add version {at + 1}</span>}
                 {it.image && section.options?.stageTag ? <em className="csb-it-stagetag">{String(section.options.stageTag)}</em> : null}
-                {it.image && it.spots?.map((s, i) => <motion.span key={i} className={`csb-it-spot ${s.x + s.w / 2 > .62 ? 'is-right' : ''} ${s.y < .12 ? 'is-below' : ''}`} style={{ left: `${s.x * 100}%`, top: `${s.y * 100}%`, width: `${s.w * 100}%`, height: `${s.h * 100}%` }} initial={expressive ? { opacity: 0, scale: .96 } : false} animate={{ opacity: 1, scale: 1 }} transition={{ delay: .25 + i * .12, duration: .35, ease: [0.22, 1, 0.36, 1] }}><b>{s.note}</b></motion.span>)}
+                {it.image && it.spots?.map((s, i) => <button key={`${at}-${i}`} type="button" aria-label={s.note} aria-pressed={openSpot === i} onClick={e => { e.stopPropagation(); setOpenSpot(openSpot === i ? null : i); }} onMouseEnter={() => setOpenSpot(i)} onMouseLeave={() => setOpenSpot(null)} onFocus={() => setOpenSpot(i)} onBlur={() => setOpenSpot(null)} className={`csb-it-spot ${openSpot === i ? 'is-open' : ''} ${s.x + s.w / 2 > .62 ? 'is-right' : ''} ${s.y < .12 ? 'is-below' : ''}`} style={{ left: `${s.x * 100}%`, top: `${s.y * 100}%`, width: `${s.w * 100}%`, height: `${s.h * 100}%` }}><i aria-hidden="true">{i + 1}</i><b>{s.note}</b></button>)}
               </div>
             : <DeviceFrame frame={device} image={it.image} alt={it.title} slot={`${section.id}:${at}`} hint={`Add version ${at + 1}`} />}
         </motion.div>

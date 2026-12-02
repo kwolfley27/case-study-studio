@@ -34,6 +34,8 @@ export function PhaseGroup({ title, sections, render }: { title: string; section
   const smooth = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' as const : 'smooth' as const;
   const go = (k: number) => steps.current[k]?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   const n = sections.length;
+  const num = chapters.findIndex(c => c.toLowerCase() === here) + 1;
+  const reduce = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   return <div className="csb-phase" data-chapter={title.replace(/\*/g, '').trim()}>
     <aside className="csb-phase-nav" aria-label={title.replace(/\*/g, '')}>
       {hasMap && chapters.length > 0 && <p className="csb-phase-title csb-chstrip-name">{groupTitle(title)}</p>}
@@ -46,6 +48,11 @@ export function PhaseGroup({ title, sections, render }: { title: string; section
         <b>{pad(k + 1)}</b><span>{navLabelFor(s) || s.title || `Step ${k + 1}`}</span></button></li>)}</ol>
     </aside>
     <div className="csb-phase-body">
+      {/* Chapter opener: a clear marker that a new chapter starts, so readers notice the change even without the side menu. */}
+      <motion.header className="csb-phase-open" initial={reduce ? false : { opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .6 }} transition={{ duration: .6, ease: [0.22, 1, 0.36, 1] }}>
+        {num > 0 && <p>Chapter {num}{chapters.length ? ` of ${chapters.length}` : ''}</p>}
+        <h2>{groupTitle(title)}</h2>
+      </motion.header>
       {sections.map((s, k) => <div key={s.id} className="csb-phase-step" style={{ ['--step' as string]: `"${pad(k + 1)} / ${pad(n)}"` }} ref={el => { steps.current[k] = el; }}>{render(s)}</div>)}
     </div>
   </div>;

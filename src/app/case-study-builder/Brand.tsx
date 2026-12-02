@@ -39,6 +39,10 @@ export const normHex = (v: string) => { const m = v.trim().match(HEX); if (!m) r
 // Swatch text uses the shared inkOn (ColorDots): black or white, whichever has more contrast.
 
 const GLYPHS = 'Aa Bb Cc Dd 123';
+/* Pill text: the lightest step of the scale that still reads at 4.5:1 on the pill's 10% tint. */
+const lum = (h: string) => { const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(x => x <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; };
+const tint = (h: string, p: number) => '#' + [1, 3, 5].map(i => Math.round(parseInt(h.slice(i, i + 2), 16) * p + 255 * (1 - p)).toString(16).padStart(2, '0')).join('');
+function pillInk(base: string, ramp: string[]) { const bg = lum(tint(base, .1)); const ok = (h: string) => (bg + .05) / (lum(h) + .05) >= 4.5; const steps = ramp.length ? ramp : [base]; for (let k = steps.length - 1; k >= 0; k--) { if (lum(steps[k]) < bg && ok(steps[k])) return steps[k]; } return '#000000'; }
 export function Brand({ section, editorMode }: { section: CaseStudySection; editorMode: boolean }) {
   const o = section.options ?? {};
   const all = section.items.map((it, i) => ({ it, i }));
@@ -69,7 +73,7 @@ export function Brand({ section, editorMode }: { section: CaseStudySection; edit
         return <div key={i} className="csb-bmap-row">
           <div className="csb-bmap-src">{src ? <i style={{ background: src }} aria-hidden="true" /> : <i className="is-new" aria-hidden="true">+</i>}<span><strong>{it.detail || 'New'}</strong><small>{src || 'Added for this status'}</small></span></div>
           <div className="csb-bmap-ramp" role="img" aria-label={`${it.title} scale, ${ramp.length} steps`}>{ramp.map((h, k) => <i key={k} style={{ background: h }} className={h.toUpperCase() === (normHex(it.value ?? '') || '').toUpperCase() ? 'is-key' : ''} />)}</div>
-          <div className="csb-bmap-use">{it.image ? <img src={it.image} alt={`${it.title} status pill`} loading="lazy" /> : <strong>{it.title}</strong>}</div>
+          <div className="csb-bmap-use">{(() => { const base = normHex(it.value ?? '') || '#888888'; const ink = pillInk(base, ramp); return <span className="csb-bmap-pill" style={{ color: ink, borderColor: `color-mix(in srgb, ${base} 55%, white)`, background: `color-mix(in srgb, ${base} 10%, white)` }}>{it.title}<svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg></span>; })()}</div>
         </div>; })}
     </div>;
   }

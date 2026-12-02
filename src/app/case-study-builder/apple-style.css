@@ -4739,14 +4739,25 @@ html:not(.csb-presenting) .csb-canvas .csb-doc-main .csb-story-section.csb-varia
 .csb-bb-chip{border-radius:20px;box-shadow:0 1px 2px rgba(40,30,20,.05),0 8px 24px -12px rgba(40,30,20,.16)}
 .csb-bb-card.is-logo .csb-brand-wordmark{width:min(92%,480px)}
 .csb-bstage.has-image .csb-bb-card.is-logo{padding:clamp(18px,2cqw,28px)}
-/* Iterations: annotations that point at the part of the screen that changed. */
+/* Iterations with annotations: the screen runs full width, and each change hides behind a numbered dot until you point at it. */
 .csb-it-flat{position:relative}
-.csb-it-spot{position:absolute;border:2px solid var(--csb-accent,#e8590c);border-radius:10px;background:color-mix(in srgb,var(--csb-accent,#e8590c) 7%,transparent);pointer-events:none}
-.csb-it-spot b{position:absolute;left:-2px;bottom:calc(100% + 6px);white-space:nowrap;padding:4px 10px;border-radius:999px;background:#000;color:#fff;font:500 12px/1.3 Inter,system-ui,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.csb-it.is-big,.csb-it.is-big.is-none{grid-template-columns:minmax(0,1fr);gap:clamp(20px,3cqw,32px);align-items:start}
+.csb-it.is-big .csb-it-text{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:32px;align-items:end;max-width:none}
+.csb-it.is-big .csb-it-track{grid-column:1/-1;max-width:420px}
+.csb-it.is-big .csb-it-copy{max-width:620px}
+.csb-it.is-big .csb-it-arrows{align-self:end}
+.csb-it.is-big .csb-it-screen{order:0}
+.csb-it-spot{position:absolute;padding:0;border:2px solid transparent;border-radius:10px;background:transparent;cursor:pointer;transition:border-color .2s,background-color .2s}
+.csb-it-spot i{position:absolute;left:-12px;top:-12px;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#000;color:#fff;font:500 12px/1 Inter,system-ui,sans-serif;font-style:normal;box-shadow:0 0 0 3px rgba(255,255,255,.9),0 2px 6px rgba(0,0,0,.2)}
+.csb-it-spot b{position:absolute;left:-2px;bottom:calc(100% + 6px);white-space:nowrap;padding:5px 11px;border-radius:999px;background:#000;color:#fff;font:500 13px/1.3 Inter,system-ui,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.18);opacity:0;transform:translateY(4px);transition:opacity .2s,transform .2s;pointer-events:none}
 .csb-it-spot.is-right b{left:auto;right:-2px}
+.csb-it-spot.is-right i{left:auto;right:-12px}
 .csb-it-spot.is-below b{bottom:auto;top:calc(100% + 6px)}
-@container (max-width:560px){.csb-it-spot b{font-size:11px;padding:3px 8px}.csb-it-spot{border-width:1.5px;border-radius:6px}}
-@media (prefers-reduced-motion:reduce){.csb-it-spot{transition:none}}
+.csb-it-spot.is-open,.csb-it-spot:focus-visible{border-color:var(--csb-accent,#e8590c);background:color-mix(in srgb,var(--csb-accent,#e8590c) 8%,transparent);outline:none;z-index:2}
+.csb-it-spot.is-open b,.csb-it-spot:focus-visible b{opacity:1;transform:none}
+.csb-it-spot.is-open i{background:var(--csb-accent,#e8590c)}
+@container (max-width:560px){.csb-it-spot b{font-size:11px;padding:3px 8px}.csb-it-spot i{width:20px;height:20px;left:-10px;top:-10px;font-size:10.5px}.csb-it.is-big .csb-it-text{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){.csb-it-spot,.csb-it-spot b{transition:none}}
 /* Type card: a calm white card (the brand colours already live in the strip), and a 6-column board so the banners column, and with it the type row, stay shorter. */
 .csb-bb-card.is-type{background:#fff;color:#000;min-height:0;padding:clamp(20px,2.4cqw,30px)}
 .csb-bb-card.is-type .csb-bb-face > span{color:#67615a;opacity:1}
@@ -4794,3 +4805,8 @@ html:not(.csb-presenting) .csb-canvas .csb-doc-main .csb-story-section.csb-varia
 .csb-canvas .csb-apple-annotated.is-size-l .csb-annot-pin{width:24px!important;height:24px!important;margin:-12px 0 0 -12px!important}
 .csb-canvas .csb-apple-annotated.is-size-l .csb-annot-pin b{display:block;color:#fdfcfc;font:500 11.5px/1 Inter,ui-sans-serif,system-ui,sans-serif}
 @container (max-width:640px){.csb-canvas .csb-apple-annotated.is-size-l{grid-template-columns:minmax(0,1fr)!important}}
+/* Chapter opener */
+.csb-phase-open{margin:clamp(72px,10cqw,140px) 0 clamp(8px,2cqw,24px);padding-top:clamp(28px,4cqw,48px);border-top:1px solid #ebe8e4}
+.csb-phase-open p{margin:0 0 10px;font:400 15px/1.3 Inter,system-ui,sans-serif;color:#67615a;font-variant-numeric:tabular-nums}
+.csb-phase-open h2{margin:0;font:300 clamp(48px,7cqw,88px)/1 var(--brand-display,Inter),Inter,system-ui,sans-serif;letter-spacing:-.03em;color:#000}
+.csb-bmap-pill{display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 12px 0 14px;border:1.5px solid;border-radius:10px;font:600 14px/1 Inter,system-ui,sans-serif;white-space:nowrap}
