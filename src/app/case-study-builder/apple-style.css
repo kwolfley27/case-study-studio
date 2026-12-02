@@ -4547,9 +4547,9 @@ html:not(.csb-presenting) .csb-canvas .csb-doc-main .csb-story-section.csb-varia
 .csb-canvas .csb-doc-main .csb-gallery-caption span{text-align:left}
 /* Phone: numbers with only a short label stay side by side instead of stacking into a tall column */
 @container (max-width:700px){
-  .csb-canvas .csb-doc-main .csb-metric-grid:not(:has(.csb-metric p:not(:empty))){grid-template-columns:repeat(var(--csb-metric-columns,3),minmax(0,1fr));gap:16px}
-  .csb-canvas .csb-doc-main .csb-metric-grid:not(:has(.csb-metric p:not(:empty))) .csb-metric-number{font-size:36px!important}
-  .csb-canvas .csb-doc-main .csb-metric-grid:not(:has(.csb-metric p:not(:empty))) .csb-metric h3{margin:10px 0 0!important}
+  .csb-canvas .csb-doc-main .csb-metric-grid:has(>.csb-metric:nth-child(3):last-child):not(:has(.csb-metric p:not(:empty))){grid-template-columns:repeat(var(--csb-metric-columns,3),minmax(0,1fr));gap:16px}
+  .csb-canvas .csb-doc-main .csb-metric-grid:has(>.csb-metric:nth-child(3):last-child):not(:has(.csb-metric p:not(:empty))) .csb-metric-number{font-size:36px!important}
+  .csb-canvas .csb-doc-main .csb-metric-grid:has(>.csb-metric:nth-child(3):last-child):not(:has(.csb-metric p:not(:empty))) .csb-metric h3{margin:10px 0 0!important}
 }
 /* Phone: chapter cards become one column of wide cards, picture on the left, so the description gets room instead of wrapping into a narrow strip */
 @container (max-width:520px){
@@ -4580,3 +4580,14 @@ html:not(.csb-presenting) .csb-canvas .csb-doc-main .csb-story-section.csb-varia
   .csb-mbars-row{grid-column:1/-1;grid-template-columns:subgrid}
   .csb-mbars-value{order:0;font-size:18px}
 }
+
+/* Linked lines in a column card: plain text until hovered or focused, then the line darkens and an arrow slides in */
+.csb-col-lines{display:grid;justify-items:start;gap:2px}
+.csb-col-line,.csb-col-link{display:inline-flex;align-items:center;gap:6px;min-height:28px}
+.csb-col-link{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;min-height:28px;cursor:pointer;font:inherit;color:inherit;border-radius:6px;transition:color .2s}
+.csb-col-link svg{opacity:0;transform:translateX(-4px);transition:opacity .2s,transform .25s cubic-bezier(.22,1,.36,1);color:var(--csb-accent,#c8553d)}
+.csb-col-link:hover,.csb-col-link:focus-visible{color:var(--t-ink,#0f0e0d)}
+.csb-col-link:hover svg,.csb-col-link:focus-visible svg{opacity:1;transform:none}
+.csb-col-link:focus-visible{outline:2px solid var(--t-ink,#0f0e0d);outline-offset:2px}
+@media (hover:none){.csb-col-link svg{opacity:.55;transform:none}}
+@media (prefers-reduced-motion:reduce){.csb-col-link,.csb-col-link svg{transition:none}}
