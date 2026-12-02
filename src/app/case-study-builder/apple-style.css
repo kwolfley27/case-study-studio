@@ -4600,3 +4600,5 @@ html:not(.csb-presenting) .csb-canvas .csb-doc-main .csb-story-section.csb-varia
 @media (prefers-reduced-motion:reduce){.csb-inline-link{transition:none}}
 /* Numbers without the hairline above each one (options.noLines) */
 .csb-canvas .csb-doc-main .csb-metric-grid.is-no-lines .csb-metric{border-top:0;padding-top:0}
+/* A logo exported on white sits cleanly on the card instead of showing a white box */
+.csb-brand-wordmark.has-image img{mix-blend-mode:multiply}
