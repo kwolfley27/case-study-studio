@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useInView } from 'motion/react';
 import { AnimatePresence, motion } from 'motion/react';
+import { PenLine, ScanFace } from 'lucide-react';
 import { useReducedMotion } from './MotionKit';
 import { AttendEaseScreen } from './AttendEaseScreen';
 
@@ -46,8 +47,9 @@ export function LegacyCompare({ note, logo }: { note?: string; logo?: string }) 
   const pick = (v: 'before' | 'after') => { setTouched(true); setView(v); };
   return <div className="lr-wrap">
     <div className="lr-switch" role="tablist" aria-label="Compare">
-      <button type="button" role="tab" aria-selected={view === 'before'} onClick={() => pick('before')}>Today, by hand</button>
-      <button type="button" role="tab" aria-selected={view === 'after'} onClick={() => pick('after')}>With AttendEase</button>
+      <button type="button" role="tab" aria-selected={view === 'before'} onClick={() => pick('before')}><PenLine size={15} aria-hidden="true" />Today, by hand</button>
+      <button type="button" role="tab" aria-selected={view === 'after'} onClick={() => pick('after')}><ScanFace size={15} aria-hidden="true" />With AttendEase
+        {view === 'before' && !touched && !reduce ? <motion.i className="lr-switch-progress" aria-hidden="true" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 8.6, ease: 'linear' }} /> : null}</button>
     </div>
     <div className="lr-stage">
       <AnimatePresence mode="wait" initial={false}>
