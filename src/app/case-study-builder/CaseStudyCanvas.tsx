@@ -121,14 +121,14 @@ function MetricDay({ section, items }: { section: CaseStudySection; items: CaseS
   const grow = (i: number) => reduce ? {} : { initial: { scaleX: 0 }, whileInView: { scaleX: 1 }, viewport: { once: true, amount: .6 }, transition: { duration: .9, delay: i * .08, ease: [0.22, 1, 0.36, 1] as const } };
   // Per class: each class gets its own track showing the first few minutes (options.window, in seconds), and how much of it roll call takes.
   const win = Number(section.options?.window) || 0;
-  if (win > 0) return <figure className="csb-mday is-per-class">
+  if (win > 0) return <figure className={`csb-mday is-per-class ${n === 1 ? "is-one" : ""}`}>
     {[0, 1].map(row => { const it = items[row]; const [lo, hi] = row === 0 ? [b0, b1] : [a0, a1]; return <div key={row} className={`csb-mday-row ${row === 1 ? "is-new" : ""}`}>
       <span className="csb-mday-label"><EditableText field={`items.${row}.title`} value={it?.title || ""} /></span>
-      <span className="csb-mday-classes">{Array.from({ length: n }, (_, k) => <span key={k} className="csb-mday-class">
+      <span className="csb-mday-classes" style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}>{Array.from({ length: n }, (_, k) => <span key={k} className="csb-mday-class">
         <span className="csb-mday-track" role="img" aria-label={`Class ${k + 1}: roll call takes ${it?.value} of the first ${Math.round(win / 60)} minutes`}>
           <motion.i className="csb-mday-seg" style={{ left: 0, width: `${(lo / win) * 100}%`, transformOrigin: "left" }} {...grow(k + row * n)}>{hi > lo && <b style={{ left: "100%", width: `${((hi - lo) / lo) * 100}%` }} />}</motion.i>
         </span>
-        {row === 1 && <small><span className="csb-mday-cl">Class </span>{k + 1}</small>}
+        {row === 1 && n > 1 && <small><span className="csb-mday-cl">Class </span>{k + 1}</small>}
       </span>)}</span>
       <span className="csb-mday-value"><EditableText field={`items.${row}.value`} value={it?.value || ""} /></span>
     </div>; })}

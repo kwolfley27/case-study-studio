@@ -4507,3 +4507,9 @@ html:not(.csb-presenting) .csb-canvas .csb-doc-main .csb-story-section.csb-varia
 .csb-gallery-image{position:relative}
 .csb-gal-dim{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .csb-gal-ring{position:absolute;border-radius:12px;box-shadow:0 0 0 3px var(--csb-accent,#c8553d),0 0 0 9px color-mix(in srgb,var(--csb-accent,#c8553d) 22%,transparent);pointer-events:none}
+
+/* One big class period: tall enough that a few minutes of roll call reads clearly */
+.csb-mday.is-one .csb-mday-track{height:clamp(44px,5cqw,60px);border-radius:12px}
+.csb-mday.is-one .csb-mday-seg{top:6px;bottom:6px;left:6px!important;border-radius:8px;min-width:8px}
+.csb-mday.is-one .csb-mday-row.is-new{align-items:center}
+.csb-mday.is-one .csb-mday-row.is-new .csb-mday-label,.csb-mday.is-one .csb-mday-row.is-new .csb-mday-value{padding-top:0}
