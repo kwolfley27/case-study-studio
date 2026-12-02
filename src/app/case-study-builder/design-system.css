@@ -28,7 +28,7 @@
   --ts-body:16px;    --ts-body-w:400; --ts-body-lh:1.75;
   --ts-caption:14px; --ts-caption-w:400; --ts-caption-lh:1.5;
   --ts-label:13px;   --ts-label-w:500; --ts-label-lh:1.35;
-  --ts-stat:clamp(36px,2cqw + 27px,44px); --ts-stat-w:300; --ts-stat-ls:-.03em; --ts-stat-lh:1.05;
+  --ts-stat:clamp(40px,2.4cqw + 28px,52px); --ts-stat-w:300; --ts-stat-ls:-.03em; --ts-stat-lh:1.05;
   --ts-num:13px;     --ts-num-w:400;
 }
 
@@ -197,7 +197,7 @@
 @layer csb-system{
 /* Stat: big numbers, left aligned, one size everywhere */
 .csb-canvas .csb-doc-main :is(
-  .csb-metric-number,.csb-mbars-value,.csb-tsr-ring strong,.csb-tsr-ring strong span,.csb-ab-lift,.csb-fc-count strong,.csb-fx-row.is-total strong
+  .csb-metric-number,.csb-tsr-ring strong,.csb-tsr-ring strong span,.csb-ab-lift,.csb-fc-count strong,.csb-fx-row.is-total strong
 ){font-size:var(--ts-stat)!important;font-weight:var(--ts-stat-w)!important;letter-spacing:var(--ts-stat-ls)!important;line-height:var(--ts-stat-lh)!important;font-variant-numeric:tabular-nums}
 .csb-canvas .csb-doc-main :is(.csb-metric-number,.csb-ab-lift,.csb-fc-count strong){text-align:left!important}
 
