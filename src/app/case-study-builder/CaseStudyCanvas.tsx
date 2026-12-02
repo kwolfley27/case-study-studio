@@ -115,13 +115,16 @@ function Metrics({ section }: { section: CaseStudySection }) {
    items[0] = before, items[1] = after; tag = seconds per class ("300-420" or "45"); options.periods = classes a day. */
 function MetricDay({ section, items }: { section: CaseStudySection; items: CaseStudySection["items"] }) {
   const reduce = useReducedMotion();
+  // The figure drives the bars: a bar scaled to zero width has no area, so an in-view check on the bar itself never fires.
+  const figRef = useRef<HTMLElement>(null);
+  const shown = useInView(figRef, { once: true, amount: .4 });
   const n = Math.max(1, Number(section.options?.periods) || 5);
   const span = (t?: string) => { const [a, b] = String(t ?? "").split(/\s*-\s*/).map(Number); return Number.isFinite(b) ? [a, b] : [a || 0, a || 0]; };
   const [b0, b1] = span(items[0]?.tag), [a0, a1] = span(items[1]?.tag);
-  const grow = (i: number) => reduce ? {} : { initial: { scaleX: 0 }, whileInView: { scaleX: 1 }, viewport: { once: true, amount: .6 }, transition: { duration: .9, delay: i * .08, ease: [0.22, 1, 0.36, 1] as const } };
+  const grow = (i: number) => reduce ? {} : { initial: { scaleX: 0 }, animate: { scaleX: shown ? 1 : 0 }, transition: { duration: .9, delay: i * .08, ease: [0.22, 1, 0.36, 1] as const } };
   // Per class: each class gets its own track showing the first few minutes (options.window, in seconds), and how much of it roll call takes.
   const win = Number(section.options?.window) || 0;
-  if (win > 0) return <figure className={`csb-mday is-per-class ${n === 1 ? "is-one" : ""}`}>
+  if (win > 0) return <figure ref={figRef} className={`csb-mday is-per-class ${n === 1 ? "is-one" : ""}`}>
     {[0, 1].map(row => { const it = items[row]; const [lo, hi] = row === 0 ? [b0, b1] : [a0, a1]; return <div key={row} className={`csb-mday-row ${row === 1 ? "is-new" : ""}`}>
       <span className="csb-mday-label"><EditableText field={`items.${row}.title`} value={it?.title || ""} /></span>
       <span className="csb-mday-classes" style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}>{Array.from({ length: n }, (_, k) => <span key={k} className="csb-mday-class">
@@ -136,7 +139,7 @@ function MetricDay({ section, items }: { section: CaseStudySection; items: CaseS
   </figure>;
   const total = Math.max(1, b1 * n);
   const pct = (sec: number) => `${(sec / total) * 100}%`;
-  return <figure className="csb-mday">
+  return <figure ref={figRef} className="csb-mday">
     {[0, 1].map(row => { const it = items[row]; const [lo, hi] = row === 0 ? [b0, b1] : [a0, a1]; return <div key={row} className={`csb-mday-row ${row === 1 ? "is-new" : ""}`}>
       <span className="csb-mday-label"><EditableText field={`items.${row}.title`} value={it?.title || ""} /></span>
       <span className="csb-mday-track" role="img" aria-label={`${it?.title}: ${n} classes, ${it?.value} each`}>
@@ -152,14 +155,17 @@ function MetricDay({ section, items }: { section: CaseStudySection; items: CaseS
 /* Stats as bars: each item's tag holds its length ("300-420" for a range, "45" for one value), so a big difference reads at a glance. The new version is drawn in the accent. */
 function MetricBars({ section, items }: { section: CaseStudySection; items: CaseStudySection["items"] }) {
   const reduce = useReducedMotion();
+  // The list drives the bars: a bar scaled to zero width has no area, so an in-view check on the bar itself never fires.
+  const listRef = useRef<HTMLOListElement>(null);
+  const shown = useInView(listRef, { once: true, amount: .4 });
   const spans = items.map(it => { const [a, b] = String(it.tag ?? "").split(/\s*-\s*/).map(Number); return { lo: Number.isFinite(b) ? a : 0, hi: Number.isFinite(b) ? b : (Number.isFinite(a) ? a : 0) }; });
   const max = Math.max(1, ...spans.map(x => x.hi));
-  return <ol className="csb-mbars">{items.map((it, i) => { const { lo, hi } = spans[i]; const last = i === items.length - 1;
+  return <ol ref={listRef} className="csb-mbars">{items.map((it, i) => { const { lo, hi } = spans[i]; const last = i === items.length - 1;
     return <li key={i} className={last ? "is-new" : ""}>
       <span className="csb-mbars-label"><EditableText field={`items.${i}.title`} value={it.title} /></span>
       <span className="csb-mbars-row">
         <span className="csb-mbars-track" aria-hidden="true">
-          <motion.span className="csb-mbars-fill" style={{ width: `${(hi / max) * 100}%`, transformOrigin: "left" }} initial={reduce ? false : { scaleX: 0 }} whileInView={{ scaleX: 1 }} viewport={{ once: true, amount: .6 }} transition={{ duration: 1.1, delay: i * .15, ease: [0.22, 1, 0.36, 1] }}>
+          <motion.span className="csb-mbars-fill" style={{ width: `${(hi / max) * 100}%`, transformOrigin: "left" }} initial={reduce ? false : { scaleX: 0 }} animate={{ scaleX: reduce || shown ? 1 : 0 }} transition={{ duration: 1.1, delay: i * .15, ease: [0.22, 1, 0.36, 1] }}>
             {lo > 0 && <i className="csb-mbars-range" style={{ left: `${(lo / hi) * 100}%` }} />}
           </motion.span>
         </span>
