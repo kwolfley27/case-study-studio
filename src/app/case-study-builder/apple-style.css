@@ -4990,3 +4990,12 @@ html:not(.csb-presenting) .csb-canvas .csb-doc-main .csb-story-section.csb-varia
 .csb-itr-inner img{object-fit:initial;height:auto}
 /* Leader lines: a white halo keeps them readable where they cross the screen, and a small end dot meets each note. */
 .csb-canvas .csb-apple-annotated.is-size-l.has-leaders .csb-annot-lines path{filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff)}
+
+/* Process, calmer and in colour: no pulse or pop; done steps tint softly, the current step fills, and the columns breathe. */
+.csb-proc{--proc-strong:#000;--proc-soft:#f5f3f1;--proc-ink:#000;column-gap:clamp(32px,5cqw,64px)}
+.csb-proc-rail i{background:var(--proc-strong);transition-duration:1.2s}
+.csb-proc-icon{transition:background .8s ease,color .8s ease,border-color .8s ease}
+.csb-proc-step.is-on .csb-proc-icon{background:var(--proc-strong);border-color:var(--proc-strong);color:#fff;transform:none}
+.csb-proc-step.is-done .csb-proc-icon{background:var(--proc-soft);border-color:var(--proc-strong);color:var(--proc-ink)}
+.csb-proc-step h3{max-width:20ch;font-size:16px;line-height:1.45;transition:color .8s ease}
+.csb-proc-step small{margin-bottom:8px}
