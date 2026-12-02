@@ -5188,3 +5188,7 @@ html:not(.csb-presenting) .csb-canvas .csb-doc-main .csb-story-section.csb-varia
 .csb-ivc .csb-ivc-nav{display:none!important}
 .csb-ivc .csb-interviews-panel{gap:22px!important;padding:clamp(24px,3cqw,32px)!important}
 @container (max-width:900px){.csb-ivc .csb-ivc-track{grid-template-columns:1fr!important}.csb-ivc .csb-ivc-card{padding:0 0 18px!important;border-left:0!important;border-bottom:1px solid var(--t-line2,#ebe8e4)!important}.csb-ivc .csb-ivc-card:last-child{border-bottom:0!important}}
+/* Every draft gets the same frame (16:10, top of the screen) with the same soft fade at the bottom,
+   so none looks cropped by accident. */
+.csb-itr-shot{aspect-ratio:16/10!important}
+.csb-itr-shot::before{content:"";position:absolute;left:1px;right:1px;bottom:1px;height:18%;z-index:2;border-radius:0 0 20px 20px;background:linear-gradient(rgba(253,252,252,0),#fdfcfc);pointer-events:none}
