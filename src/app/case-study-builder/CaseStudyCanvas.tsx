@@ -107,7 +107,31 @@ function Metrics({ section }: { section: CaseStudySection }) {
   const items = section.items.slice(0, section.layout?.count ?? section.items.length);
   const expressive = useExpressive();
   if (section.options?.visual === "bars") return <MetricBars section={section} items={items} />;
+  if (section.options?.visual === "day") return <MetricDay section={section} items={items} />;
   return <div className={`csb-metric-grid ${expressive ? "is-expressive" : ""}`} style={{ "--csb-metric-columns": Math.min(3, items.length) } as React.CSSProperties}>{items.map((item, index) => <Enter key={index} className="csb-metric"><motion.span className="csb-metric-number" initial={expressive ? { opacity: 0, scale: .82, filter: "blur(12px)" } : false} whileInView={{ opacity: 1, scale: 1, filter: "blur(0px)" }} viewport={{ once: true, amount: .6 }} transition={{ duration: 1, delay: index * .14, ease: [0.22, 1, 0.36, 1] }} style={{ display: "inline-block", transformOrigin: "left bottom" }}><EditableText field={`items.${index}.value`} value={item.value || ""}><AnimatedValue value={item.value || "—"} duration={expressive ? 1800 : 1000} delay={expressive ? index * 140 : 0} /></EditableText></motion.span>{expressive && <motion.i className="csb-metric-bar" initial={{ scaleX: 0 }} whileInView={{ scaleX: 1 }} viewport={{ once: true, amount: .6 }} transition={{ duration: 1.2, delay: .35 + index * .14, ease: [0.22, 1, 0.36, 1] }} />}<h3><EditableText field={`items.${index}.title`} value={item.title} /></h3><p><EditableText field={`items.${index}.detail`} value={item.detail} /></p></Enter>)}</div>;
+}
+
+/* A school day of roll call: each class's roll call laid end to end, before and after, and the time that comes back.
+   items[0] = before, items[1] = after; tag = seconds per class ("300-420" or "45"); options.periods = classes a day. */
+function MetricDay({ section, items }: { section: CaseStudySection; items: CaseStudySection["items"] }) {
+  const reduce = useReducedMotion();
+  const n = Math.max(1, Number(section.options?.periods) || 5);
+  const span = (t?: string) => { const [a, b] = String(t ?? "").split(/\s*-\s*/).map(Number); return Number.isFinite(b) ? [a, b] : [a || 0, a || 0]; };
+  const [b0, b1] = span(items[0]?.tag), [a0, a1] = span(items[1]?.tag);
+  const total = Math.max(1, b1 * n);
+  const pct = (sec: number) => `${(sec / total) * 100}%`;
+  const grow = (i: number) => reduce ? {} : { initial: { scaleX: 0 }, whileInView: { scaleX: 1 }, viewport: { once: true, amount: .6 }, transition: { duration: .9, delay: i * .08, ease: [0.22, 1, 0.36, 1] as const } };
+  return <figure className="csb-mday">
+    {[0, 1].map(row => { const it = items[row]; const [lo, hi] = row === 0 ? [b0, b1] : [a0, a1]; return <div key={row} className={`csb-mday-row ${row === 1 ? "is-new" : ""}`}>
+      <span className="csb-mday-label"><EditableText field={`items.${row}.title`} value={it?.title || ""} /></span>
+      <span className="csb-mday-track" role="img" aria-label={`${it?.title}: ${n} classes, ${it?.value} each`}>
+        {Array.from({ length: n }, (_, k) => <motion.i key={k} className="csb-mday-seg" style={{ left: pct(k * hi), width: `calc(${pct(lo)} - 3px)`, transformOrigin: "left" }} {...grow(k + row * n)}>{hi > lo && <b style={{ left: "100%", width: `${((hi - lo) / lo) * 100}%` }} />}</motion.i>)}
+        {row === 1 && <motion.span className="csb-mday-back" style={{ left: pct(a1 * n), right: 0, transformOrigin: "left" }} {...grow(2 * n)}><em>Back to teaching</em></motion.span>}
+      </span>
+      <span className="csb-mday-value"><EditableText field={`items.${row}.value`} value={it?.value || ""} /></span>
+    </div>; })}
+    <figcaption>Roll call across a teacher’s {n} classes in one day.</figcaption>
+  </figure>;
 }
 
 /* Stats as bars: each item's tag holds its length ("300-420" for a range, "45" for one value), so a big difference reads at a glance. The new version is drawn in the accent. */
