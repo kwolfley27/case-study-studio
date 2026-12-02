@@ -59,14 +59,13 @@ export function Brand({ section, editorMode }: { section: CaseStudySection; edit
     </div>; };
 
   if (o.layout === 'board') {
-    const dark = subs.find(x => x.it.value === 'dark') ?? subs[0]; const light = subs.find(x => x !== dark);
     const colors = of('primary');
     return <div className={`csb-bboard ${o.boardImage ? 'has-image' : ''}`}>
       {logo && <div className="csb-bb-tile is-logo">
         <div className={`csb-brand-wordmark ${logo.it.image ? 'has-image' : ''}`} data-image-slot={`${section.id}:${logo.i}`}>{logo.it.image ? <Media src={logo.it.image} alt={`${logo.it.title || 'Brand'} logo`} loading="lazy" /> : null}</div>
         <p className="csb-bb-note"><EditableText field={`items.${logo.i}.detail`} value={logo.it.detail} />{logo.it.value ? <> <EditableText field={`items.${logo.i}.value.0`} value={logo.it.value.split('\n')[0]} /></> : null}</p>
       </div>}
-      {dark && <div className="csb-bb-tile is-mark" data-image-slot={`${section.id}:${dark.i}`}>{dark.it.image ? <Media src={dark.it.image} alt="App icon" loading="lazy" /> : null}{light?.it.image && <span className="csb-bb-mini" data-image-slot={`${section.id}:${light.i}`}><Media src={light.it.image} alt="App icon, light" loading="lazy" /></span>}</div>}
+      {subs.length > 0 && <div className="csb-bb-tile is-mark">{subs.map(({ it, i }) => <span key={i} className={`csb-bb-icon ${it.value === 'dark' ? 'is-dark' : ''}`} data-image-slot={`${section.id}:${i}`}>{it.image ? <Media src={it.image} alt={`App icon, ${it.value === 'dark' ? 'dark' : 'light'}`} loading="lazy" /> : null}</span>)}</div>}
       {colors.map(({ it, i }) => { const hex = normHex(it.value ?? '') || '#DDDDDD'; return <div key={i} className="csb-bb-tile is-color" style={{ background: hex, color: inkOn(hex) }}><strong><EditableText field={`items.${i}.title`} value={it.title} /></strong><span>{hex}</span></div>; })}
       {fonts.map(({ it, i }, k) => { const fam = it.font?.family || it.title; return <div key={i} className={`csb-bb-tile is-font ${k === 0 ? 'is-first' : ''}`}>
         <span className="csb-bb-aa" style={{ fontFamily: `"${fam}",system-ui,sans-serif`, fontWeight: it.font?.weight ?? 500 }}>Aa</span>
