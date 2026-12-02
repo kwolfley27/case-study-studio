@@ -4427,3 +4427,16 @@ html:not(.csb-presenting) .csb-canvas .csb-doc-main .csb-story-section.csb-varia
 @container csbview (max-width:1240px){.csb-chstrip{display:grid}.csb-chstrip-name{display:none}}
 @container (max-width:760px){.csb-phase-nav .csb-chstrip-all{display:none}}
 @container (max-width:760px){.csb-canvas:has(.csb-chmap) .csb-phase-nav .csb-chstrip-name{display:none}}
+
+/* Side menu chapters as an editorial table of contents: numbered chapters, and the open one's sections hang from a hairline */
+.csb-side-nav .csb-side-chapter > a{display:flex;align-items:baseline;gap:10px}
+.csb-side-num{font:400 12px/1 Inter,-apple-system,system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:0;color:var(--t-muted,#6f6961);min-width:16px}
+.csb-side-nav .csb-side-chapter > a.is-active{font-weight:600}
+.csb-side-nav .csb-side-chapter > a.is-active::before{transform:scaleY(0)}
+.csb-side-nav .csb-side-sub{position:static;width:auto;margin:2px 0 10px 38px;padding:0;border-left:1px solid var(--t-line2,#ebe8e4)}
+.csb-side-nav .csb-side-sub a{padding:6px 0 6px 14px;font-size:13px!important;font-weight:400!important;line-height:1.35;color:var(--t-muted,#6f6961)}
+.csb-side-nav .csb-side-sub a::before{left:-1px;top:4px;bottom:4px;width:2px}
+.csb-side-nav .csb-side-sub a.is-active{color:var(--t-ink,#1c1917);font-weight:500!important}
+/* In a chapter, "02 / 02" read like the end of the case study, so the chapter name beside it does that job instead */
+.csb-canvas:has(.csb-chmap) .csb-phase-step::before{content:"";margin:clamp(40px,6vw,96px) 0 0}
+.csb-canvas:has(.csb-chmap) .csb-phase-step .csb-section-intro>div::before{display:none}
