@@ -65,9 +65,10 @@ export function Brand({ section, editorMode }: { section: CaseStudySection; edit
     const colors = of('primary');
     const lead = normHex(colors[0]?.it.value ?? '') || '#DDDDDD';
     const tint2 = normHex(colors[1]?.it.value ?? '') || lead;
+    const shots = Array.isArray(o.boardWide) ? (o.boardWide as unknown[]).map(String).filter(u => /^https:\/\//.test(u)).slice(0, 2) : [];
     const ui = Array.isArray(o.boardUi) ? (o.boardUi as unknown[]).map(String).filter(u => /^https:\/\//.test(u)) : [];
     return <div className="csb-bstage-wrap">
-      <div className={`csb-bstage ${o.boardImage ? 'has-image' : ''} ${ui.length ? 'has-ui' : ''}`} style={{ '--bb-a': lead, '--bb-b': tint2 } as React.CSSProperties}>
+      <div className={`csb-bstage ${o.boardImage ? 'has-image' : ''} ${ui.length ? 'has-ui' : ''} ${shots.length ? `has-shots-${shots.length}` : ''}`} style={{ '--bb-a': lead, '--bb-b': tint2 } as React.CSSProperties}>
         {logo && <div className="csb-bb-card is-logo">
           <div className={`csb-brand-wordmark ${logo.it.image ? 'has-image' : ''}`} data-image-slot={`${section.id}:${logo.i}`}>{logo.it.image ? <Media src={logo.it.image} alt={`${logo.it.title || 'Brand'} logo`} loading="lazy" /> : null}</div>
           {(logo.it.detail || logo.it.value) && <p className="csb-bb-note"><EditableText field={`items.${logo.i}.detail`} value={logo.it.detail} />{logo.it.value ? <> <EditableText field={`items.${logo.i}.value.0`} value={logo.it.value.split('\n')[0]} /></> : null}</p>}
@@ -82,6 +83,7 @@ export function Brand({ section, editorMode }: { section: CaseStudySection; edit
         {subs.length > 0 && <div className="csb-bb-card is-icons">{subs.map(({ it, i }) => <span key={i} className={`csb-bb-icon ${it.value === 'dark' ? 'is-dark' : ''}`} data-image-slot={`${section.id}:${i}`}>{it.image ? <Media src={it.image} alt={`App icon, ${it.value === 'dark' ? 'dark' : 'light'}`} loading="lazy" /> : null}</span>)}</div>}
         {colors.length > 0 && <div className="csb-bb-card is-strip">{colors.map(({ it, i }) => { const hex = normHex(it.value ?? '') || '#DDDDDD'; return <div key={i} className="csb-bb-chip" style={{ background: hex, color: inkOn(hex) }}><strong><EditableText field={`items.${i}.title`} value={it.title} /></strong><span>{hex}</span></div>; })}</div>}
         {ui.length > 0 && <div className="csb-bb-card is-ui" role="group" aria-label={String(o.boardUiLabel ?? 'Pieces of the dashboard')}>{(() => { const isLead = (u: string) => /ring-|sidenav/.test(u); const lead = ui.find(isLead); return <>{lead && <img className="csb-bb-lead" src={lead} alt="" loading="lazy" />}<div className="csb-bb-ui-side">{ui.filter(u => u !== lead).map((u, k) => <img key={k} src={u} alt="" loading="lazy" />)}</div></>; })()}</div>}
+        {shots.map((u, k) => <figure key={u} className={`csb-bb-card is-shot is-shot-${k + 1}`}><img src={u} alt={k === 0 ? 'Attendance overview cards from the teacher dashboard' : 'Student list with status and alert pills'} loading="lazy" /></figure>)}
         {o.boardImage && <figure className="csb-bb-card is-image"><Media src={String(o.boardImage)} alt={String(o.boardCaption ?? 'Brand in use')} loading="lazy" />{o.boardCaption && <figcaption><EditableText field="options.boardCaption" value={String(o.boardCaption)} /></figcaption>}</figure>}
       </div>
       {o.typeNote && <p className="csb-bb-typenote"><EditableText field="options.typeNote" value={String(o.typeNote)} /></p>}

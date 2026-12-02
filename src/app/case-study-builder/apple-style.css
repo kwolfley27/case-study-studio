@@ -4708,3 +4708,20 @@ html:not(.csb-presenting) .csb-canvas .csb-doc-main .csb-story-section.csb-varia
 .csb-bstage{background:none;padding:0;border-radius:0;overflow:visible}
 .csb-bb-card{box-shadow:0 0 0 1px rgba(40,30,20,.06),0 1px 2px rgba(40,30,20,.04),0 8px 24px -12px rgba(40,30,20,.14)}
 .csb-bb-card.is-strip,.csb-bb-card.is-type{box-shadow:0 1px 2px rgba(40,30,20,.05),0 8px 24px -12px rgba(40,30,20,.16)}
+/* Wide dashboard shots beside the colour strip and the nav card. */
+.csb-bstage.has-image.has-ui.has-shots-1{grid-template-areas:"logo logo icon ban ban" "type type type ban ban" "strip shot1 shot1 shot1 shot1" "ui ui ui ui ui"}
+.csb-bstage.has-image.has-ui.has-shots-2{grid-template-areas:"logo logo icon ban ban" "type type type ban ban" "strip shot1 shot1 shot1 shot1" "ui shot2 shot2 shot2 shot2"}
+.csb-bb-card.is-shot{margin:0;padding:0;display:flex;align-items:center}
+.csb-bb-card.is-shot-1{grid-area:shot1}.csb-bb-card.is-shot-2{grid-area:shot2}
+.csb-bb-card.is-shot img{display:block;width:100%;height:auto}
+.csb-bstage[class*="has-shots-"] .csb-bb-card.is-ui{grid-template-columns:minmax(0,1fr);align-content:center;justify-items:start;row-gap:16px;padding:clamp(14px,1.6cqw,20px)}
+.csb-bstage[class*="has-shots-"] .csb-bb-card.is-ui .csb-bb-ui-side{justify-content:flex-start}
+.csb-bstage[class*="has-shots-"] .csb-bb-card.is-ui img.csb-bb-lead[src*="sidenav"]{width:100%}
+@container (max-width:700px){
+  .csb-bstage.has-image.has-ui.has-shots-1,.csb-bstage.has-image.has-ui.has-shots-2{grid-template-areas:"logo logo" "icon icon" "type type" "strip strip" "shot1 shot1" "shot2 shot2" "ui ui" "ban ban"}
+}
+@container (max-width:700px){
+  .csb-bstage[class*="has-shots-"] .csb-bb-card.is-ui{display:none}
+  .csb-bb-card.is-shot-2 img{aspect-ratio:1.7;object-fit:cover;object-position:left top}
+}
+.csb-bstage[class*="has-shots-"] .csb-bb-card.is-ui .csb-bb-ui-side img{height:auto;width:min(100%,150px)}
