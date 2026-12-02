@@ -24,13 +24,19 @@ export function PhaseGroup({ title, sections, render }: { title: string; section
   }, [sections.length]);
   // When the page has a case study map, each chapter offers a way back to it.
   const [hasMap, setHasMap] = useState(false);
-  useEffect(() => { setHasMap(!!steps.current[0]?.closest('.csb-canvas')?.querySelector('.csb-chmap')); }, []);
+  const [place, setPlace] = useState<[number, number] | null>(null);
+  useEffect(() => {
+    const map = steps.current[0]?.closest('.csb-canvas')?.querySelector('.csb-chmap'); setHasMap(!!map); if (!map) return;
+    const names = Array.from(map.querySelectorAll<HTMLElement>('.csb-chmap-card strong')).map(el => el.textContent?.trim().toLowerCase() ?? '');
+    const k = names.indexOf(title.replace(/\*/g, '').trim().toLowerCase()); setPlace(k >= 0 ? [k + 1, names.length] : null);
+  }, [title]);
   const go = (k: number) => steps.current[k]?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   const n = sections.length;
   return <div className="csb-phase" data-chapter={title.replace(/\*/g, '').trim()}>
     <aside className="csb-phase-nav" aria-label={title.replace(/\*/g, '')}>
+      {place && <p className="csb-phase-count">Chapter {place[0]} of {place[1]}</p>}
       <p className="csb-phase-title">{groupTitle(title)}</p>
-      {hasMap && <button type="button" className="csb-phase-map" onClick={e => { const map = e.currentTarget.closest('.csb-canvas')?.querySelector<HTMLElement>('.csb-chmap'); map?.closest('section')?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); }}>All chapters</button>}
+      {hasMap && <button type="button" className="csb-phase-map" onClick={e => { const map = e.currentTarget.closest('.csb-canvas')?.querySelector<HTMLElement>('.csb-chmap'); map?.closest('section')?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); }}>↑ Back to chapters</button>}
       <ol>{sections.map((s, k) => <li key={s.id}><button type="button" className={k === active ? 'is-on' : k < active ? 'is-past' : ''} aria-current={k === active ? 'step' : undefined} onClick={() => go(k)}>
         {k === active && <motion.i layoutId={`phase-pill-${sections[0].id}`} className="csb-phase-pill" transition={{ type: 'spring', stiffness: 420, damping: 36 }} />}
         <b>{pad(k + 1)}</b><span>{navLabelFor(s) || s.title || `Step ${k + 1}`}</span></button></li>)}</ol>

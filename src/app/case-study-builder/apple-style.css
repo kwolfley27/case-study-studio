@@ -4391,9 +4391,15 @@ html:not(.csb-presenting) .csb-canvas .csb-doc-main .csb-story-section.csb-varia
 /* Chapters in the side menu: one entry per chapter, opening to its sections while you read it */
 .csb-side-sub{list-style:none;margin:0 0 6px;padding:0 0 0 12px;display:grid;gap:0}
 .csb-side-nav .csb-side-sub a{padding-top:6px;padding-bottom:6px}
-.csb-phase-nav .csb-phase-map{border:0;background:none;padding:0;height:auto;min-height:28px;margin:0 0 12px;color:var(--t-muted,#6f6961)}
-.csb-phase-nav .csb-phase-map:hover{color:var(--t-ink,#0f0e0d)}
 .csb-side-nav .csb-side-sub{position:static;width:auto;top:auto;left:auto}
 /* With a case study map, the side menu lists the chapters, so the pinned step list beside each chapter would repeat it */
 .csb-canvas:has(.csb-chmap) .csb-phase-nav ol{display:none}
 .csb-side-nav .csb-side-sub a{padding-left:24px}
+
+/* Chapter column: "Chapter 3 of 4", the chapter's name, and a clear way back to the chapter cards */
+.csb-phase-count{margin:0 0 4px;font:400 13px/1.3 Inter,-apple-system,system-ui,sans-serif;color:var(--t-muted,#6f6961);font-variant-numeric:tabular-nums}
+.csb-phase-nav .csb-phase-map{text-decoration:none;margin:0 0 14px}
+@container (max-width:760px){.csb-canvas:has(.csb-chmap) .csb-phase-nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.csb-canvas:has(.csb-chmap) .csb-phase-title{display:block;margin:0}.csb-phase-count{display:none}.csb-phase-nav .csb-phase-map{margin:0}}
+@container (max-width:760px){.csb-canvas:has(.csb-chmap) .csb-phase-nav{position:static;padding:32px 0 0;background:none}}
+.csb-phase{scroll-margin-top:72px}
+@container (max-width:760px){.csb-canvas:has(.csb-chmap) .csb-phase-nav{padding:32px 20px 0}}
