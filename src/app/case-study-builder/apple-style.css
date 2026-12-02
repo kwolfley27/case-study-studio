@@ -4487,3 +4487,4 @@ html:not(.csb-presenting) .csb-canvas .csb-doc-main .csb-story-section.csb-varia
 .csb-ivc-card:first-child{padding-top:8px!important}
 .csb-ivc .csb-interviews-panel{padding:clamp(28px,3.4cqw,40px) clamp(28px,3.6cqw,44px)!important;gap:28px!important}
 @container (max-width:760px){.csb-ivc-card{grid-template-columns:1fr!important;row-gap:10px!important}}
+.csb-canvas :is(.csb-photo-right,.csb-photo-left) .csb-section-inner{column-gap:clamp(44px,5cqw,64px)!important}
