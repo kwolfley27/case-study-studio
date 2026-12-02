@@ -4482,3 +4482,8 @@ html:not(.csb-presenting) .csb-canvas .csb-doc-main .csb-story-section.csb-varia
 .csb-ivc-card.is-quote .csb-ivc-text{grid-area:lead}
 .csb-ivc-card.is-quote .csb-ivc-note{grid-area:rest}
 @container (max-width:760px){.csb-ivc-card{grid-template-columns:1fr;grid-template-areas:"label" "lead" "rest"}}
+/* Interview rows: real breathing room (columns never closer than 40px, rows 28px apart) */
+.csb-ivc-card{column-gap:clamp(40px,4cqw,56px)!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;padding:28px 0!important;row-gap:10px!important}
+.csb-ivc-card:first-child{padding-top:8px!important}
+.csb-ivc .csb-interviews-panel{padding:clamp(28px,3.4cqw,40px) clamp(28px,3.6cqw,44px)!important;gap:28px!important}
+@container (max-width:760px){.csb-ivc-card{grid-template-columns:1fr!important;row-gap:10px!important}}
