@@ -48,6 +48,9 @@ export function Iterations({ section }: { section: CaseStudySection }) {
         <span className="csb-it-line" aria-hidden="true"><motion.i initial={false} animate={{ scaleX: items.length > 1 ? at / (items.length - 1) : 1 }} transition={{ duration: .5, ease: [0.22, 1, 0.36, 1] }} /></span>
         {items.map((x, i) => <button key={i} type="button" role="tab" aria-selected={i === at} className={i === at ? 'is-on' : i < at ? 'is-past' : ''} onClick={() => go(i)} title={x.title}><span>{x.tag?.trim() || `v${i + 1}`}</span></button>)}
       </div>
+      {/* Every version's text sits in the same cell (hidden), so the block keeps the height of the longest one and nothing below it jumps. */}
+      <div className="csb-it-copywrap">
+      {items.map((x, i) => <div key={`s${i}`} className="csb-it-copy csb-it-sizer" aria-hidden="true"><p className="csb-it-count">0 of 0</p><h3>{x.title}</h3><p className="csb-it-detail">{x.detail}</p>{(x.value?.trim() || (i > 0 && edit)) && <p className="csb-it-why"><span>Prompted by</span> {x.value || 'What you learned that led to this change'}</p>}</div>)}
       <AnimatePresence mode="wait" initial={false}>
         <motion.div key={at} className="csb-it-copy" initial={expressive ? { opacity: 0, y: 10 } : false} animate={{ opacity: 1, y: 0 }} exit={expressive ? { opacity: 0, y: -8 } : undefined} transition={{ duration: .3, ease: [0.22, 1, 0.36, 1] }}>
           <p className="csb-it-count">{items.some(x => x.tag?.trim()) ? `${at + 1} of ${items.length}` : `Version ${at + 1} of ${items.length}`}</p>
@@ -56,6 +59,7 @@ export function Iterations({ section }: { section: CaseStudySection }) {
           {(it.value?.trim() || (at > 0 && edit)) && <p className="csb-it-why"><span>Prompted by</span> <EditableText field={`items.${at}.value`} value={it.value || 'What you learned that led to this change'} /></p>}
         </motion.div>
       </AnimatePresence>
+      </div>
       <div className="csb-it-arrows">
         <button type="button" aria-label="Previous version" disabled={at === 0} onClick={() => go(at - 1)}><ArrowLeft size={16} /></button>
         <button type="button" aria-label="Next version" disabled={at === items.length - 1} onClick={() => go(at + 1)}><ArrowRight size={16} /></button>
