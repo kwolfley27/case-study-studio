@@ -197,7 +197,7 @@
 @layer csb-system{
 /* Stat: big numbers, left aligned, one size everywhere */
 .csb-canvas .csb-doc-main :is(
-  .csb-metric-number,.csb-tsr-ring strong,.csb-tsr-ring strong span,.csb-ab-lift,.csb-fc-count strong,.csb-fx-row.is-total strong
+  .csb-metric-number,.csb-mbars-value,.csb-tsr-ring strong,.csb-tsr-ring strong span,.csb-ab-lift,.csb-fc-count strong,.csb-fx-row.is-total strong
 ){font-size:var(--ts-stat)!important;font-weight:var(--ts-stat-w)!important;letter-spacing:var(--ts-stat-ls)!important;line-height:var(--ts-stat-lh)!important;font-variant-numeric:tabular-nums}
 .csb-canvas .csb-doc-main :is(.csb-metric-number,.csb-ab-lift,.csb-fc-count strong){text-align:left!important}
 
