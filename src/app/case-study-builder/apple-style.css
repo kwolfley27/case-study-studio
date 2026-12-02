@@ -5171,3 +5171,5 @@ html:not(.csb-presenting) .csb-canvas .csb-doc-main .csb-story-section.csb-varia
 .lr-switch-progress{position:absolute;left:18px;right:18px;bottom:6px;height:2px;border-radius:2px;background:#309E41;transform-origin:left}
 /* Process circles stay neutral; only the line carries the green. */
 .csb-proc-step.is-done .csb-proc-icon{background:#fff;border-color:#ebe8e4;color:#44403b}
+/* Metrics at a medium size: a step down the type scale, for numbers that sit beside a headline. */
+.csb-canvas .csb-doc-main .csb-story-section .csb-metric-grid.is-medium .csb-metric .csb-metric-number,.csb-canvas .csb-metric-grid.is-medium .csb-metric-number{font-size:clamp(36px,3.6cqw+12px,49px)!important;line-height:1.1!important}
