@@ -4440,3 +4440,5 @@ html:not(.csb-presenting) .csb-canvas .csb-doc-main .csb-story-section.csb-varia
 /* In a chapter, "02 / 02" read like the end of the case study, so the chapter name beside it does that job instead */
 .csb-canvas:has(.csb-chmap) .csb-phase-step::before{content:"";margin:clamp(40px,6vw,96px) 0 0}
 .csb-canvas:has(.csb-chmap) .csb-phase-step .csb-section-intro>div::before{display:none}
+/* Wide screens: the side menu already says which chapter you're in, so the chapter column goes and the content sits in the normal column */
+@container csbview (min-width:1241px){.csb-canvas.has-side-nav:has(.csb-chmap) .csb-phase{display:block}.csb-canvas.has-side-nav:has(.csb-chmap) .csb-phase-nav{display:none}}
