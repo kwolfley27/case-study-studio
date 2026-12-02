@@ -132,7 +132,7 @@ function MetricDay({ section, items }: { section: CaseStudySection; items: CaseS
       </span>)}</span>
       <span className="csb-mday-value"><EditableText field={`items.${row}.value`} value={it?.value || ""} /></span>
     </div>; })}
-    <figcaption>The first {Math.round(win / 60)} minutes of each of a teacher’s {n} classes, with roll call shaded in.</figcaption>
+    <figcaption>{section.options?.note ? <EditableText field="options.note" value={String(section.options.note)} /> : <>The first {Math.round(win / 60)} minutes of each of a teacher’s {n} classes, with roll call shaded in.</>}</figcaption>
   </figure>;
   const total = Math.max(1, b1 * n);
   const pct = (sec: number) => `${(sec / total) * 100}%`;
