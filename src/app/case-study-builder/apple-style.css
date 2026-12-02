@@ -4895,3 +4895,13 @@ html:not(.csb-presenting) .csb-canvas .csb-doc-main .csb-story-section.csb-varia
 .csb-gallery.has-bubbles .csb-gallery-bubble{top:14px;right:14px;max-width:min(62%,280px)}
 .csb-gallery.has-bubbles .csb-gallery-bubble span{font-size:14.5px;padding:11px 15px}
 @container (max-width:560px){.csb-canvas .csb-doc-main .csb-gallery-adjustable.is-four.has-bubbles{--cols:1}}
+/* Coded side nav on the brand board */
+.csb-ln ul{list-style:none;margin:0;padding:0;display:grid;gap:2px;width:100%}
+.csb-ln li{position:relative;display:flex;align-items:center;gap:10px;min-height:36px;padding:0 12px;border-radius:8px;font:500 14px/1 Inter,system-ui,sans-serif;color:#44403b}
+.csb-ln li svg,.csb-ln li span{position:relative;z-index:1}
+.csb-ln li.is-on{color:#9E5206}
+.csb-ln-pill{position:absolute;inset:0;border-radius:8px;background:#FFF2E6;box-shadow:inset -3px 0 0 #FE8002;transform-origin:left}
+.csb-bstage.has-image:has(.is-coded){grid-template-columns:1.7fr repeat(5,minmax(0,1fr))}
+.csb-bstage[class*="has-shots-"] .csb-bb-card.is-ui .csb-ln{width:100%}
+.csb-bb-card.is-icons .csb-bb-icon:only-child{width:clamp(72px,7cqw,96px)}
+@container (max-width:700px){.csb-bstage.has-image:has(.is-coded){grid-template-columns:repeat(2,minmax(0,1fr))}.csb-bstage[class*="has-shots-"] .csb-bb-card.is-ui{display:grid}.csb-bb-card.is-ui .csb-ln{display:block}}

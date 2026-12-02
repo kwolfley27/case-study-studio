@@ -7,7 +7,7 @@ import type { CaseStudySection } from './model';
 import { useState } from 'react';
 import { motion } from 'motion/react';
 import { useReducedMotion } from './MotionKit';
-import { LiveAttendance } from './LiveAttendance';
+import { LiveAttendance, LiveSideNav } from './LiveAttendance';
 
 /*
   Brand identity: the logo, the typefaces and labeled color swatches, the way a brand board shows them.
@@ -78,7 +78,7 @@ export function Brand({ section, editorMode }: { section: CaseStudySection; edit
     const lead = normHex(colors[0]?.it.value ?? '') || '#DDDDDD';
     const tint2 = normHex(colors[1]?.it.value ?? '') || lead;
     const shots = Array.isArray(o.boardWide) ? (o.boardWide as unknown[]).map(String).filter(u => /^https:\/\//.test(u) || u === 'coded:attendance').slice(0, 2) : [];
-    const ui = Array.isArray(o.boardUi) ? (o.boardUi as unknown[]).map(String).filter(u => /^https:\/\//.test(u)) : [];
+    const ui = Array.isArray(o.boardUi) ? (o.boardUi as unknown[]).map(String).filter(u => /^https:\/\//.test(u) || u === 'coded:sidenav') : [];
     return <div className="csb-bstage-wrap">
       <div className={`csb-bstage ${o.boardImage ? 'has-image' : ''} ${ui.length ? 'has-ui' : ''} ${shots.length ? `has-shots-${shots.length}` : ''}`} style={{ '--bb-a': lead, '--bb-b': tint2 } as React.CSSProperties}>
         {logo && <div className="csb-bb-card is-logo">
@@ -94,7 +94,7 @@ export function Brand({ section, editorMode }: { section: CaseStudySection; edit
         </div>}
         {subs.length > 0 && <div className="csb-bb-card is-icons">{subs.map(({ it, i }) => <span key={i} className={`csb-bb-icon ${it.value === 'dark' ? 'is-dark' : ''}`} data-image-slot={`${section.id}:${i}`}>{it.image ? <Media src={it.image} alt={`App icon, ${it.value === 'dark' ? 'dark' : 'light'}`} loading="lazy" /> : null}</span>)}</div>}
         {colors.length > 0 && <div className="csb-bb-card is-strip">{colors.map(({ it, i }) => { const hex = normHex(it.value ?? '') || '#DDDDDD'; return <div key={i} className="csb-bb-chip" style={{ background: hex, color: ink(hex) }}><strong><EditableText field={`items.${i}.title`} value={it.title} /></strong><span>{hex}</span></div>; })}</div>}
-        {ui.length > 0 && <div className="csb-bb-card is-ui" role="group" aria-label={String(o.boardUiLabel ?? 'Pieces of the dashboard')}>{(() => { const isLead = (u: string) => /ring-|sidenav/.test(u); const lead = ui.find(isLead); return <>{lead && <img className="csb-bb-lead" src={lead} alt="" loading="lazy" />}<div className="csb-bb-ui-side">{ui.filter(u => u !== lead).map((u, k) => <img key={k} src={u} alt="" loading="lazy" />)}</div></>; })()}</div>}
+        {ui.length > 0 && <div className="csb-bb-card is-ui" role="group" aria-label={String(o.boardUiLabel ?? 'Pieces of the dashboard')}>{(() => { const isLead = (u: string) => /ring-|sidenav/.test(u); const lead = ui.find(isLead); return <>{lead && (lead === 'coded:sidenav' ? <LiveSideNav /> : <img className="csb-bb-lead" src={lead} alt="" loading="lazy" />)}<div className="csb-bb-ui-side">{ui.filter(u => u !== lead).map((u, k) => <img key={k} src={u} alt="" loading="lazy" />)}</div></>; })()}</div>}
         {shots.map((u, k) => u === 'coded:attendance' ? <div key={u} className={`is-shot is-shot-${k + 1} is-coded`}><LiveAttendance /></div> : <figure key={u} className={`csb-bb-card is-shot is-shot-${k + 1}`}><img src={u} alt={k === 0 ? 'Attendance overview cards from the teacher dashboard' : 'Student list with status and alert pills'} loading="lazy" /></figure>)}
         {o.boardImage && <figure className="csb-bb-card is-image"><Media src={String(o.boardImage)} alt={String(o.boardCaption ?? 'Brand in use')} loading="lazy" />{o.boardCaption && <figcaption><EditableText field="options.boardCaption" value={String(o.boardCaption)} /></figcaption>}</figure>}
       </div>
@@ -193,10 +193,10 @@ function TokenChain({ section }: { section: CaseStudySection }) {
   return <div className={`csb-tc ${dark ? 'is-dark' : ''} ${tokensOn ? '' : 'is-short'}`}>
     <div className="csb-tc-bar">
       {facts.length > 0 && <ul className="csb-tc-facts">{facts.map(f => <li key={f}>{f}</li>)}</ul>}
-      <div className="csb-tc-mode" role="group" aria-label="Color mode">
+      {o.darkToggle ? <div className="csb-tc-mode" role="group" aria-label="Color mode">
         <button type="button" aria-pressed={!dark} onClick={() => setDark(false)}>Light</button>
         <button type="button" aria-pressed={dark} onClick={() => setDark(true)}>Dark</button>
-      </div>
+      </div> : null}
     </div>
     <div className="csb-tc-head" aria-hidden="true"><span>Brand</span><span>Scale</span>{tokensOn && <><span>Alias</span><span>Mapped</span></>}<span>In the dashboard</span></div>
     {rows.map((it, r) => { const raw = (it.ramp ?? '').split(',').map(h => normHex(h.trim())).filter(Boolean); const ramp = raw.length > 1 && lum(raw[0]) < lum(raw[raw.length - 1]) ? [...raw].reverse() : raw; const base = normHex(it.value ?? '') || ramp[5] || '#888888'; const key = ramp.findIndex(h => h.toUpperCase() === base.toUpperCase());
