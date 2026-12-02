@@ -4,6 +4,9 @@ import { EditableText } from './EditableText';
 import { Media } from './Media';
 import { useFonts } from './TypeSpecimen';
 import type { CaseStudySection } from './model';
+import { useState } from 'react';
+import { motion } from 'motion/react';
+import { useReducedMotion } from './MotionKit';
 
 /*
   Brand identity: the logo, the typefaces and labeled color swatches, the way a brand board shows them.
@@ -63,20 +66,7 @@ export function Brand({ section, editorMode }: { section: CaseStudySection; edit
       </div>
     </div>; };
 
-  if (o.layout === 'mapping') {
-    /* Brand → system: each status colour traced from the brand colour it came from (or marked as new),
-       through the scale built from it, to the component that uses it. */
-    const rows = of('state');
-    return <div className="csb-bmap">
-      <div className="csb-bmap-head" aria-hidden="true"><span>{String(o['label:from'] ?? 'From the brand')}</span><span>{String(o['label:scale'] ?? 'Scale I built')}</span><span>{String(o['label:use'] ?? 'In the dashboard')}</span></div>
-      {rows.map(({ it, i }) => { const src = normHex(it.tag ?? ''); const ramp = (it.ramp ?? '').split(',').map(h => normHex(h.trim())).filter(Boolean);
-        return <div key={i} className="csb-bmap-row">
-          <div className="csb-bmap-src">{src ? <i style={{ background: src }} aria-hidden="true" /> : <i className="is-new" aria-hidden="true">+</i>}<span><strong>{it.detail || 'New'}</strong><small>{src || 'Added for this status'}</small></span></div>
-          <div className="csb-bmap-ramp" role="img" aria-label={`${it.title} scale, ${ramp.length} steps`}>{ramp.map((h, k) => <i key={k} style={{ background: h }} className={h.toUpperCase() === (normHex(it.value ?? '') || '').toUpperCase() ? 'is-key' : ''} />)}</div>
-          <div className="csb-bmap-use">{(() => { const base = normHex(it.value ?? '') || '#888888'; const ink = pillInk(base, ramp); return <span className="csb-bmap-pill" style={{ color: ink, borderColor: `color-mix(in srgb, ${base} 55%, white)`, background: `color-mix(in srgb, ${base} 10%, white)` }}>{it.title}<svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg></span>; })()}</div>
-        </div>; })}
-    </div>;
-  }
+  if (o.layout === 'mapping') return <TokenChain section={section} />;
   if (o.layout === 'board') {
     /* Brand board: white tiles floating on a soft wash of the brand's own colours, like a studio brand sheet.
        The type tile is filled with the first brand colour; colours sit in one joined strip; options.boardUi
@@ -183,5 +173,44 @@ export function BrandControls({ section, onChange }: { section: CaseStudySection
     </div>)}
     <button type="button" className="csb-quiet-button" onClick={() => add({ group: 'submark', title: 'Submark', detail: '', value: '', image: '' })}><Plus size={13} /> Add a submark</button>
     {!list('logo').length && <button type="button" className="csb-quiet-button" onClick={() => onChange({ items: [{ group: 'logo', title: 'Logo', detail: '', value: '', image: '' }, ...items] })}><Plus size={13} /> Add a logo card</button>}
+  </div>;
+}
+
+/* Brand → tokens → component. Each status row traces a brand colour through the Brand scale, the Alias token
+   and the Mapped tokens to the real pill, animated in order as it scrolls into view. A light / dark switch
+   swaps the Mapped tokens' mode, so the pills change the way they do in Figma.
+   item: title (status), detail (brand colour name), tag (brand hex, empty if added), ramp (50…900, light to dark),
+   alias (e.g. "Present/500"), tokens ("Surface/present,Border/present,Text/present"). */
+function TokenChain({ section }: { section: CaseStudySection }) {
+  const o = section.options ?? {};
+  const reduce = useReducedMotion();
+  const [dark, setDark] = useState(false);
+  const rows = section.items.filter(it => it.group === 'state');
+  const facts = String(o.tokenFacts ?? '').split('|').map(x => x.trim()).filter(Boolean);
+  const pick = (r: string[], k: number, f: string) => r[k] || f;
+  return <div className={`csb-tc ${dark ? 'is-dark' : ''}`}>
+    <div className="csb-tc-bar">
+      {facts.length > 0 && <ul className="csb-tc-facts">{facts.map(f => <li key={f}>{f}</li>)}</ul>}
+      <div className="csb-tc-mode" role="group" aria-label="Color mode">
+        <button type="button" aria-pressed={!dark} onClick={() => setDark(false)}>Light</button>
+        <button type="button" aria-pressed={dark} onClick={() => setDark(true)}>Dark</button>
+      </div>
+    </div>
+    <div className="csb-tc-head" aria-hidden="true"><span>Brand</span><span>Scale</span><span>Alias</span><span>Mapped</span><span>In the dashboard</span></div>
+    {rows.map((it, r) => { const ramp = (it.ramp ?? '').split(',').map(h => normHex(h.trim())).filter(Boolean); const base = normHex(it.value ?? '') || ramp[5] || '#888888'; const key = ramp.findIndex(h => h.toUpperCase() === base.toUpperCase());
+      const toks = (it.tokens ?? '').split(',').map(t => t.trim()).filter(Boolean);
+      const d0 = r * .18; const ease = [0.22, 1, 0.36, 1] as const;
+      const show = (delay: number) => reduce ? {} : { initial: { opacity: 0, y: 6 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, amount: .6 }, transition: { delay: d0 + delay, duration: .45, ease } };
+      const pill = dark ? { background: pick(ramp, 7, base), borderColor: pick(ramp, 6, base), color: pick(ramp, 4, base) } : { background: pick(ramp, 0, '#fff'), borderColor: pick(ramp, 4, base), color: pick(ramp, 5, base) };
+      return <div key={r} className="csb-tc-row">
+        <div className="csb-tc-src">{it.tag ? <i style={{ background: normHex(it.tag) }} aria-hidden="true" /> : <i className="is-new" aria-hidden="true">+</i>}<span><strong>{it.detail || 'New'}</strong><small>{it.tag ? normHex(it.tag) : 'Added for this status'}</small></span></div>
+        <div className="csb-tc-ramp" role="img" aria-label={`${it.detail} scale, ${ramp.length} steps`}>{[...ramp].reverse().map((h, k) => { const idx = ramp.length - 1 - k; const dist = Math.abs(idx - (key < 0 ? 5 : key));
+          return <motion.i key={k} className={idx === key ? 'is-key' : ''} style={{ background: h }} {...(reduce ? {} : { initial: { scaleY: 0, opacity: 0 }, whileInView: { scaleY: 1, opacity: 1 }, viewport: { once: true, amount: .6 }, transition: { delay: d0 + dist * .05, duration: .4, ease } })} />; })}</div>
+        <motion.div className="csb-tc-alias" {...show(.45)}>{it.alias ? <span>{it.alias}</span> : null}</motion.div>
+        <motion.ul className="csb-tc-mapped" {...show(.6)}>{toks.map(t => <li key={t}>{t}</li>)}</motion.ul>
+        <motion.div className="csb-tc-use" {...(reduce ? {} : { initial: { opacity: 0, scale: .9 }, whileInView: { opacity: 1, scale: 1 }, viewport: { once: true, amount: .6 }, transition: { delay: d0 + .8, type: 'spring', stiffness: 380, damping: 22 } })}>
+          <span className="csb-bmap-pill" style={pill}>{it.title}<svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
+        </motion.div>
+      </div>; })}
   </div>;
 }
