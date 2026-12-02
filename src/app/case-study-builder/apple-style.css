@@ -4598,3 +4598,5 @@ html:not(.csb-presenting) .csb-canvas .csb-doc-main .csb-story-section.csb-varia
 .csb-inline-link:hover{text-decoration-color:var(--csb-accent,#c8553d)}
 .csb-inline-link:focus-visible{outline:2px solid var(--t-ink,#0f0e0d);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){.csb-inline-link{transition:none}}
+/* Numbers without the hairline above each one (options.noLines) */
+.csb-canvas .csb-doc-main .csb-metric-grid.is-no-lines .csb-metric{border-top:0;padding-top:0}
