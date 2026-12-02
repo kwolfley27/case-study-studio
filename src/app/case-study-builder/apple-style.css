@@ -5067,3 +5067,7 @@ html:not(.csb-presenting) .csb-canvas .csb-doc-main .csb-story-section.csb-varia
 .rd-rows>li.is-fresh{background:#EAF6FF}
 /* Her caption: Submit appears once the camera is done, so it only shows on step 3. */
 .rd-screen.is-absent .rd-submit,.rd-screen.is-row .rd-submit{opacity:0!important}
+/* Bubbles gallery: four across on laptops (the column gap must match the gap the card widths are computed from). */
+.csb-canvas .csb-doc-main .csb-gallery-adjustable.is-four.has-bubbles{--cols:4;--csb-gallery-gap:16px;column-gap:16px}
+@container (max-width:600px){.csb-canvas .csb-doc-main .csb-gallery-adjustable.is-four.has-bubbles{--cols:2;--csb-gallery-gap:12px;column-gap:12px}}
+@container (min-width:601px){.csb-canvas .csb-doc-main .csb-gallery-adjustable.is-four.has-bubbles{--cols:4}}
