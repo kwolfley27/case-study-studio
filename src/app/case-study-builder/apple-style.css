@@ -4812,3 +4812,4 @@ html:not(.csb-presenting) .csb-canvas .csb-doc-main .csb-story-section.csb-varia
 .csb-bmap-pill{display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 12px 0 14px;border:1.5px solid;border-radius:10px;font:600 14px/1 Inter,system-ui,sans-serif;white-space:nowrap}
 .csb-it.is-big .csb-it-flat{overflow:visible}.csb-it.is-big .csb-it-flat img{border-radius:20px}
 .csb-phase-open{padding-inline:20px;border-top:0;position:relative}.csb-phase-open::before{content:"";position:absolute;left:20px;right:20px;top:0;border-top:1px solid #ebe8e4}
+.csb-phase-open{padding-inline:clamp(20px,4cqw,40px)}.csb-phase-open::before{left:clamp(20px,4cqw,40px);right:clamp(20px,4cqw,40px)}
