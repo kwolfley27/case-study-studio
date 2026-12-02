@@ -4403,3 +4403,27 @@ html:not(.csb-presenting) .csb-canvas .csb-doc-main .csb-story-section.csb-varia
 @container (max-width:760px){.csb-canvas:has(.csb-chmap) .csb-phase-nav{position:static;padding:32px 0 0;background:none}}
 .csb-phase{scroll-margin-top:72px}
 @container (max-width:760px){.csb-canvas:has(.csb-chmap) .csb-phase-nav{padding:32px 20px 0}}
+
+/* Chapter strip: every chapter beside the one you're reading; the current one is ink with an accent line, the rest are one click away */
+.csb-chstrip{display:grid;gap:10px}
+.csb-chstrip-all{all:unset;cursor:pointer;font:400 13px/1.3 Inter,-apple-system,system-ui,sans-serif;color:var(--t-muted,#6f6961);min-height:24px;display:inline-flex;align-items:center;justify-self:start}
+.csb-chstrip-all:hover{color:var(--t-ink,#0f0e0d)}
+.csb-chstrip ol{list-style:none;margin:0;padding:0;display:grid!important;gap:2px;flex-direction:column}
+.csb-chstrip ol::before{display:none}
+.csb-phase-nav .csb-chstrip button:not(.csb-chstrip-all){all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:flex;align-items:baseline;gap:10px;min-height:32px;padding:6px 0 6px 14px;font:500 15px/1.3 Inter,-apple-system,system-ui,sans-serif;color:var(--t-muted,#6f6961);transition:color .25s}
+.csb-phase-nav .csb-chstrip button b{font:400 13px/1 Inter,-apple-system,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--t-muted,#6f6961)}
+.csb-phase-nav .csb-chstrip button::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:2px;border-radius:2px;background:var(--csb-accent,#c8553d);transform:scaleY(0);transform-origin:top;transition:transform .35s cubic-bezier(.22,1,.36,1)}
+.csb-phase-nav .csb-chstrip button.is-here{color:var(--t-ink,#0f0e0d)}
+.csb-phase-nav .csb-chstrip button.is-here::before{transform:scaleY(1)}
+.csb-phase-nav .csb-chstrip button:hover{color:var(--t-ink,#0f0e0d)}
+.csb-phase-nav .csb-chstrip button:focus-visible,.csb-chstrip-all:focus-visible{outline:2px solid var(--t-ink,#0f0e0d);outline-offset:2px;border-radius:4px}
+@container (max-width:760px){.csb-chstrip{grid-auto-flow:column;justify-content:start;align-items:center;overflow-x:auto}.csb-chstrip ol{grid-auto-flow:column;gap:16px}.csb-phase-nav .csb-chstrip button:not(.csb-chstrip-all){padding:6px 0 10px}.csb-phase-nav .csb-chstrip button::before{left:0;right:0;top:auto;bottom:2px;width:auto;height:2px;transform:scaleX(0);transform-origin:left}.csb-phase-nav .csb-chstrip button.is-here::before{transform:scaleX(1)}.csb-chstrip-all{display:none}}
+@media (prefers-reduced-motion:reduce){.csb-phase-nav .csb-chstrip button::before{transition:none}}
+
+.csb-phase-nav .csb-chstrip-all{all:unset;cursor:pointer;font:400 13px/1.3 Inter,-apple-system,system-ui,sans-serif;color:var(--t-muted,#6f6961);min-height:24px;display:inline-flex;align-items:center;justify-self:start;border:0;background:none;height:auto;padding:0}
+/* Wide screens: the side menu already lists the chapters, so the column just names this one. Narrower: the strip lets you hop between chapters */
+.csb-chstrip{display:none}
+.csb-chstrip-name{font:300 clamp(22px,1.6cqw + 8px,28px)/1.2 Inter,-apple-system,system-ui,sans-serif!important;letter-spacing:-.015em;color:var(--t-ink,#0f0e0d)}
+@container csbview (max-width:1240px){.csb-chstrip{display:grid}.csb-chstrip-name{display:none}}
+@container (max-width:760px){.csb-phase-nav .csb-chstrip-all{display:none}}
+@container (max-width:760px){.csb-canvas:has(.csb-chmap) .csb-phase-nav .csb-chstrip-name{display:none}}
