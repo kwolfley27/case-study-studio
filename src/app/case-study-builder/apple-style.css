@@ -4954,3 +4954,8 @@ html:not(.csb-presenting) .csb-canvas .csb-doc-main .csb-story-section.csb-varia
 .csb-itr-rail{padding-left:16px;margin-left:-16px;scroll-padding-left:16px}
 .csb-bb-card.is-ui:not(:has(.csb-bb-ui-side)) .csb-ln{width:100%}
 .csb-bb-card.is-ui:not(:has(.csb-bb-ui-side)){grid-template-columns:1fr!important}
+/* A hairline frames each draft so you can see where the screen ends, including the cropped bottom. */
+.csb-itr-shot::after{content:"";position:absolute;inset:0;border:1px solid #d9d4ce;border-radius:20px;pointer-events:none;z-index:2}
+.csb-itr-shot{clip-path:inset(-28px -28px -1px -28px round 0 0 20px 20px);overflow:visible}
+.csb-itr-inner{border-radius:20px}
+.csb-itr-shot .csb-it-spots{z-index:3}
