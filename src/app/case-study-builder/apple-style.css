@@ -4506,7 +4506,7 @@ html:not(.csb-presenting) .csb-canvas .csb-doc-main .csb-story-section.csb-varia
 /* Gallery spotlight */
 .csb-gallery-image{position:relative}
 .csb-gal-dim{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.csb-gal-ring{position:absolute;border-radius:12px;box-shadow:0 0 0 3px var(--csb-accent,#c8553d),0 0 0 9px color-mix(in srgb,var(--csb-accent,#c8553d) 22%,transparent);pointer-events:none}
+.csb-gal-ring{position:absolute;border-radius:12px;box-shadow:0 0 0 2px #fff;pointer-events:none}
 
 /* One big class period: tall enough that a few minutes of roll call reads clearly */
 .csb-mday.is-one .csb-mday-track{height:clamp(44px,5cqw,60px);border-radius:12px}
@@ -4922,3 +4922,35 @@ html:not(.csb-presenting) .csb-canvas .csb-doc-main .csb-story-section.csb-varia
 .csb-gallery.has-bubbles .csb-gallery-bubble{top:auto;bottom:calc(100% + 2px);right:auto;left:0;max-width:min(100%,360px)}
 .csb-gallery.has-bubbles .csb-gallery-bubble span::after{bottom:-8px;left:28px}
 @container (max-width:560px){.csb-canvas .csb-doc-main .csb-gallery.is-four.has-bubbles .csb-gallery-card{padding-top:84px}}
+/* Drafts rail: drafts side by side, the next one peeks in; scroll, swipe or use the arrows. Controls sit above and never move. */
+.csb-itr{--peek:14%}
+.csb-itr-head{display:flex;align-items:center;gap:20px;margin-bottom:8px}
+.csb-itr-head .csb-it-track{flex:0 1 300px;margin:0}
+.csb-itr-hint{flex:1;margin:0;color:var(--t-body,#67615a);font:400 14px/1.4 Inter,system-ui,sans-serif}
+.csb-itr-head .csb-it-arrows{margin:0 0 0 auto}
+.csb-itr-rail{display:flex;gap:24px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:0;padding:28px 2px 20px;margin-inline:-2px;scrollbar-width:none;outline-offset:4px}
+.csb-itr-rail::-webkit-scrollbar{display:none}
+.csb-itr-card{flex:0 0 calc(100% - var(--peek));scroll-snap-align:start;display:grid;gap:14px;opacity:.55;transition:opacity .35s}
+.csb-itr-card.is-on{opacity:1}
+.csb-itr-copy h3{margin:0 0 4px;color:#000;font:500 19px/1.3 Inter,system-ui,sans-serif;letter-spacing:-.01em}
+.csb-itr-copy p{margin:0;max-width:60ch;color:var(--t-body,#67615a);font:400 15px/1.5 Inter,system-ui,sans-serif}
+.csb-itr-shot{position:relative;aspect-ratio:16/9;border-radius:20px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.04),0 12px 32px -18px rgba(0,0,0,.18);clip-path:inset(-28px -28px 0 -28px round 0 0 20px 20px)}
+.csb-itr-inner{position:relative;border-radius:20px;overflow:visible}
+.csb-itr-inner img{display:block;width:100%;height:auto;border-radius:20px}
+@container (max-width:560px){.csb-itr{--peek:10%}.csb-itr-hint{display:none}.csb-itr-rail{gap:14px}.csb-itr-copy h3{font-size:17px}.csb-itr-copy p{font-size:14px}}
+@media (prefers-reduced-motion:reduce){.csb-itr-card{transition:none}}
+/* Side nav active state matches her real component: soft orange fill, orange text that still reads at 4.5:1. */
+.csb-ln li.is-on{color:#B05400}
+.csb-ln-pill{background:#FFEEDB;box-shadow:none;border-radius:10px}
+/* Large annotated screen: leader lines run from each dot down to its note, so numbers aren't needed. */
+.csb-canvas .csb-doc-main .csb-apple-annotated.is-size-l.has-leaders .csb-annot-lines{display:block}
+.csb-canvas .csb-apple-annotated.is-size-l.has-leaders .csb-annot-lines path{stroke:color-mix(in srgb,#000 45%,transparent)!important;stroke-width:1.25!important}
+.csb-canvas .csb-apple-annotated.is-size-l.has-leaders .csb-annot-lines path.is-hot{stroke:#000!important;stroke-width:1.75!important}
+.csb-canvas .csb-apple-annotated.is-size-l.has-leaders .csb-annot-pin{width:14px!important;height:14px!important;margin:-7px 0 0 -7px!important}
+.csb-canvas .csb-apple-annotated.is-size-l.has-leaders .csb-annot-pin b{display:none}
+.csb-canvas .csb-apple-annotated.is-size-l.has-leaders .csb-apple-annotation-side>div small{display:none!important}
+.csb-canvas .csb-apple-annotated.is-size-l.has-leaders .csb-apple-annotation-side>div{padding-top:14px}
+.csb-canvas .csb-apple-annotated.is-size-l.has-leaders{row-gap:56px!important}
+.csb-itr-rail{padding-left:16px;margin-left:-16px;scroll-padding-left:16px}
+.csb-bb-card.is-ui:not(:has(.csb-bb-ui-side)) .csb-ln{width:100%}
+.csb-bb-card.is-ui:not(:has(.csb-bb-ui-side)){grid-template-columns:1fr!important}
