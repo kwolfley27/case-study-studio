@@ -22,7 +22,12 @@ export function ResearchWorkspace({ onExit, onAddSections, project, initialId, i
   const [counts, setCounts] = useState<Record<string, number>>({});
   useEffect(() => { writeDrafts(studies); }, [studies]);
   // Response counts for published studies (quietly skipped if the service or passcode isn't set up).
-  useEffect(() => { call<{ studies: Study[] }>('list', {}, true).then(d => setCounts(Object.fromEntries(d.studies.map(s => [s.id, s.responses ?? 0])))).catch(() => undefined); }, []);
+  // Published studies saved on another device (or cleared from this browser) come back from the server, so every card on Home opens.
+  useEffect(() => { call<{ studies: Study[] }>('list', {}, true).then(d => {
+    setCounts(Object.fromEntries(d.studies.map(s => [s.id, s.responses ?? 0])));
+    setStudies(list => { const have = new Set(list.map(s => s.id)); const missing = d.studies.filter(s => !have.has(s.id)).map(s => ({ ...s, published: true })); return missing.length ? [...list, ...missing] : list; });
+    if (initialId && d.studies.some(s => s.id === initialId)) setCurrentId(initialId);
+  }).catch(() => undefined); }, []);
   const study = studies.find(s => s.id === currentId) ?? null;
   const update = (patch: Partial<Study>) => setStudies(list => list.map(s => s.id === currentId ? { ...s, ...patch, updatedAt: new Date().toISOString() } : s));
   const create = (kind: Study['kind'] | 'interview' = 'survey') => { const s = kind === 'interview' ? newInterview(project) : kind === 'usability' ? newUsability(project) : newStudy(project); setStudies(list => [s, ...list]); setCurrentId(s.id); setTab('build'); setPreviewAt(-1); };

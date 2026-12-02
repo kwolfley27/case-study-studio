@@ -285,6 +285,7 @@ export function AnnotatedScreen({ section }: { section: CaseStudySection }) {
   }, [oneByOne, notes.length]);
   const on = (k: number) => k < shown;
   const [paths, setPaths] = useState<string[]>([]);
+  const [leaders, setLeaders] = useState(false);
   const [tops, setTops] = useState<number[]>([]);
   const sideRefs = useRef<Array<HTMLDivElement | null>>([]);
   const points = notes.map((item, k) => drag?.k === k ? drag.point : parsePoint(item.point, k));
@@ -305,7 +306,24 @@ export function AnnotatedScreen({ section }: { section: CaseStudySection }) {
       const ph = phone.current;
       const screenBox = { left: outer.left + ph.clientLeft, top: outer.top + ph.clientTop, width: ph.clientWidth, height: ph.clientHeight, right: outer.left + ph.clientLeft + ph.clientWidth };
       const stacked = getComputedStyle(wrap.current!).getPropertyValue('--annot-stacked').trim() === '1';
-      if (stacked) { sideRefs.current.forEach(el => { if (el) el.style.minHeight = ''; }); setTops([]); setPaths([]); return; }
+      if (stacked) {
+        sideRefs.current.forEach(el => { if (el) el.style.minHeight = ''; }); setTops([]);
+        // Large screen with its notes in one row beneath: draw a leader line from each dot down to its note, instead of matching numbers.
+        const els = points.map((_, k) => anchors.current[k]);
+        const rows = els.filter(Boolean).map(el => rc(el!).top);
+        const oneRow = wrap.current!.classList.contains('is-size-l') && rows.length > 1 && Math.max(...rows) - Math.min(...rows) < 4;
+        setLeaders(oneRow);
+        if (!oneRow) { setPaths([]); return; }
+        const bottom = screenBox.top + ph.clientHeight - box.top;
+        setPaths(points.map(([x, y], k) => {
+          const el = els[k]; if (!el) return '';
+          const r = rc(el); const px = screenBox.left - box.left + screenBox.width * x / 100; const py = screenBox.top - box.top + screenBox.height * y / 100;
+          const nx = Math.min(Math.max(px, r.left - box.left + 6), r.right - box.left - 24); const ny = r.top - box.top - 2;
+          const ey = bottom + 18 + k * 8;
+          return Math.abs(nx - px) < 1 ? `M${px.toFixed(1)},${py.toFixed(1)} V${ny.toFixed(1)}` : `M${px.toFixed(1)},${py.toFixed(1)} V${ey.toFixed(1)} H${nx.toFixed(1)} V${ny.toFixed(1)}`;
+        }));
+        return;
+      }
       const next: number[] = [];
       for (const side of [0, 1]) {
         const ids = points.map((_, k) => k).filter(k => sideOf(k) === side && anchors.current[k]);
@@ -374,7 +392,7 @@ export function AnnotatedScreen({ section }: { section: CaseStudySection }) {
     event.preventDefault(); const w = Math.min(900, Math.max(200, (customW || phone.current.offsetWidth) + (event.key === 'ArrowRight' ? 1 : -1) * (event.shiftKey ? 40 : 10)));
     edit('options.screenWidth', String(w));
   };
-  return <div className={`csb-apple-annotated ${hot !== null ? 'has-hot' : ''} ${desktop ? 'is-desktop' : ''}${size}${section.options?.squareCorners ? ' is-square' : ''} ${edit ? 'is-editing' : ''}`} ref={wrap} style={customW ? { ['--ann-sw' as string]: `${customW}px` } : undefined}>
+  return <div className={`csb-apple-annotated ${leaders ? 'has-leaders' : ''} ${hot !== null ? 'has-hot' : ''} ${desktop ? 'is-desktop' : ''}${size}${section.options?.squareCorners ? ' is-square' : ''} ${edit ? 'is-editing' : ''}`} ref={wrap} style={customW ? { ['--ann-sw' as string]: `${customW}px` } : undefined}>
     <div className="csb-apple-annotation-side" ref={el => { sideRefs.current[0] = el; }}>{notes.map((item, i) => sideOf(i) === 0 ? note(item, i) : null)}</div>
     <div className="csb-apple-annotated-phone" ref={phone} data-image-slot={`${section.id}:0`}>
       {edit && screen?.figmaUrl && <button type="button" className="csb-annot-pull" data-no-slot onClick={async e => { e.stopPropagation(); const b = e.currentTarget; b.disabled = true; b.textContent = 'Pulling from Figma…'; try { const { pullFigmaFrame } = await import('./ImageSlots'); edit('items.0.image', await pullFigmaFrame(screen.figmaUrl!)); b.textContent = 'Pulled from Figma'; } catch (err) { b.disabled = false; b.textContent = err instanceof Error ? err.message : 'Could not pull'; } }}>{screen.image?.startsWith('data:') ? 'Refresh from Figma' : 'Pull frame from Figma'}</button>}

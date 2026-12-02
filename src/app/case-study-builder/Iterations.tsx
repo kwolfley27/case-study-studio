@@ -41,6 +41,7 @@ export function Iterations({ section }: { section: CaseStudySection }) {
   const stat = String(section.options?.stat ?? '');
   const flatRatio = useWidestRatio(items.map(x => x.image).filter(Boolean) as string[], device === 'none');
   if (!it) return null;
+  if (device === 'none' && items.some(x => x.spots?.length)) return <IterationsRail section={section} />;
   return <div className={`csb-it is-${device} ${items.some(x => x.spots?.length) ? 'is-big' : ''}`} onKeyDown={e => { if (e.key === 'ArrowRight') { e.preventDefault(); go(at + 1); } if (e.key === 'ArrowLeft') { e.preventDefault(); go(at - 1); } }}>
     <div className="csb-it-text">
       {stat && <p className="csb-it-stat"><EditableText field="options.stat" value={stat} /></p>}
@@ -100,5 +101,45 @@ export function IterationsControls({ section, onChange }: { section: CaseStudySe
       <input value={it.value ?? ''} placeholder="Prompted by… (test, feedback, constraint)" aria-label={`Version ${i + 1} prompted by`} onChange={e => set(i, { value: e.target.value })} />
     </div>)}
     {items.length < 8 && <button type="button" className="csb-quiet-button" onClick={() => onChange({ items: [...items, { title: `Version ${items.length + 1}`, detail: 'What changed in this version.', value: '' }] })}><Plus size={13} /> Add version</button>}
+  </div>;
+}
+
+/* Drafts with annotations sit side by side on a sideways rail: the next one peeks in, so readers see there is more and can swipe, scroll or use the arrows. The stepper follows the scroll. */
+function IterationsRail({ section }: { section: CaseStudySection }) {
+  const items = section.items;
+  const rail = useRef<HTMLDivElement>(null);
+  const [at, setAt] = useState(0);
+  const [open, setOpen] = useState<string | null>(null);
+  const tag = String(section.options?.stageTag ?? '');
+  useEffect(() => {
+    const el = rail.current; if (!el) return;
+    const onScroll = () => { const cards = Array.from(el.children) as HTMLElement[]; let best = 0, d = Infinity; cards.forEach((c, i) => { const x = Math.abs(c.offsetLeft - el.offsetLeft - el.scrollLeft); if (x < d) { d = x; best = i; } }); setAt(best); };
+    el.addEventListener('scroll', onScroll, { passive: true }); return () => el.removeEventListener('scroll', onScroll);
+  }, []);
+  const go = (n: number) => { const el = rail.current; const i = Math.max(0, Math.min(items.length - 1, n)); const c = el?.children[i] as HTMLElement | undefined; if (el && c) el.scrollTo({ left: c.offsetLeft - el.offsetLeft, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
+  return <div className="csb-itr">
+    <div className="csb-itr-head">
+      <div className="csb-it-track" role="tablist" aria-label="Drafts">
+        <span className="csb-it-line" aria-hidden="true"><motion.i initial={false} animate={{ scaleX: items.length > 1 ? at / (items.length - 1) : 1 }} transition={{ duration: .4, ease: [0.22, 1, 0.36, 1] }} /></span>
+        {items.map((x, i) => <button key={i} type="button" role="tab" aria-selected={i === at} className={i === at ? 'is-on' : i < at ? 'is-past' : ''} onClick={() => go(i)} title={x.title}><span>{x.tag?.trim() || `v${i + 1}`}</span></button>)}
+      </div>
+      {tag && <p className="csb-itr-hint">{tag}</p>}
+      <div className="csb-it-arrows">
+        <button type="button" aria-label="Previous draft" disabled={at === 0} onClick={() => go(at - 1)}><ArrowLeft size={16} /></button>
+        <button type="button" aria-label="Next draft" disabled={at === items.length - 1} onClick={() => go(at + 1)}><ArrowRight size={16} /></button>
+      </div>
+    </div>
+    <div className="csb-itr-rail" ref={rail} tabIndex={0} aria-label="Drafts, scroll sideways" onKeyDown={e => { if (e.key === 'ArrowRight') { e.preventDefault(); go(at + 1); } if (e.key === 'ArrowLeft') { e.preventDefault(); go(at - 1); } }}>
+      {items.map((x, i) => <article key={i} className={`csb-itr-card ${i === at ? 'is-on' : ''}`} aria-label={x.title}>
+        <div className="csb-itr-copy">
+          <h3><EditableText field={`items.${i}.title`} value={x.title} /></h3>
+          <p><EditableText field={`items.${i}.detail`} value={x.detail} /></p>
+        </div>
+        <div className="csb-itr-shot" data-image-slot={`${section.id}:${i}`}>
+          <div className="csb-itr-inner">{x.image ? <img src={x.image} alt={x.title} loading="lazy" /> : <span>Add draft {i + 1}</span>}
+          {x.image && x.spots?.length ? <div className="csb-it-spots" style={{ height: '100%' }}>{x.spots.map((s, j) => { const id = `${i}-${j}`; return <button key={id} type="button" aria-label={s.note} aria-pressed={open === id} onClick={e => { e.stopPropagation(); setOpen(open === id ? null : id); }} onMouseEnter={() => setOpen(id)} onMouseLeave={() => setOpen(null)} onFocus={() => setOpen(id)} onBlur={() => setOpen(null)} className={`csb-it-spot ${open === id ? 'is-open' : ''} ${s.x + s.w / 2 > .62 ? 'is-right' : ''} ${s.y < .12 ? 'is-below' : ''}`} style={{ left: `${s.x * 100}%`, top: `${s.y * 100}%`, width: `${s.w * 100}%`, height: `${s.h * 100}%` }}><i aria-hidden="true">{j + 1}</i><b>{s.note}</b></button>; })}</div> : null}</div>
+        </div>
+      </article>)}
+    </div>
   </div>;
 }
