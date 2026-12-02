@@ -4488,3 +4488,15 @@ html:not(.csb-presenting) .csb-canvas .csb-doc-main .csb-story-section.csb-varia
 .csb-ivc .csb-interviews-panel{padding:clamp(28px,3.4cqw,40px) clamp(28px,3.6cqw,44px)!important;gap:28px!important}
 @container (max-width:760px){.csb-ivc-card{grid-template-columns:1fr!important;row-gap:10px!important}}
 .csb-canvas :is(.csb-photo-right,.csb-photo-left) .csb-section-inner{column-gap:clamp(44px,5cqw,64px)!important}
+
+/* Per class: one small track per class */
+.csb-mday-classes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(8px,1.2cqw,14px)}
+.csb-mday-class{display:grid;gap:6px}
+.csb-mday-class small{font:400 13px/1.2 Inter,-apple-system,system-ui,sans-serif;color:var(--t-muted,#6f6961);font-variant-numeric:tabular-nums}
+.csb-mday.is-per-class .csb-mday-track{height:clamp(30px,3cqw,40px);border-radius:8px}
+.csb-mday.is-per-class .csb-mday-seg{top:5px;bottom:5px;left:5px!important;margin-left:0;border-radius:5px}
+.csb-mday.is-per-class .csb-mday-row.is-new{align-items:start}
+.csb-mday.is-per-class .csb-mday-row.is-new .csb-mday-label,.csb-mday.is-per-class .csb-mday-row.is-new .csb-mday-value{padding-top:clamp(4px,.6cqw,8px)}
+@container (max-width:700px){.csb-mday-classes{gap:6px}.csb-mday-class small{font-size:12px}}
+@container (max-width:700px){.csb-mday-classes{grid-area:track}.csb-mday-cl{display:none}}
+@container (max-width:700px){.csb-mday.is-per-class .csb-mday-class .csb-mday-track{grid-area:auto}}
