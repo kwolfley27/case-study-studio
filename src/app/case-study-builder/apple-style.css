@@ -4500,3 +4500,5 @@ html:not(.csb-presenting) .csb-canvas .csb-doc-main .csb-story-section.csb-varia
 @container (max-width:700px){.csb-mday-classes{gap:6px}.csb-mday-class small{font-size:12px}}
 @container (max-width:700px){.csb-mday-classes{grid-area:track}.csb-mday-cl{display:none}}
 @container (max-width:700px){.csb-mday.is-per-class .csb-mday-class .csb-mday-track{grid-area:auto}}
+/* Paragraphs fill each line before wrapping, so the right edge stays even instead of jagged */
+.csb-canvas :is(p,li,dd,figcaption){text-wrap:wrap}
