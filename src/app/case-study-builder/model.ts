@@ -1,4 +1,4 @@
-export type SectionKind = "tryIt" | "photo" | "brand" | "flowRace" | "built" | "screenTrio" | "gifBoard" | "interviewQs" | "floatDevices" | "isoShowcase" | "screenGroups" | "iterations" | "insights" | "typeSpec" | "barChart" | "scrollSite" | "jtbd" | "userFlow" | "flowDiff" | "flowCompare" | "flowRace" | "featureCompare" | "positioning" | "roadmap" | "taskSuccess" | "showcase" | "screenFocus" | "screenStory" | "screenStrip" | "affinity" | "aeiou" | "abtest" | "coverHero" | "details" | "rows" | "empathy" | "timeline" | "screenRecording" | "prototype" | "findings" | "interviews" | "carousel" | "wireframes" | "fullMedia" | "survey" | "narrative" | "metrics" | "flow" | "quotes" | "comparison" | "gallery" | "methods" | "columns" | "problem" | "competitors" | "gap" | "persona" | "journey" | "issueFlow" | "annotated";
+export type SectionKind = "chapterMap" | "tryIt" | "photo" | "brand" | "flowRace" | "built" | "screenTrio" | "gifBoard" | "interviewQs" | "floatDevices" | "isoShowcase" | "screenGroups" | "iterations" | "insights" | "typeSpec" | "barChart" | "scrollSite" | "jtbd" | "userFlow" | "flowDiff" | "flowCompare" | "flowRace" | "featureCompare" | "positioning" | "roadmap" | "taskSuccess" | "showcase" | "screenFocus" | "screenStory" | "screenStrip" | "affinity" | "aeiou" | "abtest" | "coverHero" | "details" | "rows" | "empathy" | "timeline" | "screenRecording" | "prototype" | "findings" | "interviews" | "carousel" | "wireframes" | "fullMedia" | "survey" | "narrative" | "metrics" | "flow" | "quotes" | "comparison" | "gallery" | "methods" | "columns" | "problem" | "competitors" | "gap" | "persona" | "journey" | "issueFlow" | "annotated";
 
 export interface SurveyQuestion {
   sourceName: string;
@@ -162,6 +162,7 @@ export const componentNames: Record<SectionKind, string> = {
   abtest: "A/B test", tryIt: "Try it",
   taskSuccess: "Task success",
   roadmap: "Roadmap",
+  chapterMap: "Case study map",
   flowCompare: "Flow comparison",
   userFlow: "User flow",
   jtbd: "Jobs to be done",
@@ -224,6 +225,7 @@ export const componentDescriptions: Record<SectionKind, string> = {
   aeiou: "Code observation photos and notes as Activities, Environments, Interactions, Objects and Users; hover a letter to see just those.",
   taskSuccess: "How many people finished each flow, as rings.",
   roadmap: "A sprint-by-sprint plan: teams, weeks, breaks and milestones.",
+  chapterMap: "Picture cards for each chapter, so readers pick what they want to learn about and jump straight there.",
   flowCompare: "The same task in each product, stage by stage, with the friction marked.",
   userFlow: "A flowchart of the path through the product: screens, decisions and branches.",
   jtbd: "The job people hire a product for, what they use today, and what gets in the way.",
@@ -273,7 +275,7 @@ export const navDefaults: Record<SectionKind, string> = {
   brand: "Branding",
   built: "Section",
   flowRace: "Recorded flows",
-  showcase: "Components", screenFocus: "Screens", screenStory: "Walkthrough", screenStrip: "Screens", affinity: "Affinity", aeiou: "Observations", abtest: "A/B test", taskSuccess: "Task success", roadmap: "Roadmap", flowCompare: "Flows", userFlow: "User flow", jtbd: "Jobs to be done", scrollSite: "The site", barChart: "Chart", insights: "Insights", iterations: "Iterations", screenGroups: "Wireframes", isoShowcase: "Showcase", gifBoard: "Inspiration", screenTrio: "Screens", floatDevices: "Devices", interviewQs: "Questions", typeSpec: "Type", flowDiff: "Redesign", featureCompare: "Features", positioning: "Landscape", coverHero: "Overview", details: "Overview", empathy: "Empathy map", rows: "Details", timeline: "Timeline", screenRecording: "Demo", prototype: "Prototype", findings: "Findings", interviews: "Interviews", carousel: "Explorations",
+  showcase: "Components", screenFocus: "Screens", screenStory: "Walkthrough", screenStrip: "Screens", affinity: "Affinity", aeiou: "Observations", abtest: "A/B test", taskSuccess: "Task success", roadmap: "Roadmap", chapterMap: "Pick a chapter", flowCompare: "Flows", userFlow: "User flow", jtbd: "Jobs to be done", scrollSite: "The site", barChart: "Chart", insights: "Insights", iterations: "Iterations", screenGroups: "Wireframes", isoShowcase: "Showcase", gifBoard: "Inspiration", screenTrio: "Screens", floatDevices: "Devices", interviewQs: "Questions", typeSpec: "Type", flowDiff: "Redesign", featureCompare: "Features", positioning: "Landscape", coverHero: "Overview", details: "Overview", empathy: "Empathy map", rows: "Details", timeline: "Timeline", screenRecording: "Demo", prototype: "Prototype", findings: "Findings", interviews: "Interviews", carousel: "Explorations",
   wireframes: "Wireframes", fullMedia: "Visuals", survey: "Survey", persona: "Persona", journey: "Journey", issueFlow: "Task analysis",
   annotated: "The design", methods: "Research", columns: "Highlights", problem: "The problem", competitors: "Competitors", gap: "The gap",
   narrative: "Context", metrics: "By the numbers", flow: "Process", quotes: "What we heard", comparison: "Before & after", gallery: "Gallery",
@@ -306,6 +308,7 @@ export const createSection = (kind: SectionKind): CaseStudySection => ({
     abtest: "What changed, and what it did",
     taskSuccess: "Could people finish the key flows?",
     roadmap: "How we planned the build",
+    chapterMap: "What do you want to learn about?",
     flowCompare: "Same task, very different effort",
     userFlow: "How someone gets through it",
     jtbd: "The job they’re really trying to do",
@@ -378,6 +381,7 @@ export const createSection = (kind: SectionKind): CaseStudySection => ({
       { title: "Changing room", detail: "Phone propped on a water bottle to show the class QR code", cat: "o", blockType: "text" },
     ],
     roadmap: [],
+    chapterMap: [{ title: "Research", detail: "What we heard and what we decided", image: "" }, { title: "Design", detail: "How the screens came together", image: "" }, { title: "Testing", detail: "What happened with real people", image: "" }],
     flowCompare: [],
     userFlow: [],
     jtbd: [],

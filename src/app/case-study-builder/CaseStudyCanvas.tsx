@@ -5,6 +5,7 @@ import { ABTest } from "./ABTest";
 import { Media } from "./Media";
 import { TaskSuccess } from "./TaskSuccess";
 import { Roadmap } from "./Roadmap";
+import { ChapterMap } from "./ChapterMap";
 import { FlowCompare } from "./FlowCompare";
 import { FlowDiff, UserFlow } from "./UserFlow";
 import { useSolidElements } from "./GradientElements";
@@ -180,6 +181,7 @@ function SectionVisual({ section, editorMode, onUploadMedia, onSetPrototype }: {
     case "featureCompare": return <FeatureCompare section={section} editorMode={editorMode} />;
     case "positioning": return <Positioning section={section} editorMode={editorMode} />;
     case "roadmap": return <Roadmap section={section} editorMode={editorMode} />;
+    case "chapterMap": return <ChapterMap section={section} />;
     case "taskSuccess": return <TaskSuccess section={section} />;
     case "abtest": return <ABTest section={section} editorMode={editorMode} />;
     case "rows": return <ResearchVisual section={{ ...section, kind: "problem" }} />;
@@ -238,17 +240,23 @@ function SideNav({ study, editorMode, onEditSection, onBack }: { study: BuilderS
     target.addEventListener("scroll", update, { passive: true });
     return () => target.removeEventListener("scroll", update);
   }, [items.map(section => section.id).join()]);
+  // Sections in a chapter show as one entry (the chapter's name); it opens to its sections while you're reading it.
+  const entries: Array<{ chapter?: string; sections: CaseStudySection[] }> = [];
+  for (const section of items) { const g = String(section.options?.group ?? "").replace(/\*/g, "").trim(); const last = entries[entries.length - 1]; if (g && last?.chapter === g) last.sections.push(section); else entries.push(g ? { chapter: g, sections: [section] } : { sections: [section] }); }
+  const go = (id: string) => document.getElementById(`builder-section-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  const link = (section: CaseStudySection) => <EditingContext.Provider value={{ edit: editorMode ? (field, value) => onEditSection?.(section.id, field, value) : undefined, styles: section.textStyles }}>
+    <a href={`#builder-section-${section.id}`} aria-current={active === section.id ? "true" : undefined} className={active === section.id ? "is-active" : ""} onClick={event => { if ((event.target as HTMLElement).isContentEditable) { event.preventDefault(); return; } event.preventDefault(); go(section.id); }}>
+      <EditableText field="navLabel" value={navLabelFor(section)} />
+    </a>
+  </EditingContext.Provider>;
   if (!items.length) return null;
   return <nav ref={ref} className={`csb-side-nav ${revealed || editorMode ? "is-revealed" : ""}`} aria-label="Case study sections">
     {onBack && <button type="button" className="csb-side-nav-back" onClick={onBack}><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7" /></svg><span>All work</span></button>}
     <p className="csb-side-nav-title">{study.client}</p>
-    <ol>{items.map(section => <li key={section.id}>
-      <EditingContext.Provider value={{ edit: editorMode ? (field, value) => onEditSection?.(section.id, field, value) : undefined, styles: section.textStyles }}>
-        <a href={`#builder-section-${section.id}`} aria-current={active === section.id ? "true" : undefined} className={active === section.id ? "is-active" : ""} onClick={event => { if ((event.target as HTMLElement).isContentEditable) { event.preventDefault(); return; } event.preventDefault(); document.getElementById(`builder-section-${section.id}`)?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
-          <EditableText field="navLabel" value={navLabelFor(section)} />
-        </a>
-      </EditingContext.Provider>
-    </li>)}</ol>
+    <ol>{entries.map(entry => entry.chapter ? <li key={`ch-${entry.sections[0].id}`} className={`csb-side-chapter ${entry.sections.some(x => x.id === active) ? "is-open" : ""}`}>
+      <a href={`#builder-section-${entry.sections[0].id}`} className={entry.sections.some(x => x.id === active) ? "is-active" : ""} onClick={event => { event.preventDefault(); go(entry.sections[0].id); }}>{entry.chapter}</a>
+      {(editorMode || entry.sections.some(x => x.id === active)) && <ol className="csb-side-sub">{entry.sections.map(section => <li key={section.id}>{link(section)}</li>)}</ol>}
+    </li> : <li key={entry.sections[0].id}>{link(entry.sections[0])}</li>)}</ol>
   </nav>;
 }
 
