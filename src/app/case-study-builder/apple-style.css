@@ -4658,7 +4658,8 @@ html:not(.csb-presenting) .csb-canvas .csb-doc-main .csb-story-section.csb-varia
 .csb-bstage{--bb-gap:clamp(12px,1.4cqw,18px);position:relative;display:grid;gap:var(--bb-gap);padding:clamp(16px,2.6cqw,36px);border-radius:28px;isolation:isolate;overflow:hidden;
   background:radial-gradient(70% 90% at 0% 0%,color-mix(in srgb,var(--bb-a) 14%,transparent),transparent 70%),radial-gradient(60% 80% at 100% 100%,color-mix(in srgb,var(--bb-b) 14%,transparent),transparent 70%),var(--t-surface,#f5f3f1);
   grid-template-columns:repeat(5,minmax(0,1fr));grid-template-areas:"logo logo logo type type" "icon strip strip type type" "ui ui ui ui ui"}
-.csb-bstage.has-image{grid-template-areas:"logo logo logo ban ban" "type type icon ban ban" "strip strip ui ui ui"}
+.csb-bstage.has-image{grid-template-areas:"logo logo logo ban ban" "type type icon ban ban" "strip ui ui ui ui"}
+.csb-bstage.has-image.has-ui .csb-bb-card.is-strip{flex-direction:column}
 .csb-bstage:not(.has-ui).has-image{grid-template-areas:"logo logo logo ban ban" "type type icon ban ban" "strip strip strip ban ban"}
 .csb-bb-card{position:relative;overflow:hidden;border-radius:20px;background:#fff;box-shadow:0 1px 2px rgba(40,30,20,.04),0 10px 30px -8px rgba(40,30,20,.12);min-width:0}
 .csb-bb-card.is-logo{grid-area:logo;display:grid;place-items:center;align-content:center;gap:14px;padding:clamp(24px,3.6cqw,48px);text-align:center}
@@ -4691,6 +4692,11 @@ html:not(.csb-presenting) .csb-canvas .csb-doc-main .csb-story-section.csb-varia
 }
 .csb-bb-card.is-ui{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:clamp(18px,2.4cqw,32px)}
 .csb-bb-ui-side{display:flex;flex-wrap:wrap;align-items:center;gap:clamp(10px,1.2cqw,14px)}
-.csb-bb-card.is-ui:not(:has(.csb-bb-ring)){grid-template-columns:minmax(0,1fr)}
+.csb-bb-card.is-ui:not(:has(.csb-bb-lead)){grid-template-columns:minmax(0,1fr)}
 @container (max-width:700px){.csb-bb-card.is-ui{column-gap:16px}}
-@container (max-width:700px){.csb-bb-card.is-ui{grid-template-columns:minmax(0,1fr)}.csb-bb-card.is-ui .csb-bb-ring{display:none}.csb-bb-ui-side{justify-content:center}}
+@container (max-width:700px){.csb-bb-card.is-ui{grid-template-columns:minmax(0,1fr)}.csb-bb-card.is-ui .csb-bb-lead{display:none}.csb-bb-ui-side{justify-content:center}}
+.csb-bb-card.is-ui .csb-bb-ui-side img{height:28px}
+.csb-bb-card.is-ui .csb-bb-ui-side img[src*="button-"]{height:40px}
+.csb-bb-card.is-ui img.csb-bb-lead[src*="sidenav"]{height:auto;width:min(100%,247px)}
+.csb-bb-card.is-ui .csb-bb-ui-side{max-width:420px}
+@container (max-width:700px){.csb-bstage.has-image.has-ui .csb-bb-card.is-strip{flex-direction:row}}
