@@ -38,7 +38,7 @@ const HEX = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i;
 export const normHex = (v: string) => { const m = v.trim().match(HEX); if (!m) return ''; const h = m[1].length === 3 ? m[1].split('').map(c => c + c).join('') : m[1]; return `#${h.toUpperCase()}`; };
 // Swatch text uses the shared inkOn (ColorDots): black or white, whichever has more contrast.
 
-const GLYPHS = 'Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm Nn Oo Pp Qq Rr Ss Tt Uu Vv Ww Xx Yy Zz 0123456789';
+const GLYPHS = 'Aa Bb Cc Dd 123';
 export function Brand({ section, editorMode }: { section: CaseStudySection; editorMode: boolean }) {
   const o = section.options ?? {};
   const all = section.items.map((it, i) => ({ it, i }));
