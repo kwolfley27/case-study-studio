@@ -113,10 +113,10 @@ function IterationsRail({ section }: { section: CaseStudySection }) {
   const tag = String(section.options?.stageTag ?? '');
   useEffect(() => {
     const el = rail.current; if (!el) return;
-    const onScroll = () => { const cards = Array.from(el.children) as HTMLElement[]; let best = 0, d = Infinity; cards.forEach((c, i) => { const x = Math.abs(c.offsetLeft - el.offsetLeft - el.scrollLeft); if (x < d) { d = x; best = i; } }); setAt(best); };
+    const onScroll = () => { const cards = Array.from(el.children) as HTMLElement[]; let best = 0, d = Infinity; cards.forEach((c, i) => { const x = Math.abs(c.offsetLeft - cards[0].offsetLeft - el.scrollLeft); if (x < d) { d = x; best = i; } }); setAt(best); };
     el.addEventListener('scroll', onScroll, { passive: true }); return () => el.removeEventListener('scroll', onScroll);
   }, []);
-  const go = (n: number) => { const el = rail.current; const i = Math.max(0, Math.min(items.length - 1, n)); const c = el?.children[i] as HTMLElement | undefined; if (el && c) el.scrollTo({ left: c.offsetLeft - el.offsetLeft, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
+  const go = (n: number) => { const el = rail.current; const i = Math.max(0, Math.min(items.length - 1, n)); const c = el?.children[i] as HTMLElement | undefined; const first = el?.children[0] as HTMLElement | undefined; if (el && c && first) el.scrollTo({ left: c.offsetLeft - first.offsetLeft, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
   return <div className="csb-itr">
     <div className="csb-itr-head">
       <div className="csb-it-track" role="tablist" aria-label="Drafts">
