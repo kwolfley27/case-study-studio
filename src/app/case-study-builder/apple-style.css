@@ -4528,18 +4528,18 @@ html:not(.csb-presenting) .csb-canvas .csb-doc-main .csb-story-section.csb-varia
 .csb-it.is-none .csb-it-screen{min-height:0}
 /* Gallery captions line up with the left edge of their picture (they were centered blocks of left-aligned text, so each one started somewhere different) */
 .csb-canvas .csb-doc-main .csb-gallery-caption{justify-content:start}
-/* People: round photos with names. Wide: three per row, the name beside the photo so names never wrap. Narrow: three per row, the name under the photo. */
+/* People: square photos with softly rounded corners (headshots are usually cropped close to the top of the head, so a circle would clip it) and names. Wide: three per row, the name beside the photo so names never wrap. Narrow: three per row, the name under the photo. */
 .csb-canvas .csb-doc-main .csb-gallery-adjustable.is-people{--cols:3;--csb-gallery-gap:16px;row-gap:28px;justify-content:center}
 @container (max-width:700px){.csb-canvas .csb-doc-main .csb-gallery-adjustable.is-people{--cols:3}}
 @container (max-width:460px){.csb-canvas .csb-doc-main .csb-gallery-adjustable.is-people{--cols:3}}
-.csb-canvas .csb-gallery.is-people .csb-gallery-image{width:min(104px,100%);aspect-ratio:1;margin-inline:auto;border-radius:50%!important;overflow:hidden;background:var(--t-surface,#f5f3f1)!important;display:block}
-.csb-canvas .csb-gallery.is-people .csb-gallery-image>:is(img,video){width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;object-position:center 30%;display:block}
+.csb-canvas .csb-gallery.is-people .csb-gallery-image{width:min(104px,100%);aspect-ratio:1;margin-inline:auto;border-radius:22%!important;overflow:hidden;background:var(--t-surface,#f5f3f1)!important;display:block}
+.csb-canvas .csb-gallery.is-people .csb-gallery-image>:is(img,video){width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;object-position:center top;display:block}
 .csb-canvas .csb-doc-main .csb-gallery.is-people .csb-gallery-caption{justify-content:center;text-align:center;gap:2px;margin-top:12px;padding-top:0}
 .csb-canvas .csb-doc-main .csb-gallery.is-people .csb-gallery-caption span{text-align:center}
 @container (min-width:701px){
   .csb-canvas .csb-doc-main .csb-gallery-adjustable.is-people{--csb-gallery-gap:28px;row-gap:24px}
-  .csb-canvas .csb-doc-main .csb-gallery.is-people .csb-gallery-card{display:grid;grid-template-columns:72px minmax(0,1fr);align-items:center;column-gap:16px}
-  .csb-canvas .csb-gallery.is-people .csb-gallery-image{width:72px;margin:0}
+  .csb-canvas .csb-doc-main .csb-gallery.is-people .csb-gallery-card{display:grid;grid-template-columns:80px minmax(0,1fr);align-items:center;column-gap:16px}
+  .csb-canvas .csb-gallery.is-people .csb-gallery-image{width:80px;margin:0}
   .csb-canvas .csb-doc-main .csb-gallery.is-people .csb-gallery-caption{justify-content:start;text-align:left;margin-top:0}
   .csb-canvas .csb-doc-main .csb-gallery.is-people .csb-gallery-caption span{text-align:left}
 }
