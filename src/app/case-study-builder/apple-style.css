@@ -4543,3 +4543,24 @@ html:not(.csb-presenting) .csb-canvas .csb-doc-main .csb-story-section.csb-varia
   .csb-canvas .csb-doc-main .csb-gallery.is-people .csb-gallery-caption{justify-content:start;text-align:left;margin-top:0}
   .csb-canvas .csb-doc-main .csb-gallery.is-people .csb-gallery-caption span{text-align:left}
 }
+/* Gallery caption text reads left to right from the picture's edge on every screen size (the detail line was centered on phones) */
+.csb-canvas .csb-doc-main .csb-gallery-caption span{text-align:left}
+/* Phone: numbers with only a short label stay side by side instead of stacking into a tall column */
+@container (max-width:700px){
+  .csb-canvas .csb-doc-main .csb-metric-grid:not(:has(.csb-metric p:not(:empty))){grid-template-columns:repeat(var(--csb-metric-columns,3),minmax(0,1fr));gap:16px}
+  .csb-canvas .csb-doc-main .csb-metric-grid:not(:has(.csb-metric p:not(:empty))) .csb-metric-number{font-size:36px!important}
+  .csb-canvas .csb-doc-main .csb-metric-grid:not(:has(.csb-metric p:not(:empty))) .csb-metric h3{margin:10px 0 0!important}
+}
+/* Phone: chapter cards become one column of wide cards, picture on the left, so the description gets room instead of wrapping into a narrow strip */
+@container (max-width:520px){
+  .csb-chmap{grid-template-columns:1fr;gap:12px}
+  .csb-chmap-card{grid-template-columns:104px minmax(0,1fr);grid-template-rows:auto;align-items:center;column-gap:16px;padding:10px 40px 10px 10px}
+  .csb-chmap-copy{padding:0}
+  .csb-chmap-go{top:50%;bottom:auto;right:16px;transform:translateY(-50%)}
+}
+/* Phone: the chapter strip drops the 01–04 numbers so all four chapters fit without scrolling */
+@container (max-width:520px){.csb-phase-nav .csb-chstrip button b{display:none}.csb-chstrip ol{gap:20px}}
+/* Phone: more room between the floating Portfolio / Present buttons and the case study title */
+@container (max-width:520px){.csb-canvas .csb-doc-main .csb-cover{padding-top:84px}}
+/* Present mode is for sharing a laptop screen, so phones and small tablets don't show the button */
+@media (max-width:760px){.csb-present-open{display:none!important}}
