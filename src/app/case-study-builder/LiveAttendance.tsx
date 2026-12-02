@@ -47,7 +47,7 @@ function Card({ title, total, rings, rows, more, delay, seen }: { title: string;
     <ul className="csb-la-rows">{rows.map((x, i) => { const p = PILL[x.status]; return <motion.li key={x.name} layoutId={reduce ? undefined : `la-${x.name}`} className={x.fresh ? 'is-fresh' : ''}
       initial={reduce ? false : { opacity: 0, y: 8 }} animate={seen || reduce ? { opacity: 1, y: 0 } : { opacity: 0, y: 8 }} transition={{ delay: x.fresh ? 0 : delay + .6 + i * .08, duration: .5, ease, layout: { duration: .8, ease } }}>
       <i aria-hidden="true" style={{ background: TINT[x.name.length % TINT.length] }}>{initials(x.name)}</i>
-      <span><em>{x.name}</em>{x.note ? <small>{x.note}</small> : null}</span>
+      <span><em>{x.name}</em></span>
       <b style={{ background: p.bg, borderColor: p.border, color: p.text }}>{x.status}<svg viewBox="0 0 12 12" width="9" height="9" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg></b></motion.li>; })}</ul>
     {more ? <p className="csb-la-more">+ {more} more</p> : null}
   </div>;
@@ -62,9 +62,9 @@ export function LiveAttendance() {
   const [arrived, setArrived] = useState(false);
   useEffect(() => { if (!seen || reduce) return; const t = window.setTimeout(() => setArrived(true), 2600); return () => window.clearTimeout(t); }, [seen, reduce]);
   const late = arrived || !!reduce;
-  const maya: Row = { name: 'Maya Torres', status: late ? 'Tardy' : 'Absent', note: late ? 'Seen by camera · just now' : 'Not seen yet', fresh: late && !reduce };
-  const absentRows: Row[] = [...(late ? [] : [maya]), { name: 'Jordan Ellis', status: 'Excused', note: 'Excused by the office' }, { name: 'Priya Shah', status: 'Excused', note: 'Excused by the office' }];
-  const presentRows: Row[] = [...(late ? [maya] : []), { name: 'Ava Martinez', status: 'Present', note: 'Seen by camera · 7:58' }, { name: 'Ben Carter', status: 'Tardy', note: 'Seen by camera · 8:04' }, ...(late ? [] : [{ name: 'Chloe Nguyen', status: 'Present' as Status, note: 'Seen by camera · 7:59' }])];
+  const maya: Row = { name: 'Maya Torres', status: late ? 'Tardy' : 'Absent', fresh: late && !reduce };
+  const absentRows: Row[] = [...(late ? [] : [maya]), { name: 'Jordan Ellis', status: 'Excused' }, { name: 'Priya Shah', status: 'Excused' }];
+  const presentRows: Row[] = [...(late ? [maya] : []), { name: 'Ava Martinez', status: 'Present' }, { name: 'Ben Carter', status: 'Tardy' }, ...(late ? [] : [{ name: 'Chloe Nguyen', status: 'Present' as Status }])];
   return <div className="csb-la" ref={ref}>
     <LayoutGroup>
       <Card title="Absent" total={late ? 2 : 3} delay={0} seen={seen} rings={[{ n: late ? 0 : 1, label: 'Unexcused', color: '#E32A26' }, { n: 2, label: 'Excused', color: '#31A2FF' }]} rows={absentRows} />
