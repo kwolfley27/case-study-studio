@@ -1,4 +1,5 @@
 import { motion } from 'motion/react';
+import { ClipboardCheck, GraduationCap, Users, History, Settings, UserCog } from 'lucide-react';
 import { CountUp, useReducedMotion } from './MotionKit';
 
 /*
@@ -51,4 +52,15 @@ export function LiveAttendance() {
     <Card title="Present" total={26} delay={.25} rings={[{ n: 23, label: 'On time', color: '#39C24E' }, { n: 3, label: 'Tardy', color: '#E9B115' }]}
       rows={[{ name: 'Ava Martinez', status: 'Present' }, { name: 'Ben Carter', status: 'Tardy' }, { name: 'Chloe Nguyen', status: 'Present' }]} more={23} />
   </div>;
+}
+
+/* The final side navigation, rebuilt in code so it stays sharp at any size: Attendance is active, in the brand's action colours. */
+export function LiveSideNav() {
+  const reduce = useReducedMotion();
+  const items = [['Attendance', ClipboardCheck], ['My Classes', GraduationCap], ['My Students', Users], ['History', History], ['Admin', Settings], ['My Settings', UserCog]] as const;
+  return <nav className="csb-bb-lead csb-ln" aria-label="AttendEase side navigation (example)">
+    <ul>{items.map(([label, Icon], i) => <motion.li key={label} className={i === 0 ? 'is-on' : ''} {...(reduce ? {} : { initial: { opacity: 0, x: -8 }, whileInView: { opacity: 1, x: 0 }, viewport: { once: true, amount: .5 }, transition: { delay: i * .06, duration: .35, ease } })}>
+      {i === 0 && <motion.i className="csb-ln-pill" aria-hidden="true" {...(reduce ? {} : { initial: { scaleX: .4, opacity: 0 }, whileInView: { scaleX: 1, opacity: 1 }, viewport: { once: true, amount: .5 }, transition: { delay: .45, duration: .5, ease } })} />}
+      <Icon size={16} strokeWidth={1.7} aria-hidden="true" /><span>{label}</span></motion.li>)}</ul>
+  </nav>;
 }
