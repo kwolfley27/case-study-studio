@@ -5063,3 +5063,7 @@ html:not(.csb-presenting) .csb-canvas .csb-doc-main .csb-story-section.csb-varia
 @media (prefers-reduced-motion:reduce){.rd-card,.rd-rows>li,.rd-submit{transition:none}}
 .rd-rows>li.is-focus{z-index:2}
 .rd-menu{opacity:1}
+.rd-menu li.is-hover{background:#EAF6FF;color:#23669E}
+.rd-rows>li.is-fresh{background:#EAF6FF}
+/* Her caption: Submit appears once the camera is done, so it only shows on step 3. */
+.rd-screen.is-absent .rd-submit,.rd-screen.is-row .rd-submit{opacity:0!important}
