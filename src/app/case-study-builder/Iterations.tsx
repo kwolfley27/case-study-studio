@@ -1,7 +1,7 @@
-import { useRef, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowLeft, ArrowRight, Plus, Trash2 } from 'lucide-react';
-import { EditableText } from './EditableText';
+import { EditableText, EditingContext } from './EditableText';
 import { DeviceFrame, type Frame } from './DeviceFrame';
 import { useExpressive } from './MotionKit';
 import type { CaseStudySection } from './model';
@@ -12,8 +12,23 @@ import type { CaseStudySection } from './model';
   items: title = version name, detail = what changed, value = what prompted it, image / figmaUrl = the screen.
   options.device = 'phone' | 'laptop' | 'browser' | 'none'; options.stat = one line of scale ("4 rounds · 38 frames").
 */
+/** Without a device frame, the stage takes the shape of the widest screenshot, so a screen is never cut off at the sides; a taller one is trimmed at the bottom. */
+function useWidestRatio(srcs: string[], on: boolean) {
+  const [ratio, setRatio] = useState<string | undefined>();
+  const key = srcs.join('|');
+  useEffect(() => {
+    if (!on || !srcs.length) { setRatio(undefined); return; }
+    let live = true;
+    void Promise.all(srcs.map(src => new Promise<number>(resolve => { const img = new Image(); img.onload = () => resolve(img.naturalWidth && img.naturalHeight ? img.naturalWidth / img.naturalHeight : 0); img.onerror = () => resolve(0); img.src = src; })))
+      .then(ratios => { const widest = Math.max(0, ...ratios); if (live && widest > 0) setRatio(String(widest)); });
+    return () => { live = false; };
+  }, [key, on]);
+  return ratio;
+}
+
 export function Iterations({ section }: { section: CaseStudySection }) {
   const expressive = useExpressive();
+  const { edit } = useContext(EditingContext);
   const items = section.items;
   const [k, setK] = useState(0);
   const dir = useRef(1);
@@ -22,6 +37,7 @@ export function Iterations({ section }: { section: CaseStudySection }) {
   const go = (n: number) => { const next = Math.max(0, Math.min(items.length - 1, n)); dir.current = next > at ? 1 : -1; setK(next); };
   const device = (section.options?.device as Frame | undefined) ?? 'phone';
   const stat = String(section.options?.stat ?? '');
+  const flatRatio = useWidestRatio(items.map(x => x.image).filter(Boolean) as string[], device === 'none');
   if (!it) return null;
   return <div className={`csb-it is-${device}`} onKeyDown={e => { if (e.key === 'ArrowRight') { e.preventDefault(); go(at + 1); } if (e.key === 'ArrowLeft') { e.preventDefault(); go(at - 1); } }}>
     <div className="csb-it-text">
@@ -35,7 +51,7 @@ export function Iterations({ section }: { section: CaseStudySection }) {
           <p className="csb-it-count">{items.some(x => x.tag?.trim()) ? `${at + 1} of ${items.length}` : `Version ${at + 1} of ${items.length}`}</p>
           <h3><EditableText field={`items.${at}.title`} value={it.title} /></h3>
           <p className="csb-it-detail"><EditableText field={`items.${at}.detail`} value={it.detail} /></p>
-          {(it.value || at > 0) && <p className="csb-it-why"><span>Prompted by</span> <EditableText field={`items.${at}.value`} value={it.value || 'What you learned that led to this change'} /></p>}
+          {(it.value?.trim() || (at > 0 && edit)) && <p className="csb-it-why"><span>Prompted by</span> <EditableText field={`items.${at}.value`} value={it.value || 'What you learned that led to this change'} /></p>}
         </motion.div>
       </AnimatePresence>
       <div className="csb-it-arrows">
@@ -47,7 +63,7 @@ export function Iterations({ section }: { section: CaseStudySection }) {
       <AnimatePresence mode="popLayout" initial={false} custom={dir.current}>
         <motion.div key={at} className="csb-it-frame" initial={expressive ? { opacity: 0, x: 24 * dir.current, filter: 'blur(6px)' } : { opacity: 0 }} animate={{ opacity: 1, x: 0, filter: 'blur(0px)' }} exit={{ opacity: 0, x: -24 * dir.current, filter: expressive ? 'blur(6px)' : 'blur(0px)' }} transition={{ duration: .45, ease: [0.22, 1, 0.36, 1] }}>
           {device === 'none'
-            ? <div className="csb-it-flat" data-image-slot={`${section.id}:${at}`}>{it.image ? <img src={it.image} alt={it.title} /> : <span>Add version {at + 1}</span>}</div>
+            ? <div className="csb-it-flat" style={flatRatio ? { aspectRatio: flatRatio } : undefined} data-image-slot={`${section.id}:${at}`}>{it.image ? <img src={it.image} alt={it.title} /> : <span>Add version {at + 1}</span>}</div>
             : <DeviceFrame frame={device} image={it.image} alt={it.title} slot={`${section.id}:${at}`} hint={`Add version ${at + 1}`} />}
         </motion.div>
       </AnimatePresence>
