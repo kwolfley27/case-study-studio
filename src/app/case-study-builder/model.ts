@@ -54,7 +54,7 @@ export interface CaseStudySection {
     pattern?: "even" | "bento";
     gap?: number;
     scale?: number;
-    presentation?: "images" | "phones";
+    presentation?: "images" | "phones" | "people";
     /** hug: each frame takes its picture's shape (default). fill: frames stay one shape and the picture fills it, cropping the edges. */
     fit?: "hug" | "fill";
   };
@@ -535,7 +535,7 @@ export function isBuilderStudy(value: unknown): value is BuilderStudy {
         (section.layout.pattern === undefined || ["even", "bento"].includes(section.layout.pattern)) &&
         (section.layout.gap === undefined || (Number.isFinite(section.layout.gap) && section.layout.gap >= 0 && section.layout.gap <= 48)) &&
         (section.layout.scale === undefined || (Number.isFinite(section.layout.scale) && section.layout.scale >= 65 && section.layout.scale <= 135)) &&
-        (section.layout.presentation === undefined || ["images", "phones"].includes(section.layout.presentation)))) &&
+        (section.layout.presentation === undefined || ["images", "phones", "people"].includes(section.layout.presentation)))) &&
       (section.figmaSource === undefined || (section.figmaSource !== null && typeof section.figmaSource === "object" &&
         [section.figmaSource.url, section.figmaSource.fileKey, section.figmaSource.nodeId, section.figmaSource.importedAt].every(value => typeof value === "string") &&
         ["snapshot", "live"].includes(section.figmaSource.mode))) && Array.isArray(section.items) && section.items.every(entry =>
