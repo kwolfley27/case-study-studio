@@ -4890,3 +4890,8 @@ html:not(.csb-presenting) .csb-canvas .csb-doc-main .csb-story-section.csb-varia
 .csb-gallery-bubble span::after{content:"";position:absolute;left:18px;bottom:-9px;border:10px solid transparent;border-top-color:#FE8002;border-bottom:0;border-left-width:4px;border-right-width:12px}
 .csb-gallery-bubble-note{grid-column:1/-1;margin:4px 0 0;font-size:13px;color:#67615a}
 @container (max-width:560px){.csb-gallery-bubble span{font-size:12.5px;padding:8px 11px}}
+/* With speech bubbles the four photos sit two by two, so the photos are big enough to carry a bubble. */
+.csb-canvas .csb-gallery.is-four.has-bubbles{grid-template-columns:repeat(2,minmax(0,1fr))!important;row-gap:28px}
+.csb-gallery.has-bubbles .csb-gallery-bubble{top:14px;right:14px;max-width:min(62%,280px)}
+.csb-gallery.has-bubbles .csb-gallery-bubble span{font-size:14.5px;padding:11px 15px}
+@container (max-width:560px){.csb-canvas .csb-gallery.is-four.has-bubbles{grid-template-columns:minmax(0,1fr)!important}}
