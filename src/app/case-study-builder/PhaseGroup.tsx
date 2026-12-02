@@ -1,3 +1,4 @@
+import { jumpToChapter } from './ChapterMap';
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import { motion } from 'motion/react';
 import { navLabelFor, type CaseStudySection } from './model';
@@ -24,19 +25,22 @@ export function PhaseGroup({ title, sections, render }: { title: string; section
   }, [sections.length]);
   // When the page has a case study map, each chapter offers a way back to it.
   const [hasMap, setHasMap] = useState(false);
-  const [place, setPlace] = useState<[number, number] | null>(null);
+  const [chapters, setChapters] = useState<string[]>([]);
   useEffect(() => {
     const map = steps.current[0]?.closest('.csb-canvas')?.querySelector('.csb-chmap'); setHasMap(!!map); if (!map) return;
-    const names = Array.from(map.querySelectorAll<HTMLElement>('.csb-chmap-card strong')).map(el => el.textContent?.trim().toLowerCase() ?? '');
-    const k = names.indexOf(title.replace(/\*/g, '').trim().toLowerCase()); setPlace(k >= 0 ? [k + 1, names.length] : null);
+    setChapters(Array.from(map.querySelectorAll<HTMLElement>('.csb-chmap-card strong')).map(el => el.textContent?.trim() ?? '').filter(Boolean));
   }, [title]);
+  const here = title.replace(/\*/g, '').trim().toLowerCase();
+  const smooth = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' as const : 'smooth' as const;
   const go = (k: number) => steps.current[k]?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   const n = sections.length;
   return <div className="csb-phase" data-chapter={title.replace(/\*/g, '').trim()}>
     <aside className="csb-phase-nav" aria-label={title.replace(/\*/g, '')}>
-      {place && <p className="csb-phase-count">Chapter {place[0]} of {place[1]}</p>}
-      <p className="csb-phase-title">{groupTitle(title)}</p>
-      {hasMap && <button type="button" className="csb-phase-map" onClick={e => { const map = e.currentTarget.closest('.csb-canvas')?.querySelector<HTMLElement>('.csb-chmap'); map?.closest('section')?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); }}>↑ Back to chapters</button>}
+      {hasMap && chapters.length > 0 && <p className="csb-phase-title csb-chstrip-name">{groupTitle(title)}</p>}
+      {hasMap && chapters.length > 0 ? <nav className="csb-chstrip" aria-label="Chapters">
+        <button type="button" className="csb-chstrip-all" onClick={e => e.currentTarget.closest('.csb-canvas')?.querySelector('.csb-chmap')?.closest('section')?.scrollIntoView({ behavior: smooth(), block: 'start' })}>Chapters</button>
+        <ol>{chapters.map((c, k) => { const on = c.toLowerCase() === here; return <li key={c}><button type="button" className={on ? 'is-here' : ''} aria-current={on ? 'true' : undefined} onClick={e => jumpToChapter(e.currentTarget, c)}><b>{String(k + 1).padStart(2, '0')}</b><span>{c}</span></button></li>; })}</ol>
+      </nav> : <p className="csb-phase-title">{groupTitle(title)}</p>}
       <ol>{sections.map((s, k) => <li key={s.id}><button type="button" className={k === active ? 'is-on' : k < active ? 'is-past' : ''} aria-current={k === active ? 'step' : undefined} onClick={() => go(k)}>
         {k === active && <motion.i layoutId={`phase-pill-${sections[0].id}`} className="csb-phase-pill" transition={{ type: 'spring', stiffness: 420, damping: 36 }} />}
         <b>{pad(k + 1)}</b><span>{navLabelFor(s) || s.title || `Step ${k + 1}`}</span></button></li>)}</ol>
