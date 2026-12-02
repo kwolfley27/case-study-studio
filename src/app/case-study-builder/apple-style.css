@@ -4658,13 +4658,14 @@ html:not(.csb-presenting) .csb-canvas .csb-doc-main .csb-story-section.csb-varia
 .csb-bstage{--bb-gap:clamp(12px,1.4cqw,18px);position:relative;display:grid;gap:var(--bb-gap);padding:clamp(16px,2.6cqw,36px);border-radius:28px;isolation:isolate;overflow:hidden;
   background:radial-gradient(70% 90% at 0% 0%,color-mix(in srgb,var(--bb-a) 14%,transparent),transparent 70%),radial-gradient(60% 80% at 100% 100%,color-mix(in srgb,var(--bb-b) 14%,transparent),transparent 70%),var(--t-surface,#f5f3f1);
   grid-template-columns:repeat(5,minmax(0,1fr));grid-template-areas:"logo logo logo type type" "icon strip strip type type" "ui ui ui ui ui"}
-.csb-bstage.has-image{grid-template-areas:"logo logo logo ban ban" "type type icon ban ban" "strip ui ui ui ui"}
+.csb-bstage.has-image{grid-template-areas:"logo logo icon ban ban" "type type type ban ban" "strip ui ui ui ui"}
 .csb-bstage.has-image.has-ui .csb-bb-card.is-strip{flex-direction:column}
-.csb-bstage:not(.has-ui).has-image{grid-template-areas:"logo logo logo ban ban" "type type icon ban ban" "strip strip strip ban ban"}
+.csb-bstage:not(.has-ui).has-image{grid-template-areas:"logo logo icon ban ban" "type type type ban ban" "strip strip strip ban ban"}
 .csb-bb-card{position:relative;overflow:hidden;border-radius:20px;background:#fff;box-shadow:0 1px 2px rgba(40,30,20,.04),0 10px 30px -8px rgba(40,30,20,.12);min-width:0}
 .csb-bb-card.is-logo{grid-area:logo;display:grid;place-items:center;align-content:center;gap:14px;padding:clamp(24px,3.6cqw,48px);text-align:center}
 .csb-bb-card.is-logo .csb-brand-wordmark{width:min(80%,400px)}
-.csb-bb-card.is-logo .csb-brand-wordmark img{width:100%;height:auto;display:block;mix-blend-mode:multiply}
+.csb-bb-card.is-logo .csb-brand-wordmark{justify-content:center;min-height:0}
+.csb-bb-card.is-logo .csb-brand-wordmark img{width:100%;height:auto;max-height:none;object-fit:contain;display:block;mix-blend-mode:multiply}
 .csb-bb-card.is-type{grid-area:type;display:grid;align-content:end;gap:clamp(14px,2cqw,22px);padding:clamp(20px,2.6cqw,32px);min-height:clamp(220px,22cqw,280px)}
 .csb-bb-wm{position:absolute;right:-.06em;top:-.2em;font-size:clamp(150px,17cqw,230px);line-height:1;font-weight:600;color:#fff;opacity:.28;pointer-events:none;letter-spacing:-.04em}
 .csb-bb-face{position:relative;display:grid;gap:2px}
@@ -4700,3 +4701,10 @@ html:not(.csb-presenting) .csb-canvas .csb-doc-main .csb-story-section.csb-varia
 .csb-bb-card.is-ui img.csb-bb-lead[src*="sidenav"]{height:auto;width:min(100%,247px)}
 .csb-bb-card.is-ui .csb-bb-ui-side{max-width:420px}
 @container (max-width:700px){.csb-bstage.has-image.has-ui .csb-bb-card.is-strip{flex-direction:row}}
+.csb-bstage.has-image .csb-bb-card.is-logo{padding:clamp(24px,3cqw,40px) clamp(20px,3cqw,40px)}
+.csb-bstage.has-image .csb-bb-card.is-icons .csb-bb-icon{width:clamp(52px,5cqw,68px)}
+@container (max-width:700px){.csb-bstage.has-image,.csb-bstage:not(.has-ui).has-image{grid-template-areas:"logo logo" "icon icon" "type type" "strip strip" "ui ui" "ban ban"}}
+/* No coloured stage: cards sit on the page like the rest of the case study, with a hairline and a soft grey shadow. */
+.csb-bstage{background:none;padding:0;border-radius:0;overflow:visible}
+.csb-bb-card{box-shadow:0 0 0 1px rgba(40,30,20,.06),0 1px 2px rgba(40,30,20,.04),0 8px 24px -12px rgba(40,30,20,.14)}
+.csb-bb-card.is-strip,.csb-bb-card.is-type{box-shadow:0 1px 2px rgba(40,30,20,.05),0 8px 24px -12px rgba(40,30,20,.16)}
