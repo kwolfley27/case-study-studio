@@ -996,7 +996,7 @@ html.csb-presenting .csb-hx{min-height:calc(100vh / var(--present-zoom,1));scrol
 .csb-ab-screen{position:relative;width:100%;aspect-ratio:var(--ab-ar,16/10);max-height:78vh;border-radius:20px;overflow:hidden;background:var(--t-surface,#f5f3f1);box-shadow:0 0 1px #0006,0 1px 1px #0000000a,0 2px 4px #0000000a;user-select:none;touch-action:pan-y}
 .csb-ab-wipe .csb-ab-screen{width:min(100%,calc(78vh * (var(--ab-ar,16/10))))}
 .csb-ab-layer,.csb-ab-top{position:absolute;inset:0}
-.csb-ab-layer img{width:100%;height:100%;object-fit:fill;display:block;pointer-events:none}
+.csb-ab-layer img{width:100%;height:100%;object-fit:cover;object-position:left top;display:block;pointer-events:none}
 .csb-ab-empty{position:absolute;inset:0;display:grid;place-content:center;gap:6px;text-align:center;background:var(--t-surface,#f5f3f1);color:var(--t-muted,#777169);font-size:13px}
 .csb-ab-top .csb-ab-empty{background:color-mix(in srgb,var(--t-ink,#000) 6%,var(--t-surface,#f5f3f1))}
 .csb-ab-empty strong{font:300 clamp(20px,2.6cqw,28px)/1.1 var(--brand-display,var(--ed-display,"Inter",ui-sans-serif,system-ui,sans-serif));letter-spacing:-.02em;color:var(--t-ink,#000)}
@@ -4513,3 +4513,8 @@ html:not(.csb-presenting) .csb-canvas .csb-doc-main .csb-story-section.csb-varia
 .csb-mday.is-one .csb-mday-seg{top:6px;bottom:6px;left:6px!important;border-radius:8px;min-width:8px}
 .csb-mday.is-one .csb-mday-row.is-new{align-items:center}
 .csb-mday.is-one .csb-mday-row.is-new .csb-mday-label,.csb-mday.is-one .csb-mday-row.is-new .csb-mday-value{padding-top:0}
+/* A/B switch: labels stay on one line; on a phone the pills tighten, and very long labels scroll inside the switch instead of wrapping */
+.csb-ab-switch{max-width:100%;overflow-x:auto;scrollbar-width:none}
+.csb-ab-switch::-webkit-scrollbar{display:none}
+.csb-ab-switch button{white-space:nowrap;flex:none}
+@media (max-width:480px){.csb-ab-switch button{padding:7px 11px}}
