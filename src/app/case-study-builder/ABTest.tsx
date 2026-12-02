@@ -92,10 +92,23 @@ export async function detectChanges(srcA: string, srcB: string): Promise<{ boxes
 }
 
 /* ---------- View ---------- */
-/** Screen shape follows screenshot A (so nothing is cropped). */
-function useRatio(src?: string) {
+/** Screen shape follows the wider of the two screenshots. Neither is ever stretched: a taller one
+    fills the width and is trimmed at the bottom, where screens hold the least important content. */
+function useRatio(srcA?: string, srcB?: string) {
   const [ratio, setRatio] = useState('16 / 10');
-  useEffect(() => { if (!src) { setRatio('16 / 10'); return; } const img = new Image(); img.onload = () => img.naturalWidth && setRatio(`${img.naturalWidth} / ${img.naturalHeight}`); img.src = src; }, [src]);
+  useEffect(() => {
+    const srcs = [srcA, srcB].filter(Boolean) as string[];
+    if (!srcs.length) { setRatio('16 / 10'); return; }
+    let live = true;
+    const size = (src: string) => new Promise<[number, number] | null>(resolve => { const img = new Image(); img.onload = () => resolve(img.naturalWidth ? [img.naturalWidth, img.naturalHeight] : null); img.onerror = () => resolve(null); img.src = src; });
+    void Promise.all(srcs.map(size)).then(sizes => {
+      const ok = sizes.filter(Boolean) as Array<[number, number]>;
+      if (!live || !ok.length) return;
+      const [w, h] = ok.reduce((wide, next) => next[0] / next[1] > wide[0] / wide[1] ? next : wide);
+      setRatio(`${w} / ${h}`);
+    });
+    return () => { live = false; };
+  }, [srcA, srcB]);
   return ratio;
 }
 
@@ -151,7 +164,7 @@ function Wipe({ section, data, editorMode, active, setActive }: { section: CaseS
     window.addEventListener('pointermove', move); window.addEventListener('pointerup', up);
   };
   const [a, b] = section.items;
-  const ratio = useRatio(a?.image || b?.image);
+  const ratio = useRatio(a?.image, b?.image);
   const showMarkers = data.showMarkers !== false && data.markers.length > 0 && p < 99;
   return <div className="csb-ab-wipe">
     <div className="csb-ab-switch" role="group" aria-label="Show version">
@@ -178,7 +191,7 @@ function Wipe({ section, data, editorMode, active, setActive }: { section: CaseS
 }
 
 function Side({ section, data, editorMode, active, setActive }: { section: CaseStudySection; data: ABTestData; editorMode: boolean; active: number | null; setActive: (i: number | null) => void }) {
-  const style = { '--ab-ar': useRatio(section.items[0]?.image || section.items[1]?.image) } as React.CSSProperties;
+  const style = { '--ab-ar': useRatio(section.items[0]?.image, section.items[1]?.image) } as React.CSSProperties;
   return <div className="csb-ab-side">
     {[0, 1].map(i => <figure key={i}>
       <div className="csb-ab-screen" style={style}><Screen section={section} index={i as 0 | 1} label={i ? 'B' : 'A'} />{i === 1 && data.showMarkers !== false && <Markers data={data} active={active} setActive={setActive} editable={editorMode} />}<span className={`csb-ab-tag ${i ? 'is-b' : 'is-a'}`}>{i ? 'B' : 'A'}</span></div>
