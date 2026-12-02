@@ -5160,3 +5160,12 @@ html:not(.csb-presenting) .csb-canvas .csb-doc-main .csb-story-section.csb-varia
 .ae.is-narrow .ae-rings .csb-la-ring svg{width:72px}.ae.is-narrow .ae-rings .csb-la-ring strong{height:72px;font-size:20px}
 @container (max-width:560px){.lr-stage{height:640px}}
 .ae-submit{white-space:nowrap}
+/* Process: only the line moves, filling once from left to right; the circles stay still. */
+.csb-proc-rail i{transition:transform 2.4s cubic-bezier(.4,0,.2,1) .2s}
+.csb-proc-node{cursor:default}
+/* A clearer switch: bigger, black when selected, with icons; a thin bar shows the view is about to change. */
+.lr-switch{padding:4px;gap:4px;background:#ebe8e4;border:0}
+.lr-switch button{position:relative;display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 18px;font-size:15px;color:#44403b;overflow:hidden}
+.lr-switch button:hover{color:#000}
+.lr-switch button[aria-selected="true"]{background:#000;color:#fff;box-shadow:none}
+.lr-switch-progress{position:absolute;left:18px;right:18px;bottom:6px;height:2px;border-radius:2px;background:#309E41;transform-origin:left}
