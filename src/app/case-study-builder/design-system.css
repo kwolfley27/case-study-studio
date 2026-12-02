@@ -311,3 +311,9 @@
 @layer csb-system{
 .csb-canvas .csb-doc-main .csb-mbars-label{font-size:var(--ts-label)!important;font-weight:var(--ts-label-w,500)!important;letter-spacing:0!important;color:var(--t-graphite,#44403b)}
 }
+
+/* Interview rows: the left column (takeaway or quote) reads as a subtitle, the right as a caption */
+@layer csb-system{
+.csb-canvas .csb-doc-main .csb-ivc-card:not(.is-quote) .csb-ivc-note,.csb-canvas .csb-doc-main .csb-ivc-card.is-quote .csb-ivc-text{font-size:var(--ts-sub)!important;font-weight:var(--ts-sub-w)!important;line-height:var(--ts-sub-lh)!important;letter-spacing:var(--ts-sub-ls)!important;color:var(--t-ink,#0f0e0d)!important}
+.csb-canvas .csb-doc-main .csb-ivc-card:not(.is-quote) .csb-ivc-text,.csb-canvas .csb-doc-main .csb-ivc-card.is-quote .csb-ivc-note{font-size:var(--ts-caption)!important;font-weight:var(--ts-caption-w)!important;line-height:1.6!important;letter-spacing:0!important;color:var(--t-body,#67615a)!important}
+}
