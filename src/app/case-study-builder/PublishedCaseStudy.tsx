@@ -51,6 +51,24 @@ export default function PublishedCaseStudy({ slug, embed = false }: { slug: stri
     const timers = [250, 900, 1800, 3000].map((ms, i) => window.setTimeout(() => go(i === 0), ms));
     return () => { timers.forEach(clearTimeout); window.removeEventListener("wheel", stop); window.removeEventListener("touchstart", stop); window.removeEventListener("keydown", stop); };
   }, [study]);
+  // Review mode on katelynwolfley.design (?review): the site asks which section is at a point so a note can say where it was
+  // taken, and Option (Alt) is passed up so notes can be dropped while the cursor is inside this page.
+  useEffect(() => {
+    if (!embed) return;
+    const SITES = /^(https:\/\/(www\.)?katelynwolfley\.design|http:\/\/localhost(:\d+)?|http:\/\/127\.0\.0\.1(:\d+)?)$/;
+    const onMessage = (e: MessageEvent) => {
+      const d = e.data as { type?: string; x?: number; y?: number };
+      if (d?.type !== "csb-locate" || !SITES.test(e.origin) || e.source !== window.parent) return;
+      const el = document.elementFromPoint(Number(d.x) || 0, Number(d.y) || 0);
+      const sec = el?.closest<HTMLElement>('[id^="builder-section-"]');
+      const title = (sec?.querySelector("h2, h3")?.textContent || sec?.getAttribute("aria-label") || "").replace(/\s+/g, " ").trim();
+      window.parent.postMessage({ type: "csb-located", title, id: sec?.id.replace("builder-section-", "") ?? null }, e.origin);
+    };
+    const key = (down: boolean) => (e: KeyboardEvent) => { if (e.key === "Alt") window.parent.postMessage({ type: "csb-alt", down }, "*"); };
+    const kd = key(true), ku = key(false);
+    window.addEventListener("message", onMessage); window.addEventListener("keydown", kd); window.addEventListener("keyup", ku);
+    return () => { window.removeEventListener("message", onMessage); window.removeEventListener("keydown", kd); window.removeEventListener("keyup", ku); };
+  }, [embed]);
   // While it loads, the page stays quietly blank (it only takes a moment); only a real problem shows a message.
   if (!study && !error) return <main className="csb-app" style={{ minHeight: "100vh" }} aria-busy="true" />;
   if (!study) return <main className="csb-app" style={{ minHeight: "100vh", display: "grid", placeItems: "center", padding: 24 }}><div style={{ maxWidth: 480, textAlign: "center" }}><a href="https://katelynwolfley.design" style={{ color: "#497e72", fontSize: 13 }}>← Back to portfolio</a><h1 style={{ fontSize: 28, letterSpacing: "-.04em", margin: "26px 0 10px" }}>{error ? "Case study unavailable" : "Loading case study…"}</h1>{error && <p style={{ color: "#6d7672", lineHeight: 1.55 }}>{error}</p>}</div></main>;
