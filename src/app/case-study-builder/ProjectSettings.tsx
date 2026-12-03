@@ -29,6 +29,10 @@ function Seg<T extends string>({ value, options, onChange, label }: { value: T; 
   </div>;
 }
 
+function Toggle({ label, hint, checked, onChange }: { label: string; hint?: string; checked: boolean; onChange: (v: boolean) => void }) {
+  return <label className="csb-ps-switch is-sub" title={hint}><span>{label}</span><input type="checkbox" role="switch" checked={checked} onChange={e => onChange(e.target.checked)} /><i aria-hidden="true" /></label>;
+}
+
 export function ProjectSettings({ study, update, pickBgImage, onPickGradient }: { study: BuilderStudy; update: (p: Partial<BuilderStudy>) => void; pickBgImage: () => void; onPickGradient?: () => void }) {
   const hero: Hero = { style: 'standard', bg: 'accent', frame: study.hero?.style === 'immersive' ? 'laptop' : 'none', ...study.hero };
   const setHero = (p: Partial<Hero>) => update({ hero: { ...hero, ...p } });
@@ -58,15 +62,14 @@ export function ProjectSettings({ study, update, pickBgImage, onPickGradient }: 
         { v: 'desktop', l: 'iMac', icon: <Monitor size={15} strokeWidth={1.6} /> },
         { v: 'browser', l: 'Browser', icon: <AppWindow size={15} strokeWidth={1.6} /> },
       ]} />
-      <p className="csb-ps-hint">Click the image in the header to add or replace your screen.</p>
 
-      <label className="csb-ps-switch"><span>Spotlight<small>Lift one part of the screen out, larger, on top</small></span><input type="checkbox" role="switch" checked={!!study.heroSpot?.on} onChange={e => update({ heroSpot: { ...SPOT_DEFAULT, ...study.heroSpot, on: e.target.checked } })} /><i aria-hidden="true" /></label>
+      <label className="csb-ps-switch"><span title="Lift one part of the screen out, larger, on top">Spotlight</span><input type="checkbox" role="switch" checked={!!study.heroSpot?.on} onChange={e => update({ heroSpot: { ...SPOT_DEFAULT, ...study.heroSpot, on: e.target.checked } })} /><i aria-hidden="true" /></label>
       {study.heroSpot?.on && <div className="csb-ps-sub">
-        <label className="csb-ps-check"><input type="checkbox" checked={study.heroSpot.dim !== false} onChange={e => update({ heroSpot: { ...SPOT_DEFAULT, ...study.heroSpot, dim: e.target.checked } })} /><span>Dim the screen behind<small>So the highlighted part stands out</small></span></label>
-        <label className="csb-ps-check"><input type="checkbox" checked={!!study.heroSpot.ring} onChange={e => update({ heroSpot: { ...SPOT_DEFAULT, ...study.heroSpot, ring: e.target.checked } })} /><span>Mark where it lives<small>A soft ring on the screen, joined to the card</small></span></label>
-        <label className="csb-ps-check"><input type="checkbox" checked={!!study.heroSpot.round} onChange={e => update({ heroSpot: { ...SPOT_DEFAULT, ...study.heroSpot, round: e.target.checked } })} /><span>Round the corners<small>Off keeps your image exactly as exported</small></span></label>
-        <label className="csb-ps-field"><span className="csb-ps-label">Describe the image <small>for screen readers</small></span><input value={study.heroSpot.alt ?? ''} placeholder="Comment nudge: Turn your comments into edits" onChange={e => update({ heroSpot: { ...SPOT_DEFAULT, ...study.heroSpot, alt: e.target.value } })} /></label>
-        <p className="csb-ps-hint">On the page: click the card to add the image (paste a Figma frame or upload). Drag to move it, drag its corner to resize.{study.heroSpot.image ? '' : ' Tip: crop just the component in Figma first.'}</p>
+        <Toggle label="Dim the screen behind" hint="So the highlighted part stands out" checked={study.heroSpot.dim !== false} onChange={v => update({ heroSpot: { ...SPOT_DEFAULT, ...study.heroSpot, dim: v } })} />
+        <Toggle label="Ring where it lives" hint="A soft ring on the screen, joined to the card" checked={!!study.heroSpot.ring} onChange={v => update({ heroSpot: { ...SPOT_DEFAULT, ...study.heroSpot, ring: v } })} />
+        <Toggle label="Round the corners" hint="Off keeps your image exactly as exported" checked={!!study.heroSpot.round} onChange={v => update({ heroSpot: { ...SPOT_DEFAULT, ...study.heroSpot, round: v } })} />
+        <label className="csb-ps-field"><span className="csb-ps-label">Image description</span><input value={study.heroSpot.alt ?? ''} placeholder="Comment nudge: Turn your comments into edits" onChange={e => update({ heroSpot: { ...SPOT_DEFAULT, ...study.heroSpot, alt: e.target.value } })} /></label>
+        {!study.heroSpot.image && <p className="csb-ps-hint">Click the card on the page to add an image.</p>}
         {study.heroSpot.image && <button type="button" className="csb-link-button" onClick={() => update({ heroSpot: { ...SPOT_DEFAULT, ...study.heroSpot, image: undefined } })}>Remove the spotlight image</button>}
       </div>}
     </section>
@@ -83,7 +86,7 @@ export function ProjectSettings({ study, update, pickBgImage, onPickGradient }: 
       {heroFacts(study).length < 4 && <div className="csb-ps-chips" aria-label="Add a detail">
         {['Role', 'Team', 'Timeline', 'Status', 'Company', 'Platform', 'Tools'].filter(l => !heroFacts(study).some(f => f.label.toLowerCase() === l.toLowerCase())).map(l => <button key={l} type="button" onClick={() => update({ facts: [...heroFacts(study), { label: l, value: '' }] })}>+ {l}</button>)}
       </div>}
-      <p className="csb-ps-hint">Up to four. Empty ones don’t show on the page. Hiring managers look for role, team, timeline and whether it shipped.</p>
+      <p className="csb-ps-hint">Up to four. Empty ones are hidden.</p>
     </section>
 
     <section>
@@ -108,17 +111,17 @@ export function ProjectSettings({ study, update, pickBgImage, onPickGradient }: 
       {study.accentGradient && <div className="csb-ps-grad" style={{ background: `linear-gradient(120deg, ${study.accent}, ${study.accent2 || '#6c4cff'})` }} aria-hidden="true" />}
       {study.accentGradient && <div className="csb-ps-gradon" role="group" aria-label="Use the gradient on">
         <p className="csb-ps-label">Use the gradient on</p>
-        {GRAD_KINDS.map(([k, l, hint]) => { const on = !(study.gradientOff ?? []).includes(k); return <label key={k} className="csb-ps-check" title={hint}><input type="checkbox" checked={on} onChange={e => update({ gradientOff: e.target.checked ? (study.gradientOff ?? []).filter(x => x !== k) : [...(study.gradientOff ?? []), k] })} /><span>{l}<small>{hint}</small></span></label>; })}
+        {GRAD_KINDS.map(([k, l, hint]) => { const on = !(study.gradientOff ?? []).includes(k); return <Toggle key={k} label={l} hint={hint} checked={on} onChange={v => update({ gradientOff: v ? (study.gradientOff ?? []).filter(x => x !== k) : [...(study.gradientOff ?? []), k] })} />; })}
         <button type="button" className="csb-ps-pick" onClick={onPickGradient}>Choose single elements on the page…</button>
-        <p className="csb-ps-hint">Anything unticked uses the solid accent. To keep one bar, ring or dot solid, choose it on the page.{(study.gradOffEls?.length ?? 0) > 0 ? ` ${study.gradOffEls!.length} element${study.gradOffEls!.length === 1 ? ' is' : 's are'} solid now.` : ''}</p>
+        {(study.gradOffEls?.length ?? 0) > 0 && <p className="csb-ps-hint">{study.gradOffEls!.length} element{study.gradOffEls!.length === 1 ? ' is' : 's are'} solid.</p>}
       </div>}
-      <p className="csb-ps-label">{study.accentGradient ? 'Gradient to' : <>Second accent <small>optional, for text you style</small></>}</p>
+      <p className="csb-ps-label">{study.accentGradient ? 'Gradient to' : <>Second accent <small>optional</small></>}</p>
       <Swatches label={study.accentGradient ? 'Gradient end colour' : 'Second accent'} allowNone={!study.accentGradient} value={study.accent2} onChange={c => update({ accent2: c })} />
     </section>
 
     <section>
       <h3>Page</h3>
-      <p className="csb-ps-label">Reading focus <small>softens the sections around the one being read</small></p>
+      <p className="csb-ps-label" title="Softens the sections around the one being read">Reading focus</p>
       <Seg label="Reading focus" value={study.focusMode === false ? 'off' : 'on'} onChange={v => update({ focusMode: v === 'on' })} options={[{ v: 'on', l: 'On', hint: 'Softens the sections around the one being read' }, { v: 'off', l: 'Off', hint: 'Every section stays at full strength' }]} />
       <p className="csb-ps-label">Device mockups</p>
       <Seg label="Device mockups" value={study.deviceStyle ?? 'framed'} onChange={deviceStyle => update({ deviceStyle })} options={[{ v: 'framed', l: 'With hardware', hint: 'Phones, laptops and tablets with their bezels' }, { v: 'frameless', l: 'Frameless', hint: 'Just the rounded screen with a soft shadow' }]} />
@@ -126,7 +129,6 @@ export function ProjectSettings({ study, update, pickBgImage, onPickGradient }: 
       <label className="csb-ps-address"><span className="csb-ps-label">Page address</span>
         <span className="csb-ps-url"><em>/</em><input value={study.slug} spellCheck={false} onChange={e => update({ slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]+/g, '-') })} /></span>
       </label>
-      <p className="csb-ps-hint">Used for the published link and the exported file name.</p>
     </section>
   </div>;
 }

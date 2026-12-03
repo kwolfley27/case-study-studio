@@ -1770,7 +1770,7 @@ button.csb-fx-cell:hover .csb-fx-mark{transform:scale(1.25)}
 .csb-ps-switch input{position:absolute;opacity:0;pointer-events:none}
 .csb-ps-switch i{position:relative;width:38px;height:22px;border-radius:9999px;background:#e7e5e4;transition:background .2s}
 .csb-ps-switch i::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .2s}
-.csb-ps-switch input:checked+i{background:#34c759}
+.csb-ps-switch input:checked+i{background:#1c1917}
 .csb-ps-switch input:checked+i::after{transform:translateX(16px)}
 .csb-ps-switch input:focus-visible+i{outline:2px solid #0071e3;outline-offset:2px}
 .csb-ps-address{display:grid;gap:6px}
@@ -5227,3 +5227,11 @@ html:not(.csb-presenting) .csb-canvas .csb-doc-main .csb-story-section.csb-varia
   .csb-doc-main .csb-proto-phone>.csb-proto-caption{grid-area:caption;align-self:start;margin:0;text-align:left}
 }
 .csb-doc-main .csb-proto-phone .csb-proto-device{width:min(320px,80cqw,calc(68vh * var(--proto-arn,.46)))}
+
+/* Page settings, calmer: small switches instead of checkboxes */
+.csb-ps-switch.is-sub{padding:6px 0;font-size:13px;color:#44403b}
+.csb-ps-switch.is-sub i{width:32px;height:18px}
+.csb-ps-switch.is-sub i::after{width:14px;height:14px}
+.csb-ps-switch.is-sub input:checked+i{background:#1c1917}
+.csb-ps-switch.is-sub input:checked+i::after{transform:translateX(14px)}
+.csb-ps-sub{display:grid;gap:0;margin:2px 0 0;padding:4px 0 0 12px;border-left:1px solid #ebe8e4}
