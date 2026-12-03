@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import QRCode from 'qrcode';
 import { getFigmaToken, setFigmaToken } from './ImageSlots';
 import { MousePointerClick, Play, RotateCw } from 'lucide-react';
 import { motion } from 'motion/react';
@@ -7,8 +8,11 @@ import { EditableText } from './EditableText';
 import type { CaseStudySection } from './model';
 
 /*
-  Interactive Figma prototype, embedded in a device frame.
-  Accepts a prototype link (figma.com/proto/…) or a design link (view only).
+  Interactive prototype, embedded in a device frame.
+  Accepts a Figma prototype link (figma.com/proto/…), a design link (view only), or a coded
+  prototype (any https page, for example one hosted with Studio under /proto/). Coded prototypes
+  get ?embed=1 so they show only the app screen, play once on load, and carry a QR code so a
+  visitor can open the same prototype full screen on their phone.
   The iframe loads only after a visitor presses "Try the prototype", which keeps
   the case study fast. Visitors need view access: in Figma, Share → anyone with
   the link can view.
@@ -33,6 +37,10 @@ export function figmaEmbedUrl(link: string, hideUi = true, bg?: string): string 
   const kind = type === 'proto' ? 'proto' : 'design';
   return `https://embed.figma.com/${kind}/${key}/${encodeURIComponent(decodeURIComponent(name))}?${params.toString()}`;
 }
+
+/* A coded prototype: any https link that isn't Figma. */
+export const isCodedLink = (link: string) => /^https:\/\//.test(link.trim()) && !FIGMA_LINK.test(link);
+const withParams = (link: string, params: Record<string, string>) => { try { const u = new URL(link); for (const [k, v] of Object.entries(params)) u.searchParams.set(k, v); return u.toString(); } catch { return link; } };
 
 type Proto = NonNullable<CaseStudySection['prototype']>;
 export const SCREEN_PRESETS: Array<[string, number, number]> = [
@@ -67,8 +75,12 @@ export function PrototypeEmbed({ section, editorMode, onSetLink }: { section: Ca
   const size = section.prototype?.size ?? defaultSize(device);
   const screenRef = useRef<HTMLDivElement>(null);
   const [bg, setBg] = useState<string>();
-  const embed = link ? figmaEmbedUrl(link, section.prototype?.hideUi !== false, bg) : null;
+  const coded = isCodedLink(link);
+  const embed = !link ? null : coded ? withParams(link, { embed: '1', autoplay: '1' }) : figmaEmbedUrl(link, section.prototype?.hideUi !== false, bg);
+  const phoneLink = coded ? withParams(link, { embed: '1' }) : '';
   const isDesign = /figma\.com\/(design|file)\//.test(link);
+  const [qr, setQr] = useState('');
+  useEffect(() => { if (!phoneLink) { setQr(''); return; } QRCode.toString(phoneLink, { type: 'svg', margin: 0, color: { dark: '#000000', light: '#00000000' } }).then(setQr, () => setQr('')); }, [phoneLink]);
   const [playing, setPlaying] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
   const [draft, setDraft] = useState('');
@@ -76,11 +88,11 @@ export function PrototypeEmbed({ section, editorMode, onSetLink }: { section: Ca
 
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
-    if (!figmaEmbedUrl(draft)) { setError('Paste a Figma prototype link. In Figma: Present → Share prototype → Copy link.'); return; }
+    if (!figmaEmbedUrl(draft) && !isCodedLink(draft)) { setError('Paste a Figma prototype link or a link to a coded prototype (https).'); return; }
     const url = draft.trim();
     setError(''); onSetLink?.(section.id, url); setDraft(''); setPlaying(false);
     // Match the device screen to the prototype's frame when Figma can tell us its size.
-    if (getFigmaToken()) detectFrameSize(url).then(found => onSetLink?.(section.id, url, { size: found, device: found.w > found.h ? 'laptop' : 'phone' })).catch(() => undefined);
+    if (!isCodedLink(url) && getFigmaToken()) detectFrameSize(url).then(found => onSetLink?.(section.id, url, { size: found, device: found.w > found.h ? 'laptop' : 'phone' })).catch(() => undefined);
   };
 
   return <motion.div className={`csb-proto csb-proto-${device}`} style={{ '--proto-ar': `${size.w} / ${size.h}`, '--proto-arn': size.w / size.h } as React.CSSProperties} initial={reduce ? false : { opacity: 0, y: 28 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .2 }} transition={{ duration: .8, ease: [0.22, 1, 0.36, 1] }}>
@@ -89,12 +101,12 @@ export function PrototypeEmbed({ section, editorMode, onSetLink }: { section: Ca
       {device === 'laptop' && <div className="csb-proto-bar" aria-hidden="true"><i /><i /><i /></div>}
       <div className="csb-proto-screen" ref={screenRef}>
         {embed && playing
-          ? <iframe key={reloadKey} src={embed} title={`${section.title} — interactive Figma prototype`} allowFullScreen loading="lazy" style={{ transform: `scale(${section.prototype?.zoom ?? 1})` }} />
+          ? <iframe key={reloadKey} src={embed} title={`${section.title}, interactive ${coded ? 'coded' : 'Figma'} prototype`} allowFullScreen loading="lazy" style={{ transform: `scale(${section.prototype?.zoom ?? 1})` }} />
           : embed
             ? <button type="button" className="csb-proto-poster" onClick={event => { event.stopPropagation(); if (screenRef.current) setBg(toHex(getComputedStyle(screenRef.current).backgroundColor)); setPlaying(true); }}>
                 <span className="csb-proto-play"><Play size={22} fill="currentColor" /></span>
-                <strong>{isDesign ? 'View the design' : 'Try the prototype'}</strong>
-                <small>{isDesign ? 'Opens the Figma file in place' : 'Click through the real flow'}</small>
+                <strong>{isDesign ? 'View the design' : coded ? 'Play the prototype' : 'Try the prototype'}</strong>
+                <small>{isDesign ? 'Opens the Figma file in place' : coded ? 'Built in code, and you can tap and type in it' : 'Click through the real flow'}</small>
               </button>
             : editorMode
               ? <form className="csb-proto-empty" onSubmit={submit} onClick={event => event.stopPropagation()}>
@@ -111,9 +123,12 @@ export function PrototypeEmbed({ section, editorMode, onSetLink }: { section: Ca
     </div>
     {embed && <div className="csb-proto-tools">
       {playing && <button type="button" onClick={event => { event.stopPropagation(); setReloadKey(key => key + 1); }}><RotateCw size={13} /> Restart</button>}
-      <a href={link} target="_blank" rel="noreferrer" onClick={event => event.stopPropagation()}>Open in Figma ↗</a>
+      {coded
+        ? <a href={phoneLink} target="_blank" rel="noreferrer" onClick={event => event.stopPropagation()}>Open full screen ↗</a>
+        : <a href={link} target="_blank" rel="noreferrer" onClick={event => event.stopPropagation()}>Open in Figma ↗</a>}
       {editorMode && <button type="button" onClick={event => { event.stopPropagation(); onSetLink?.(section.id, ''); setPlaying(false); }}>Change link</button>}
     </div>}
+    {coded && qr && <div className="csb-proto-qr"><span aria-hidden="true" dangerouslySetInnerHTML={{ __html: qr }} /><p><strong>Try it on your phone</strong><small>Scan with your camera to open the prototype full screen.</small></p></div>}
     {(editorMode || section.items[0]?.detail) && <p className="csb-proto-caption"><EditableText field="items.0.detail" value={section.items[0]?.detail || ''} /></p>}
   </motion.div>;
 }
