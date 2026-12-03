@@ -32,6 +32,25 @@ export default function PublishedCaseStudy({ slug, embed = false }: { slug: stri
     }); }).catch(cause => { if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : "The case study could not be loaded."); });
     return () => controller.abort();
   }, [slug]);
+  // A link can point at one section: #/p/<slug>?s=<section id> (the "Ask my portfolio" cards on katelynwolfley.design use this).
+  // Images above it keep loading and pushing it down, so it's lined up again a few times while the page settles,
+  // unless the reader has started scrolling themselves.
+  useEffect(() => {
+    const id = location.hash.match(/[?&]s=([a-zA-Z0-9-]+)/)?.[1];
+    if (!study || !id) return;
+    let stopped = false;
+    const stop = () => { stopped = true; };
+    const opts: AddEventListenerOptions = { passive: true, once: true };
+    window.addEventListener("wheel", stop, opts); window.addEventListener("touchstart", stop, opts); window.addEventListener("keydown", stop, opts);
+    const go = (first: boolean) => {
+      const sec = document.getElementById(`builder-section-${id}`);
+      if (!sec || stopped) return;
+      sec.scrollIntoView({ behavior: "auto", block: "start" }); // the page has only just opened, so jump rather than scroll through it
+      if (first) { const h = sec.querySelector<HTMLElement>("h2") ?? sec; h.setAttribute("tabindex", "-1"); h.style.outline = "none"; h.addEventListener("blur", () => { h.style.outline = ""; }, { once: true }); h.focus({ preventScroll: true }); }
+    };
+    const timers = [250, 900, 1800, 3000].map((ms, i) => window.setTimeout(() => go(i === 0), ms));
+    return () => { timers.forEach(clearTimeout); window.removeEventListener("wheel", stop); window.removeEventListener("touchstart", stop); window.removeEventListener("keydown", stop); };
+  }, [study]);
   // While it loads, the page stays quietly blank (it only takes a moment); only a real problem shows a message.
   if (!study && !error) return <main className="csb-app" style={{ minHeight: "100vh" }} aria-busy="true" />;
   if (!study) return <main className="csb-app" style={{ minHeight: "100vh", display: "grid", placeItems: "center", padding: 24 }}><div style={{ maxWidth: 480, textAlign: "center" }}><a href="https://katelynwolfley.design" style={{ color: "#497e72", fontSize: 13 }}>← Back to portfolio</a><h1 style={{ fontSize: 28, letterSpacing: "-.04em", margin: "26px 0 10px" }}>{error ? "Case study unavailable" : "Loading case study…"}</h1>{error && <p style={{ color: "#6d7672", lineHeight: 1.55 }}>{error}</p>}</div></main>;
