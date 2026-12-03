@@ -1,0 +1,588 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Chat Logging Motion</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{--page:#e9e6e0;--bg:#f8f6f1;--surface:#fff;--fill:#f3f0eb;--fill2:#efebe4;--ink:#3a2328;--ink2:#6d5a5e;--ink3:#776468;--hair:rgba(58,35,40,.1);--sage:#566b47;--kb:#d4d0cb;--bubble:#dfe3a6;
+--ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;color-scheme:light}
+html,body{margin:0;background:var(--page);color:var(--ink);font-family:var(--ui)}
+body{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px}
+*{box-sizing:border-box}button{font:inherit;color:inherit}
+.wrap{display:flex;gap:40px;justify-content:center;align-items:flex-start;flex-wrap:wrap;max-width:1080px;margin:0 auto}
+.stage{flex:0 0 auto;position:relative}
+.panel{flex:1 1 300px;max-width:420px;min-width:0;display:flex;flex-direction:column;gap:20px;padding-top:8px}
+.phone{width:390px;height:844px;position:absolute;left:0;top:0;transform-origin:0 0;border-radius:52px;overflow:hidden;background:var(--bg);box-shadow:0 0 0 10px #1d1416,0 30px 60px rgba(58,35,40,.25);user-select:none;-webkit-user-select:none}
+.pill{position:absolute;top:58px;left:50%;transform:translateX(-50%);height:44px;padding:0 16px;border-radius:999px;background:rgba(255,255,255,.8);display:flex;align-items:center;gap:6px;font-size:15px;white-space:nowrap;z-index:3}
+.card .ic{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.pill.hit{background:#eef0cf}.pill .chk{width:22px;height:22px;border-radius:11px;background:#c9cf6e;display:inline-flex;align-items:center;justify-content:center;vertical-align:-5px;margin-right:6px}
+.hapnow{display:inline-block;margin-left:8px;padding:3px 9px;border-radius:999px;background:var(--ink);color:#fff;font-size:12px;opacity:0;transition:opacity 160ms}.hapnow.on{opacity:1}
+.pill b{font-weight:600;font-variant-numeric:tabular-nums}
+.msgs{position:absolute;left:16px;right:16px;top:118px;bottom:100px;display:flex;flex-direction:column;justify-content:flex-end;gap:12px;overflow:hidden}
+.you{align-self:flex-end;max-width:270px;background:var(--surface);border-radius:20px;padding:10px 14px;font-size:16px;line-height:21px}
+.card{background:var(--surface);border-radius:22px;padding:14px 16px;overflow:hidden;flex:0 0 auto}
+.top{display:flex;justify-content:space-between;align-items:baseline}
+.mt{font-size:17px;font-weight:600}.tm{font-size:13px;color:var(--ink2)}
+.tot{display:flex;gap:16px;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tot b{font-weight:600}
+.ic{width:74px;height:74px;border-radius:20px;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:0 0 auto}
+.ic img{width:74px;height:74px;object-fit:cover;transform:scale(1.2)}
+.row{display:flex;gap:8px}
+.receipt{align-self:flex-start;display:flex;align-items:center;gap:10px;padding:7px 14px 7px 7px;border-radius:18px;background:var(--surface);font-size:15px;flex:0 0 auto}
+.receipt .ic{width:40px;height:40px;border-radius:11px}.receipt .ic img{width:40px;height:40px}.receipt .ic svg{width:30px;height:30px}
+.receipt .c{color:var(--ink2);font-variant-numeric:tabular-nums}
+.composer{position:absolute;left:16px;right:16px;bottom:34px;min-height:52px;border-radius:26px;background:var(--surface);display:flex;align-items:flex-end;gap:10px;padding:6px 6px 6px 18px;z-index:4}
+.composer textarea{flex:1;min-width:0;border:none;outline:none;background:none;font:inherit;font-size:16px;line-height:22px;height:22px;margin:9px 0;padding:0;resize:none;overflow:hidden;color:var(--ink);caret-color:var(--ink);scrollbar-width:none}
+.mt-tray,.msgs,#msgs,.tray{transition:margin-bottom 160ms cubic-bezier(.32,.72,0,1)}
+.composer textarea::placeholder{color:var(--ink3)}
+.send{width:40px;height:40px;border-radius:20px;background:var(--ink);border:none;display:flex;align-items:center;justify-content:center;color:#fff;cursor:pointer}
+.tray{position:absolute;left:12px;right:12px;bottom:96px;border-radius:26px;background:#fdfbf8;box-shadow:0 8px 24px rgba(58,35,40,.12);padding:12px 12px 12px 12px;display:flex;align-items:center;gap:12px;z-index:3;opacity:0;pointer-events:none}
+.tray.on{pointer-events:auto}
+.tray .ic{width:48px;height:48px;border-radius:13px}.tray .ic img{width:48px;height:48px}.tray .ic svg{width:36px;height:36px}
+.tray .nm{font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tray .nm span{font-weight:400;color:var(--ink2)}
+.tray .wh{font-size:14px;color:var(--ink2);margin-top:2px}
+.tf{position:absolute;left:12px;right:12px;bottom:96px;border-radius:26px;background:#fdfbf8;box-shadow:0 8px 24px rgba(58,35,40,.12);padding:16px;z-index:3}
+.tf .th{display:flex;align-items:baseline;gap:6px;font-size:22px;font-weight:600}
+.tf .tw{font-size:14px;color:var(--ink2);margin-top:2px}
+.tf .fr{display:flex;align-items:center;gap:12px;margin:14px 0}
+.tf .fr .ic{width:48px;height:48px;border-radius:13px}.tf .fr .ic img{width:48px;height:48px}.tf .fr .ic svg{width:36px;height:36px}
+.mt-tray{position:absolute;left:12px;right:12px;bottom:96px;border-radius:32px;background:#fdfbf8;box-shadow:0 8px 24px rgba(58,35,40,.12);z-index:3;overflow:hidden;display:flex;flex-direction:column}
+.mt-tray{max-height:746px}.mt-scroll{overflow-x:hidden;overflow-y:auto;padding:0 20px 0;min-height:0;flex:1 1 auto;scrollbar-width:none}.mt-foot{flex:none}
+.send.live{animation:breathe 1.1s ease-in-out infinite}@keyframes breathe{50%{box-shadow:0 0 0 7px rgba(58,35,40,.12)}}.rmode .send.live{animation:none;opacity:.7}
+.addrow .lb{flex:1}.addrow .rmic{width:44px;height:44px;margin-right:-6px;border:0;border-radius:22px;background:none;color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+.frow{transition:background-color 260ms cubic-bezier(.32,.72,0,1)}
+.frow.flash{margin:0 -12px;padding-left:12px;padding-right:12px;border-radius:16px;box-shadow:none;transition:none}
+.frow.amtopen{background:var(--fill);margin:0 -12px;padding-left:12px;padding-right:12px;border-radius:16px 16px 0 0;box-shadow:none}
+.amt{display:flex;align-items:center;height:52px;box-sizing:border-box;padding:0 12px 8px;margin:0 -12px;background:var(--fill);border-radius:0 0 16px 16px;overflow:hidden;gap:0}
+.amt .lab{font-size:13px;font-weight:600;color:var(--ink2);padding:0 6px 0 4px;white-space:nowrap}
+.amt .chip{flex:1;min-width:34px;height:44px;display:flex;align-items:center;justify-content:center;background:none;border:0;padding:0;font:inherit;font-size:15px;color:var(--ink);cursor:pointer}
+.amt .chip span{min-width:34px;height:32px;padding:0 8px;box-sizing:border-box;border-radius:16px;display:inline-flex;align-items:center;justify-content:center;transition:background-color 160ms,box-shadow 160ms}
+.amt .chip.on span{background:#fff;font-weight:700;box-shadow:0 1px 3px rgba(58,35,40,.12),0 0 0 .5px rgba(58,35,40,.12)}
+.amt .oamt{flex:1;min-width:0;height:40px;border:0;outline:0;border-radius:20px;background:#fff;padding:0 14px;font:inherit;font-size:17px;color:var(--ink)}
+.amt .ounit{display:inline-flex;align-items:center;gap:5px;height:40px;padding:0 12px;margin-left:8px;border-radius:20px;background:#fff;font-size:15px;font-weight:600}
+.amt .odone{height:40px;padding:0 16px;margin-left:8px;border-radius:20px;border:0;background:var(--ink);color:#fff;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.frow .veil{position:absolute;left:0;right:0;top:0;bottom:1px;background:#fdfbf8;display:flex;align-items:center;gap:12px;pointer-events:none}
+.addrow{display:flex;align-items:center;gap:0;width:100%;min-height:48px;margin:8px 0;padding:0;border-radius:24px;box-sizing:border-box;transition:background-color 160ms cubic-bezier(.32,.72,0,1),padding 160ms cubic-bezier(.32,.72,0,1);background:none;border:none;font:inherit;font-size:16px;color:var(--ink);cursor:pointer;text-align:left}
+.addrow.open{background:var(--fill);padding:4px 16px;cursor:text}.addrow.open .pl{width:0;margin-right:0;opacity:0}.addrow.open .lb{display:none}.addrow textarea{flex:1;min-width:0;border:none;outline:none;background:none;font:inherit;font-size:16px;line-height:22px;height:22px;margin:9px 0;padding:0;resize:none;overflow:hidden;color:var(--ink);caret-color:var(--ink);scrollbar-width:none}.addrow textarea::placeholder{color:var(--ink3)}
+.addrow .pl{width:48px;height:48px;margin-right:12px;border-radius:13px;background:var(--fill);display:flex;align-items:center;justify-content:center;flex:none;overflow:hidden;transition:width 160ms cubic-bezier(.32,.72,0,1),margin 160ms cubic-bezier(.32,.72,0,1),opacity 120ms}
+.rmode .addrow,.rmode .addrow .pl{transition:none}.mt-head{flex:none;padding:22px 20px 10px;border-bottom:1px solid transparent}
+.mt-title{display:flex;justify-content:space-between;align-items:flex-start}
+.mt-title h2{margin:0;font-size:28px;font-weight:700;letter-spacing:-.3px}
+.mt-cal{margin:4px 0 0;font-size:17px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.rings{display:flex;justify-content:space-between;padding:14px 4px 6px}
+.rg{display:flex;flex-direction:column;align-items:center;width:70px}
+.rg .w{position:relative;width:58px;height:58px}
+.rg .w>span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rg svg circle.f{transition:stroke-dasharray .6s cubic-bezier(.32,.72,0,1)}
+.rg .l{font-size:13px;color:var(--ink2);margin-top:3px}
+.frow{display:flex;align-items:center;gap:12px;min-height:76px;padding:6px 0;box-shadow:inset 60px -1px 0 #fdfbf8,inset 0 -1px 0 rgba(58,35,40,.08)}
+.frow:last-child{box-shadow:none}
+.frow .ic{width:48px;height:48px;border-radius:13px}.frow .ic img{width:48px;height:48px}.frow .ic svg{width:36px;height:36px}
+.frow .nm{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.frow .kc{font-size:17px;font-variant-numeric:tabular-nums}
+.mt-foot{padding:10px 12px 12px;background:#fdfbf8}
+.mt-foot .go{width:100%;height:50px;border-radius:25px;font-size:17px}
+.cap{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 10px 0 12px;border-radius:15px;background:var(--fill);border:0;font-size:15px;cursor:pointer;margin-top:4px}
+.go{height:44px;padding:0 16px;border-radius:22px;background:var(--ink);color:#fff;border:none;font-size:15px;font-weight:600;white-space:nowrap;cursor:pointer;flex:0 0 auto}
+.sk{background:linear-gradient(90deg,#efebe4 0%,#f7f4ef 50%,#efebe4 100%);background-size:200% 100%;animation:sh 1.2s linear infinite;border-radius:6px}
+@keyframes sh{from{background-position:100% 0}to{background-position:-100% 0}}
+.rmode .sk{animation:none}
+.kb{position:absolute;left:0;right:0;bottom:0;height:291px;background:var(--kb);padding:8px 3px 0;transform:translateY(100%);display:flex;flex-direction:column;gap:11px;z-index:5}
+.kr{display:flex;gap:6px;justify-content:center}
+.k{height:42px;flex:0 0 32px;border-radius:5px;background:#fff;border:none;display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 1px 0 rgba(0,0,0,.25);cursor:pointer;padding:0}
+.k.alt{background:#b3aea8;font-size:15px;flex-basis:44px}.k.space{flex:1 1 auto;font-size:15px}.k.ret{flex-basis:88px;background:var(--ink);color:#fff;font-size:15px}
+.k.hit{background:#e6e2dd}.k.ret.hit{background:#5a4247}
+.finger{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(58,35,40,.16);border:1.5px solid rgba(58,35,40,.28);opacity:0;pointer-events:none;left:0;top:0;z-index:20}
+h1{font-size:28px;font-weight:600;letter-spacing:-.4px;margin:0}
+.sub{font-size:15px;line-height:22px;color:var(--ink2);margin:6px 0 0}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{height:44px;padding:0 20px;border-radius:999px;border:none;background:var(--ink);color:#fff;font-size:16px;font-weight:600;cursor:pointer}
+.btn.ghost{background:var(--surface);color:var(--ink)}
+.seg{display:flex;background:var(--fill2);border-radius:12px;padding:3px}
+.seg button{border:none;background:none;height:36px;padding:0 12px;border-radius:9px;font-size:14px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--surface);font-weight:600;box-shadow:0 1px 3px rgba(58,35,40,.08)}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+ol.beats{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;counter-reset:b}
+.beats li{counter-increment:b;display:grid;grid-template-columns:28px 1fr;gap:4px 10px;padding:10px 12px;border-radius:14px;transition:background .2s}
+.beats li::before{content:counter(b);grid-row:1/3;width:24px;height:24px;border-radius:12px;background:var(--fill2);font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center}
+.beats li.now{background:var(--surface)}.beats li.now::before{background:var(--ink);color:#fff}
+.bt{font-size:15px;font-weight:600}.bd{font-size:14px;line-height:20px;color:var(--ink2)}
+.tok{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;background:var(--fill2);padding:1px 5px;border-radius:5px;white-space:nowrap}
+.note{font-size:13px;line-height:19px;color:var(--ink3);margin:0}
+</style></head><body>
+<div class="wrap">
+ <div class="stage" id="stage"><div class="phone" id="phone">
+  <div class="pill" id="pill"><span><b id="lc">1,600</b> cal · <b id="lp">140 g</b> protein left</span></div>
+  <div class="msgs" id="msgs"></div>
+  <div class="tray" id="tray" role="dialog" aria-label="Review"></div>
+  <div class="composer"><textarea id="box" rows="1" placeholder="Tell me what you ate" inputmode="none" autocomplete="off" aria-label="Tell me what you ate"></textarea><button class="send" id="send" aria-label="Send"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div>
+  <div class="kb" id="kb" aria-hidden="true"></div>
+  <div class="finger" id="finger"></div>
+ </div></div>
+ <div class="panel">
+  <div><h1>Logging in chat</h1><p class="sub">Breakfast, one food at a time: a protein bar is logged, then a brownie, popcorn and a banana join it. Switch between "one food at a time" (each food logged on its own) and "the tray collects the meal" (foods go into the open tray; one Log it). Play it, or type on the phone yourself (bar, brownie, popcorn, banana, or anything).</p></div>
+  <div class="ctrl"><button class="btn" id="play">Play the flow</button><button class="btn ghost" id="reset">Reset</button></div>
+  <div class="ctrl"><div class="seg" role="group" aria-label="Version"><button id="mA" aria-pressed="false">One food at a time</button><button id="mB" aria-pressed="true">Tray collects the meal</button></div></div>
+  <div class="ctrl"><div class="seg" role="group" aria-label="Day so far"><button id="dA" aria-pressed="true">Start of the day</button><button id="dB" aria-pressed="false">Close to protein goal</button></div></div>
+  <p class="note" style="margin:0 0 10px">Haptics <span class="hapnow" id="hapNow" aria-live="polite"></span></p>
+  <div class="ctrl"><div class="seg" role="group" aria-label="Speed"><button id="sp1" aria-pressed="true">1×</button><button id="sp4" aria-pressed="false">¼ speed</button></div>
+  <div class="seg" role="group" aria-label="Motion"><button id="rmOff" aria-pressed="true">Full motion</button><button id="rmOn" aria-pressed="false">Reduce Motion</button></div></div>
+  <ol class="beats" id="beatsB">
+   <li><span class="bt">Say it</span><span class="bd">Keyboard and box rise together <span class="tok">320</span>; Return sends.</span></li>
+   <li><span class="bt">The tray opens</span><span class="bd">As today: Breakfast, ≈cal, the rings, and a shimmer row in the shape of the food <span class="tok">320</span>. The bar lands in place <span class="tok">160</span>; rings and numbers roll.</span></li>
+   <li><span class="bt">The box says "Add or change anything"</span><span class="bd">The tray stays open; the chat sits just above it.</span></li>
+   <li><span class="bt">Another food goes into the tray</span><span class="bd">"a fiber one brownie": a shimmer row joins the tray and the tray grows <span class="tok">260</span>.</span></li>
+   <li><span class="bt">It lands in the tray</span><span class="bd">The brownie fades into its row, the total rolls, the rings fill <span class="tok">600</span>. Tap any amount to change it (the popcorn goes to 2 bags).</span></li>
+   <li><span class="bt">Popcorn, banana</span><span class="bd">Same each time. Nothing goes into the chat until you're done.</span></li>
+   <li><span class="bt">Log it</span><span class="bd">The tray steps away and the Breakfast card settles in with all four icons, 40 ms apart. The pill rolls once.</span></li>
+  </ol>
+  <ol class="beats" id="beats" hidden>
+   <li><span class="bt">Say it</span><span class="bd">Tap the box: keyboard and box rise together <span class="tok">320</span>. Return sends; the bubble settles in <span class="tok">200</span> and the keyboard drops.</span></li>
+   <li><span class="bt">Phyllo reads</span><span class="bd">The tray rises with a shimmer in the shape of the food <span class="tok">320</span>, then the food lands in place: icon, name, "Breakfast" and Log breakfast <span class="tok">160</span>.</span></li>
+   <li><span class="bt">Logged</span><span class="bd">The tray steps away <span class="tok">160</span>. The Breakfast card settles in: one food, icon on the left, words beside it. The top pill rolls to what's left <span class="tok">260</span>.</span></li>
+   <li><span class="bt">Another food</span><span class="bd">"a fiber one brownie": the tray says <b>Joins breakfast</b> and the button says <b>Add to breakfast</b>, so you know where it's going before you tap.</span></li>
+   <li><span class="bt">It joins</span><span class="bd">The tray steps away, the brownie pops into the card beside the bar <span class="tok">320</span>, the layout glides to two icons with the totals beside them <span class="tok">260</span>, numbers roll. "Added to breakfast" settles in under your message.</span></li>
+   <li><span class="bt">Popcorn</span><span class="bd">Same again, three icons. The older receipt stays where it was; only the card and the new receipt move.</span></li>
+   <li><span class="bt">Banana: four</span><span class="bd">At four foods the totals glide under the icons and the card grows <span class="tok">260</span>. Icons never change size.</span></li>
+  </ol>
+  <p class="note">One curve for everything (<span class="tok">cubic-bezier(.32,.72,0,1)</span>), nothing bounces, no glow, no success toast: the card changing is the confirmation. Reduce Motion: short fades only. Brownie and banana icons are stand-ins; numbers are examples.</p>
+ </div>
+</div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const phone=$('phone'),stage=$('stage'),msgs=$('msgs'),tray=$('tray'),kb=$('kb'),box=$('box'),finger=$('finger');
+const EASE='cubic-bezier(.32,.72,0,1)',EXIT='cubic-bezier(.4,0,1,1)';
+let SLOW=1,RM=false,scale=1,run=0,CAL0=1600,PRO0=140,goalShown=false;
+/* Haptics. iPhone: UIImpactFeedbackGenerator(.light / .soft / .medium) and UINotificationFeedbackGenerator(.success).
+   A web page can only buzz on phones that allow it, so the panel also shows each tap as it fires. */
+const HAP={light:['Light tap',8],soft:['Soft tap',6],medium:['Medium tap',14],success:['Success',[14,70,22]]};
+let hapT=0;function hap(kind){const h=HAP[kind];try{navigator.vibrate&&navigator.vibrate(h[1])}catch(e){}
+ try{let l=document.getElementById('hapSw');if(!l){l=document.createElement('label');l.id='hapSw';l.setAttribute('aria-hidden','true');l.style.cssText='position:fixed;top:0;left:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none';l.innerHTML='<input type="checkbox" switch tabindex="-1">';document.body.appendChild(l)}const y=window.scrollY,was=document.activeElement;l.click();if(was&&was!==document.activeElement&&was.focus)was.focus({preventScroll:true});if(window.scrollY!==y)window.scrollTo(0,y)}catch(e){}
+ const el=document.getElementById('hapNow');if(!el)return;el.textContent=h[0];el.classList.add('on');clearTimeout(hapT);hapT=setTimeout(()=>el.classList.remove('on'),420)}
+const PILL0=()=>`<span><b id="lc">${fmt(CAL0)}</b> cal · <b id="lp">${PRO0} g</b> protein left</span>`;
+try{RM=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
+const D=ms=>(RM?Math.min(ms,180):ms)*SLOW, blur=px=>RM?'none':`blur(${px}px)`;
+const BRO=`<svg width="54" height="54" viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="9" width="22" height="17" rx="4" fill="#7a4a35"></rect><path d="M5 13c0-2.2 1.8-4 4-4h14c2.2 0 4 1.8 4 4v1.5c-2 1.2-3.5-.6-5.5.4s-3 1.3-5 .2-3.5-.3-5.5.4S6.5 15 5 14.2z" fill="#9a6247"></path><circle cx="11" cy="20" r="1.2" fill="#5c3424"></circle><circle cx="19" cy="19" r="1.2" fill="#5c3424"></circle><circle cx="15" cy="23" r="1.1" fill="#5c3424"></circle></svg>`, BAN=`<svg width="54" height="54" viewBox="5 3 26 26" aria-hidden="true"><path d="M7 9c-1.2 7.5 2.5 15.5 11 17.5 4.2 1 8-.2 10-2.2-6.4.8-12.2-2.6-14.8-8.6C12 12.3 11.8 9.4 12 7.2 10.4 6.6 8 7.2 7 9z" fill="#edd66e"></path><path d="M7.6 10.6c.4 6.6 3.6 12.4 10 14.6-6.2-.4-10.8-6.6-10-14.6z" fill="#d9b94a"></path><path d="M12 7.2c-.2-1.2.4-2.4 1.6-2.6l.6 2.4c-.8 0-1.6.1-2.2.2z" fill="#7a5a3a"></path><path d="M28 24.3c.6.2 1.2.8 1 1.4-.5.2-1.2 0-1.6-.4z" fill="#7a5a3a"></path></svg>`;
+const FOODS={
+ bar:{n:'Kirkland Chewy Protein Bar',u:'bar',us:'bars',c:190,p:15,bg:'#e9ecc5',art:'<img src="icons/bar.png" alt="">'},
+ brownie:{n:'Fiber One Brownie',u:'brownie',us:'brownies',c:70,p:1,bg:'#e9ecc5',art:BRO},
+ popcorn:{n:'SkinnyPop',u:'bag',us:'bags',c:150,p:2,bg:'#e3d6d2',art:'<img src="icons/popcorn.png" alt="">'},
+ banana:{n:'Banana',u:'medium',us:'medium',c:105,p:1,bg:'#f6edc4',art:BAN}
+};
+function lookup(t){t=t.toLowerCase();
+ if(/bar/.test(t))return {...FOODS.bar}; if(/brownie/.test(t))return {...FOODS.brownie};
+ if(/pop/.test(t))return {...FOODS.popcorn}; if(/banana/.test(t))return {...FOODS.banana};
+ const n=t.replace(/^(i had|for breakfast i had|and)\s+/,'').replace(/^(a|an|some)\s+/,'');
+ return {n:n.charAt(0).toUpperCase()+n.slice(1)||'Food',c:150,p:5,bg:'#dde5cc',art:'<svg width="54" height="54" viewBox="0 0 32 32"><circle cx="16" cy="17" r="9" fill="#c9cf6e"/><circle cx="13" cy="15" r="2" fill="#8fa37a"/></svg>'};}
+let meal=[],card=null,busy=false,typing=false,pending=null,LIVING=true,undoEl=null;
+const fmt=n=>n.toLocaleString('en-US'), sum=k=>meal.reduce((a,f)=>a+f[k],0);
+function sleepFor(id){return ms=>new Promise((res,rej)=>setTimeout(()=>id===run?res():rej('stop'),ms*SLOW))}
+async function anim(el,kf,ms,easing=EASE,commit=true){const a=el.animate(kf,{duration:D(ms),easing,fill:'forwards'});try{await a.finished}catch(e){return}if(commit){try{a.commitStyles()}catch(e){}}a.cancel()}
+function inFrom(el,ms=160,dy=4){return anim(el,[{opacity:0,transform:`translateY(${RM?0:dy}px)`,filter:blur(2)},{opacity:1,transform:'none',filter:'none'}],ms)}
+function outTo(el,ms=120){return anim(el,[{opacity:1},{opacity:0}],ms,EXIT)}
+async function roll(el,to){const from=el.textContent;if(from===to)return;if(RM){el.textContent=to;return inFrom(el,140,0)}
+ el.innerHTML=`<span style="display:inline-grid;vertical-align:top"><span style="grid-area:1/1">${from}</span><span style="grid-area:1/1">${to}</span></span>`;const [o,n]=el.firstChild.children;
+ await Promise.all([anim(o,[{transform:'none',opacity:1},{transform:'translateY(-55%)',opacity:0,filter:'blur(2px)'}],200,EASE,false),anim(n,[{transform:'translateY(55%)',opacity:0,filter:'blur(2px)'},{transform:'none',opacity:1,filter:'none'}],260,EASE,false)]);el.textContent=to}
+function icon(f,cls='ic'){if(f.sk)return `<span class="${cls} sk" data-n="${f.n}"></span>`;return `<span class="${cls}" style="background:${f.bg}" data-n="${f.n}" aria-label="${f.n}">${f.art}</span>`}
+function center(el){const p=phone.getBoundingClientRect(),r=el.getBoundingClientRect();return{x:(r.left+r.width/2-p.left)/scale,y:(r.top+r.height/2-p.top)/scale}}
+/* keyboard */
+const KEYS=[['q','w','e','r','t','y','u','i','o','p'],['a','s','d','f','g','h','j','k','l'],['⇧','z','x','c','v','b','n','m','⌫'],['123','space','return']];
+KEYS.forEach(r=>{const row=document.createElement('div');row.className='kr';r.forEach(k=>{const b=document.createElement('button');b.className='k'+(k==='⇧'||k==='⌫'||k==='123'?' alt':'')+(k==='space'?' space':'')+(k==='return'?' ret':'');b.textContent=k;b.dataset.k=k;b.tabIndex=-1;b.addEventListener('pointerdown',e=>{e.preventDefault();pressKey(k)});row.appendChild(b)});kb.appendChild(row)});
+/* the globe and dictation row every iPhone keyboard has under the keys: this is where the extra height goes */
+{const g=document.createElement('div');g.setAttribute('aria-hidden','true');g.style.cssText='display:flex;justify-content:space-between;align-items:center;padding:6px 26px 0;color:#4a4543';g.innerHTML='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0013 0M12 18v3"/></svg>';kb.appendChild(g)}
+function pressKey(k){const el=kb.querySelector(`[data-k="${k===' '?'space':k}"]`);if(el){el.classList.add('hit');setTimeout(()=>el.classList.remove('hit'),110)}
+ if(!typing)return; if(k==='return'){submit();return} if(k==='⌫')box.value=box.value.slice(0,-1); else if(k==='space')box.value+=' '; else if(k.length===1)box.value+=k;grow()}
+function beat(n){const list=LIVING?'#beatsB li':'#beats li';document.querySelectorAll('#beats li,#beatsB li').forEach(b=>b.classList.remove('now'));[...document.querySelectorAll(list)].forEach((b,i)=>b.classList.toggle('now',i===n-1))}
+const comp=document.querySelector('.composer');
+const KBH=257,TOPGAP=64,TB0=34,TB1=353;
+/* At rest the tray has no chat box under it: "Add a food" (with a mic) is the way in. Tap it and the real chat box
+   comes up with the keyboard, docked on top of it, with the tray riding above (one move, 320). So typing here is
+   the same box as everywhere else: it grows to 5 lines, has voice when empty and Send once you type. */
+const trayBottom=()=>typing?TB1:TB0;
+const ARROW='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
+const MIC='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0013 0M12 18v3"/></svg>';
+let sendIs='';function sendFace(){const want=box.value.trim()?'arrow':'mic';if(want===sendIs)return;sendIs=want;const b=$('send');b.innerHTML=want==='arrow'?ARROW:MIC;b.setAttribute('aria-label',want==='arrow'?'Send':'Dictate');
+ if(!RM)anim(b.firstChild,[{opacity:0,transform:'scale(.8)',filter:'blur(2px)'},{opacity:1,transform:'none',filter:'none'}],160,EASE,false)}
+function trayJobs(up){if(!mtr)return [];const sc=mtr.querySelector('.mt-scroll');const b0=up?TB0:TB1,b1=up?TB1:TB0;const h0=mtr.offsetHeight;
+ const ar=mtr.querySelector('#mtAdd');if(ar)ar.style.display=up?'none':'';
+ const cap=844-TB1-TOPGAP;mtr.style.maxHeight=up?cap+'px':'';mtr.style.marginBottom='0px';sc.style.overflowY=up?'auto':'';const h1=mtr.offsetHeight;if(up)sc.scrollTop=sc.scrollHeight;
+ mtr.style.bottom=b1+'px';const need=(b1+h1+12)+'px';
+ if(RM){msgs.style.bottom=need;return []}
+ const j=[anim(mtr,[{bottom:b0+'px'},{bottom:b1+'px'}],320),anim(msgs,[{bottom:getComputedStyle(msgs).bottom},{bottom:need}],320)];
+ if(Math.abs(h1-h0)>1)j.push(anim(mtr,[{height:h0+'px'},{height:h1+'px'}],320,EASE,false));return j}
+/* The box grows a line at a time, up to 5 lines, then scrolls. It grows upward and the tray moves up with it. */
+function grow(){box.style.height='22px';const h=Math.min(box.scrollHeight,110);box.style.height=h+'px';box.style.overflowY=box.scrollHeight>110?'auto':'hidden';if(!dictating)sendFace();
+ const extra=h-22;
+ if(mtr&&typing){mtr.style.marginBottom=extra+'px';mtr.style.maxHeight=(844-TB1-TOPGAP-extra)+'px';const sc=mtr.querySelector('.mt-scroll');sc.scrollTop=sc.scrollHeight;msgs.style.bottom=(TB1+extra+mtr.offsetHeight+12)+'px';return}
+ if(RM)msgs.style.transition='none';msgs.style.marginBottom=extra+'px'}
+async function startTyping(){if(typing||busy)return;typing=true;beat(meal.length?4:1);box.focus({preventScroll:true});
+ if(mtr){box.placeholder='Add a food, or say what to change';comp.style.pointerEvents='';
+  if(RM){kb.style.transform='none';comp.style.transform='translateY(-257px)';comp.style.opacity=1;trayJobs(true);return anim(kb,[{opacity:0},{opacity:1}],160)}
+  return Promise.all([anim(kb,[{transform:'translateY(100%)'},{transform:'translateY(0)'}],320),anim(comp,[{transform:'translateY(0)',opacity:0},{transform:'translateY(-257px)',opacity:1}],320),...trayJobs(true)])}
+ if(RM){kb.style.transform='none';comp.style.transform='translateY(-257px)';msgs.style.bottom='357px';return anim(kb,[{opacity:0},{opacity:1}],160)}
+ await Promise.all([anim(kb,[{transform:'translateY(100%)'},{transform:'translateY(0)'}],320),anim(comp,[{transform:'none'},{transform:'translateY(-257px)'}],320),anim(msgs,[{bottom:'100px'},{bottom:'357px'}],320)])}
+async function stopTyping(){if(!typing)return;dictating=false;typing=false;box.blur();
+ if(mtr){box.value='';box.style.height='22px';comp.style.pointerEvents='none';
+  await Promise.all([anim(kb,[{transform:'translateY(0)'},{transform:'translateY(100%)'}],320),anim(comp,[{transform:'translateY(-257px)',opacity:1},{transform:'translateY(0)',opacity:0}],320),...trayJobs(false)]);kb.style.transform='translateY(100%)';box.placeholder='Tell me what you ate';sendFace();return}
+ await Promise.all([anim(kb,[{transform:'translateY(0)'},{transform:'translateY(100%)'}],320),anim(comp,[{transform:'translateY(-257px)'},{transform:'none'}],320),anim(msgs,[{bottom:'357px'},{bottom:'100px'}],320)]);kb.style.transform='translateY(100%)'}
+/* Voice: the mic listens (it breathes while it does) and your words appear in the box as you say them. */
+let dictating=false;
+async function dictate(){if(dictating||busy)return;if(!typing)await startTyping();dictating=true;hap('medium');const b=$('send');b.classList.add('live');
+ const words=(mtr?'two bags of popcorn and a banana':'for breakfast i had a kirkland protein bar').split(' ');
+ for(const w of words){await new Promise(r=>setTimeout(r,D(190)));if(!dictating)break;box.value+=(box.value?' ':'')+w;grow()}
+ b.classList.remove('live');dictating=false;sendFace();hap('light')}
+async function submit(){const t=box.value.trim();if(!t||busy)return;busy=true;box.value='';grow();
+ if(LIVING&&mtr){const ed=parts(t).map(p=>({p,e:findEdit(p)}));for(const x of ed){if(x.e)await applyEdit(x.e)}const rest=ed.filter(x=>!x.e).map(x=>x.p).join(', ');if(rest)await addToTray(rest);const sc=mtr&&mtr.querySelector('.mt-scroll');if(sc)sc.scrollTop=sc.scrollHeight;busy=false;return}
+ const b=document.createElement('div');b.className='you';b.textContent=t;b.style.opacity=0;msgs.appendChild(b);await inFrom(b,200,8);
+ await stopTyping(); if(LIVING){ await addToTray(t); } else if(false){ if(/chips/i.test(t)) await askLive(t); else if(/xylo|crunch bites/i.test(t)) await joinLive(t,{fail:true,food:{n:'Xylo Crunch Bites',c:120,p:3,bg:'#dde5cc',art:'<svg width="54" height="54" viewBox="0 0 32 32"><rect x="8" y="9" width="16" height="14" rx="4" fill="#c9cf6e"/></svg>'}}); else await readFull(t,true); } else await read(t); busy=false}
+async function read(t){beat(2);const f=lookup(t);pending=f;const joining=meal.length>0;
+ tray.innerHTML=`<span class="ic sk" style="width:48px;height:48px"></span><div style="flex:1;display:flex;flex-direction:column;gap:8px"><span class="sk" style="height:13px;width:60%"></span><span class="sk" style="height:10px;width:35%"></span></div><span class="sk" style="width:120px;height:44px;border-radius:22px"></span>`;
+ tray.classList.add('on');
+ await Promise.all([anim(tray,[{opacity:0,transform:`translateY(${RM?0:30}px)`},{opacity:1,transform:'none'}],320),anim(msgs,[{bottom:getComputedStyle(msgs).bottom},{bottom:'180px'}],320)]);
+ await new Promise(r=>setTimeout(r,850*SLOW));
+ const kids=[...tray.children];await Promise.all(kids.map(k=>outTo(k,120)));
+ tray.innerHTML=`${icon(f)}<div style="flex:1;min-width:0"><div class="nm">${f.n} <span>≈${f.c}</span></div><div class="wh">${joining?'Joins breakfast':'1 serving'}</div></div><button class="go" id="go">${joining?'Add to breakfast':'Log breakfast'}</button>`;
+ $('go').addEventListener('click',()=>logIt());
+ await Promise.all([...tray.children].map((k,i)=>new Promise(r=>setTimeout(()=>inFrom(k,160,3).then(r),D(i*40)))));
+ beat(joining?4:2)}
+function cardHTML(){const n=meal.length;
+ const top=`<div class="top"><span class="mt">Breakfast</span><span class="tm">11:14 AM</span></div>`;
+ const tot=(col)=>`<div class="tot" style="${col?'flex-direction:column;align-items:flex-end;gap:2px':'justify-content:flex-end'}"><span><b class="np">${sum('p')} g</b> protein</span><span><b class="nc">≈${fmt(sum('c'))}</b> cal</span></div>`;
+ const icons=meal.map(f=>icon(f)).join('');
+ if(n===1) return `<div style="display:flex;gap:14px;align-items:center"><div class="row">${icons}</div><div style="flex:1;display:flex;flex-direction:column;gap:12px">${top}<div style="display:flex;justify-content:flex-end">${tot(false)}</div></div></div>`;
+ if(n<=3) return `${top}<div style="display:flex;align-items:flex-end;gap:8px;margin-top:14px"><div class="row">${icons}</div><div style="flex:1;display:flex;justify-content:flex-end">${tot(true)}</div></div>`;
+ if(n===4) return `${top}<div class="row" style="margin:14px 0;justify-content:space-between;gap:0">${icons}</div>${tot(false)}`;
+ return `${top}<div class="row" style="margin:14px -16px 14px 0;overflow:hidden">${icons}</div>${tot(false)}`}
+async function relayout(newName){
+ /* FLIP: old icon spots, new layout, glide icons and card height together */
+ const old={}; card.querySelectorAll('.ic').forEach(e=>old[e.dataset.n]=e.getBoundingClientRect());
+ const h0=card.offsetHeight; const oldNums=[card.querySelector('.np')?.textContent,card.querySelector('.nc')?.textContent];
+ card.innerHTML=cardHTML(); const h1=card.offsetHeight;
+ const np=card.querySelector('.np'),nc=card.querySelector('.nc'); np.textContent=oldNums[0];nc.textContent=oldNums[1];
+ const jobs=[];
+ if(!RM&&Math.abs(h1-h0)>1) jobs.push(anim(card,[{height:h0+'px'},{height:h1+'px'}],260,EASE,false));
+ card.querySelectorAll('.ic').forEach(e=>{const r=e.getBoundingClientRect(),o=old[e.dataset.n];
+  if(o){ if(!RM){const dx=(o.left-r.left)/scale,dy=(o.top-r.top)/scale; if(Math.abs(dx)+Math.abs(dy)>1) jobs.push(anim(e,[{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],260,EASE,false))} }
+  else if(e.dataset.n===newName){ e.style.opacity=0; jobs.push(new Promise(r=>setTimeout(()=>anim(e,RM?[{opacity:0},{opacity:1}]:[{opacity:0,transform:'scale(.6)'},{opacity:1,transform:'scale(1)'}],320).then(r),D(120)))) }});
+ jobs.push(roll(np,sum('p')+' g'),roll(nc,'≈'+fmt(sum('c'))));
+ await Promise.all(jobs)}
+async function moveCardDown(){
+ /* The card steps out of its old spot, the rest close the gap, then it settles in under your newest message. Nothing crosses. */
+ await outTo(card,120);
+ const kids=[...msgs.children].filter(k=>k!==card),before=new Map(kids.map(k=>[k,k.getBoundingClientRect().top]));
+ card.style.display='none';
+ if(!RM) await Promise.all(kids.map(k=>{const dy=(before.get(k)-k.getBoundingClientRect().top)/scale;return Math.abs(dy)>1?anim(k,[{transform:`translateY(${dy}px)`},{transform:'none'}],260,EASE,false):null}));
+ msgs.appendChild(card);card.style.display='';
+ await inFrom(card,200,6)}
+async function joinLive(t,opt={}){const R=run;const live=()=>R===run;beat(4);const f=opt.food||lookup(t);
+ if(undoEl){const u=undoEl;undoEl=null;outTo(u,120).then(()=>u.remove())}
+ await new Promise(r=>setTimeout(r,D(160)));if(!live())return;
+ beat(5);await moveCardDown();if(!live())return;
+ meal.push({...f,sk:true,c:0,p:0});
+ await relayout(f.n);
+ await new Promise(r=>setTimeout(r,(opt.fail?1600:750)*SLOW));if(!live())return;
+ const tile=[...card.querySelectorAll('.ic')].find(e=>e.dataset.n===f.n);
+ if(opt.fail){ await failTile(tile,f,t); return; }
+ await land(tile,f)}
+async function land(tile,f){if(!tile||!card||!card.contains(tile))return;beat(6);meal[meal.length-1]=f;
+ tile.classList.remove('sk');tile.style.cssText='';tile.style.background=f.bg;tile.setAttribute('aria-label',f.n);tile.innerHTML=f.art;
+ inFrom(tile.firstElementChild,160,0);
+ await Promise.all([roll(card.querySelector('.np'),sum('p')+' g'),roll(card.querySelector('.nc'),'≈'+fmt(sum('c'))),roll($('lc'),fmt(Math.max(CAL0-sum('c'),0))),roll($('lp'),Math.max(PRO0-sum('p'),0)+' g')]);
+ showUndo(f); if(meal.length>=4) beat(7)}
+function showUndo(f){const u=document.createElement('div');u.style.cssText='align-self:flex-start;font-size:14px;color:var(--ink2);padding:0 4px;flex:0 0 auto';
+ u.innerHTML=`Added ${f.n} · <button style="border:0;background:none;padding:6px 2px;font:inherit;font-weight:600;color:var(--ink);cursor:pointer">Undo</button>`;
+ u.querySelector('button').addEventListener('click',async()=>{if(busy||undoEl!==u)return;busy=true;undoEl=null;outTo(u,120).then(()=>u.remove());meal.pop();await Promise.all([relayout(''),roll($('lc'),fmt(Math.max(CAL0-sum('c'),0))),roll($('lp'),Math.max(PRO0-sum('p'),0)+' g')]);busy=false});
+ u.style.opacity=0;msgs.appendChild(u);undoEl=u;inFrom(u,160,0);
+ setTimeout(()=>{if(undoEl===u){undoEl=null;outTo(u,160).then(()=>u.remove())}},4000*SLOW)}
+/* Edge: it couldn't be found (or offline). The tile says so; nothing is counted. */
+async function failTile(tile,f,t){
+ tile.classList.remove('sk');
+ tile.style.cssText='background:transparent;border:1.5px dashed rgba(58,35,40,.28);color:var(--ink2)';
+ tile.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/></svg>';
+ inFrom(tile.firstElementChild,160,0);
+ const u=document.createElement('div');u.style.cssText='align-self:flex-start;font-size:14px;color:var(--ink2);padding:0 4px;flex:0 0 auto';
+ u.innerHTML=`Couldn't add ${f.n} · <button style="border:0;background:none;padding:6px 2px;font:inherit;font-weight:600;color:var(--ink);cursor:pointer">Try again</button>`;
+ u.style.opacity=0;msgs.appendChild(u);inFrom(u,160,0);
+ u.querySelector('button').addEventListener('click',()=>retry(tile,f,u));
+ failNote=u}
+let failNote=null;
+async function retry(tile,f,u){if(busy)return;busy=true;failNote=null;
+ outTo(u,120).then(()=>u.remove());
+ tile.style.cssText='';tile.innerHTML='';tile.classList.add('sk');
+ const R=run;await new Promise(r=>setTimeout(r,800*SLOW));if(R!==run)return;
+ await land(tile,f);busy=false}
+/* Edge: Phyllo isn't sure (no amount, many kinds). The tray asks before anything joins. */
+const UNSURE=[{l:'Small bag',c:150,p:2},{l:'Handful',c:80,p:1},{l:'Big bowl',c:300,p:4}];
+async function askLive(t){const R=run;beat(4);
+ tray.innerHTML=`<span class="ic sk" style="width:48px;height:48px"></span><div style="flex:1;display:flex;flex-direction:column;gap:8px"><span class="sk" style="height:13px;width:60%"></span><span class="sk" style="height:10px;width:35%"></span></div>`;
+ tray.classList.add('on');
+ await Promise.all([anim(tray,[{opacity:0,transform:`translateY(${RM?0:30}px)`},{opacity:1,transform:'none'}],320),anim(msgs,[{bottom:getComputedStyle(msgs).bottom},{bottom:'240px'}],320)]);
+ await new Promise(r=>setTimeout(r,700*SLOW));if(R!==run)return;
+ await Promise.all([...tray.children].map(k=>outTo(k,120)));if(R!==run)return;
+ tray.style.flexDirection='column';tray.style.alignItems='stretch';
+ tray.innerHTML=`<div style="display:flex;align-items:center;gap:12px"><span class="ic" style="background:#fbe8d2"><svg width="36" height="36" viewBox="0 0 32 32"><path d="M9 6h14l-1.5 20h-11z" fill="#e8913a"/><path d="M11 10h10M11 14h10" stroke="#fbe8d2" stroke-width="1.6"/></svg></span><div style="flex:1"><div class="nm">Chips</div><div class="wh">How much did you have?</div></div></div>
+ <div style="display:flex;gap:8px;margin-top:10px">${UNSURE.map((o,i)=>`<button class="go" data-i="${i}" style="flex:1;background:var(--fill);color:var(--ink);font-weight:500;padding:0 6px;font-size:14px;display:flex;flex-direction:column;justify-content:center;gap:0;height:52px;border-radius:16px">${o.l}<span style="color:var(--ink2);font-weight:400;font-size:13px">≈${o.c} cal</span></button>`).join('')}</div>`;
+ tray.querySelectorAll('[data-i]').forEach(b=>b.addEventListener('click',()=>pickUnsure(+b.dataset.i)));
+ await Promise.all([...tray.children].map(k=>inFrom(k,160,3)))}
+async function pickUnsure(i){if(tray.dataset.busy)return;tray.dataset.busy=1;const o=UNSURE[i];
+ const b=tray.querySelector(`[data-i="${i}"]`);await anim(b,[{transform:'scale(1)'},{transform:'scale(.97)'}],110);anim(b,[{transform:'scale(.97)'},{transform:'scale(1)'}],160);
+ await Promise.all([anim(tray,[{opacity:1,transform:'none'},{opacity:0,transform:`translateY(${RM?0:16}px)`}],160,EXIT),anim(msgs,[{bottom:'240px'},{bottom:'100px'}],260)]);
+ tray.classList.remove('on');tray.innerHTML='';tray.style.cssText='';delete tray.dataset.busy;
+ const f={n:'Chips',c:o.c,p:o.p,bg:'#fbe8d2',art:'<svg width="54" height="54" viewBox="0 0 32 32"><path d="M9 6h14l-1.5 20h-11z" fill="#e8913a"/><path d="M11 10h10M11 14h10" stroke="#fbe8d2" stroke-width="1.6"/></svg>'};
+ busy=true;await joinLive('',{food:f});busy=false}
+/* The review tray you can edit (Katelyn, Nov 25): every food is reviewed; tap the amount to change it. */
+const MULT=[1,2,.5];
+function qLabel(m){const w=Math.floor(m),F={25:'¼',50:'½',75:'¾'}[Math.round((m-w)*100)];return F?(w?w+F:F):String(+m.toFixed(2))}
+function amtLabel(f){const q=qLabel(f.m);if(!f.u)return `${q} ${f.m>1?'servings':'serving'}`;return f.u==='medium'?`${q} medium`:`${q} ${f.m>1?f.us:f.u}`}
+let tf=null;
+async function readFull(t,joining){beat(2);const base=lookup(t);const f={...base,m:1,bc:base.c,bp:base.p};pending=f;
+ tf=document.createElement('div');tf.className='tf';
+ tf.innerHTML=`<div class="fr"><span class="ic sk"></span><div style="flex:1;display:flex;flex-direction:column;gap:8px"><span class="sk" style="height:13px;width:60%"></span><span class="sk" style="height:26px;width:34%;border-radius:13px"></span></div><span class="sk" style="width:36px;height:14px"></span></div><span class="sk" style="display:block;height:48px;border-radius:24px"></span>`;
+ phone.insertBefore(tf,$('kb'));
+ await Promise.all([anim(tf,[{opacity:0,transform:`translateY(${RM?0:30}px)`},{opacity:1,transform:'none'}],320),anim(msgs,[{bottom:getComputedStyle(msgs).bottom},{bottom:(96+tf.offsetHeight+12)+'px'}],320)]);
+ await new Promise(r=>setTimeout(r,800*SLOW));
+ await Promise.all([...tf.children].map(k=>outTo(k,120)));
+ const head=joining?'':`<div class="th">Breakfast<svg width="12" height="12" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 3.8L5 6.3l2.5-2.5"/></svg></div><div class="tw">11:14 AM</div>`;
+ tf.innerHTML=`${head}<div class="fr">${icon(f)}<div style="flex:1;min-width:0"><div class="nm" style="font-size:17px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${f.n}</div><button class="cap" id="cap">${amtLabel(f)}<svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 3.8L5 6.3l2.5-2.5"/></svg></button></div><span id="tcal" style="font-size:17px;font-variant-numeric:tabular-nums">≈${f.c}</span></div>
+ <div style="display:flex;align-items:center;gap:12px">${joining?`<span style="flex:1;font-size:15px;color:var(--ink2)">Joins breakfast</span>`:''}<button class="go" id="go" style="${joining?'':'flex:1;height:50px;border-radius:25px;font-size:17px'}">${joining?'Add':'Log it'}</button></div>`;
+ $('cap').addEventListener('click',()=>bumpAmount());
+ $('go').addEventListener('click',()=>logFull(joining));
+ await Promise.all([...tf.children].map((k,i)=>new Promise(r=>setTimeout(()=>inFrom(k,160,3).then(r),D(i*40)))));
+ const need=(96+tf.offsetHeight+12)+'px';if(getComputedStyle(msgs).bottom!==need)await anim(msgs,[{bottom:getComputedStyle(msgs).bottom},{bottom:need}],260);
+ beat(joining?4:2)}
+async function bumpAmount(){const f=pending;if(!f)return;const i=(MULT.indexOf(f.m)+1)%MULT.length;f.m=MULT[i];f.c=Math.round(f.bc*f.m);f.p=Math.round(f.bp*f.m);
+ const cap=$('cap');await anim(cap,[{transform:'scale(1)'},{transform:'scale(.97)'}],110);anim(cap,[{transform:'scale(.97)'},{transform:'scale(1)'}],160);
+ cap.firstChild.textContent=amtLabel(f);roll($('tcal'),'≈'+f.c)}
+async function logFull(joining){if(!pending||!tf||tf.dataset.busy)return;tf.dataset.busy=1;const f=pending;pending=null;
+ const go=$('go');await anim(go,[{transform:'scale(1)'},{transform:'scale(.97)'}],110);anim(go,[{transform:'scale(.97)'},{transform:'scale(1)'}],160);
+ await anim(tf,[{opacity:1,transform:'none'},{opacity:0,transform:`translateY(${RM?0:16}px)`}],160,EXIT);
+ tf.remove();tf=null;
+ await anim(msgs,[{bottom:getComputedStyle(msgs).bottom},{bottom:'100px'}],260);
+ const left=()=>Promise.all([roll($('lc'),fmt(Math.max(CAL0-sum('c'),0))),roll($('lp'),Math.max(PRO0-sum('p'),0)+' g')]);
+ if(!joining){beat(3);meal.push(f);card=document.createElement('div');card.className='card';card.innerHTML=cardHTML();card.style.opacity=0;msgs.appendChild(card);await Promise.all([inFrom(card,260,8),left()]);return}
+ beat(5);await moveCardDown();meal.push(f);beat(6);await Promise.all([relayout(f.n),left()]);if(meal.length>=4)beat(7)}
+/* Tray collects the meal (Katelyn, Nov 25: "they need to be adding to the tray via chat, not the card"). */
+let mtr=null,draft=[];
+const GOALS={p:140,cb:200,f:65,fb:30};
+const MAC={bar:{cb:24,f:7,fb:10},brownie:{cb:18,f:2,fb:5},popcorn:{cb:15,f:10,fb:3},banana:{cb:27,f:0,fb:3}};
+function macOf(f){const k=Object.keys(FOODS).find(k=>FOODS[k].n===f.n);const m=MAC[k]||{cb:15,f:5,fb:2};const x=f.m||1;return {cb:m.cb*x,f:m.f*x,fb:m.fb*x}}
+const dsum=k=>draft.reduce((a,f)=>a+(k==='c'||k==='p'?f[k]:macOf(f)[k]),0);
+function ringHTML(key,label,val,goal){const r=24,C=2*Math.PI*r,d=Math.min(val/goal,1)*C;const col={p:'#f0a8b8',cb:'#d8c4a6',f:'#b99a90',fb:'#c9cf6e'}[key];
+ return `<div class="rg"><div class="w"><svg width="58" height="58" viewBox="0 0 58 58"><circle cx="29" cy="29" r="${r}" fill="none" stroke="rgba(58,35,40,.08)" stroke-width="6"/><circle class="f" data-k="${key}" cx="29" cy="29" r="${r}" fill="none" stroke="${col}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${d.toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 29 29)"/></svg><span data-v="${key}">${Math.round(val)} g</span></div><span class="l">${label}</span></div>`}
+function frowHTML(f){return `${icon(f)}<div style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px"><span class="nm">${f.n}</span><button class="cap">${amtLabel(f)}<svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 3.8L5 6.3l2.5-2.5"/></svg></button></div><span class="kc">≈${f.c}</span>`}
+function skRowHTML(){return `<span class="ic sk"></span><div style="flex:1;display:flex;flex-direction:column;gap:8px"><span class="sk" style="height:13px;width:58%"></span><span class="sk" style="height:26px;width:32%;border-radius:13px"></span></div><span class="sk" style="width:34px;height:14px"></span>`}
+function liftChat(){const need=(trayBottom()+mtr.offsetHeight+12)+'px';const cur=getComputedStyle(msgs).bottom;return cur===need?null:anim(msgs,[{bottom:cur},{bottom:need}],260)}
+async function glideTray(change){const h0=mtr.offsetHeight;change();const h1=mtr.offsetHeight;
+ const jobs=[liftChat()];if(!RM&&Math.abs(h1-h0)>1)jobs.push(anim(mtr,[{height:h0+'px'},{height:h1+'px'}],260,EASE,false));await Promise.all(jobs)}
+async function updateTotals(){const jobs=[roll($('mtCal'),'≈'+fmt(dsum('c'))+' cal')];
+ for(const k of ['p','cb','f','fb']){const v=dsum(k);const el=mtr.querySelector(`[data-v="${k}"]`);jobs.push(roll(el,Math.round(v)+' g'));
+  const c=mtr.querySelector(`circle.f[data-k="${k}"]`);const r=24,C=2*Math.PI*r;c.setAttribute('stroke-dasharray',`${(Math.min(v/GOALS[k],1)*C).toFixed(1)} ${C.toFixed(1)}`)}
+ await Promise.all(jobs)}
+/* Changing a portion, as the app does it: tap the amount pill and a row of choices that fit the food grows open
+   under it on a grey wash (320). The picked one is a white raised pill. Picking changes the amount in place: the
+   pill's words, the row's calories, the total and the rings all move together (260), then the choices fade shut
+   by themselves 320 ms later. "Other" swaps the choices for a number, a unit and Done. One food open at a time. */
+let amtOpen=null;
+function follow(ms){if(!mtr||RM)return;const t0=performance.now(),end=D(ms)+40;(function tick(){if(!mtr)return;msgs.style.bottom=(trayBottom()+mtr.offsetHeight+12)+'px';if(performance.now()-t0<end)requestAnimationFrame(tick)})()}
+async function setAmt(row,f,m){f.m=m;f.c=Math.round(f.bc*m);f.p=Math.round(f.bp*m);hap('light');row.querySelector('.cap').firstChild.textContent=amtLabel(f);
+ await Promise.all([roll(row.querySelector('.kc'),'≈'+f.c),updateTotals()])}
+function choicesHTML(f){const word=f.u?f.u.charAt(0).toUpperCase()+f.u.slice(1):'Servings';const vals=f.u?[1,2,3,4,5]:[.5,1,1.5,2];
+ return `<span class="lab">${word}</span>`+vals.map(v=>`<button class="chip${Math.abs(f.m-v)<.001?' on':''}" data-v="${v}" aria-label="${qLabel(v)} ${word}"><span>${qLabel(v)}</span></button>`).join('')+`<button class="chip" data-v="other" aria-label="Other amount"><span>Other</span></button>`}
+async function closeAmt(){const o=amtOpen;if(!o)return;amtOpen=null;o.row.classList.remove('amtopen');const h=o.el.offsetHeight;follow(260);
+ await Promise.all([anim(o.el,[{opacity:1},{opacity:0}],120,EXIT,false),RM?null:anim(o.el,[{height:h+'px',paddingBottom:'8px'},{height:'0px',paddingBottom:'0px'}],260,EASE,false)]);o.el.remove();if(mtr)msgs.style.bottom=(trayBottom()+mtr.offsetHeight+12)+'px'}
+async function openAmt(row,f){if(amtOpen&&amtOpen.row===row)return closeAmt();if(amtOpen)closeAmt();hap('light');
+ const el=document.createElement('div');el.className='amt';el.innerHTML=choicesHTML(f);row.after(el);row.classList.add('amtopen');amtOpen={row,el,f};
+ el.addEventListener('click',async e=>{const c=e.target.closest('.chip,.odone');if(!c||!amtOpen||amtOpen.el!==el)return;
+  if(c.classList.contains('odone')){const v=parseFloat(el.querySelector('.oamt').value.replace(',','.'));if(v>0)await setAmt(row,f,v);return closeAmt()}
+  if(c.dataset.v==='other'){hap('light');await Promise.all([...el.children].map(k=>outTo(k,120)));
+   el.innerHTML=`<input class="oamt" inputmode="decimal" aria-label="Amount" value="${+f.m.toFixed(2)}"><span class="ounit">${f.u||'serving'}<svg width="9" height="12" viewBox="0 0 9 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4.5L4.5 2 7 4.5M2 7.5L4.5 10 7 7.5"/></svg></span><button class="odone">Done</button>`;
+   await Promise.all([...el.children].map(k=>inFrom(k,160,3)));const i=el.querySelector('.oamt');try{i.focus({preventScroll:true});i.select()}catch(e){}return}
+  el.querySelectorAll('.chip').forEach(k=>k.classList.toggle('on',k===c));setAmt(row,f,+c.dataset.v);
+  setTimeout(()=>{if(amtOpen&&amtOpen.el===el)closeAmt()},D(320)+260)});
+ const sc=mtr.querySelector('.mt-scroll');follow(320);
+ if(RM)await anim(el,[{opacity:0},{opacity:1}],160);else await anim(el,[{height:'0px',paddingBottom:'0px',opacity:0},{height:'52px',paddingBottom:'8px',opacity:1}],320,EASE,false);
+ const over=el.getBoundingClientRect().bottom-sc.getBoundingClientRect().bottom;if(over>0){const from=sc.scrollTop;const t0=performance.now(),d=D(200);(function st(){const k=Math.min((performance.now()-t0)/d,1);sc.scrollTop=from+over/scale*(1-Math.pow(1-k,3));if(k<1)requestAnimationFrame(st)})()}}
+function wireCap(row,f){row.querySelector('.cap').addEventListener('click',()=>openAmt(row,f))}
+/* One message can name several foods ("a brownie, popcorn and a banana"): each gets its own row. The rows open
+   120 ms apart and the foods land one after another, so the total and rings step up food by food. */
+let landQ=Promise.resolve();
+/* The same field also changes what's already in the tray. Naming a food that's there changes THAT row instead of
+   adding a second one: "2 bags of popcorn", "make the banana half", "one more bar", "no brownie". The row answers
+   in place: a brief pistachio wash, the pill and calories roll, total and rings follow. Anything else is added. */
+const NUMW={half:.5,'½':.5,quarter:.25,one:1,a:1,an:1,two:2,couple:2,three:3,four:4,five:5,six:6};
+function findEdit(t){const x=' '+t.toLowerCase()+' ';
+ const i=draft.findIndex(f=>{const n=f.n.toLowerCase();const keys=n.split(/\s+/).filter(w=>w.length>2&&!/^(one|the|and)$/.test(w)).concat(/skinnypop/.test(n)?['popcorn']:[]);return keys.some(k=>new RegExp('\\b'+k+'s?\\b').test(x))});
+ if(i<0)return null;const f=draft[i];
+ if(/\b(remove|delete|no|not|without|take off|scratch|didn.?t have|never mind)\b/.test(x))return {i,f,remove:true};
+ if(/\b(another|one more|1 more|extra)\b/.test(x))return {i,f,m:f.m+1};
+ if(/\b(double|twice)\b/.test(x))return {i,f,m:f.m*2};
+ const d=x.match(/(\d+(?:[.,]\d+)?)\s*(?:and a half|½)?/);if(d){let m=parseFloat(d[1].replace(',','.'));if(/and a half|½/.test(x))m+=.5;return m>0?{i,f,m}:null}
+ if(/\b(and a half)\b/.test(x))return {i,f,m:1.5};
+ for(const w in NUMW){if(w.length>2&&new RegExp('\\b'+w+'\\b').test(x))return {i,f,m:NUMW[w]}}
+ return /\b(make|change|actually|only|just)\b/.test(x)?null:null}
+async function applyEdit(e){const rows=[...mtr.querySelectorAll('#mtRows .frow')];const row=rows[e.i];if(!row)return;beat(5);
+ if(amtOpen)await closeAmt();
+ const sc=mtr.querySelector('.mt-scroll'),rr=row.getBoundingClientRect(),sr=sc.getBoundingClientRect();if(rr.top<sr.top)sc.scrollTop-=(sr.top-rr.top)/scale+8;else if(rr.bottom>sr.bottom)sc.scrollTop+=(rr.bottom-sr.bottom)/scale+8;
+ if(e.remove){hap('light');draft.splice(e.i,1);const h=row.offsetHeight;row.style.overflow='hidden';follow(260);
+  await Promise.all([anim(row,[{opacity:1},{opacity:0}],120,EXIT,false),RM?null:anim(row,[{height:h+'px',minHeight:h+'px',paddingTop:'6px',paddingBottom:'6px'},{height:'0px',minHeight:'0px',paddingTop:'0px',paddingBottom:'0px'}],260,EASE,false),updateTotals()]);row.remove();return}
+ row.classList.add('flash');setTimeout(()=>row.classList.remove('flash'),D(RM?400:900)+40);
+ anim(row,[{backgroundColor:'rgba(201,207,110,0)'},{backgroundColor:'rgba(201,207,110,.28)',offset:.25},{backgroundColor:'rgba(201,207,110,0)'}],RM?400:900,'ease-out',false);
+ await setAmt(row,e.f,e.m)}
+
+function parts(t){const p=t.split(/\s*(?:,|;|\band\b|\bplus\b|\bwith a\b|&|\+)\s*/i).map(x=>x.replace(/^(also|then|some|i had|for breakfast i had)\s+/i,'').trim()).filter(x=>x&&!/^(please|thanks|thank you)$/i.test(x));return p.length?p:[t]}
+async function addToTray(t){const ps=parts(t);await Promise.all(ps.map((p,i)=>new Promise(r=>setTimeout(r,D(i*120))).then(()=>addOne(p))))}
+async function addOne(t){const base=lookup(t);const f={...base,m:1,bc:base.c,bp:base.p};
+ if(!mtr){beat(2);
+  mtr=document.createElement('div');mtr.className='mt-tray';
+  mtr.innerHTML=`<div class="mt-head"><div class="mt-title"><div><h2>Breakfast</h2><p class="mt-cal" id="mtCal">≈0 cal</p></div><span style="width:44px;height:44px;margin:-8px -12px 0 0;display:flex;align-items:center;justify-content:center;color:var(--ink3)"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 3l12 12M15 3L3 15"/></svg></span></div>
+  <div class="rings">${ringHTML('p','Protein',0,GOALS.p)}${ringHTML('cb','Carbs',0,GOALS.cb)}${ringHTML('f','Fat',0,GOALS.f)}${ringHTML('fb','Fiber',0,GOALS.fb)}</div></div><div class="mt-scroll"><div class="rows" id="mtRows"></div><div class="addrow" id="mtAdd" role="button" tabindex="0" aria-label="Add a food"><span class="pl"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 3v12M3 9h12"/></svg></span><span class="lb">Add a food</span><button class="rmic" id="mtMic" aria-label="Add by voice">${MIC.replace('width="18" height="18"','width="20" height="20"').replace('stroke-width="2.2"','stroke-width="1.8"')}</button></div></div>
+  <div class="mt-foot"><button class="go" id="mtGo">Log it</button></div>`;
+  mtr.querySelector('#mtGo').addEventListener('click',()=>logTray());
+  mtr.querySelector('#mtAdd').addEventListener('click',e=>{if(typing)return;if(e.target.closest('#mtMic')){dictate();return}hap('light');startTyping()});
+  mtr.querySelector('.mt-head').addEventListener('click',()=>{if(typing&&!busy)stopTyping()});
+  phone.insertBefore(mtr,$('kb'));mtr.style.bottom=TB0+'px';comp.style.pointerEvents='none';anim(comp,[{opacity:1},{opacity:0}],160,EXIT);
+  const sk=document.createElement('div');sk.className='frow';sk.innerHTML=skRowHTML();$('mtRows').appendChild(sk);
+  await Promise.all([anim(mtr,[{opacity:0,transform:`translateY(${RM?0:30}px)`},{opacity:1,transform:'none'}],320),liftChat()]);
+  await new Promise(r=>setTimeout(r,800*SLOW));
+  await (landQ=landQ.then(()=>land(sk,f)).catch(()=>{}))}
+ else{beat(4);
+  const sk=document.createElement('div');sk.className='frow';sk.innerHTML=skRowHTML();
+  await openRow(sk);
+  await new Promise(r=>setTimeout(r,800*SLOW));
+  await (landQ=landQ.then(()=>land(sk,f)).catch(()=>{}))}
+ /* A new row opens as ONE move: its space grows from nothing (260) while the rows above slide up and the chat
+    follows, frame for frame. Nothing fades in and out on the way, so adding food after food never flickers. */
+ async function openRow(sk){const sc=mtr.querySelector('.mt-scroll');$('mtRows').appendChild(sk);
+  const pin=()=>{sc.scrollTop=sc.scrollHeight;msgs.style.bottom=(trayBottom()+mtr.offsetHeight+12)+'px'};
+  if(RM){pin();return anim(sk,[{opacity:0},{opacity:1}],160)}
+  sk.style.overflow='hidden';let live=true;(function tick(){if(!live||!mtr)return;pin();requestAnimationFrame(tick)})();
+  await anim(sk,[{height:'0px',minHeight:'0px',paddingTop:'0px',paddingBottom:'0px',opacity:0},{height:'76px',minHeight:'76px',paddingTop:'6px',paddingBottom:'6px',opacity:1}],260,EASE,false);
+  live=false;sk.style.overflow='';if(mtr)pin()}
+ /* The food arrives by the placeholder lifting off it: the real row is already there underneath, so the row
+    never goes blank in between. */
+ async function land(sk,f){beat(draft.length?5:2);sk.style.position='relative';sk.innerHTML=frowHTML(f)+`<div class="veil">${skRowHTML()}</div>`;wireCap(sk,f);draft.push(f);
+  const veil=sk.querySelector('.veil');anim(veil,[{opacity:1},{opacity:0}],RM?160:220,EASE,false).then(()=>veil.remove());
+  hap('light');const ic=sk.querySelector('.ic');if(ic&&!RM)anim(ic,[{transform:'scale(.86)'},{transform:'none'}],260);
+  await updateTotals();if(draft.length>=4)beat(6)}}
+async function logTray(){if(!mtr||mtr.dataset.busy||!draft.length)return;mtr.dataset.busy=1;beat(7);hap('medium');if(amtOpen)await closeAmt();if(typing)await stopTyping();
+ const go=$('mtGo');await anim(go,[{transform:'scale(1)'},{transform:'scale(.97)'}],110);anim(go,[{transform:'scale(.97)'},{transform:'scale(1)'}],160);
+ const pr=phone.getBoundingClientRect();const spot=e=>{const r=e.getBoundingClientRect();return {x:(r.left-pr.left)/scale,y:(r.top-pr.top)/scale,w:r.width/scale}};
+ /* The icons lift out of their rows and fly into the card: the tray visibly becomes the meal. */
+ let fly=[];
+ if(!RM){const sr=mtr.querySelector('.mt-scroll').getBoundingClientRect();
+  fly=[...mtr.querySelectorAll('.frow .ic:not(.sk)')].map((e,i)=>{const r=e.getBoundingClientRect();if(r.bottom<sr.top+4||r.top>sr.bottom-4)return null;const p=spot(e);
+   const c=document.createElement('span');c.className='ic flyer';c.style.cssText=`position:absolute;left:0;top:0;z-index:6;background:${draft[i].bg};transform-origin:0 0;transform:translate(${p.x}px,${p.y}px) scale(${p.w/74});box-shadow:0 6px 16px rgba(58,35,40,.14)`;c.innerHTML=draft[i].art;c.dataset.i=i;c._from=p;phone.appendChild(c);e.style.visibility='hidden';return c}).filter(Boolean)}
+ await anim(mtr,[{opacity:1,transform:'none'},{opacity:0,transform:`translateY(${RM?0:16}px)`}],160,EXIT);mtr.remove();mtr=null;
+ meal=draft.slice();draft=[];
+ const before=msgs.lastElementChild?msgs.lastElementChild.getBoundingClientRect().bottom:0;
+ msgs.style.bottom='100px';msgs.style.marginBottom='0px';comp.style.pointerEvents='';anim(comp,[{opacity:0},{opacity:1}],200);
+ card=document.createElement('div');card.className='card';card.innerHTML=cardHTML();card.style.opacity=0;msgs.appendChild(card);msgs.scrollTop=msgs.scrollHeight;
+ const ics=[...card.querySelectorAll('.ic')];ics.forEach(e=>e.style.opacity=0);
+ const prev=card.previousElementSibling;const dy=prev&&!RM?(before-prev.getBoundingClientRect().bottom)/scale:0;
+ const targets=ics.map(spot);
+ const jobs=[inFrom(card,200,8)];
+ if(dy)[...msgs.children].forEach(k=>{if(k!==card)jobs.push(anim(k,[{transform:`translateY(${dy}px)`},{transform:'none'}],260))});
+ const flown=new Set();
+ fly.forEach((c,n)=>{const i=+c.dataset.i,t=targets[i],p=c._from;flown.add(i);
+  jobs.push(new Promise(r=>setTimeout(async()=>{await anim(c,[{transform:`translate(${p.x}px,${p.y}px) scale(${p.w/74})`,boxShadow:'0 6px 16px rgba(58,35,40,.14)'},{transform:`translate(${t.x}px,${t.y}px) scale(1)`,boxShadow:'0 0 0 rgba(58,35,40,0)'}],380);ics[i].style.opacity=1;c.remove();hap('soft');r()},D(n*50))))});
+ /* any food that was scrolled out of sight (or Reduce Motion) settles in on the card instead */
+ ics.forEach((e,i)=>{if(!flown.has(i))setTimeout(()=>anim(e,RM?[{opacity:0},{opacity:1}]:[{opacity:0,transform:'scale(.85)'},{opacity:1,transform:'none'}],260),D(200+i*40))});
+ jobs.push(roll($('lc'),fmt(Math.max(CAL0-sum('c'),0))),roll($('lp'),Math.max(PRO0-sum('p'),0)+' g'));
+ const R=run;await Promise.all(jobs);if(R!==run)return;
+ if(PRO0-sum('p')<=0&&!goalShown)await goalHit(R)}
+/* Goal for the day reached: shown only after the meal has landed, never while you're still editing the tray.
+   The "left today" pill itself becomes the news (no toast, no banner over the chat) and stays that way for the day. */
+async function goalHit(R){goalShown=true;await new Promise(r=>setTimeout(r,D(260)));if(R!==run)return;
+ const pill=$('pill'),old=pill.firstElementChild;const w0=pill.offsetWidth;await outTo(old,120);if(R!==run)return;
+ const C=18;pill.innerHTML=`<span><span class="chk"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#3a2328" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path id="chkP" d="M2.5 6.3l2.4 2.4 4.6-5" stroke-dasharray="${C}" stroke-dashoffset="${RM?0:C}"/></svg></span><b>Protein goal hit</b> · <b id="lc">${fmt(Math.max(CAL0-sum('c'),0))}</b> cal left</span>`;
+ pill.classList.add('hit');const w1=pill.offsetWidth;hap('success');
+ const jobs=[inFrom(pill.firstElementChild,200,4),anim(pill,[{backgroundColor:'rgba(255,255,255,.8)'},{backgroundColor:'#eef0cf'}],320,EASE,false)];
+ if(!RM){jobs.push(anim(pill,[{width:w0+'px'},{width:w1+'px'}],260,EASE,false));jobs.push(anim($('chkP'),[{strokeDashoffset:C},{strokeDashoffset:0}],320))}
+ await Promise.all(jobs)}
+async function logIt(){if(!pending||tray.dataset.busy)return;tray.dataset.busy=1;const f=pending;pending=null;const joining=meal.length>0;
+ const go=$('go'); await anim(go,[{transform:'scale(1)'},{transform:'scale(.97)'}],110); anim(go,[{transform:'scale(.97)'},{transform:'scale(1)'}],160);
+ await Promise.all([anim(tray,[{opacity:1,transform:'none'},{opacity:0,transform:`translateY(${RM?0:16}px)`}],160,EXIT),anim(msgs,[{bottom:'180px'},{bottom:'100px'}],260)]); tray.classList.remove('on'); tray.innerHTML=''; delete tray.dataset.busy;
+ meal.push(f);
+ const left=[roll($('lc'),fmt(Math.max(CAL0-sum('c'),0))),roll($('lp'),Math.max(PRO0-sum('p'),0)+' g')];
+ if(!joining){beat(3);card=document.createElement('div');card.className='card';card.innerHTML=cardHTML();card.style.opacity=0;msgs.appendChild(card);await inFrom(card,260,8)}
+ else{beat(5);await relayout(f.n);
+  const r=document.createElement('div');r.className='receipt';r.innerHTML=`${icon(f)}<span>Added to <b>breakfast</b></span><span class="c">≈${fmt(sum('c'))} cal</span>`;r.style.opacity=0;msgs.appendChild(r);await inFrom(r,200,6)}
+ await Promise.all(left)}
+/* events */
+
+box.addEventListener('pointerdown',()=>{if(!typing)startTyping()});
+/* Icons on a logged meal answer your finger: they tip toward the press and settle back. */
+msgs.addEventListener('pointerdown',e=>{const ic=e.target.closest('.card .ic');if(!ic)return;hap('light');
+ const r=ic.getBoundingClientRect(),dx=((e.clientX-r.left)/r.width-.5)*2,dy=((e.clientY-r.top)/r.height-.5)*2;
+ const to=RM?'scale(.97)':`perspective(300px) rotateX(${(-dy*10).toFixed(1)}deg) rotateY(${(dx*10).toFixed(1)}deg) scale(.95)`;ic._t=to;anim(ic,[{transform:'none'},{transform:to}],110);
+ const up=()=>{window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',up);anim(ic,[{transform:ic._t},{transform:'none'}],260)};
+ window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up)});
+box.addEventListener('input',()=>grow());
+sendFace();
+box.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();submit()}});
+$('send').addEventListener('click',()=>{if(dictating){dictating=false;return}if(box.value.trim()){if(typing)submit();else startTyping()}else dictate()});
+/* reset / play */
+function resetAll(){run++;amtOpen=null;landQ=Promise.resolve();dictating=false;sendIs='';box.placeholder='Tell me what you ate';goalShown=false;{const p=document.getElementById('pill');p.className='pill';p.style.cssText='';p.innerHTML=PILL0()}document.querySelectorAll('.flyer').forEach(e=>e.remove());document.getAnimations().forEach(a=>{try{a.cancel()}catch(e){}});meal=[];card=null;busy=false;typing=false;pending=null;
+ undoEl=null;failNote=null;if(tf){tf.remove();tf=null}if(mtr){mtr.remove();mtr=null}draft=[];msgs.innerHTML='';tray.innerHTML='';tray.className='tray';tray.style.cssText='';kb.style.cssText='';comp.style.cssText='';msgs.style.cssText='';box.value='';box.style.height='22px';finger.style.cssText='';$('lc').textContent=fmt(CAL0);$('lp').textContent=PRO0+' g';beat(0)}
+async function fingerTo(el,id){const s=sleepFor(id),c=center(el);finger.style.left=c.x+'px';finger.style.top=c.y+'px';await anim(finger,[{opacity:0,transform:'scale(1.25)'},{opacity:1,transform:'scale(1)'}],200);await s(60)}
+async function fingerOff(){await anim(finger,[{opacity:1},{opacity:0}],160,EXIT)}
+async function say(text,id){const s=sleepFor(id);if(!typing){await fingerTo(mtr?mtr.querySelector('#mtAdd'):box,id);fingerOff();await startTyping()}await s(250);
+ for(const ch of text){pressKey(ch===' '?'space':ch);await s(55)} await s(300); pressKey('return'); await s(200); while(busy)await s(60)}
+async function tapGo(id){const s=sleepFor(id);await s(700);await fingerTo($('go'),id);fingerOff();if(LIVING)await logFull(false);else await logIt();await s(900)}
+async function play(){resetAll();const id=run,s=sleepFor(id);
+ try{await s(400);
+  if(LIVING){ await say('for breakfast i had a kirkland chewy protein bar',id); await s(500);
+   for(const t of ['a fiber one brownie','popcorn','a banana']){ await say(t,id); await s(500);
+     if(t==='popcorn'){ const caps=mtr.querySelectorAll('.cap'); await fingerTo(caps[caps.length-1],id); fingerOff(); caps[caps.length-1].click(); await s(900); const two=mtr.querySelector('.amt .chip[data-v="2"]'); if(two){await fingerTo(two,id); fingerOff(); two.click(); await s(1300);} } }
+   await s(500); await fingerTo($('mtGo'),id); fingerOff(); await logTray(); await s(800); beat(0); return; }
+  await say('for breakfast i had a kirkland chewy protein bar',id); await tapGo(id);
+  await say('a fiber one brownie',id); await tapGo(id);
+  beat(6); await say('popcorn',id); await tapGo(id);
+  beat(7); await say('a banana',id); await tapGo(id); beat(0)
+ }catch(e){}}
+function setMode(v){LIVING=v;setSeg($('mB'),$('mA'),v);$('beatsB').hidden=!v;$('beats').hidden=v;resetAll()}
+function setDay(near){CAL0=near?640:1600;PRO0=near?15:140;setSeg($('dA'),$('dB'),!near);resetAll()}
+$('dA').addEventListener('click',()=>setDay(false));$('dB').addEventListener('click',()=>setDay(true));
+$('mA').addEventListener('click',()=>setMode(false));$('mB').addEventListener('click',()=>setMode(true));
+function preset(){setMode(true);
+ meal=[{...FOODS.bar},{...FOODS.brownie}];
+ const b1=document.createElement('div');b1.className='you';b1.textContent='for breakfast i had a kirkland chewy protein bar';msgs.appendChild(b1);
+ const b2=document.createElement('div');b2.className='you';b2.textContent='a fiber one brownie';msgs.appendChild(b2);
+ card=document.createElement('div');card.className='card';card.innerHTML=cardHTML();msgs.appendChild(card);
+ $('lc').textContent=fmt(Math.max(CAL0-sum('c'),0));$('lp').textContent=Math.max(PRO0-sum('p'),0)+' g'}
+async function scenario(text,after){preset();const id=run,s=sleepFor(id);
+ try{await s(500);await say(text,id);if(after)await after(id,s)}catch(e){}}
+$('eUnsure')?.addEventListener('click',()=>scenario('some chips',async(id,s)=>{await s(1300);const b=tray.querySelector('[data-i="1"]');if(b){await fingerTo(b,id);fingerOff();await pickUnsure(1)}}));
+$('eFail')?.addEventListener('click',()=>scenario('xylo crunch bites',async(id,s)=>{await s(2600);if(failNote){const b=failNote.querySelector('button');await fingerTo(b,id);fingerOff();const t=[...card.querySelectorAll('.ic')].pop();await retry(t,{n:'Xylo Crunch Bites',c:120,p:3,bg:'#dde5cc',art:'<svg width="54" height="54" viewBox="0 0 32 32"><rect x="8" y="9" width="16" height="14" rx="4" fill="#c9cf6e"/></svg>'},failNote)}}));
+$('play').addEventListener('click',play);$('reset').addEventListener('click',resetAll);
+function setSeg(a,b,on){a.setAttribute('aria-pressed',on);b.setAttribute('aria-pressed',!on)}
+$('sp1').addEventListener('click',()=>{SLOW=1;setSeg($('sp1'),$('sp4'),true)});$('sp4').addEventListener('click',()=>{SLOW=4;setSeg($('sp1'),$('sp4'),false)});
+function setRM(v){RM=v;phone.classList.toggle('rmode',v);setSeg($('rmOff'),$('rmOn'),!v)}
+$('rmOff').addEventListener('click',()=>setRM(false));$('rmOn').addEventListener('click',()=>setRM(true));setRM(RM);
+function fit(){const avail=Math.min(window.innerWidth-32-20,390);scale=Math.min(1,(window.innerHeight-48)/864,avail/390);scale=Math.max(scale,.55);
+ phone.style.transform=`scale(${scale})`;phone.style.left='10px';phone.style.top='10px';stage.style.width=(390*scale+20)+'px';stage.style.height=(844*scale+20)+'px'}
+window.addEventListener('resize',fit);fit();resetAll();
+})();
+</script>
+<!-- Embed mode for Case Study Studio: ?embed=1 shows only the phone screen, fitted to the frame (no bezel, no notes).
+     &autoplay=1 plays the flow once it loads. Opened on a phone, it fills the screen like the app. -->
+<style>
+html.embed,html.embed body{height:100%;overflow:hidden;padding:0!important;background:var(--bg,#f6f3ee)}
+html.embed .panel{display:none!important}
+html.embed .wrap{display:block;max-width:none;margin:0}
+html.embed .stage{position:fixed!important;inset:0;width:auto!important;height:auto!important}
+html.embed .phone{box-shadow:none!important;border-radius:0!important}
+html.embed .island,html.embed .sbar{display:none!important}
+</style>
+<script>
+(function(){
+  var q=new URLSearchParams(location.search); if(!q.has('embed')) return;
+  var root=document.documentElement; root.classList.add('embed');
+  var phone=document.getElementById('phone');
+  function fitEmbed(){ var s=Math.min(innerWidth/390, innerHeight/844); phone.style.transform='scale('+s+')'; phone.style.left=((innerWidth-390*s)/2)+'px'; phone.style.top='0px'; }
+  addEventListener('resize',function(){ requestAnimationFrame(fitEmbed); }); fitEmbed(); setTimeout(fitEmbed,50);
+  if(q.has('autoplay')) setTimeout(function(){ var p=document.getElementById('play'); if(p) p.click(); },700);
+})();
+</script>
+</body></html>

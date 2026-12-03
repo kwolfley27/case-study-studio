@@ -5210,3 +5210,11 @@ html:not(.csb-presenting) .csb-canvas .csb-doc-main .csb-story-section.csb-varia
 .csb-presenting .rd-rings .csb-la-ring svg{width:52px}.csb-presenting .rd-rings .csb-la-ring strong{height:52px;font-size:16px}
 .csb-presenting .rd-screen{padding:18px 22px}
 .csb-presenting .rd{gap:14px}
+/* Coded prototypes: a small QR beside the frame opens the same prototype full screen on a phone. Hidden on touch screens, where "Open full screen" is the way in. */
+.csb-proto-qr{display:flex;align-items:center;gap:14px;padding:12px 14px;border:1px solid #ebe8e4;border-radius:16px;background:#fdfcfc;max-width:320px}
+.csb-proto-qr>span{flex:none;width:72px;height:72px;display:block}
+.csb-proto-qr>span svg{width:100%;height:100%;display:block}
+.csb-proto-qr p{margin:0;display:grid;gap:2px}
+.csb-proto-qr strong{font:500 14px/1.3 Inter,system-ui,sans-serif;color:#000}
+.csb-proto-qr small{font:400 13px/1.4 Inter,system-ui,sans-serif;color:#67615a}
+@media (hover:none),(pointer:coarse){.csb-proto-qr{display:none}}
