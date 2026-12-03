@@ -5218,3 +5218,12 @@ html:not(.csb-presenting) .csb-canvas .csb-doc-main .csb-story-section.csb-varia
 .csb-proto-qr strong{font:500 14px/1.3 Inter,system-ui,sans-serif;color:#000}
 .csb-proto-qr small{font:400 13px/1.4 Inter,system-ui,sans-serif;color:#67615a}
 @media (hover:none),(pointer:coarse){.csb-proto-qr{display:none}}
+/* Phone prototype on a laptop: the phone on the left, its tools, QR and caption beside it, so the section fits one screen. */
+@container (min-width:700px){
+  .csb-doc-main .csb-proto-phone{grid-template-columns:auto minmax(0,320px);grid-template-areas:"device tools" "device qr" "device caption";grid-template-rows:auto auto 1fr;justify-content:center;justify-items:start;align-content:center;column-gap:clamp(32px,5cqw,64px);row-gap:16px;margin-top:clamp(28px,4cqw,48px)}
+  .csb-doc-main .csb-proto-phone>.csb-proto-device{grid-area:device;align-self:center}
+  .csb-doc-main .csb-proto-phone>.csb-proto-tools{grid-area:tools;align-self:end}
+  .csb-doc-main .csb-proto-phone>.csb-proto-qr{grid-area:qr}
+  .csb-doc-main .csb-proto-phone>.csb-proto-caption{grid-area:caption;align-self:start;margin:0;text-align:left}
+}
+.csb-doc-main .csb-proto-phone .csb-proto-device{width:min(320px,80cqw,calc(68vh * var(--proto-arn,.46)))}
