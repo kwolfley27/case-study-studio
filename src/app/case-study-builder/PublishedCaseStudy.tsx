@@ -42,11 +42,10 @@ export default function PublishedCaseStudy({ slug, embed = false }: { slug: stri
     const stop = () => { stopped = true; };
     const opts: AddEventListenerOptions = { passive: true, once: true };
     window.addEventListener("wheel", stop, opts); window.addEventListener("touchstart", stop, opts); window.addEventListener("keydown", stop, opts);
-    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const go = (first: boolean) => {
       const sec = document.getElementById(`builder-section-${id}`);
       if (!sec || stopped) return;
-      sec.scrollIntoView({ behavior: first && !reduce ? "smooth" : "auto", block: "start" });
+      sec.scrollIntoView({ behavior: "auto", block: "start" }); // the page has only just opened, so jump rather than scroll through it
       if (first) { const h = sec.querySelector<HTMLElement>("h2") ?? sec; h.setAttribute("tabindex", "-1"); h.style.outline = "none"; h.addEventListener("blur", () => { h.style.outline = ""; }, { once: true }); h.focus({ preventScroll: true }); }
     };
     const timers = [250, 900, 1800, 3000].map((ms, i) => window.setTimeout(() => go(i === 0), ms));
