@@ -4285,13 +4285,13 @@ html:not(.csb-presenting) .csb-canvas .csb-doc-main .csb-story-section.csb-varia
   html:not(.csb-presenting) .csb-canvas .csb-doc-main .csb-variant-tinted .csb-apple-annotated.is-desktop:not(:has(>.csb-apple-annotation-side:empty)){margin-inline:0!important;grid-template-columns:minmax(130px,1fr) minmax(0,var(--ann-sw,1.6fr)) minmax(130px,1fr)!important;justify-content:center}
 }
 
-/* Note and dot light up together on hover; the other notes step back */
-.csb-apple-annotation-side>div,.csb-annot-lines path{transition:opacity .25s ease-out}
-.csb-apple-annotated.has-hot .csb-apple-annotation-side>div:not(.is-hot){opacity:.4}
-.csb-apple-annotated.has-hot .csb-annot-lines path:not(.is-hot){opacity:.25!important}
+/* Every note and dot stays at full strength (readable on touch screens too). Hovering or focusing one just marks it
+   and its dot with the accent; nothing else dims. */
+.csb-apple-annotation-side>div,.csb-annot-lines path{transition:color .2s ease-out}
+.csb-apple-annotation-side>div.is-hot h3{color:var(--csb-accent,var(--t-ink,#000))}
 .csb-annot-lines path.is-hot{stroke:var(--t-ink,#1c1917)!important;stroke-width:1.5}
 .csb-annot-pin{transition:transform .25s cubic-bezier(.22,1,.36,1),box-shadow .25s}
-.csb-annot-pin.is-hot{transform:scale(1.25);box-shadow:0 0 0 4px rgba(253,252,252,.9),0 0 0 6px rgba(0,0,0,.18)!important}
+.csb-annot-pin.is-hot{transform:scale(1.15);box-shadow:0 0 0 3px rgba(253,252,252,.95),0 0 0 5px var(--csb-accent,rgba(0,0,0,.35))!important}
 @media (prefers-reduced-motion:reduce){.csb-annot-pin,.csb-apple-annotation-side>div,.csb-annot-lines path{transition:none}}
 /* A/B handle: a soft ring while it nudges, so it reads as something you can drag */
 .csb-ab-handle.is-hinting{animation:csb-ab-hint 1.4s ease-out 1}
@@ -5388,3 +5388,39 @@ html.csb-presenting .csb-sc-sticky{top:calc(8vh / var(--present-zoom,1));height:
 html.csb-presenting .csb-cover-media{max-width:calc(44vh / var(--present-zoom,1) * 1.32)!important;margin-inline:auto!important}
 html.csb-presenting .csb-ab:has(>.csb-ab-results){display:grid!important;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:20px;align-items:center;max-width:none!important}
 html.csb-presenting .csb-ab>.csb-ab-results{margin:0!important}
+
+/* Steps compared side by side (options.compareAspects): apps as columns, the same rows for each */
+.scg{display:grid;gap:14px}
+.scg-table{display:grid;column-gap:12px;border-top:1px solid var(--t-line2,#ebe8e4)}
+.scg-line{display:contents}
+.scg-corner{border-bottom:1px solid var(--t-line2,#ebe8e4)}
+.scg-head{display:grid;align-content:start;gap:6px;padding:18px 16px 16px;border-bottom:1px solid var(--t-line2,#ebe8e4)}
+.scg-head strong{font:500 16px/1.3 Inter,system-ui,sans-serif;color:var(--t-ink,#000)}
+.scg-head p{margin:0;font-size:14px;line-height:1.45;color:var(--t-muted,#67615a)}
+.scg-count{display:flex;align-items:baseline;gap:6px}
+.scg-count b{font:300 40px/1 var(--brand-display,Inter),Inter,system-ui,sans-serif;letter-spacing:-.02em;color:var(--t-ink,#000)}
+.scg-count small{font-size:12.5px;color:var(--t-muted,#67615a)}
+.scg-aspect{padding:14px 0;font-size:13px;font-weight:500;line-height:1.4;color:var(--t-ink2,#44403b);border-bottom:1px solid var(--t-line2,#ebe8e4)}
+.scg-cell{padding:14px 16px;font-size:14.5px;line-height:1.5;color:var(--t-body,#44403b);border-bottom:1px solid var(--t-line2,#ebe8e4)}
+.scg-head.is-mine,.scg-cell.is-mine{background:var(--t-surface,#f5f3f1)}
+.scg-head.is-mine{border-radius:20px 20px 0 0}
+.scg-cell-label{display:none}
+.scg-more summary{cursor:pointer;width:max-content;max-width:100%;padding:8px 0;font-size:14px;font-weight:500;color:var(--t-ink,#000);text-decoration:underline;text-underline-offset:3px}
+.scg-more summary:focus-visible,.scg-shots:focus-visible{outline:2px solid var(--t-ink,#000);outline-offset:3px;border-radius:6px}
+.scg-more-body{display:grid;gap:18px;padding-top:10px}
+.scg-break{display:grid;grid-template-columns:minmax(120px,170px) minmax(0,1fr);gap:12px}
+.scg-break strong{font-size:14px;font-weight:500}
+.scg-shots{display:flex;gap:14px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
+.scg-shots figure{flex:0 0 auto;width:min(300px,78%);margin:0;scroll-snap-align:start}
+.scg-shots img{display:block;width:100%;height:auto;border-radius:14px;box-shadow:0 0 0 1px var(--t-line2,#e3dfda)}
+.scg-shots figcaption{margin-top:6px;font-size:12.5px;line-height:1.45;color:var(--t-muted,#67615a)}
+@container (max-width:640px){
+  .scg-table{display:grid;grid-template-columns:1fr!important;gap:0;border-top:0}
+  .scg-corner,.scg-aspect{display:none}
+  .scg-head,.scg-cell{order:var(--o)}
+  .scg-head{border-radius:20px 20px 0 0;border-bottom:0;padding:16px 16px 6px;margin-top:10px;border-top:1px solid var(--t-line2,#ebe8e4)}
+  .scg-head.is-mine{border-top-color:transparent}
+  .scg-cell{padding:8px 16px;border-bottom:0;font-size:14px}
+  .scg-cell-label{display:block;font-size:12px;font-weight:500;color:var(--t-muted,#67615a)}
+  .scg-break{grid-template-columns:1fr}
+}
