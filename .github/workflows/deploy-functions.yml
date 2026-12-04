@@ -31,5 +31,6 @@ jobs:
         run: |
           for fn in studio-ai-draft studio-research studio-media-upload studio-figma-source ask-portfolio; do
             echo "Deploying $fn…"
-            supabase functions deploy "$fn" --project-ref "$PROJECT_REF" --no-verify-jwt
+            # --yes: newer Supabase CLIs ask for confirmation, which a workflow can't answer.
+            supabase functions deploy "$fn" --project-ref "$PROJECT_REF" --no-verify-jwt --yes
           done
