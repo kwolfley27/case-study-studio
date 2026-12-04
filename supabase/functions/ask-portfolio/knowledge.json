@@ -319,6 +319,195 @@
     "Lucid · Research: 15 user tests in three days",
     "Phyllo · Brand: Warm and calm instead of clinical"
    ]
+  },
+  {
+   "id": "location",
+   "question": "Where is she based?",
+   "alsoAsked": [
+    "Is she open to remote work?",
+    "Would she relocate?",
+    "Remote, hybrid or in office?"
+   ],
+   "answer": "I'm based in Utah. Most of my past jobs have been remote and my Lucid internship was hybrid, so I'd love a remote or hybrid role, but I'm open to whatever the right team needs.",
+   "cards": [
+    "About me: Hi, I'm Katelyn",
+    "Lucid: At Lucid Software this summer",
+    "Outside of work: At Machu Picchu"
+   ]
+  },
+  {
+   "id": "start",
+   "question": "When can she start?",
+   "alsoAsked": [
+    "When does she graduate?",
+    "Is she available full time?"
+   ],
+   "answer": "I graduate from BYU in December and I'm ready to start full time in January.",
+   "cards": [
+    "Phyllo: An iPhone app I'm designing and building",
+    "Phyllo · AI: Showing what the AI guessed, and letting you fix it",
+    "Building: A tool I built for myself"
+   ]
+  },
+  {
+   "id": "process",
+   "question": "What is her design process?",
+   "alsoAsked": [
+    "How does she approach a vague problem?",
+    "Where does she start on a new project?"
+   ],
+   "answer": "When a problem is vague, I start by finding out how things work today. At Lucid the brief was to get more people licenses, so I asked where people were actually getting them, audited the current flows and watched people use them. Then I build prototypes from my assumptions and put them in front of people to test those assumptions and measure what changes. I'd always rather start in the field with real people, and when time or resources are short I still prototype and test, even if it's only with people inside the company.",
+   "cards": [
+    "Lucid · Flow audit: Mapping every flow across settings and account types",
+    "AttendEase · Research: 15+ teacher interviews and 8 classroom observations",
+    "AttendEase · Testing: Testing the dashboard with the teacher, in class"
+   ]
+  },
+  {
+   "id": "failure",
+   "question": "Has a design of hers ever not worked?",
+   "alsoAsked": [
+    "Tell me about a failure",
+    "What's a mistake she learned from?"
+   ],
+   "answer": "All the time, and I think that's the point. Building Phyllo has taught me that rules I set for designing with AI and prompting are trickier than they first look, and that a design that looks great on my computer doesn't always feel seamless where it's actually used. That's why I use the apps I build in my everyday life, like my calendar app and Phyllo, because I always find something that doesn't work, and every miss gets me closer to a better design.",
+   "cards": [
+    "Phyllo · Draft 1: The first meal card, from November",
+    "Phyllo · Draft 2: A second pass the same week",
+    "Phyllo · Final: Where it landed, with an ≈ on every estimate"
+   ]
+  },
+  {
+   "id": "disagree",
+   "question": "How does she handle disagreements?",
+   "alsoAsked": [
+    "Tell me about a conflict with a teammate",
+    "Has she disagreed with a PM?"
+   ],
+   "answer": "I have a lot of big ideas, so most of my disagreements are about scope, like whether this stage of a project really needs something that big, and keeping scope in check is something I'm learning. When I'm asked to do something I don't agree with, I try to understand before I try to be understood, because everyone sees the product from a different part of it, and the best work keeps all of those views in mind.",
+   "cards": [
+    "Lucid · Early exploration: Rapid prototyping on the brief I was given",
+    "Lucid · Flow audit: The audit that showed nobody needed to request",
+    "Lucid · Design direction: A modal that explains what a license gives you"
+   ]
+  },
+  {
+   "id": "feedback",
+   "question": "How does she take feedback?",
+   "alsoAsked": [
+    "How does she handle critique?",
+    "Is she open to criticism?"
+   ],
+   "answer": "I take feedback seriously, and it's honestly one of my favorite parts of design. My classes at BYU were built around making a project and getting feedback on it, and some of my best iterations came straight from that. The hardest part for me is being asked to lose a little of the whimsy, but feedback almost always pushes me in the right direction, and I'd rather have someone ground me when I'm excited about something that isn't working. Design is better with more people involved, because the people we design for are all different.",
+   "cards": [
+    "AttendEase · Research: Going to schools to see how attendance really works",
+    "Lucid · Research: 15 user tests in three days",
+    "Phyllo · Brand: Warm and calm instead of clinical"
+   ]
+  },
+  {
+   "id": "prioritize",
+   "question": "How does she prioritize?",
+   "alsoAsked": [
+    "What does she work on first when everything is urgent?",
+    "How does she manage deadlines?"
+   ],
+   "answer": "I give myself deadlines, do the small things first and try to finish one thing before I start the next, while balancing what my PM says matters most. On Phyllo, where nobody sets deadlines for me, I focus on the minimum viable loop, the core flow that gets someone from point A to point B, and every other feature comes after that.",
+   "cards": [
+    "Phyllo · The problem: Logging what you ate, as easy as texting a friend",
+    "Phyllo · The solution: Say what you ate, check it, log it",
+    "Phyllo · Deep dive: Showing what the AI guessed, with an honest ≈"
+   ]
+  },
+  {
+   "id": "accessibility",
+   "question": "How does she design for accessibility?",
+   "alsoAsked": [
+    "Does she know accessibility?",
+    "How does she make designs inclusive?"
+   ],
+   "answer": "I've written skills that help Claude design for accessibility, and I run my builds through a QA pass where I check VoiceOver, text scaling and color contrast. You can see some of that in the Phyllo design system.",
+   "cards": [
+    "Phyllo · Brand: I designed the brand before any real screen",
+    "Phyllo · Components: The pieces every screen is made from",
+    "AttendEase · Design system: Two brand colors grown into status colors"
+   ]
+  },
+  {
+   "id": "measure",
+   "question": "How does she know a design is working?",
+   "alsoAsked": [
+    "How does she measure success?",
+    "What does she look for in testing?"
+   ],
+   "answer": "When it feels as seamless to someone seeing it for the first time as it does to me after seeing it a hundred times. When I test, I watch for hesitation and body language, and at the usability level I look for missed clicks.",
+   "cards": [
+    "AttendEase · The impact: Roll call went from minutes to seconds",
+    "AttendEase · Teacher votes: 10 teachers voted on the title, the numbers and the layout",
+    "Phyllo · What's next: Six people signed up to test it"
+   ]
+  },
+  {
+   "id": "strengths",
+   "question": "What is she strongest at?",
+   "alsoAsked": [
+    "What are her strengths and weaknesses?",
+    "What is she still getting better at?"
+   ],
+   "answer": "I'm strongest at visual design, attention to detail and thoroughness. I'm still getting better at knowing when to go deep and when to just finish, because my mind naturally thinks in edge cases, so keeping scope in check is something I work on.",
+   "cards": [
+    "About me: Hi, I'm Katelyn",
+    "Lucid: At Lucid Software this summer",
+    "Outside of work: At Machu Picchu"
+   ]
+  },
+  {
+   "id": "proud",
+   "question": "What is she proudest of?",
+   "alsoAsked": [
+    "What's her favorite project?",
+    "Which project means the most to her?"
+   ],
+   "answer": "I'm proudest of Phyllo, the first app I've designed and built. I believe deeply in its mission of helping people eat better, not just eat less, and I can see how many people it could help. I'm also proud of who I've become while building it, because I've owned it and put in many hours, and every day I learn a new way to use Claude, pick up a new skill and feel my design skills grow. Knowing people want to try it is really exciting.",
+   "cards": [
+    "Phyllo · The problem: Logging what you ate, as easy as texting a friend",
+    "Phyllo · The solution: Say what you ate, check it, log it",
+    "Phyllo · Deep dive: Showing what the AI guessed, with an honest ≈"
+   ]
+  },
+  {
+   "id": "redo",
+   "question": "What project would she redo?",
+   "alsoAsked": [
+    "What would she do differently?",
+    "Which project would she change?"
+   ],
+   "answer": "If I could redo a project, it would be Reviive. I'd try to get it in front of a charity or someone it could actually help, because I want my work to be used in the community. That's also why I've reached out to a local business to redo their branding and website for free, which is basically my hobby.",
+   "cards": []
+  },
+  {
+   "id": "admire",
+   "question": "Which products and designers does she admire?",
+   "alsoAsked": [
+    "What inspires her design?",
+    "What products does she love?"
+   ],
+   "answer": "I love the Owlet, which came out of the Crocker Innovation Fellowship I was part of, because it shows how new technology, with hardware and software working together, can help so many people. I'm a big fan of Cricut because their machines and their software look and feel like one beautiful product, and I admire Apple's design for the same reason. I also learn a lot from ChatGPT and Claude, because the way they keep adapting their interfaces to people, down to small touches like their shaders, feels people first. And Amazon inspires me with how efficient its interface is, although I notice it working on me every time I end up spending money.",
+   "cards": []
+  },
+  {
+   "id": "mentor",
+   "question": "Has she mentored or taught anyone?",
+   "alsoAsked": [
+    "Has she led a team?",
+    "Does she have leadership experience?"
+   ],
+   "answer": "I haven't formally mentored anyone yet, but I like to share what I learn. I've taught people how to use Canva, I share the ways I work with AI with my classmates so it helps them too, and I ran Every Sticker together with my sister.",
+   "cards": [
+    "Best seller: Love is Brewing, drawn by hand on my iPad",
+    "PrintedPeachStudios: 4.9 stars from 414 reviews",
+    "Results: Over $44,000 in revenue"
+   ]
   }
  ],
  "timeline": [
