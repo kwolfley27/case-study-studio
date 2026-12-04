@@ -405,6 +405,7 @@
    "Figma",
    "Figma Make",
    "Figma Motion",
+   "Illustrator",
    "Claude",
    "Case Study Studio (a tool I built, with its own survey tool)"
   ],
@@ -415,13 +416,10 @@
    "GitHub",
    "Supabase"
   ],
-  "Research and roots": [
+  "Research": [
    "Maze",
    "Lucidchart",
-   "Notion",
-   "Photoshop",
-   "Illustrator",
-   "After Effects (where I started)"
+   "Notion"
   ]
  }
 }
