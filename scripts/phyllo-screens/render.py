@@ -8,7 +8,7 @@ async def main():
     sizes={}
     for sid in ['s-say','s-tray','s-edit','s-logged']:
       await pg.locator('#'+sid).screenshot(path=f'out/{sid}.png')
-    for cid,sel in [('c-pill','#c-pill'),('c-card','#c-card .mcard'),('c-composer','#c-composer'),('c-rings','#c-rings'),('c-rows','#c-rows'),('c-amount','#c-amount'),('c-tray','#c-tray .tray'),('c-drawings','#c-drawings')]:
+    for cid,sel in [('c-pill','#c-pill'),('c-card','#c-card .mcard'),('c-composer','#c-composer'),('c-rings','#c-rings'),('c-rows','#c-rows'),('c-amount','#c-amount'),('c-tray','#c-tray .tray'),('c-drawings','#c-drawings'),('c-bars','#c-bars')]:
       el=pg.locator(sel).first; bb=await el.bounding_box(); sizes[cid]=[round(bb['width']),round(bb['height'])]
       await el.screenshot(path=f'out/{cid}.png',omit_background=True)
     print(json.dumps(sizes))
