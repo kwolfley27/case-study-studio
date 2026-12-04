@@ -19,6 +19,7 @@ export function AccountMenu({ account }: { account: Account }) {
       <div className="acct-who"><b>{account.name}</b><span>{account.email}</span></div>
       <p className="acct-save">{save === 'saving' ? 'Saving to your account…' : save === 'offline' ? 'Couldn’t reach your account. Saved in this browser; I’ll try again.' : 'All changes saved to your account.'}</p>
       {account.role === 'owner' && <Invites />}
+      <button type="button" className="acct-secondary" onClick={() => { location.hash = '#/feedback'; location.reload(); }}>Feedback from live sessions</button>
       <button type="button" className="acct-secondary" onClick={() => { location.hash = SET_PASSWORD_HASH; location.reload(); }}>Set or change password</button>
       <button type="button" className="acct-secondary" onClick={() => void signOut().then(() => location.reload())}>Sign out</button>
     </div>}

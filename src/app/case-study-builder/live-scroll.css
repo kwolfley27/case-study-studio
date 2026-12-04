@@ -50,3 +50,5 @@ html.csb-live-following::after{content:"";position:fixed;inset:0;z-index:29;poin
 .csb-live-cursor span{margin:12px 0 0 -2px;padding:2px 7px;border-radius:9999px;color:#fff;font:500 11.5px/1.4 "Inter",sans-serif;white-space:nowrap}
 @media (max-width:760px){.csb-live-start{display:none!important}.csb-topright{top:12px;right:12px}.csb-live-follow{top:auto;bottom:16px}.csb-live-panel{width:min(320px,calc(100vw - 24px))}}
 @media (prefers-reduced-motion:reduce){.csb-live-follow{animation:none}.csb-live-cursor{transition:none}}
+.csb-live-foot{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.csb-live-foot a{color:#44403b}

@@ -1,0 +1,65 @@
+/* Review comments: pins, the small popover, and the owner's feedback page. Warm neutrals, hairlines, nothing loud. */
+html.csb-fb-picking, html.csb-fb-picking *{cursor:crosshair!important}
+html.csb-fb-picking .csb-topright *{cursor:pointer!important}
+.csb-fb{position:fixed;inset:0;z-index:27;pointer-events:none;font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.csb-fb-pin{position:absolute;top:0;left:0;pointer-events:auto}
+.csb-fb-pin.is-on{z-index:2}
+.csb-fb-pin>button,.csb-fb-dot{position:absolute;left:-12px;top:-24px;display:grid;place-items:center;width:24px;height:24px;padding:0;border:2px solid #fdfcfc;border-radius:50% 50% 50% 4px;background:color-mix(in srgb,var(--c) 86%,#000);color:#fff;font:600 11.5px/1 "Inter",sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.16);transition:transform .2s}
+.csb-fb-pin>button:hover,.csb-fb-pin.is-on>button{transform:scale(1.12)}
+.csb-fb-pin.is-done>button{background:#a8a29e}
+.csb-fb-pin>button:focus-visible{outline:2px solid #000;outline-offset:2px}
+.csb-fb-pop{position:absolute;left:18px;top:-26px;width:280px;padding:10px;border:1px solid #ebe8e4;border-radius:16px;background:#fdfcfc;box-shadow:0 2px 4px rgba(0,0,0,.04),0 12px 32px rgba(0,0,0,.08);color:#000;font-size:13.5px;line-height:1.45;animation:csb-fb-in .18s ease}
+.csb-fb-pop.is-left{left:auto;right:18px}
+@keyframes csb-fb-in{from{opacity:0;transform:translateY(4px)}}
+.csb-fb-thread{max-height:220px;overflow:auto;margin:0 0 8px;padding:2px 4px 0}
+.csb-fb-msg+.csb-fb-msg{margin-top:10px;padding-top:10px;border-top:1px solid #ebe8e4}
+.csb-fb-msg p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.csb-fb-meta{display:flex;gap:8px;align-items:baseline;margin-bottom:2px!important;font-size:12.5px;color:#67615a}
+.csb-fb-meta b{font-weight:500;color:#000}
+.csb-fb-box textarea{display:block;width:100%;box-sizing:border-box;min-height:36px;padding:8px 10px;border:1px solid #ebe8e4;border-radius:10px;background:#fff;color:#000;font:13.5px/1.45 "Inter",sans-serif;resize:none}
+.csb-fb-box textarea:focus-visible{outline:2px solid #000;outline-offset:1px}
+.csb-fb-row,.csb-fb-actions{display:flex;align-items:center;gap:6px;margin-top:8px}
+.csb-fb-gap{flex:1}
+.csb-fb-mic{display:grid;place-items:center;width:28px;height:28px;padding:0;border:0;border-radius:50%;background:#f1eeea;color:#44403b;cursor:pointer}
+.csb-fb-mic.is-on{background:#000;color:#fff;animation:csb-fb-pulse 1.4s ease-in-out infinite}
+@keyframes csb-fb-pulse{50%{box-shadow:0 0 0 5px rgba(0,0,0,.08)}}
+.csb-fb-post{height:28px;padding:0 13px;border:0;border-radius:9999px;background:#000;color:#fff;font:500 13px "Inter",sans-serif;cursor:pointer}
+.csb-fb-post:disabled{background:#ebe8e4;color:#67615a;cursor:default}
+.csb-fb-quiet,.csb-fb-actions button{height:28px;padding:0 8px;border:0;border-radius:9999px;background:none;color:#44403b;font:500 13px "Inter",sans-serif;cursor:pointer}
+.csb-fb-quiet:hover,.csb-fb-actions button:hover{background:#f1eeea}
+.csb-fb-actions{margin-top:6px;padding-top:6px;border-top:1px solid #ebe8e4}
+.csb-fb :is(button):focus-visible{outline:2px solid #000;outline-offset:2px}
+.csb-fb-err{margin:8px 2px 0;font-size:12.5px;color:#9a3412}
+.csb-fb-toggle{position:relative}
+.csb-fb-toggle i{position:absolute;top:2px;right:3px;width:7px;height:7px;border-radius:50%;background:#2a857d}
+.csb-fb-link{display:inline-flex;align-items:center;text-decoration:none}
+@media (max-width:520px){.csb-fb-pop,.csb-fb-pop.is-left{position:fixed;left:12px;right:12px;top:auto;bottom:12px;width:auto}}
+@media (prefers-reduced-motion:reduce){.csb-fb-pop{animation:none}.csb-fb-mic.is-on{animation:none}.csb-fb-pin>button{transition:none}}
+
+/* The owner's feedback page (#/feedback) */
+.fbd{min-height:100vh;background:#fdfcfc;color:#000;font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:15px;line-height:1.5}
+.fbd-in{max-width:860px;margin:0 auto;padding:56px 24px 96px}
+.fbd h1{margin:0 0 6px;font-size:34px;font-weight:300;letter-spacing:-.02em}
+.fbd-sub{margin:0 0 28px;color:#67615a}
+.fbd-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:36px;font-size:14px}
+.fbd-top a{color:#44403b;text-decoration:none}
+.fbd-filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px;padding-bottom:20px;border-bottom:1px solid #ebe8e4}
+.fbd-filters select{height:34px;padding:0 30px 0 13px;border:1px solid #ebe8e4;border-radius:9999px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2344403b' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 12px center;color:#000;font:14px "Inter",sans-serif;appearance:none;cursor:pointer}
+.fbd :is(select,button,a,textarea):focus-visible{outline:2px solid #000;outline-offset:2px}
+.fbd-day{margin:28px 0 10px;font-size:13px;font-weight:500;color:#67615a}
+.fbd-item{padding:18px 20px;border:1px solid #ebe8e4;border-radius:20px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.02)}
+.fbd-item+.fbd-item{margin-top:10px}
+.fbd-item.is-done{background:#f5f3f1;box-shadow:none}
+.fbd-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px;margin-bottom:6px;font-size:13.5px;color:#67615a}
+.fbd-head b{font-weight:500;color:#000;font-size:15px}
+.fbd-where{border:0;background:none;padding:0;color:#44403b;font:13.5px "Inter",sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer;text-align:left}
+.fbd-body{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.fbd-reply{margin:10px 0 0;padding:10px 0 0 14px;border-top:1px solid #ebe8e4;font-size:14.5px}
+.fbd-reply span{display:block;font-size:13px;color:#67615a}
+.fbd-acts{display:flex;align-items:center;gap:6px;margin-top:12px}
+.fbd-acts button{height:30px;padding:0 13px;border:1px solid #ebe8e4;border-radius:9999px;background:#fff;color:#000;font:500 13px "Inter",sans-serif;cursor:pointer}
+.fbd-acts button:hover{background:#f5f3f1}
+.fbd-acts button.is-quiet{border-color:transparent;background:none;color:#67615a}
+.fbd-replybox{margin-top:10px;max-width:520px}
+.fbd-empty{padding:48px 0;color:#67615a;text-align:center}
+@media (max-width:520px){.fbd-in{padding:32px 16px 72px}.fbd h1{font-size:28px}}

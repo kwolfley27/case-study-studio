@@ -333,7 +333,7 @@ export function LiveScroll({ slug, enabled, onSession, extra }: { slug: string; 
     {panel === 'share' && host && <div className="csb-live-panel" role="group" aria-label="Live link">
       <p>Paste this link in the call chat.</p>
       <div className="csb-live-link"><input readOnly value={link} aria-label="Live link" onFocus={e => e.currentTarget.select()} /><button type="button" onClick={copy}>{copied ? 'Copied' : 'Copy'}</button></div>
-      <button type="button" className="csb-live-end" onClick={end}>End live session</button>
+      <div className="csb-live-foot"><button type="button" className="csb-live-end" onClick={end}>End live session</button><a className="csb-live-end" href="#/feedback" target="_blank" rel="noopener">All feedback</a></div>
     </div>}
     {panel === 'projects' && <div className="csb-live-panel csb-live-projects" role="group" aria-label="Case studies">
       {projects.map(p => { const here = others.filter(([, o]) => o.slug === p.slug); return <button key={p.slug} type="button" aria-current={p.slug === slug ? 'page' : undefined} onClick={() => go(p.slug)}><span>{p.title || p.slug}</span><span className="csb-live-dots" aria-label={here.length ? `${here.map(([id]) => nameOf(id)).join(', ')} here` : undefined}>{here.map(([id, o]) => <i key={id} style={{ background: liveColor(id, o.host) }} />)}</span></button>; })}
