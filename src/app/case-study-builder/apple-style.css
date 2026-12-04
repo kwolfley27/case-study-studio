@@ -5424,3 +5424,8 @@ html.csb-presenting .csb-ab>.csb-ab-results{margin:0!important}
   .scg-cell-label{display:block;font-size:12px;font-weight:500;color:var(--t-muted,#67615a)}
   .scg-break{grid-template-columns:1fr}
 }
+
+/* Dec 4: the page's own side menu already lists each chapter's steps, so the pinned step menu inside a
+   chapter was a second menu and squeezed the content. Chapters now read full width. */
+.csb-phase{display:block}
+.csb-phase-nav{display:none}
