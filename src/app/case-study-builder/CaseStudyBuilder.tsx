@@ -22,7 +22,7 @@ import { ComponentLibrary } from "./ComponentLibrary";
 import { LayoutControls } from "./LayoutControls";
 import { JOURNEY_ROWS, rowOn } from "./JourneyMap";
 import { EMPATHY_PRESETS } from "./EmpathyMap";
-import { DetailsControls, IntroToggles, ItemsManager, PersonaControls, RecordingControls } from "./SectionContentControls";
+import { DetailsControls, FilmControls, IntroToggles, ItemsManager, PersonaControls, RecordingControls } from "./SectionContentControls";
 import { TextStyleBar } from "./TextStyleBar";
 import { BrandPanel } from "./BrandPanel";
 import { PresentMode } from "./PresentMode";
@@ -336,7 +336,7 @@ export default function CaseStudyBuilder({ account }: { account: Account }) {
       // Videos (a sketch timelapse, a screen recording) are kept as they are, so they play smoothly.
       if (file.size > 40_000_000) { setMessage({ text: "That video is over 40 MB. Trim it or export it smaller (720p MP4 works well), then try again.", error: true }); return; }
       setUploadingKey(key); setMessage(null);
-      try { const url = await new Promise<string>((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result)); r.onerror = () => rej(new Error("Couldn't read that video.")); r.readAsDataURL(file); }); onSuccess(url); setMessage({ text: `${file.name} added. It plays on a silent loop.` }); }
+      try { const url = await new Promise<string>((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result)); r.onerror = () => rej(new Error("Couldn't read that video.")); r.readAsDataURL(file); }); onSuccess(url); setMessage({ text: `${file.name} added.` }); }
       catch (error) { setMessage({ text: error instanceof Error ? error.message : "Video upload failed.", error: true }); }
       finally { setUploadingKey(null); }
       return;
@@ -430,6 +430,7 @@ export default function CaseStudyBuilder({ account }: { account: Account }) {
         {selected.kind === "built" && <BuiltControls section={selected} onChange={next => updateSection({ built: next.built })} notify={text => setMessage({ text })} />}
         <PersonaControls section={selected} onChange={updateSection} />
         <RecordingControls section={selected} onChange={updateSection} />
+        <FilmControls section={selected} onChange={updateSection} />
         <DetailsControls section={selected} onChange={updateSection} />
         {selected.kind !== "quotes" && <div className="csb-insp-content"><ItemsManager section={selected} onChange={updateSection} /></div>}
         {selected.kind === "columns" && <div className="csb-field"><label htmlFor="column-count">Columns</label><select id="column-count" value={selected.columns || 3} onChange={e => updateSection({ columns: Number(e.target.value) as 2 | 3 | 4 })}><option value="2">2 columns</option><option value="3">3 columns</option><option value="4">4 columns</option></select></div>}

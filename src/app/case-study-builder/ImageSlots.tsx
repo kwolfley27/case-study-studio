@@ -117,6 +117,8 @@ export function ImageSlotLayer({ enabled, onFile, onUrl, onRemove, notify }: {
         const url = await figmaFrameImage(value);
         try { onUrl(slot, await downloadIntoDraft(url), 'Figma frame downloaded into your case study.'); }
         catch { onUrl(slot, url, 'Figma frame added as a link (it could not be downloaded). Figma links expire after about 30 days; paste it again to refresh.'); }
+      } else if (isImageLink(value) && /\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(value.trim())) {
+        onUrl(slot, value.trim(), 'Video added as a link.');
       } else if (isImageLink(value)) {
         try { onUrl(slot, await downloadIntoDraft(value), 'Image downloaded into your case study.'); }
         catch { onUrl(slot, value, 'Image added as a link. That site did not allow downloading, so it will show as long as the link works.'); }

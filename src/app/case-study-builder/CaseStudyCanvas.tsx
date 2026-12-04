@@ -6,7 +6,8 @@ import { IPhone } from './IPhone';
 import { FlowRace } from './FlowRace';
 import { BuiltView } from './Built';
 import { ABTest } from "./ABTest";
-import { Media } from "./Media";
+import { Media, isVideo } from "./Media";
+import { FilmPlayer } from "./FilmPlayer";
 import { TaskSuccess } from "./TaskSuccess";
 import { Roadmap } from "./Roadmap";
 import { ChapterMap } from "./ChapterMap";
@@ -243,8 +244,8 @@ function FullWidthMedia({ section, editorMode, onUploadMedia }: { section: CaseS
   const [dragging, setDragging] = useState(false);
   return <div className="csb-full-media-list">{section.items.map((item, index) => <figure className="csb-full-media-figure" key={index}>
     <div data-image-slot={`${section.id}:${index}`} className={`csb-full-media-stage ${dragging ? "is-dragging" : ""}`} onDragOver={editorMode ? event => { event.preventDefault(); setDragging(true); } : undefined} onDragLeave={editorMode ? () => setDragging(false) : undefined} onDrop={editorMode ? event => { event.preventDefault(); event.stopPropagation(); setDragging(false); const file = event.dataTransfer.files[0]; if (file) onUploadMedia?.(section.id, index, file); } : undefined}>
-      {item.image ? <Media src={item.image} alt={item.title || "Case study visual"} loading="lazy" /> : editorMode ? <label className="csb-full-media-empty"><FileUp size={24} strokeWidth={1.4} /><strong>Drop an image or GIF here</strong><span>or click for files or a Figma link · original proportions preserved</span><input type="file" accept="image/*,.gif" onChange={event => { const file = event.target.files?.[0]; if (file) onUploadMedia?.(section.id, index, file); event.target.value = ""; }} /></label> : null}
-      {editorMode && item.image && <span className="csb-full-media-drop-hint">Drop an image or GIF to replace</span>}
+      {item.image ? (section.options?.film && isVideo(item.image) ? <FilmPlayer src={item.image} label={item.title} /> : <Media src={item.image} alt={item.title || "Case study visual"} loading="lazy" />) : editorMode ? <label className="csb-full-media-empty"><FileUp size={24} strokeWidth={1.4} /><strong>{section.options?.film ? "Drop your film here" : "Drop an image or GIF here"}</strong><span>or click for files or a Figma link · original proportions preserved</span><input type="file" accept={section.options?.film ? "video/*" : "image/*,.gif"} onChange={event => { const file = event.target.files?.[0]; if (file) onUploadMedia?.(section.id, index, file); event.target.value = ""; }} /></label> : null}
+      {editorMode && item.image && !section.options?.film && <span className="csb-full-media-drop-hint">Drop an image or GIF to replace</span>}
     </div>
     {(editorMode || item.title || item.detail) && <figcaption className="csb-full-media-caption"><strong><EditableText field={`items.${index}.title`} value={item.title} /></strong><span><EditableText field={`items.${index}.detail`} value={item.detail} /></span></figcaption>}
   </figure>)}</div>;
