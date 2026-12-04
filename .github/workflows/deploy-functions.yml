@@ -29,7 +29,7 @@ jobs:
           version: latest
       - name: Deploy
         run: |
-          for fn in studio-ai-draft studio-research studio-media-upload studio-figma-source; do
+          for fn in studio-ai-draft studio-research studio-media-upload studio-figma-source ask-portfolio; do
             echo "Deploying $fn…"
             supabase functions deploy "$fn" --project-ref "$PROJECT_REF" --no-verify-jwt
           done
