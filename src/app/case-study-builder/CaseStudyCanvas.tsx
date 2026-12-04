@@ -1,5 +1,6 @@
 import { useHoverFocus } from './HoverFocus';
 import { LegacyCompare } from './LegacyRoster';
+import { VoiceDemo } from './VoiceDemo';
 import { RoutineDemo } from './RoutineDemo';
 import { ProcessSteps } from './ProcessSteps';
 import { IPhone } from './IPhone';
@@ -233,6 +234,7 @@ function Gallery({ section }: { section: CaseStudySection }) {
   const phones = layout?.presentation === "phones";
   const people = layout?.presentation === "people";
   if (section.options?.demo === 'routine') return <RoutineDemo section={section} />;
+  if (section.options?.demo === 'voice') return <VoiceDemo section={section} />;
   if (section.options?.demo === 'legacy') return <LegacyCompare note={section.options?.demoNote ? String(section.options.demoNote) : undefined} logo={section.options?.demoLogo ? String(section.options.demoLogo) : undefined} />;
   return <div className={`csb-gallery csb-gallery-adjustable ${phones ? "is-phones" : ""} ${people ? "is-people" : ""} ${section.options?.fourUp ? "is-four" : ""} ${section.options?.bubbles && items.some(x => x.quote) ? "has-bubbles" : ""} ${layout?.fit === "fill" ? "is-fill" : "is-hug"}`} style={{ "--csb-gallery-columns": columns, "--csb-gallery-gap": `${layout?.gap ?? 20}px`, "--csb-gallery-scale": (layout?.scale ?? 100) / 100 } as React.CSSProperties}>{items.map((item, index) => {
     const size = layout?.pattern === "bento" ? item.tileSize ?? (index === 0 ? "wide" : "standard") : "standard";
