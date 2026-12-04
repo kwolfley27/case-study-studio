@@ -7,10 +7,11 @@ import type { CaseStudySection } from './model';
   options.compareRows: [{ name, apps, start?: string[], each?: string[], foods?: string[], steps?: string[],
                           count?: string, countNote?: string, note, mine?: boolean }]
   `start` + `each` x `foods` draws the item-by-item pattern (every food gets its own group of steps);
-  `steps` draws a plain chain. `mine` marks the row for the designer's own app.
+  `steps` draws a plain chain. `mine` marks the row for the designer's own app. `shot` is a cropped real screen
+  under the note (with `shotAlt` and an optional `shotCaption`).
   options.compareSource: one line under the table naming where the steps come from.
 */
-type Row = { name: string; apps?: string; start?: string[]; each?: string[]; foods?: string[]; steps?: string[]; count?: string; countNote?: string; note?: string; mine?: boolean };
+type Row = { name: string; apps?: string; start?: string[]; each?: string[]; foods?: string[]; steps?: string[]; count?: string; countNote?: string; note?: string; mine?: boolean; shot?: string; shotAlt?: string; shotCaption?: string };
 const ease = [0.22, 1, 0.36, 1] as const;
 
 export function StepsCompare({ section }: { section: CaseStudySection }) {
@@ -30,6 +31,7 @@ export function StepsCompare({ section }: { section: CaseStudySection }) {
         {r.foods?.length ? <div className="sc-foods">{r.foods.map((f, fi) => <div key={fi} className="sc-food"><em>{f}</em><span>{(r.each || []).map((s, i) => chip(s, `f${fi}-${i}`, 'is-small'))}</span></div>)}</div> : null}
         {r.steps?.map((s, i) => chip(s, `p${i}`, r.mine ? 'is-mine' : ''))}
         {r.note && <p className="sc-note">{r.note}</p>}
+        {r.shot && <figure className="sc-shot"><img src={r.shot} alt={r.shotAlt || ''} loading="lazy" />{r.shotCaption && <figcaption>{r.shotCaption}</figcaption>}</figure>}
       </div>
       <div className="sc-count">{r.count ? <><b>{r.count}</b><small>{r.countNote || 'steps'}</small></> : null}</div>
     </div>; })}
