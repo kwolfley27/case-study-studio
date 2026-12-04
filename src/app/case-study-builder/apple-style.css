@@ -5362,3 +5362,12 @@ html.csb-presenting .sc-shot{margin-top:14px;width:100%}
 html.csb-presenting .sc-shot img{height:calc(34vh / var(--present-zoom,1));max-height:none;width:100%;max-width:none;object-fit:contain;background:var(--t-surface,#f5f3f1);padding:12px;box-sizing:border-box}
 html.csb-presenting .sc-row.is-mine .sc-shot img{background:var(--t-paper,#fdfcfc)}
 html.csb-presenting .sc-shot figcaption{font-size:12.5px}
+/* Present mode fit, part 2 (Dec 4, 2026): cover device, brand board, iteration rail, A/B wipe and desktop annotations sized to the screen height */
+html.csb-presenting .csb-cover-device{max-width:calc(44vh / var(--present-zoom,1) * 1.337)!important;margin-inline:auto!important}
+html.csb-presenting .csb-bstage-wrap{container-type:inline-size;width:min(100%,calc(66vh / var(--present-zoom,1) * 1.42));margin-inline:auto}
+html.csb-presenting .csb-bstage .csb-bb-card.is-ui{display:none}
+html.csb-presenting .csb-bstage .is-shot,html.csb-presenting .csb-bstage .csb-bb-card.is-strip{max-height:calc(26vh / var(--present-zoom,1));overflow:hidden}
+html.csb-presenting .csb-bstage .is-shot{-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent)}
+html.csb-presenting .csb-itr-card{flex-basis:min(calc(100% - var(--peek, 0px)), calc(46vh / var(--present-zoom,1) * 1.36))!important}
+html.csb-presenting .csb-ab{max-width:calc(58vh / var(--present-zoom,1) * 1.806);margin-inline:auto}
+html.csb-presenting .csb-canvas .csb-doc-main .csb-apple-annotated.is-desktop .csb-apple-annotated-phone>img{max-height:calc(50vh / var(--present-zoom,1))!important}
