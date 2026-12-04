@@ -5372,3 +5372,6 @@ html.csb-presenting .csb-itr-card{flex-basis:min(calc(100% - var(--peek, 0px)), 
 html.csb-presenting .csb-ab{max-width:calc(58vh / var(--present-zoom,1) * 1.806);margin-inline:auto}
 html.csb-presenting .csb-canvas .csb-doc-main .csb-apple-annotated.is-desktop .csb-apple-annotated-phone>img{max-height:calc(50vh / var(--present-zoom,1))!important}
 html.csb-presenting .csb-doc-main>.csb-canvas-end{padding-block:calc(5vh / var(--present-zoom,1))!important}
+/* Present mode: stacked ("hug") galleries sit side by side so a set of wide boards fits one screen */
+html.csb-presenting .csb-gallery.is-hug{flex-direction:row!important;flex-wrap:nowrap!important;align-items:flex-start;gap:16px}
+html.csb-presenting .csb-gallery.is-hug>.csb-gallery-card{flex:1 1 0!important;min-width:0;width:auto!important;max-width:none!important}
