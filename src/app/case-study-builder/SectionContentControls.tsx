@@ -165,3 +165,13 @@ export function DetailsControls({ section, onChange }: { section: CaseStudySecti
     </select>
   </div>;
 }
+
+/* Full width image: play a video in it as a film (sound on, waits for a click) instead of a silent loop. */
+export function FilmControls({ section, onChange }: { section: CaseStudySection; onChange: Change }) {
+  if (section.kind !== "fullMedia") return null;
+  return <div className="csb-show-toggles">
+    <p className="csb-panel-kicker">Video</p>
+    <label className="csb-check-field"><input type="checkbox" checked={!!section.options?.film} onChange={e => onChange({ options: { ...section.options, film: e.target.checked } })} /> Play as a film with sound</label>
+    <p className="csb-field-note">Waits for a click, then plays once with sound and controls. Off, videos play on a silent loop.</p>
+  </div>;
+}
