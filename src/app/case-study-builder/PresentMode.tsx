@@ -22,7 +22,7 @@ export function PresentMode({ scroller, onExit }: { scroller: () => HTMLElement 
   useEffect(() => {
     document.documentElement.classList.add('csb-presenting');
     // Scale the page up to fill the screen: the content column (about 1100px) grows to ~92% of the width, capped so a section still fits the height.
-    const fit = () => { const z = Math.max(1, Math.min(window.innerWidth * .92 / 1100, window.innerHeight / 700, 2.4)); document.documentElement.style.setProperty('--present-zoom', z.toFixed(3)); const canvas = (scroller() ?? document).querySelector('.csb-canvas'); const bg = canvas ? getComputedStyle(canvas).backgroundColor : ''; if (bg && bg !== 'rgba(0, 0, 0, 0)') document.documentElement.style.setProperty('--present-bg', bg); };
+    const fit = () => { const z = Math.max(1, Math.min(window.innerWidth * .92 / 1100, window.innerHeight / 790, 2.4)); document.documentElement.style.setProperty('--present-zoom', z.toFixed(3)); const canvas = (scroller() ?? document).querySelector('.csb-canvas'); const bg = canvas ? getComputedStyle(canvas).backgroundColor : ''; if (bg && bg !== 'rgba(0, 0, 0, 0)') document.documentElement.style.setProperty('--present-bg', bg); };
     // The header is one screen in Present mode: shrink its mockup until the title, image and details all fit.
     const fitHeader = () => {
       const root = scroller() ?? document; const view = (scroller() && scroller() !== document.scrollingElement ? scroller()!.clientHeight : window.innerHeight);

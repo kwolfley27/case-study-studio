@@ -5313,3 +5313,38 @@ html:not(.csb-presenting) .csb-canvas .csb-doc-main .csb-story-section.csb-varia
 .sc-shot{flex-basis:100%;margin:12px 0 0;max-width:360px}
 .sc-shot img{display:block;width:100%;height:auto;border-radius:14px;box-shadow:0 0 0 1px var(--t-line2,#e3dfda),0 8px 24px -14px rgba(28,25,23,.25)}
 .sc-shot figcaption{margin-top:6px;font-size:12.5px;line-height:1.45;color:var(--t-muted,#67615a)}
+/* Present mode fit (Dec 4, 2026): one section per screen at 16:10 and 16:9.
+   The side menu is hidden while presenting, so the column no longer leaves room for it. */
+html.csb-presenting .csb-canvas.has-side-nav .csb-doc-main,html.csb-presenting .csb-canvas .csb-doc-main{width:min(1100px,calc(92vw / var(--present-zoom,1)))!important;max-width:none!important;margin-inline:auto!important}
+html.csb-presenting .csb-canvas .csb-doc-main>.csb-story-section.csb-story-section.csb-story-section{padding-block:calc(3.5vh / var(--present-zoom,1))!important}
+html.csb-presenting .csb-doc-main>.csb-canvas-end{width:auto!important;max-width:none!important}
+html.csb-presenting .csb-hero-facts{flex-wrap:nowrap}
+html.csb-presenting .csb-psf-card{margin-inline:auto!important}
+/* Annotated phone: sized by the screen height so notes and phone fit together */
+html.csb-presenting .csb-apple-annotated:not(.is-desktop){grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important}
+html.csb-presenting .csb-apple-annotated:not(.is-desktop) .csb-apple-annotated-phone{box-sizing:content-box!important;height:calc(56vh / var(--present-zoom,1))!important;width:auto!important;max-width:none!important;aspect-ratio:var(--ann-ar,7/14.4)!important}
+html.csb-presenting .csb-apple-annotated:not(.is-desktop) .csb-apple-annotated-phone>img{width:100%!important;height:100%!important;object-fit:cover}
+/* Screen rows, full-width video, showcase, brand board */
+html.csb-presenting .csb-sc-row .csb-sc-device.is-phone{width:min(100%,calc(50vh / var(--present-zoom,1) * .48))!important}
+html.csb-presenting .csb-photo-n1 .csb-photo-figure{max-width:calc(60vh / var(--present-zoom,1) * 16 / 9);margin-inline:auto}
+html.csb-presenting .csb-show.is-cols-3 .csb-show-stage{min-height:calc(20vh / var(--present-zoom,1));padding:14px}
+html.csb-presenting .csb-show.is-cols-3 .csb-show-stage img{max-height:calc(18vh / var(--present-zoom,1))}
+html.csb-presenting .csb-brand-swatch{min-height:calc(7vh / var(--present-zoom,1))}
+html.csb-presenting .csb-brand-colors.is-primary .csb-brand-swatch{min-height:calc(8.5vh / var(--present-zoom,1))}
+html.csb-presenting .csb-brand-colors.is-state .csb-brand-swatches{grid-template-columns:repeat(5,minmax(0,1fr))}
+html.csb-presenting .csb-brand-colors.is-primary .csb-brand-swatches{grid-template-columns:repeat(3,minmax(0,1fr))}
+/* Steps compare: the apps side by side as three cards */
+html.csb-presenting .sc{grid-template-columns:repeat(3,minmax(0,1fr));gap:0 14px;border-top:0}
+html.csb-presenting .sc-row,html.csb-presenting .sc-row.is-mine{grid-template-columns:minmax(0,1fr) auto;gap:10px 12px;padding:16px;margin:0;border:1px solid var(--t-line2,#ebe8e4);border-radius:20px;align-content:start}
+html.csb-presenting .sc-row.is-mine{border-color:transparent}
+html.csb-presenting .sc-steps{grid-column:1/-1;grid-row:2}
+html.csb-presenting .sc-count{grid-column:2;grid-row:1}
+html.csb-presenting .sc-count b{font-size:34px}
+html.csb-presenting .sc-food{grid-template-columns:50px minmax(0,1fr);gap:6px}
+html.csb-presenting .sc-food em{font-size:12px}
+html.csb-presenting .sc-food span{flex-wrap:nowrap;gap:2px}
+html.csb-presenting .sc-chip.is-small{padding:0 6px;font-size:11px;height:22px}
+html.csb-presenting .sc-note{margin-top:4px;font-size:13px}
+html.csb-presenting .sc-shot{max-width:none;margin-top:8px}
+html.csb-presenting .sc-shot img{max-height:calc(17vh / var(--present-zoom,1));width:auto;max-width:100%}
+html.csb-presenting .sc-source{grid-column:1/-1;margin-top:10px;font-size:11.5px}
