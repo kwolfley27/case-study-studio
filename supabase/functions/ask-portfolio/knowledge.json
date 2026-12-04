@@ -14,7 +14,7 @@
     "How does she work with Claude?",
     "What skills does she use to work with AI?"
    ],
-   "answer": "I design in Figma and build with Claude and Codex, then ship Phyllo through Xcode and Supabase and test builds on my phone through my Apple developer account. Interaction and delight matter most to me, so I have Claude build motion prototypes that play a whole flow with every beat timed. I also keep an App Atlas with all 159 screens, their flows and why each one changed, in one place.",
+   "answer": "I design in Figma and Claude, build with Claude and Codex, then ship Phyllo through Xcode and Supabase and test builds on my phone through my Apple developer account. Interaction and delight matter most to me, so I have Claude build motion prototypes that play a whole flow with every beat timed. I also keep an App Atlas with all 159 screens, their flows and why each one changed, in one place.",
    "tools": [
     "Figma",
     "Claude",
