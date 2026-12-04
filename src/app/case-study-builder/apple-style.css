@@ -5381,3 +5381,10 @@ html.csb-presenting .csb-phase-nav{display:none!important}
 /* Present mode: full-width media and gallery images capped to the screen height; steps inside a phase get the same tighter padding */
 html.csb-presenting .csb-canvas .csb-doc-main :is(.csb-full-media-figure,.csb-gallery-image) :is(img,video){max-height:calc(52vh / var(--present-zoom,1))!important;width:auto!important;max-width:100%!important;margin-inline:auto}
 html.csb-presenting .csb-canvas .csb-doc-main .csb-phase-step>.csb-story-section.csb-story-section{padding-block:calc(3.5vh / var(--present-zoom,1))!important}
+/* Present mode: the scrolling screen story becomes one slide per step (the phone stays pinned); the cover photo,
+   and an A/B test with its results, fit one screen */
+html.csb-presenting .csb-sc-story .csb-sc-step{min-height:calc(100vh / var(--present-zoom,1));scroll-snap-align:start;border-top:0}
+html.csb-presenting .csb-sc-sticky{top:calc(8vh / var(--present-zoom,1));height:calc(84vh / var(--present-zoom,1))}
+html.csb-presenting .csb-cover-media{max-width:calc(44vh / var(--present-zoom,1) * 1.32)!important;margin-inline:auto!important}
+html.csb-presenting .csb-ab:has(>.csb-ab-results){display:grid!important;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:20px;align-items:center;max-width:none!important}
+html.csb-presenting .csb-ab>.csb-ab-results{margin:0!important}
