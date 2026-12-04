@@ -14,7 +14,7 @@
     "How does she work with Claude?",
     "What skills does she use to work with AI?"
    ],
-   "answer": "AI is how I get from a design to a working product. I design in Figma and Claude, build with Claude and Codex, and ship Phyllo through Xcode and Supabase, testing each build on my own phone. Because interaction and delight matter most to me, I have Claude build motion prototypes that play a whole flow with every beat timed, so I can judge how it feels before it's built. And to keep it all straight, I keep an App Atlas with all 159 screens, their flows and why each one changed.",
+   "answer": "AI is how I get from a design to a working product. The best example is Phyllo, the iPhone app I'm designing and building myself. I explore ideas in Figma and Claude, then Claude and Codex help me write the code, and I run it through Xcode and Supabase so I can test every build on my own phone. What I care about most is how an interaction feels, so before a flow gets built I have Claude make a motion prototype that plays the whole thing with each beat timed, and I judge it there first. An app that size is hard to hold in my head, so I also keep an App Atlas that maps all 159 screens, how they connect and why each one changed.",
    "tools": [
     "Figma",
     "Claude",
@@ -264,16 +264,16 @@
   },
   {
    "id": "etsy",
-   "question": "Has she run her own business?",
+   "question": "Has she started her own business?",
    "alsoAsked": [
-    "Tell me about her Etsy shop",
-    "Has she sold her own designs?"
+    "Is she business minded?",
+    "Tell me about her Etsy shop"
    ],
-   "answer": "PrintedPeachStudios is my side business, an Etsy shop of digital party templates like invitations and bridal shower games. It has made over 5,000 sales and more than $44,000 in revenue, with a 4.9 star rating from 414 reviews. My best seller, the Love is Brewing collection, came from spotting a gap on Pinterest: the theme was popular, but hardly anyone sold it. I drew it by hand on my iPad.",
+   "answer": "Yes, a few, and I'm minoring in Entrepreneurship. I started Every Sticker with my sister in 2019, drawing every sticker on my iPad, and BYU ordered 2,000 of them for incoming students. Now I run PrintedPeachStudios, an Etsy shop of digital party templates with over 5,000 sales, more than $44,000 in revenue and a 4.9 star rating from 414 reviews. I was also an Innovation Fellow in BYU's Crocker Innovation Fellowship, where our team built the AttendEase startup. I love how much starting a business has in common with UX: both begin with finding a real need, then testing ideas with real people and improving them.",
    "cards": [
-    "Best seller: Love is Brewing, drawn by hand on my iPad",
-    "PrintedPeachStudios: 4.9 stars from 414 reviews",
-    "Results: Over $44,000 in revenue"
+    "PrintedPeachStudios: My Etsy shop: over 5,000 sales and a 4.9 star rating",
+    "Every Sticker: Cutting the 2,000 stickers BYU ordered for incoming students",
+    "AttendEase · Startup: The startup I designed for in the Crocker Innovation Fellowship"
    ]
   },
   {
@@ -500,9 +500,9 @@
    ],
    "answer": "I haven't formally mentored anyone yet, but I love sharing what I learn. I've taught people how to use Canva, and I share how I work with AI with my classmates so they can use it too.",
    "cards": [
-    "Best seller: Love is Brewing, drawn by hand on my iPad",
-    "PrintedPeachStudios: 4.9 stars from 414 reviews",
-    "Results: Over $44,000 in revenue"
+    "PrintedPeachStudios: My Etsy shop: over 5,000 sales and a 4.9 star rating",
+    "Every Sticker: Cutting the 2,000 stickers BYU ordered for incoming students",
+    "AttendEase · Startup: The startup I designed for in the Crocker Innovation Fellowship"
    ]
   }
  ],
@@ -535,14 +535,14 @@
    "name": "Infly Co.",
    "role": "Marketing Intern",
    "dates": "Apr 2023 to Jan 2024",
-   "did": "I was a website and graphic designer for Infly. I helped revamp the websites for a few of their locations, made sales and promotional materials like menus and ads, and designed all the branding for their summer concert series."
+   "did": "At Infly I redesigned the navigation and content hierarchy for more than five of their family entertainment venue websites, so each location was clearer to get around. I also designed the full branding for their summer concert series, including motion graphics, and carried it across social, signage, TV and apparel."
   },
   {
    "name": "MagMod",
    "role": "Graphic Designer and CX Specialist",
-   "dates": "Jan 2024 to now",
-   "did": "MagMod makes photography equipment, and my job was about half customer service and half design. I helped photographers troubleshoot problems across lots of different camera models, then drew step by step instructions for the most common ones and turned them into user manuals. I also designed packaging and redid MagMod's Amazon storefront.",
-   "prepared": "Redoing the Amazon storefront was the most UX related work I did there, and every manual started from the problems customers were actually having."
+   "dates": "Jan 2024 to May 2026",
+   "did": "MagMod makes lighting gear for photographers. I redesigned its full Amazon storefront, reworking the layout and imagery so the hierarchy was clearer and the brand felt consistent everywhere a customer met it. I also designed the packaging and unboxing experience for two product launches. Working front line customer service showed me exactly where photographers got stuck, so I designed setup guides for the products that caused the most friction, which cut down on repeat questions.",
+   "prepared": "Hearing from customers every day taught me to start from the problems people are actually having, and that's still how I begin a design."
   },
   {
    "name": "PrintedPeachStudios",
@@ -552,7 +552,7 @@
   {
    "name": "AttendEase",
    "role": "UX/UI Designer",
-   "dates": "Jan 2025 to Apr 2026"
+   "dates": "Jan 2025 to Mar 2026"
   },
   {
    "name": "Crocker Innovation Fellowship",
