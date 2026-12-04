@@ -5286,3 +5286,6 @@ html:not(.csb-presenting) .csb-canvas .csb-doc-main .csb-story-section.csb-varia
 .vd-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
 @container (max-width:640px){.vd-tabs{grid-template-columns:minmax(0,1fr)}.vd-phone{height:300px}}
 @media (prefers-reduced-motion:reduce){.vd-glow,.vd-w{transition:none}}
+/* Annotated phone: a screenshot in its own shape (not 700 x 1440) gets a frame that fits it, with no white strips. */
+.csb-apple-annotated-phone.is-fit{aspect-ratio:auto;height:auto;background:transparent}
+.csb-apple-annotated-phone.is-fit>img{display:block;width:100%;height:auto;aspect-ratio:var(--ann-ar);object-fit:cover}

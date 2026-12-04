@@ -265,6 +265,14 @@ export function AnnotatedScreen({ section }: { section: CaseStudySection }) {
   const desktop = section.options?.device === 'desktop';
   const wrap = useRef<HTMLDivElement>(null);
   const phone = useRef<HTMLDivElement>(null);
+  // A phone screenshot that isn't 700 x 1440 (an iPhone 16 Pro shot is 402 x 874) left white strips at the sides of the
+  // frame: the frame takes the screen's own shape instead, so the screen fills it edge to edge.
+  const [fit, setFit] = useState<string | null>(null);
+  useEffect(() => {
+    const el = phone.current?.querySelector('img'); if (!el || desktop) { setFit(null); return; }
+    const read = () => { const r = el.naturalWidth / el.naturalHeight; setFit(r > .4 && r < .56 && Math.abs(r - 7 / 14.4) > .004 ? `${el.naturalWidth} / ${el.naturalHeight}` : null); };
+    if (el.complete && el.naturalWidth) read(); else el.addEventListener('load', read, { once: true });
+  });
   const anchors = useRef<Array<HTMLDivElement | null>>([]);
   const [drag, setDrag] = useState<{ k: number; point: [number, number] } | null>(null);
   // Hovering a note lights up its dot and line (and the other way round), so it's obvious what each note points at.
@@ -394,7 +402,7 @@ export function AnnotatedScreen({ section }: { section: CaseStudySection }) {
   };
   return <div className={`csb-apple-annotated ${leaders ? 'has-leaders' : ''} ${hot !== null ? 'has-hot' : ''} ${desktop ? 'is-desktop' : ''}${size}${section.options?.squareCorners ? ' is-square' : ''} ${edit ? 'is-editing' : ''}`} ref={wrap} style={customW ? { ['--ann-sw' as string]: `${customW}px` } : undefined}>
     <div className="csb-apple-annotation-side" ref={el => { sideRefs.current[0] = el; }}>{notes.map((item, i) => sideOf(i) === 0 ? note(item, i) : null)}</div>
-    <div className="csb-apple-annotated-phone" ref={phone} data-image-slot={`${section.id}:0`}>
+    <div className={`csb-apple-annotated-phone${fit ? ' is-fit' : ''}`} ref={phone} data-image-slot={`${section.id}:0`} style={fit ? { ['--ann-ar' as string]: fit } : undefined}>
       {edit && screen?.figmaUrl && <button type="button" className="csb-annot-pull" data-no-slot onClick={async e => { e.stopPropagation(); const b = e.currentTarget; b.disabled = true; b.textContent = 'Pulling from Figma…'; try { const { pullFigmaFrame } = await import('./ImageSlots'); edit('items.0.image', await pullFigmaFrame(screen.figmaUrl!)); b.textContent = 'Pulled from Figma'; } catch (err) { b.disabled = false; b.textContent = err instanceof Error ? err.message : 'Could not pull'; } }}>{screen.image?.startsWith('data:') ? 'Refresh from Figma' : 'Pull frame from Figma'}</button>}
       {desktop ? <span className="csb-apple-annotated-chrome" aria-hidden="true"><i /><i /><i /></span> : <span className="csb-apple-annotated-island" />}
       {edit && desktop && <span className="csb-annot-resize" data-no-slot role="slider" tabIndex={0} aria-label="Screen width. Drag, or use the left and right arrow keys" aria-valuemin={200} aria-valuemax={900} aria-valuenow={customW || undefined} title="Drag to resize" onPointerDown={startResize} onKeyDown={nudgeSize} onClick={e => e.stopPropagation()} />}
