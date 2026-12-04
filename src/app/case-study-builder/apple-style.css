@@ -5378,3 +5378,6 @@ html.csb-presenting .csb-gallery.is-hug>.csb-gallery-card{flex:1 1 0!important;m
 /* Present mode: a phase reads as one column (its step number stays in each intro), so content keeps the full width */
 html.csb-presenting .csb-phase{grid-template-columns:minmax(0,1fr)!important}
 html.csb-presenting .csb-phase-nav{display:none!important}
+/* Present mode: full-width media and gallery images capped to the screen height; steps inside a phase get the same tighter padding */
+html.csb-presenting .csb-canvas .csb-doc-main :is(.csb-full-media-figure,.csb-gallery-image) :is(img,video){max-height:calc(52vh / var(--present-zoom,1))!important;width:auto!important;max-width:100%!important;margin-inline:auto}
+html.csb-presenting .csb-canvas .csb-doc-main .csb-phase-step>.csb-story-section.csb-story-section{padding-block:calc(3.5vh / var(--present-zoom,1))!important}
