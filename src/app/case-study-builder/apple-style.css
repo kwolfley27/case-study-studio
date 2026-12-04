@@ -5247,3 +5247,42 @@ html:not(.csb-presenting) .csb-canvas .csb-doc-main .csb-story-section.csb-varia
 .csb-film.is-idle video,.csb-film.is-ended video{cursor:pointer}
 @media (prefers-reduced-motion:reduce){.csb-film-play{transition:none}.csb-film-play:hover{transform:none}}
 @media (max-width:480px){.csb-film-play{min-height:40px;padding:0 16px 0 12px;font-size:14px}}
+/* Phyllo voice bar progression (options.demo = 'voice'): an oat phone-bottom inside the calm frame. */
+.vd-screen{display:grid;place-items:center;padding:clamp(16px,2.6cqw,28px) 16px 36px}
+.vd-phone{position:relative;width:min(100%,390px);height:290px;border-radius:20px;background:#f7f2eb;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',Inter,system-ui,sans-serif;color:#3a2328}
+.vd-glow{position:absolute;left:0;right:0;bottom:0;background:radial-gradient(80% 100% at 50% 100%,rgba(201,207,110,.55) 0%,rgba(201,207,110,.3) 45%,rgba(201,207,110,0) 90%);transition:height .1s linear,opacity .1s linear;pointer-events:none}
+.vd-bar-wrap{position:absolute;left:14px;right:14px;bottom:18px}
+.vd-field{display:flex;align-items:center;gap:8px;height:50px;padding:0 4px 0 18px;border-radius:999px;background:#fff;box-shadow:0 2px 10px rgba(58,35,40,.04);font-size:16px;color:#776468}
+.vd-field span:first-child{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vd-mic{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#3a2328;color:#fff}
+.vd-box{position:relative;border-radius:24px;background:#fff;padding:4px;box-shadow:0 2px 10px rgba(58,35,40,.04)}
+.vd-words{margin:0;padding:9px 10px 2px;font-size:16px;line-height:25px;color:#776468;max-height:79px;overflow:hidden}
+.vd-w{border-radius:6px;transition:background .3s,color .3s}
+.vd-screen.is-step-1 .vd-w{color:#3a2328}
+.vd-w.is-bold{font-weight:650;color:#3a2328}
+.vd-w.is-mark{background:rgba(223,226,166,.6);color:#3a2328;padding:1px 3px;margin:0 -3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.vd-controls{display:flex;align-items:center;gap:2px;height:42px}
+.vd-x{display:grid;place-items:center;width:40px;height:42px;flex:none;color:#6d5a5e;font-size:20px}
+.vd-bars{flex:1;min-width:0;height:42px;display:flex;align-items:center;justify-content:flex-end;gap:2px;overflow:hidden}
+.vd-bars span{flex:none;width:2px;border-radius:1px;background:#8c7b7e}
+.vd-box.is-old .vd-bars{flex:0 1 46%;margin-left:auto}
+.vd-box.is-old .vd-bars span{background:#3a2328}
+.vd-stop,.vd-stop-old{display:grid;place-items:center;width:42px;height:42px;flex:none}
+.vd-stop{width:36px;height:36px;margin:0 3px;border-radius:50%;background:#f3f0eb}
+.vd-stop i{width:11px;height:11px;border-radius:2.5px;background:#3a2328}
+.vd-stop-old{border-radius:50%;background:#3a2328}
+.vd-stop-old i{width:12px;height:12px;border-radius:2.5px;background:#fff}
+.vd-send{display:grid;place-items:center;width:40px;height:40px;flex:none;border-radius:50%;background:#3a2328;color:#fff;font-size:18px;font-weight:600}
+.vd-bubble{position:absolute;right:14px;bottom:84px;max-width:270px;padding:11px 15px;border-radius:20px;background:#fff;font-size:16px;line-height:23px;box-shadow:0 2px 10px rgba(58,35,40,.04)}
+.vd-lost{display:inline-block;margin-left:4px;padding:0 6px;border-radius:6px;border:1px dashed #d4878f;color:#a0505a}
+.vd-tray{position:absolute;left:14px;right:14px;bottom:76px;padding:4px 14px 12px;border-radius:20px;background:#fff;box-shadow:0 6px 18px rgba(58,35,40,.06)}
+.vd-row{display:flex;align-items:center;gap:12px;min-height:40px;font-size:15px}
+.vd-row i{width:30px;height:30px;flex:none;border-radius:9px}
+.vd-row span{flex:1}
+.vd-row b{font-weight:400;font-variant-numeric:tabular-nums}
+.vd-row em{display:flex;gap:4px}
+.vd-row u{width:4.5px;height:4.5px;border-radius:50%;background:#776468;opacity:.5}
+.vd-log{display:grid;place-items:center;height:44px;margin-top:4px;border-radius:999px;background:#3a2328;color:#fff;font-size:16px;font-weight:600}
+.vd-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
+@container (max-width:640px){.vd-tabs{grid-template-columns:minmax(0,1fr)}.vd-phone{height:300px}}
+@media (prefers-reduced-motion:reduce){.vd-glow,.vd-w{transition:none}}
