@@ -1,0 +1,161 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+/* Phyllo screens rebuilt in HTML for the case study, from the Swift code (PhylloChatView, PhylloMealTray,
+   PhylloFoodDetail, PhylloGroceryModel) and the App Atlas Simulator shots. 402 x 874 pt = iPhone 16 Pro.
+   Inter stands in for SF Pro. Food pictures are the app's own drawings on their macro tint. */
+:root{--bg:#F6F3EC;--ink:#3A2328;--ink2:#6D5A5E;--ink3:#776468;--fill:#F3F0EB;--wash:#E8E3DC;
+ --p:#F0A8B8;--c:#D8C4A6;--f:#B99A90;--fb:#C9CF6E;--marigold:#E8913A;--blue:#8EAFC9;
+ --t-p:#F9DCE3;--t-c:#EFE7DB;--t-f:#E3D7D3;--t-fb:#E9ECC5;--t-o:#F3F0EB}
+*{box-sizing:border-box}
+body{margin:0;background:transparent;font-family:Inter,system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;letter-spacing:-.012em}
+.num{font-variant-numeric:tabular-nums}
+.screen{position:relative;width:402px;height:874px;overflow:hidden;background:var(--bg)}
+.screen .glow{position:absolute;inset:0;pointer-events:none;background:radial-gradient(150px 120px at -10px -10px,rgba(176,207,232,.7),transparent 75%),radial-gradient(170px 140px at 412px -14px,rgba(238,150,100,.85),transparent 75%)}
+.hdr{position:absolute;left:16px;right:16px;top:66px;height:44px;display:flex;align-items:center;justify-content:space-between}
+.cbtn{width:44px;height:44px;border-radius:50%;background:#FDF9F5;box-shadow:0 6px 18px rgba(58,35,40,.08);display:grid;place-items:center}
+.pill{height:44px;border-radius:999px;background:#FDFAF5;box-shadow:0 6px 18px rgba(58,35,40,.08);display:flex;align-items:center;gap:9px;padding:0 16px 0 7px;font-size:17px;font-weight:450;white-space:nowrap}
+.pill b{font-weight:600}
+.pill span.u{color:var(--ink2)}
+/* tile */
+.tile{position:relative;flex:none;display:grid;place-items:center;overflow:hidden}
+.tile img{width:88%;height:88%;object-fit:contain}
+/* chat meal card */
+.mcard{background:#fff;border-radius:22px;padding:16px 16px 14px}
+.mcard .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.mcard .top strong{font-size:20px;font-weight:650;letter-spacing:-.02em}
+.mcard .top small{font-size:13px;color:var(--ink3)}
+.mrow{display:flex;align-items:center;gap:10px;min-height:52px}
+.mrow .nm{flex:1;font-size:17px;line-height:22px}
+.mrow .cal{font-size:17px;color:var(--ink2)}
+.receipt{display:flex;justify-content:flex-end;gap:18px;border-top:1px solid #EFEAE4;margin-top:8px;padding-top:12px;font-size:17px;color:var(--ink2)}
+.receipt b{color:var(--ink);font-weight:600}
+/* composer */
+.composer{position:absolute;left:21px;right:21px;bottom:31px;min-height:52px;border-radius:26px;background:#FFFFFA;box-shadow:0 6px 20px rgba(58,35,40,.07);display:flex;align-items:flex-end;gap:6px;padding:4px 4px 4px 12px}
+.composer .plus{width:28px;height:44px;display:grid;place-items:center;flex:none}
+.composer .txt{flex:1;font-size:17px;line-height:23px;padding:10px 4px;color:#A69A9C}
+.composer .txt.on{color:var(--ink)}
+.composer .go{width:44px;height:44px;border-radius:50%;background:var(--ink);display:grid;place-items:center;flex:none}
+/* tray */
+.tray{position:absolute;left:12px;right:12px;bottom:36px;background:#fff;border-radius:32px;padding:26px 20px 20px;box-shadow:0 10px 40px rgba(58,35,40,.06)}
+.tray h1{margin:0;font-size:29px;line-height:34px;font-weight:700;letter-spacing:-.025em}
+.tray .tcal{margin-top:4px;font-size:17px;color:var(--ink2)}
+.tray .x{position:absolute;right:26px;top:30px}
+.rings{display:flex;justify-content:space-between;padding:0 10px 0 10px;margin:28px 0 22px}
+.ring{display:grid;justify-items:center;gap:6px;width:72px}
+.ring svg{display:block}
+.ring .g{position:absolute;inset:0;display:grid;place-items:center;font-size:16px;font-weight:600}
+.ring .w{position:relative;width:70px;height:70px}
+.ring small{font-size:14px;color:var(--ink2)}
+.trow{display:flex;align-items:center;gap:13px;min-height:76px;padding:0 9px 0 8px}
+.trow .nb{flex:1;display:grid;gap:2px}
+.trow .nb b{font-weight:400;font-size:17px;line-height:22px}
+.trow .nb span{font-size:15px;color:var(--ink2);line-height:19px}
+.trow .cal{font-size:17px}
+.log{height:52px;border-radius:999px;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:17px;font-weight:650;margin-top:10px}
+/* open row */
+.open{background:#F3EFEA;border-radius:16px;padding:10px;margin:4px 0 6px;display:grid;gap:12px}
+.open .r1{display:flex;align-items:center;gap:13px}
+.open .sw{width:48px;height:48px;border-radius:12.5px;background:var(--wash);display:grid;place-items:center;flex:none}
+.open .nm{flex:1;font-size:17px;display:flex;align-items:center;gap:6px}
+.open .cbox{height:40px;padding:0 10px;border-radius:10px;background:#fff;border:1px solid rgba(58,35,40,.16);display:flex;align-items:center;gap:4px;font-size:17px}
+.open .cbox b{font-weight:600}.open .cbox span{color:var(--ink2);font-size:15px}
+.open .r2{display:flex;gap:10px}
+.step{flex:0 0 148px;height:50px;border-radius:999px;background:#fff;border:1px solid rgba(58,35,40,.10);display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-size:19px}
+.unit{flex:1;height:50px;border-radius:999px;background:#fff;border:1px solid rgba(58,35,40,.10);display:flex;align-items:center;justify-content:center;gap:6px;font-size:17px;font-weight:500}
+/* bubble */
+.bub{position:absolute;right:16px;max-width:300px;background:#fff;border-radius:20px;padding:11px 15px;font-size:17px;line-height:23px;box-shadow:0 2px 10px rgba(58,35,40,.04)}
+/* reading row */
+.rd{position:relative;overflow:hidden;background:var(--fill)}
+.rd::after{content:"";position:absolute;inset:0;background:rgba(223,226,166,.75)}
+.comp{display:inline-block;padding:0}
+#c-drawings{display:grid;grid-template-columns:repeat(6,56px);gap:12px;padding:2px}
+</style></head><body>
+<div id="out"></div>
+<script>
+const I={
+ menu:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3A2328" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
+ person:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3A2328" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.6-3.6 3.4-5.6 7-5.6s6.4 2 7 5.6z"/></svg>',
+ plus:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3A2328" stroke-width="1.8" stroke-linecap="round"><path d="M12 4v16M4 12h16"/></svg>',
+ mic:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>',
+ up:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
+ x:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#776468" stroke-width="1.9" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>',
+ chev:'<svg width="9" height="14" viewBox="0 0 9 14" fill="none" stroke="#3A2328" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 2l5 5-5 5"/></svg>',
+ down:'<svg width="13" height="9" viewBox="0 0 13 9" fill="none" stroke="#3A2328" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 2l4.5 4.5L11 2"/></svg>',
+ swap:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3A2328" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h15l-4-4M20 15H5l4 4"/></svg>',
+ minus:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3A2328" stroke-width="1.8" stroke-linecap="round"><path d="M5 12h14"/></svg>',
+ plus2:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3A2328" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>'
+};
+// Chick-fil-A's published nutrition (chick-fil-a.com, Dec 3, 2026). Mac & Cheese is Phyllo's estimate: about 1/4 of a medium (450 cal, 20 g protein, 28 g carbs, 29 g fat, 3 g fiber).
+const FOODS=[
+ {name:'Grilled Chicken Sandwich',chat:'Grilled chicken sandwich',detail:'Chick-fil-A · 1 sandwich',cal:'390',pic:'grilled-chicken-sandwich',tint:'--t-c'},
+ {name:'Waffle Potato Fries',chat:'Waffle potato fries',detail:'Chick-fil-A · small',cal:'320',pic:'waffle-fries',tint:'--t-f'},
+ {name:'Diet Coke',chat:'Diet Coke',detail:'Small',cal:'0',pic:'diet-cola',tint:'--t-o'},
+ {name:'Mac & Cheese',chat:'Mac & cheese',detail:'≈ ¼ of a medium',cal:'≈113',pic:'mac-and-cheese',tint:'--t-f'}];
+const TOT={cal:'≈823',p:37,c:87,f:37,fb:8};
+const tile=(f,s)=>`<span class="tile" style="width:${s}px;height:${s}px;border-radius:${(s*.26).toFixed(1)}px;background:var(${f.tint})"><img src="food/food-${f.pic}.svg" alt=""></span>`;
+const ringSvg=(frac,col,d=70,w=7)=>{const r=(d-w)/2,c=2*Math.PI*r;return `<svg width="${d}" height="${d}" viewBox="0 0 ${d} ${d}"><circle cx="${d/2}" cy="${d/2}" r="${r}" fill="none" stroke="rgba(58,35,40,.08)" stroke-width="${w}"/><circle cx="${d/2}" cy="${d/2}" r="${r}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${(c*frac).toFixed(2)} ${c}" transform="rotate(-90 ${d/2} ${d/2})"/></svg>`};
+const nested=(vals,d=32,w=3,g=1.5)=>{let s='';vals.forEach(([fr,col],i)=>{const r=d/2-w/2-i*(w+g);if(r<=w){s+=`<circle cx="${d/2}" cy="${d/2}" r="${w*.75}" fill="${col}"/>`;return}const c=2*Math.PI*r;s+=`<circle cx="${d/2}" cy="${d/2}" r="${r}" fill="none" stroke="rgba(58,35,40,.08)" stroke-width="${w}"/>`+(fr>0?`<circle cx="${d/2}" cy="${d/2}" r="${r}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${(c*fr).toFixed(2)} ${c}" transform="rotate(-90 ${d/2} ${d/2})"/>`:`<circle cx="${d/2}" cy="${d/2-r}" r="${w*.6}" fill="${col}"/>`)});return `<svg width="${d}" height="${d}" viewBox="0 0 ${d} ${d}">${s}</svg>`};
+const pillOn=()=>`<div class="pill">${nested([[.16,'#E8913A'],[.12,'#F0A8B8'],[0,'#8EAFC9']])}On track</div>`;
+const pillLeft=()=>`<div class="pill">${nested([[.51,'#E8913A'],[.28,'#F0A8B8'],[0,'#8EAFC9']])}<span><b class="num">777</b> cal · <b class="num">93</b> g protein left</span></div>`;
+const header=(p)=>`<div class="hdr"><span class="cbtn">${I.menu}</span>${p}<span class="cbtn">${I.person}</span></div>`;
+const composer=(text)=>`<div class="composer"><span class="plus">${I.plus}</span><span class="txt ${text?'on':''}">${text||'Tell me what you ate'}</span><span class="go">${text?I.up:I.mic}</span></div>`;
+const mealCard=()=>`<div class="mcard"><div class="top"><strong>Lunch</strong><small>12:40 PM</small></div>${FOODS.map(f=>`<div class="mrow">${tile(f,40)}<span class="nm">${f.chat}</span><span class="cal num">${f.cal}</span></div>`).join('')}<div class="receipt"><span><b class="num">${TOT.p}</b> g protein</span><span><b class="num">${TOT.cal}</b> cal</span></div></div>`;
+const ringsRow=()=>`<div class="rings">${[[TOT.p,130,'var(--p)','Protein','#F0A8B8'],[TOT.c,200,'','Carbs','#D8C4A6'],[TOT.f,60,'','Fat','#B99A90'],[TOT.fb,28,'','Fiber','#C9CF6E']].map(([g,t,_,l,col])=>`<div class="ring"><div class="w">${ringSvg(g/t,col)}<span class="g num">${g} g</span></div><small>${l}</small></div>`).join('')}</div>`;
+const trow=(f)=>`<div class="trow">${tile(f,48)}<span class="nb"><b>${f.name}</b><span>${f.detail}</span></span><span class="cal num">${f.cal}</span></div>`;
+const openRow=(f)=>`<div class="open"><div class="r1"><span class="sw">${I.swap}</span><span class="nm">${f.name} ${I.chev}</span><span class="cbox"><b class="num">113</b><span>cal</span></span></div><div class="r2"><span class="step">${I.minus}<span class="num">¼</span>${I.plus2}</span><span class="unit">medium ${I.down}</span></div></div>`;
+const trayCard=(openIdx)=>`<div class="tray" id="trayCard"><h1>Lunch</h1><div class="tcal num">${TOT.cal} cal</div><span class="x">${I.x}</span>${ringsRow()}${FOODS.map((f,i)=>i===openIdx?openRow(f):trow(f)).join('')}<div class="log">Log it</div></div>`;
+const SAID='chick fil a grilled chicken sandwich, small waffle fries, a diet coke and a few bites of my friend’s mac and cheese';
+const S={
+ say:`<div class="screen" id="s-say"><div class="glow"></div>${header(pillOn())}${composer(SAID)}</div>`,
+ tray:`<div class="screen" id="s-tray"><div class="glow"></div>${header(pillOn())}${trayCard(-1)}</div>`,
+ edit:`<div class="screen" id="s-edit"><div class="glow"></div>${header(pillOn())}${trayCard(3)}</div>`,
+ logged:`<div class="screen" id="s-logged"><div class="glow"></div>${header(pillLeft())}<div style="position:absolute;left:16px;right:16px;bottom:128px">${mealCard()}</div>${composer('')}</div>`
+};
+const C={
+ 'c-pill':`<div class="comp" id="c-pill" style="width:402px;padding:14px 16px;background:transparent"><div style="display:flex;align-items:center;justify-content:space-between"><span class="cbtn">${I.menu}</span>${pillLeft()}<span class="cbtn">${I.person}</span></div></div>`,
+ 'c-card':`<div class="comp" id="c-card" style="width:370px">${mealCard()}</div>`,
+ 'c-composer':`<div class="comp" id="c-composer" style="position:relative;width:402px;height:84px">${composer('')}</div>`,
+ 'c-rings':`<div class="comp" id="c-rings" style="width:370px;background:#fff;border-radius:24px;padding:4px 10px 0">${ringsRow()}</div>`,
+ 'c-rows':`<div class="comp" id="c-rows" style="width:370px;background:#fff;border-radius:24px;padding:6px 12px">${trow(FOODS[0])}${trow(FOODS[3])}<div class="trow"><span class="tile rd" style="width:48px;height:48px;border-radius:12.5px"></span><span class="nb"><b>Frosted Lemonade</b><span>Finding the label…</span></span></div></div>`,
+ 'c-amount':`<div class="comp" id="c-amount" style="width:370px;background:#fff;border-radius:24px;padding:10px">${openRow(FOODS[3])}</div>`,
+ 'c-tray':`<div class="comp" id="c-tray" style="position:relative;width:402px;height:700px">${trayCard(-1).replace('class="tray"','class="tray" style="bottom:auto;top:0"')}</div>`,
+ 'c-bars':`<div class="comp" id="c-bars" style="display:flex;align-items:center;gap:36px;padding:16px 22px 22px"><div style="display:flex;align-items:center;gap:10px"><span class="cbtn">${I.menu}</span>${pillLeft()}<span class="cbtn">${I.person}</span></div>${composer('').replace('class="composer"','class="composer" style="position:relative;left:auto;right:auto;bottom:auto;width:370px"')}</div>`,
+ 'c-drawings':`<div class="comp" id="c-drawings">${[['grilled-chicken-sandwich','--t-c'],['waffle-fries','--t-f'],['diet-cola','--t-o'],['mac-and-cheese','--t-f'],['acai-bowl','--t-c'],['birria-tacos','--t-p'],['elote','--t-c'],['banh-mi','--t-c'],['boba','--t-c'],['matcha-latte','--t-o'],['dumplings','--t-c'],['scrambled-eggs','--t-f'],['avocado-toast','--t-f'],['poke-bowl','--t-p'],['protein-shake','--t-p'],['overnight-oats','--t-c'],['bibimbap','--t-c'],['falafel-wrap','--t-fb']].map(([p,t])=>tile({pic:p,tint:t},56)).join('')}</div>`
+};
+
+// Hero film: type the lunch, the tray opens with Chick-fil-A's numbers, Log it, the meal lands in the chat.
+const ease=x=>1-Math.pow(1-Math.max(0,Math.min(1,x)),3);
+const cl=x=>Math.max(0,Math.min(1,x));
+document.getElementById('out').innerHTML=`<div class="screen" id="stage"><div class="glow"></div>
+ <div class="hdr"><span class="cbtn">${I.menu}</span><span style="position:relative;display:grid;place-items:center"><span id="p1" style="grid-area:1/1">${pillOn()}</span><span id="p2" style="grid-area:1/1;opacity:0">${pillLeft()}</span></span><span class="cbtn">${I.person}</span></div>
+ <div id="card" style="position:absolute;left:16px;right:16px;bottom:128px;opacity:0">${mealCard()}</div>
+ <div id="comp">${composer('')}</div>
+ <div id="tw" style="position:absolute;inset:0;pointer-events:none">${trayCard(-1)}</div></div>`;
+const comp=document.querySelector('#comp .composer'),txt=comp.querySelector('.txt'),go=comp.querySelector('.go');
+const tray=document.querySelector('#tw .tray'),rows=[...tray.querySelectorAll('.trow')],arcs=[...tray.querySelectorAll('.ring svg circle:nth-child(2)')],log=tray.querySelector('.log');
+const arcLen=arcs.map(c=>c.getAttribute('stroke-dasharray').split(' ').map(Number));
+const card=document.getElementById('card'),p1=document.getElementById('p1'),p2=document.getElementById('p2');
+const p2arcs=[...p2.querySelectorAll('circle[stroke-dasharray]')],p2len=p2arcs.map(c=>c.getAttribute('stroke-dasharray').split(' ').map(Number));
+window.frame=(t)=>{
+  // 1 typing
+  const n=Math.round(cl((t-.8)/2.7)*SAID.length);
+  const sent=t>=3.75;
+  if(!sent&&n>0){txt.classList.add('on');txt.innerHTML=SAID.slice(0,n)+(n<SAID.length?'<span style="display:inline-block;width:2px;height:20px;background:#3A2328;vertical-align:-3px;margin-left:1px;opacity:'+(Math.floor(t*2.4)%2?0:1)+'"></span>':'');go.innerHTML=I.up;}
+  else{txt.classList.remove('on');txt.textContent=t>=7.1?'Tell me what you ate':(sent?'Add or change anything':'Tell me what you ate');go.innerHTML=I.mic;}
+  go.style.transform=`scale(${t>3.55&&t<3.75?.9:1})`;
+  // 2 tray
+  const inT=ease((t-3.8)/.5), outT=ease((t-6.95)/.4);
+  const y=(1-inT)*105+outT*110;
+  tray.style.transform=`translateY(${y}%)`;tray.style.opacity=t<3.8||outT>=1?0:1;
+  rows.forEach((r,i)=>{const a=ease((t-4.15-i*.13)/.3);r.style.opacity=a;r.style.transform=`translateY(${(1-a)*8}px)`;});
+  arcs.forEach((c,i)=>{const a=ease((t-4.1-i*.07)/.8);c.setAttribute('stroke-dasharray',`${(arcLen[i][0]*a).toFixed(2)} ${arcLen[i][1]}`);c.style.opacity=a>0?1:0;});
+  log.style.transform=`scale(${t>6.55&&t<6.8?.97:1})`;log.style.opacity=t>6.55&&t<6.8?.92:1;
+  comp.style.opacity=t>3.9&&t<7.05?0:1;
+  // 3 logged
+  const c=ease((t-7.15)/.45);card.style.opacity=c;card.style.transform=`translateY(${(1-c)*14}px)`;
+  const p=ease((t-7.45)/.35);p1.style.opacity=1-p;p2.style.opacity=p;
+  p2arcs.forEach((cc,i)=>{const a=ease((t-7.5-i*.07)/.7);cc.setAttribute('stroke-dasharray',`${(p2len[i][0]*a).toFixed(2)} ${p2len[i][1]}`);});
+};
+frame(0);
+</script></body></html>
