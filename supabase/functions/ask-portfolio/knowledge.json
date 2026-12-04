@@ -14,7 +14,7 @@
     "How does she work with Claude?",
     "What skills does she use to work with AI?"
    ],
-   "answer": "I design in Figma, build with Claude and Codex, and ship Phyllo through Xcode and Supabase, testing builds through my Apple developer account. I care most about interaction and delight, so I have Claude build motion prototypes that play a whole flow with every beat timed, and an App Atlas that keeps all 159 screens, their flows and why each one changed in one place.",
+   "answer": "I design in Figma and build with Claude and Codex, then ship Phyllo through Xcode and Supabase and test builds on my phone through my Apple developer account. Interaction and delight matter most to me, so I have Claude build motion prototypes that play a whole flow with every beat timed. I also keep an App Atlas with all 159 screens, their flows and why each one changed, in one place.",
    "tools": [
     "Figma",
     "Claude",
@@ -36,9 +36,9 @@
     "Show me her user research",
     "Has she done qualitative research?"
    ],
-   "answer": "I lean on qualitative research, so I put prototypes in front of people with a real task and watch how they naturally use them, and I go where the work happens to see it firsthand. At Lucid I mapped every user flow across settings and account types before designing, which showed the modal I was asked for wasn't needed because the settings had already changed, and I tested that with 15 users. With AttendEase I watched teachers in their classrooms and tested the dashboard with them, and for Phyllo I built a survey tool where people speak their answers.",
+   "answer": "I lean on qualitative research: I put prototypes in front of people with a real task, watch how they naturally use them, and go where the work happens. At Lucid I mapped every user flow across settings and account types before designing anything. That showed the modal I'd been asked for wasn't needed, because the settings had already changed, and I tested it with 15 users. For AttendEase I watched teachers in their own classrooms and tested the dashboard with them, and for Phyllo I built a survey tool where people speak their answers.",
    "cards": [
-    "Lucid · Flow audit: Mapping every flow across settings and account types",
+    "Lucid · Flow map: Mapping every step, from admin settings to the canvas",
     "AttendEase · Research: 15+ teacher interviews and 8 classroom observations",
     "AttendEase · Testing: Testing the dashboard with the teacher, in class"
    ]
@@ -50,7 +50,7 @@
     "Has she run a pilot?",
     "Does she validate her work?"
    ],
-   "answer": "For AttendEase I ran a one week pilot with one teacher at American Heritage Schools and timed every class. Roll call took 5 to 7 minutes the usual way and under 45 seconds with AttendEase, and the records matched the teacher's own check all week. Phyllo is next, with six people testing it before it launches in January.",
+   "answer": "For AttendEase I ran a one week pilot with a teacher at American Heritage Schools and timed every class. Roll call took 5 to 7 minutes the usual way and under 45 seconds with AttendEase, and the records matched the teacher's own check all week. Phyllo is next: six people are testing it before it launches in January.",
    "cards": [
     "AttendEase · The impact: Roll call went from minutes to seconds",
     "AttendEase · Teacher votes: 10 teachers voted on the title, the numbers and the layout",
@@ -64,11 +64,11 @@
     "Tell me more about what she did at Lucid",
     "What was her internship like?"
    ],
-   "answer": "I was a UX design intern at Lucid Software in summer 2026, working on enterprise licensing and helping run A/B tests. I reframed a license request modal after testing with 15 people, and I designed a license chip that shipped after an A/B test.",
+   "answer": "I was a UX design intern at Lucid Software in summer 2026, working on enterprise licensing and helping run A/B tests. After testing with 15 people, I reframed a license request modal, and a license chip I designed shipped after an A/B test.",
    "cards": [
     "Lucid · Mini case study: We were solving the wrong problem",
-    "Lucid · Mini case study: Showing people where their license request stands",
-    "Lucid · Overview: A summer of enterprise UX at Lucid"
+    "Lucid · Mini case study: Users couldn't tell if their license request went through",
+    "Lucid · Overview: A summer of product design at Lucid Software"
    ]
   },
   {
@@ -78,7 +78,7 @@
     "Tell me more about Phyllo",
     "Has she designed a mobile app?"
    ],
-   "answer": "Phyllo is a chat based wellness app I'm designing and building, where you tell it what you ate and it tracks your food and nutrition goals with real data. Logging meals in ChatGPT showed me how fast chat could be and where it fell short, so Phyllo is built to support people at every point of how they fuel and care for their body, not only search and log. Six people are testing it before it launches in January, and about 20 more are waiting for the release.",
+   "answer": "Phyllo is a chat based wellness app I'm designing and building. You tell it what you ate, and it tracks your food and nutrition goals using real data. Logging meals in ChatGPT showed me how fast chat could be, and where it fell short. Phyllo is built to support how people fuel and care for their bodies, not just to search and log. Six people are testing it before it launches in January, and about 20 more are waiting for the release.",
    "cards": [
     "Phyllo · The problem: Logging what you ate, as easy as texting a friend",
     "Phyllo · The solution: Say what you ate, check it, log it",
@@ -106,9 +106,9 @@
     "Has she worked with developers?",
     "How does she collaborate?"
    ],
-   "answer": "I worked with engineers and QA at Lucid and closely with the engineers on AttendEase, checking that what got built matched the designs. To communicate a final design, I build prototypes people can feel beat by beat, like the Figma Make prototype that let my product manager at Lucid feel exactly when we'd invite someone to get a license, along with GIFs of the key moments.",
+   "answer": "I worked with engineers and QA at Lucid, and closely with the AttendEase engineers to make sure what got built matched the designs. To hand off a final design, I build prototypes people can feel beat by beat, plus GIFs of the key moments. At Lucid, a Figma Make prototype let my product manager feel exactly when we'd invite someone to get a license.",
    "cards": [
-    "Lucid · Design direction: A Figma Motion GIF that shows access unlocking",
+    "Lucid · Motion: A Figma Motion GIF that shows access unlocking",
     "AttendEase · Build: AI coded it from my drafts, then I redesigned on top",
     "Lucid · Shipped: We shipped the clearer version after an A/B test"
    ]
@@ -120,7 +120,7 @@
     "Tell me about a time she was wrong",
     "How does she handle disagreement?"
    ],
-   "answer": "At Lucid I was asked to design a modal that invited people to request a paid license, but my own audit showed licenses were now given out automatically, and anyone without one went straight into a trial, so nobody needed to request one. Instead of only telling the team, I tested with 15 people and 12 of them missed that they had a license at all. My product manager still wanted a modal, so I turned it into one that explains what a license lets you do, because most people had never seen the free version and didn't know what they had gained.",
+   "answer": "At Lucid I was asked to design a modal inviting people to request a paid license. But my own audit showed licenses were now given out automatically, and anyone without one went straight into a trial, so nobody needed to request one. Instead of just telling the team, I tested with 15 people, and 12 of them didn't realize they had a license at all. My product manager still wanted a modal, so I turned it into one that explains what a license lets you do, since most people had never seen the free version and didn't know what they'd gained.",
    "cards": [
     "Lucid · Early exploration: Rapid prototyping on the brief I was given",
     "Lucid · Flow audit: The audit that showed nobody needed to request",
@@ -134,7 +134,7 @@
     "Show me her design process",
     "Show me a design from first draft to final"
    ],
-   "answer": "When I have a vision, I start with a rough prototype in Figma, because going straight to prompting tends to give something generic, and that's how Phyllo started as a chat. I work through the use cases, edge cases and design system before the micro interactions and haptics, then install it on my phone and use it for a few days to test my own assumptions, and only then put it in front of other people to find my blind spots.",
+   "answer": "When I have a vision, I start with a rough prototype in Figma, because going straight to prompting tends to give you something generic. That's how Phyllo started as a chat. I work through the use cases, edge cases and design system before the micro interactions and haptics. Then I install it on my phone and use it for a few days to test my own assumptions, and only then put it in front of other people to find my blind spots.",
    "cards": [
     "Phyllo · Draft 1: The first meal card, from November",
     "Phyllo · Draft 2: A second pass the same week",
@@ -148,7 +148,7 @@
     "How does she keep designs consistent?",
     "Does she do visual design and branding?"
    ],
-   "answer": "I start with a brand and a vision, because now that you can build so quickly you might as well build correctly, and a design system lets me keep iterating without going back to fix things. I let the brand inspire the UI and add components as I build in the same style, which is how both AttendEase and Phyllo came together.",
+   "answer": "I start with a brand and a vision. Now that you can build so quickly, you might as well build it right, and a design system lets me keep iterating without going back to fix things. I let the brand inspire the UI and add components in the same style as I build. That's how both AttendEase and Phyllo came together.",
    "cards": [
     "Phyllo · Brand: I designed the brand before any real screen",
     "Phyllo · Components: The pieces every screen is made from",
@@ -162,7 +162,7 @@
     "Does she build what she designs?",
     "Can she prototype in code?"
    ],
-   "answer": "I don't write code myself, but I prototype in Claude Code, which is how Phyllo went from Figma to a working iPhone app. When a task repeats, I build myself a tool for it, like Case Study Studio, the editor I use to make my case studies.",
+   "answer": "I don't write code by hand, but I prototype in Claude Code, which is how Phyllo went from Figma to a working iPhone app. When a task keeps repeating, I build myself a tool for it, like Case Study Studio, the editor I use to make my case studies.",
    "cards": [
     "Phyllo · What's built so far: 21 flows prototyped, with 655 real products",
     "Phyllo · The real app: Say what you ate, check it, log it",
@@ -176,7 +176,7 @@
     "How does she make her case studies?",
     "Tell me about the tool she built"
    ],
-   "answer": "I didn't want to write a new prompt every time I made a case study, and I wanted control over every detail, so I built Case Study Studio with Claude Code. Like Canva for case studies, it has 60 section types grouped by the double diamond, so I piece each case study together, adjust it, and publish it as a web page.",
+   "answer": "I didn't want to write a new prompt every time I made a case study, and I wanted control over every detail, so I built Case Study Studio with Claude Code. It's like Canva for case studies: 60 section types grouped by the double diamond, so I can piece a case study together, adjust it and publish it as a web page.",
    "cards": [
     "Case Study Studio · Editor: Building a case study from sections",
     "Case Study Studio · Sections: A library of research, flow and screen sections",
@@ -190,7 +190,7 @@
     "How does she build trust in AI?",
     "How does she design AI features?"
    ],
-   "answer": "The 10 usability heuristics are my golden standard, so in Phyllo anything the AI does can be undone, every estimate is clearly marked with an ≈, and you can fix any food right in the row. I want the AI to be a copilot rather than the pilot, so people always feel it's helping them and never that they have to answer to it.",
+   "answer": "Nielsen's 10 usability heuristics are my gold standard. So in Phyllo, anything the AI does can be undone, every estimate is marked with an ≈, and you can fix any food right in its row. I want the AI to be a copilot, not the pilot, so people always feel it's helping them, never that they have to answer to it.",
    "cards": [
     "Phyllo · User control: Tap any amount to fix it",
     "Phyllo · Clear estimates: Anything estimated gets an ≈",
@@ -204,9 +204,8 @@
     "Tell me about her background",
     "How can I contact her?"
    ],
-   "answer": "I'm a business minded designer from Arizona who loves making products that improve people's lives and feel good to use in an AI world. I started graphic design in high school and worked as a graphic designer from 2018 to 2025, then learned industrial design, and now UX is my biggest passion, especially helping startups feel real by communicating their ideas well. I graduate from BYU this December. Friends describe me as joyful, curious and kind.",
+   "answer": "I'm a business minded designer from Arizona who loves making products that improve people's lives and feel good to use, especially now that AI is part of everything. I started graphic design in high school and worked as a graphic designer from 2018 to 2025, then learned industrial design. Now UX is my biggest passion, especially helping startups feel real by communicating their ideas well. I graduate from BYU this December, and friends describe me as joyful, curious and kind.",
    "cards": [
-    "About me: Hi, I'm Katelyn",
     "Lucid: At Lucid Software this summer",
     "Outside of work: At Machu Picchu"
    ]
@@ -219,7 +218,7 @@
     "Where has she traveled?",
     "What are her hobbies?"
    ],
-   "answer": "I'm from Arizona and half Paraguayan, and I speak Spanish. I just love life and do a bit of everything: hosting parties, trying new recipes, snowboarding, camping, pickleball, the gym, BYU football and basketball games, pumpkin patches, haunted houses, fall festivals and family reunions. My favorite party was a New Year's dinner where I designed the invitations and we covered every inch of the house in fringy dollar store foil. I'd rather try a new hobby or build something than watch TV. For fun I built a calendar app for myself that connects to BYU's Learning Suite and Canvas so I don't miss assignments. I also love to travel, like my trips to Thailand and Machu Picchu.",
+   "answer": "I'm from Arizona, I'm half Paraguayan and I speak Spanish. I love life and do a bit of everything: hosting parties, trying new recipes, snowboarding, camping, pickleball, the gym, BYU football and basketball games, pumpkin patches, haunted houses, fall festivals and family reunions. My favorite party was a New Year's dinner where I designed the invitations and we covered every inch of the house in fringy dollar store foil. I'd rather try a new hobby or build something than watch TV. For fun, I built myself a calendar app that connects to BYU's Learning Suite and Canvas so I never miss an assignment. I also love to travel, like my trips to Thailand and Machu Picchu.",
    "cards": [
     "Traveling: With an elephant in Thailand",
     "Hiking: At Machu Picchu",
@@ -233,10 +232,9 @@
     "What inspired her?",
     "Tell me about her family"
    ],
-   "answer": "As a kid I played Girl Sense, a game where you designed digital clothes and sold them in your own boutique, so I was doing digital design before I knew what it was. My dad was a graphic designer and is a photographer, and my mom is a therapist who has run a few businesses, including a store in the mall and a clothing company. Both of my parents are entrepreneurs and very artsy, and they really inspired me. When my family has an event like a wedding, everyone has a role: I'm the designer, my dad takes the photos, my mom decorates and my sisters make the cakes.",
+   "answer": "I've loved design for as long as I can remember, and even the games I played as a kid were about design, like Girl Sense, where you designed clothes and sold them in your own boutique. I grew up in an artsy family of entrepreneurs: my dad was a graphic designer and is a photographer, and my mom is a therapist who has run a few businesses, including a store in the mall and a clothing company. I always did art, then graphic design, then anything I could create. When my family has an event like a wedding, everyone has a role: I'm the designer, my dad takes the photos, my mom decorates and my sisters make the cakes.",
    "cards": [
-    "Girl Sense: Designing clothes in Girl Sense as a kid",
-    "About me: Hi, I'm Katelyn"
+    "Girl Sense: Designing clothes in Girl Sense as a kid"
    ]
   },
   {
@@ -246,7 +244,7 @@
     "Why UX design?",
     "Why not graphic design?"
    ],
-   "answer": "After a few graphic design classes I realized I'd mostly be repeating what I already knew, and I wanted more technical skills. When I learned about the industrial and UX design programs, it felt like the perfect fit. I love graphic design, but I wanted to build things that work, thinking about how they feel, how they operate and what problems they solve, not just how they look. I also like the science side of UX, like research. I've always wanted to design apps, and in every business I've been part of I was already the one designing the website.",
+   "answer": "After a few graphic design classes, I realized I'd mostly be repeating what I already knew, and I wanted more technical skills. When I learned about the industrial and UX design programs, they felt like the perfect fit. I love graphic design, but I wanted to build things that work: how they feel, how they operate and what problems they solve, not just how they look. I also like the science side of UX, like research. I've always wanted to design apps, and in every business I've been part of, I was already the one designing the website.",
    "cards": [
     "Graphic design: Packaging I designed at MagMod",
     "Lucid: At Lucid Software this summer",
@@ -259,10 +257,8 @@
    "alsoAsked": [
     "Why did she live in Paraguay?"
    ],
-   "answer": "My mom is from Paraguay, and I spent my first birthday there. Later I went back to serve a mission. That's where I think my entrepreneurial roots come from. Many families there have an almacén, a little store attached to their house, and people work incredibly hard. When you don't have a lot, you make a life and a business out of what you have, and I admire that. It also made me realize how blessed I am to have grown up with computers and the chance to go to school, and there are a lot of people there I'd love to help if I get the opportunity.",
-   "cards": [
-    "About me: Hi, I'm Katelyn"
-   ]
+   "answer": "My mom is from Paraguay, and I spent my first birthday there. Later I went back to serve a mission, and I think that's where my entrepreneurial roots come from. Many families there run an almacén, a little store attached to their house, and people work incredibly hard. When you don't have a lot, you make a life and a business out of what you have, and I admire that. It also showed me how blessed I am to have grown up with computers and the chance to go to school. There are a lot of people there I'd love to help if I ever get the chance.",
+   "cards": []
   },
   {
    "id": "etsy",
@@ -271,7 +267,7 @@
     "Tell me about her Etsy shop",
     "Has she sold her own designs?"
    ],
-   "answer": "Yes. Over the last two and a half years I built PrintedPeachStudios, an Etsy shop selling digital party templates like invitations and bridal shower games. It has made over 5,000 sales and more than $44,000 in revenue, with a 4.9 star rating from 414 reviews. My best seller was the Love is Brewing collection, which I drew by hand on my iPad. I found the theme through trend research on Pinterest, where it was popular but there weren't many products for it, so I keep an eye out for gaps like that and design what I think looks good.",
+   "answer": "PrintedPeachStudios is my side business, an Etsy shop of digital party templates like invitations and bridal shower games. It has made over 5,000 sales and more than $44,000 in revenue, with a 4.9 star rating from 414 reviews. My best seller, the Love is Brewing collection, came from spotting a gap on Pinterest: the theme was popular, but hardly anyone sold it. I drew it by hand on my iPad.",
    "cards": [
     "Best seller: Love is Brewing, drawn by hand on my iPad",
     "PrintedPeachStudios: 4.9 stars from 414 reviews",
@@ -285,7 +281,7 @@
     "What does she want to work on next?",
     "What team would she like to join?"
    ],
-   "answer": "I'd love to work on a mobile app, because phones add the physical side of design, like haptics and interactions, and that's really fun to me. I'm also really interested in teams building AI products: how we interact with AI, and how to make it less confusing and more enjoyable so it actually helps people reach their goals. And I love the startup scene, where I can wear multiple hats and spend more time building new things, not just A/B testing them.",
+   "answer": "I'm open to product design roles across tech, from mobile apps and software to products where hardware and software work together. What I enjoy most is the feel of a product, like interactions and the small details that make it click, and I'm curious about how people work with AI. I love teams that build new things and let me wear a few hats.",
    "cards": [
     "Phyllo: An iPhone app I'm designing and building",
     "Phyllo · AI: Showing what the AI guessed, and letting you fix it",
@@ -299,9 +295,9 @@
     "What impact has she had?",
     "Has anything she designed shipped?"
    ],
-   "answer": "At Lucid I started my own research project to test whether we were building the wrong thing, and finding that 12 of 15 testers didn't know they had a license changed what we designed. A license chip I worked on shipped after an A/B test, and in the AttendEase pilot roll call dropped from 5 to 7 minutes to under 45 seconds per class.",
+   "answer": "At Lucid I started my own research project to check whether we were building the wrong thing, and finding that 12 of 15 testers didn't know they had a license changed what we designed. A license chip I worked on shipped after an A/B test. And in the AttendEase pilot, roll call dropped from 5 to 7 minutes to under 45 seconds per class.",
    "cards": [
-    "Lucid · Impact: 12 of 15 testers didn't know they had a license",
+    "Lucid · Research: 12 of 15 testers didn't know they had a license",
     "AttendEase · Results: Roll call in under 45 seconds",
     "Phyllo · Where it is now: Six people signed up to test it"
    ]
@@ -313,7 +309,7 @@
     "What is her design philosophy?",
     "What are her takeaways?"
    ],
-   "answer": "Getting close to people is where I find the most information, and while good principles guide a design, everyone arrives with different expectations shaped by their own experiences, so I design for that range and keep their goals in mind. My approach is rooted in psychology, looking past what a product does to people's deeper needs, like what they hope for and what they worry about.",
+   "answer": "Getting close to people is where I learn the most. Good principles guide a design, but everyone arrives with different expectations shaped by their own experiences, so I design for that range and keep their goals in mind. My approach is rooted in psychology: looking past what a product does to people's deeper needs, like what they hope for and what they worry about.",
    "cards": [
     "AttendEase · Research: Going to schools to see how attendance really works",
     "Lucid · Research: 15 user tests in three days",
@@ -330,7 +326,6 @@
    ],
    "answer": "I'm based in Utah and I'm flexible on location. Most of my past jobs have been remote and my Lucid internship was hybrid, so I'm comfortable working remote, hybrid or in office, whatever works best for the team.",
    "cards": [
-    "About me: Hi, I'm Katelyn",
     "Lucid: At Lucid Software this summer",
     "Outside of work: At Machu Picchu"
    ]
@@ -356,9 +351,9 @@
     "How does she approach a vague problem?",
     "Where does she start on a new project?"
    ],
-   "answer": "When a problem is vague, I start by finding out how things work today. At Lucid the brief was to get more people licenses, so I asked where people were actually getting them, audited the current flows and watched people use them. Then I build prototypes from my assumptions and put them in front of people to test those assumptions and measure what changes. I'd always rather start in the field with real people, and when time or resources are short I still prototype and test, even if it's only with people inside the company.",
+   "answer": "When a problem is vague, I start by finding out how things work today. At Lucid the brief was to get more people licenses, so I asked where people were actually getting them, audited the current flows and watched people use them. Then I build prototypes from my assumptions and put them in front of people to test those assumptions and measure what changes. I'd always rather start in the field with real people, but when time or resources are short, I still prototype and test, even if it's only with people inside the company.",
    "cards": [
-    "Lucid · Flow audit: Mapping every flow across settings and account types",
+    "Lucid · Flow map: Mapping every step, from admin settings to the canvas",
     "AttendEase · Research: 15+ teacher interviews and 8 classroom observations",
     "AttendEase · Testing: Testing the dashboard with the teacher, in class"
    ]
@@ -370,7 +365,7 @@
     "Tell me about a failure",
     "What's a mistake she learned from?"
    ],
-   "answer": "All the time, and I think that's the point. Building Phyllo has taught me that rules I set for designing with AI and prompting are trickier than they first look, and that a design that looks great on my computer doesn't always feel seamless where it's actually used. That's why I use the apps I build in my everyday life, like my calendar app and Phyllo, because I always find something that doesn't work, and every miss gets me closer to a better design.",
+   "answer": "All the time, and I think that's the point. Building Phyllo taught me that the rules I set for designing and prompting with AI are trickier than they first look, and that a design that looks great on my computer doesn't always feel seamless where it's actually used. That's why I use the apps I build in my everyday life, like my calendar app and Phyllo. I always find something that doesn't work, and every miss gets me closer to a better design.",
    "cards": [
     "Phyllo · Draft 1: The first meal card, from November",
     "Phyllo · Draft 2: A second pass the same week",
@@ -384,7 +379,7 @@
     "Tell me about a conflict with a teammate",
     "Has she disagreed with a PM?"
    ],
-   "answer": "I have a lot of big ideas, so most of my disagreements are about scope, like whether this stage of a project really needs something that big, and keeping scope in check is something I'm learning. When I'm asked to do something I don't agree with, I try to understand before I try to be understood, because everyone sees the product from a different part of it, and the best work keeps all of those views in mind.",
+   "answer": "I have a lot of big ideas, so most of my disagreements are about scope, like whether this stage of a project really needs something that big. Keeping scope in check is something I'm still learning. When I'm asked to do something I don't agree with, I try to understand before I try to be understood. Everyone sees the product from a different angle, and the best work keeps all of those views in mind.",
    "cards": [
     "Lucid · Early exploration: Rapid prototyping on the brief I was given",
     "Lucid · Flow audit: The audit that showed nobody needed to request",
@@ -398,7 +393,7 @@
     "How does she handle critique?",
     "Is she open to criticism?"
    ],
-   "answer": "I take feedback seriously, and it's honestly one of my favorite parts of design. My classes at BYU were built around making a project and getting feedback on it, and some of my best iterations came straight from that. The hardest part for me is being asked to lose a little of the whimsy, but feedback almost always pushes me in the right direction, and I'd rather have someone ground me when I'm excited about something that isn't working. Design is better with more people involved, because the people we design for are all different.",
+   "answer": "Feedback is honestly one of my favorite parts of design. My classes at BYU were built around making something and getting feedback on it, and some of my best iterations came straight from that. The hardest part for me is being asked to lose a little of the whimsy, but feedback almost always pushes me in the right direction, and I'd rather have someone ground me when I'm excited about something that isn't working. Design gets better with more people involved, because the people we design for are all different.",
    "cards": [
     "AttendEase · Research: Going to schools to see how attendance really works",
     "Lucid · Research: 15 user tests in three days",
@@ -412,7 +407,7 @@
     "What does she work on first when everything is urgent?",
     "How does she manage deadlines?"
    ],
-   "answer": "I give myself deadlines, do the small things first and try to finish one thing before I start the next, while balancing what my PM says matters most. On Phyllo, where nobody sets deadlines for me, I focus on the minimum viable loop, the core flow that gets someone from point A to point B, and every other feature comes after that.",
+   "answer": "I give myself deadlines, do the small things first and try to finish one thing before starting the next, while balancing what my PM says matters most. On Phyllo, where nobody sets deadlines for me, I focus on the minimum viable loop: the core flow that gets someone from point A to point B. Every other feature comes after that.",
    "cards": [
     "Phyllo · The problem: Logging what you ate, as easy as texting a friend",
     "Phyllo · The solution: Say what you ate, check it, log it",
@@ -426,7 +421,7 @@
     "Does she know accessibility?",
     "How does she make designs inclusive?"
    ],
-   "answer": "I've written skills that help Claude design for accessibility, and I run my builds through a QA pass where I check VoiceOver, text scaling and color contrast. You can see some of that in the Phyllo design system.",
+   "answer": "I've written skills that help Claude design for accessibility, and every build goes through a QA pass where I check VoiceOver, text scaling and color contrast. You can see some of that in the Phyllo design system.",
    "cards": [
     "Phyllo · Brand: I designed the brand before any real screen",
     "Phyllo · Components: The pieces every screen is made from",
@@ -454,9 +449,8 @@
     "What are her strengths and weaknesses?",
     "What is she still getting better at?"
    ],
-   "answer": "I'm strongest at visual design, attention to detail and thoroughness. I'm still getting better at knowing when to go deep and when to just finish, because my mind naturally thinks in edge cases, so keeping scope in check is something I work on.",
+   "answer": "I'm strongest at visual design, attention to detail and thoroughness. My mind naturally goes to edge cases, so I'm still getting better at knowing when to go deep and when to just finish.",
    "cards": [
-    "About me: Hi, I'm Katelyn",
     "Lucid: At Lucid Software this summer",
     "Outside of work: At Machu Picchu"
    ]
@@ -468,7 +462,7 @@
     "What's her favorite project?",
     "Which project means the most to her?"
    ],
-   "answer": "I'm proudest of Phyllo, the first app I've designed and built. I believe deeply in its mission of helping people eat better, not just eat less, and I can see how many people it could help. I'm also proud of who I've become while building it, because I've owned it and put in many hours, and every day I learn a new way to use Claude, pick up a new skill and feel my design skills grow. Knowing people want to try it is really exciting.",
+   "answer": "I'm proudest of Phyllo, the first app I've designed and built. I believe deeply in its mission of helping people eat better, not just eat less, and I can see how many people it could help. I'm also proud of who I've become while building it. I've owned it and put in a lot of hours, and every day I learn a new way to use Claude, pick up a new skill and feel my design skills grow. Knowing people want to try it is really exciting.",
    "cards": [
     "Phyllo · The problem: Logging what you ate, as easy as texting a friend",
     "Phyllo · The solution: Say what you ate, check it, log it",
@@ -482,7 +476,7 @@
     "What would she do differently?",
     "Which project would she change?"
    ],
-   "answer": "If I could redo a project, it would be Reviive. I'd try to get it in front of a charity or someone it could actually help, because I want my work to be used in the community. That's also why I've reached out to a local business to redo their branding and website for free, which is basically my hobby.",
+   "answer": "If I could redo a project, it would be Reviive. I'd try to get it in front of a charity or someone it could actually help, because I want my work to be used in the community. That's also why I've reached out to a local business to redo their branding and website for free. It's basically my hobby.",
    "cards": []
   },
   {
@@ -492,7 +486,7 @@
     "What inspires her design?",
     "What products does she love?"
    ],
-   "answer": "I love the Owlet, which came out of the Crocker Innovation Fellowship I was part of, because it shows how new technology, with hardware and software working together, can help so many people. I'm a big fan of Cricut because their machines and their software look and feel like one beautiful product, and my favorite designer is Dieter Rams, whose work inspired Steve Jobs and Apple. I also learn a lot from ChatGPT and Claude, because the way they keep adapting their interfaces to people, down to small touches like their shaders, feels people first. And Amazon inspires me with how efficient its interface is, although I notice it working on me every time I end up spending money.",
+   "answer": "I love the Owlet, which came out of the Crocker Innovation Fellowship I was part of, because it shows how hardware and software working together can help so many people. I'm a big fan of Cricut, because their machines and software look and feel like one beautiful product. My favorite designer is Dieter Rams, whose work inspired Steve Jobs and Apple. I also learn a lot from ChatGPT and Claude, because the way they keep adapting their interfaces to people, down to small touches like their shaders, feels people first. And Amazon inspires me with how efficient its interface is, though I notice it working on me every time I end up spending money.",
    "cards": []
   },
   {
@@ -502,7 +496,7 @@
     "Has she led a team?",
     "Does she have leadership experience?"
    ],
-   "answer": "I haven't formally mentored anyone yet, but I like to share what I learn. I've taught people how to use Canva, I share the ways I work with AI with my classmates so it helps them too, and I ran Every Sticker together with my sister.",
+   "answer": "I haven't formally mentored anyone yet, but I love sharing what I learn. I've taught people how to use Canva, I share how I work with AI with my classmates so it helps them too, and I ran Every Sticker together with my sister.",
    "cards": [
     "Best seller: Love is Brewing, drawn by hand on my iPad",
     "PrintedPeachStudios: 4.9 stars from 414 reviews",
@@ -521,13 +515,13 @@
    "name": "Beddy's",
    "role": "Graphic Designer",
    "dates": "Summer 2019 to Mar 2020, and Jan to Jul 2022",
-   "did": "I was a graphic designer at Beddy's, making promotional graphic design. I stayed until March 2020, when my own business got too busy, and after my mission I came back for about seven months starting in January 2022."
+   "did": "I was a graphic designer at Beddy's, making promotional graphics. I stayed until March 2020, when my own business got too busy, and came back for about seven months after my mission, starting in January 2022."
   },
   {
    "name": "Brigham Young University",
    "role": "BFA in Product and UX Design, minor in Entrepreneurship",
    "dates": "2022 to December 2026",
-   "did": "I studied industrial design and UX design at BYU, and some of my projects combined the two. I worked the whole way through school, which was the hardest part, while keeping my side hustle going and finishing a minor in Entrepreneurship.",
+   "did": "I studied industrial design and UX design at BYU, and some of my projects combined the two. The hardest part was working the whole way through school while running my own business and finishing a minor in entrepreneurship.",
    "alongTheWay": [
     "Design Excellence Scholarship",
     "Crocker Innovation Fellowship, through BYU",
@@ -539,13 +533,13 @@
    "name": "Infly Co.",
    "role": "Marketing Intern",
    "dates": "Apr 2023 to Jan 2024",
-   "did": "I was a website and graphic designer for Infly. I helped revamp their website for a few of their locations and made sales and promotional materials like menus and ads, and I designed all the branding assets for their summer concert series."
+   "did": "I was a website and graphic designer for Infly. I helped revamp the websites for a few of their locations, made sales and promotional materials like menus and ads, and designed all the branding for their summer concert series."
   },
   {
    "name": "MagMod",
    "role": "Graphic Designer and CX Specialist",
    "dates": "Jan 2024 to now",
-   "did": "MagMod makes photography equipment, and my job was about half customer service and half design. I helped photographers troubleshoot problems across lots of different camera models, then drew step by step instructions for the most common problems and turned them into user manuals. I also designed the packaging for the boxes and redid MagMod's Amazon storefront.",
+   "did": "MagMod makes photography equipment, and my job was about half customer service and half design. I helped photographers troubleshoot problems across lots of different camera models, then drew step by step instructions for the most common ones and turned them into user manuals. I also designed packaging and redid MagMod's Amazon storefront.",
    "prepared": "Redoing the Amazon storefront was the most UX related work I did there, and every manual started from the problems customers were actually having."
   },
   {
@@ -583,7 +577,7 @@
    "name": "BYU Design Department",
    "role": "UX Research Assistant",
    "dates": "Fall 2026",
-   "did": "A team of product designers here is designing wall tiles made out of paper, and I'm working on a visualizer for the people who want to buy them. It helps them put the tiles on their own wall, figure out what size they need and how many to buy, and create designs in 3D."
+   "did": "A team of product designers here is designing wall tiles made of paper, and I'm working on a visualizer for people who want to buy them. It helps them see the tiles on their own wall, figure out what size they need and how many to buy, and create designs in 3D."
   }
  ],
  "countriesVisited": [
