@@ -225,7 +225,7 @@
 .csb-apple-annotated-empty span{font-size:12px}
 .csb-apple-annotation-side{display:grid;gap:60px}
 .csb-apple-annotation-side>div{position:relative;border-bottom:1px solid var(--t-line,#d6d3d1);padding:0 0 18px}
-.csb-apple-annotation-side:first-child{text-align:right}.csb-apple-annotation-side:first-child>div:after,.csb-apple-annotation-side:last-child>div:before{content:"";position:absolute;bottom:-1px;width:35px;height:1px;background:var(--csb-accent-fill,var(--csb-accent))}
+.csb-apple-annotation-side:first-child{text-align:left}.csb-apple-annotation-side:first-child>div:after,.csb-apple-annotation-side:last-child>div:before{content:"";position:absolute;bottom:-1px;width:35px;height:1px;background:var(--csb-accent-fill,var(--csb-accent))}
 .csb-apple-annotation-side:first-child>div:after{right:-35px}.csb-apple-annotation-side:last-child>div:before{left:-35px}
 .csb-apple-annotation-side small{font-size:14px;color:var(--csb-accent)}
 .csb-apple-annotation-side h3{font-size:21px;margin:7px 0}.csb-apple-annotation-side p{font-size:15px;line-height:1.4;color:var(--t-body,#67615a);margin:0}
@@ -5325,7 +5325,8 @@ html.csb-presenting .csb-apple-annotated:not(.is-desktop){grid-template-columns:
 html.csb-presenting .csb-apple-annotated:not(.is-desktop) .csb-apple-annotated-phone{box-sizing:content-box!important;height:calc(56vh / var(--present-zoom,1))!important;width:auto!important;max-width:none!important;aspect-ratio:var(--ann-ar,7/14.4)!important}
 html.csb-presenting .csb-apple-annotated:not(.is-desktop) .csb-apple-annotated-phone>img{width:100%!important;height:100%!important;object-fit:cover}
 /* Screen rows, full-width video, showcase, brand board */
-html.csb-presenting .csb-sc-row .csb-sc-device.is-phone{width:min(100%,calc(50vh / var(--present-zoom,1) * .48))!important}
+html.csb-presenting .csb-sc-row .csb-sc-device.is-phone{--pw:calc(50vh / var(--present-zoom,1) * var(--sc-ar,.46));width:min(100%,var(--pw))!important;padding:calc(var(--pw) * .032);border-radius:calc(var(--pw) * .16)}
+html.csb-presenting .csb-sc-row .csb-sc-device.is-phone .csb-sc-screen{border-radius:calc(var(--pw) * .13)}
 html.csb-presenting .csb-photo-n1 .csb-photo-figure{max-width:calc(60vh / var(--present-zoom,1) * 16 / 9);margin-inline:auto}
 html.csb-presenting .csb-show.is-cols-3 .csb-show-stage{min-height:calc(20vh / var(--present-zoom,1));padding:14px}
 html.csb-presenting .csb-show.is-cols-3 .csb-show-stage img{max-height:calc(18vh / var(--present-zoom,1))}
@@ -5348,3 +5349,15 @@ html.csb-presenting .sc-note{margin-top:4px;font-size:13px}
 html.csb-presenting .sc-shot{max-width:none;margin-top:8px}
 html.csb-presenting .sc-shot img{max-height:calc(17vh / var(--present-zoom,1));width:auto;max-width:100%}
 html.csb-presenting .sc-source{grid-column:1/-1;margin-top:10px;font-size:11.5px}
+
+/* Steps compare in Present mode: a big number, one takeaway and the real screen per app */
+.sc-short{display:none}
+html.csb-presenting .sc-steps>.sc-chip,html.csb-presenting .sc-foods,html.csb-presenting .sc-note{display:none!important}
+html.csb-presenting .sc-short{display:block;flex-basis:100%;margin:2px 0 0;font-size:17px;line-height:1.35;font-weight:500;color:var(--t-ink,#1c1917);text-wrap:balance}
+html.csb-presenting .sc-who strong{font-size:19px}
+html.csb-presenting .sc-count b{font-size:56px}
+html.csb-presenting .sc-row,html.csb-presenting .sc-row.is-mine{padding:20px}
+html.csb-presenting .sc-shot{margin-top:14px;width:100%}
+html.csb-presenting .sc-shot img{height:calc(34vh / var(--present-zoom,1));max-height:none;width:100%;max-width:none;object-fit:contain;background:var(--t-surface,#f5f3f1);padding:12px;box-sizing:border-box}
+html.csb-presenting .sc-row.is-mine .sc-shot img{background:var(--t-paper,#fdfcfc)}
+html.csb-presenting .sc-shot figcaption{font-size:12.5px}
