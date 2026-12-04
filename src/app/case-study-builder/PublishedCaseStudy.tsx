@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { projectId, publicAnonKey } from "../../utils/supabase/info";
 import { CaseStudyCanvas } from "./CaseStudyCanvas";
 import { PresentMode } from "./PresentMode";
-import { LiveScroll } from "./LiveScroll";
+import { LiveScroll, type LiveSession } from "./LiveScroll";
+import { useFeedback } from "./LiveComments";
 import type { BuilderStudy } from "./model";
 import { publishedJsonUrl } from "./Publish";
 import "./case-study-builder.css";
@@ -15,6 +16,9 @@ export default function PublishedCaseStudy({ slug, embed = false }: { slug: stri
   const [study, setStudy] = useState<BuilderStudy | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [presenting, setPresenting] = useState(false);
+  // Live session and its private review comments. Outside a session (and not the signed-in owner opening feedback) these do nothing.
+  const [live, setLive] = useState<LiveSession | null>(null);
+  const feedback = useFeedback(slug, embed ? null : live, study?.title ?? slug);
   // Inside katelynwolfley.design the site's own page is around this one: ask it to go back to the work list.
   const backToSite = () => window.parent.postMessage({ type: "csb-back" }, "*");
   useEffect(() => {
@@ -89,7 +93,7 @@ export default function PublishedCaseStudy({ slug, embed = false }: { slug: stri
   // While it loads, the page stays quietly blank (it only takes a moment); only a real problem shows a message.
   if (!study && !error) return <main className="csb-app" style={{ minHeight: "100vh" }} aria-busy="true" />;
   if (!study) return <main className="csb-app" style={{ minHeight: "100vh", display: "grid", placeItems: "center", padding: 24 }}><div style={{ maxWidth: 480, textAlign: "center" }}><a href="https://katelynwolfley.design" style={{ color: "#497e72", fontSize: 13 }}>← Back to portfolio</a><h1 style={{ fontSize: 28, letterSpacing: "-.04em", margin: "26px 0 10px" }}>{error ? "Case study unavailable" : "Loading case study…"}</h1>{error && <p style={{ color: "#6d7672", lineHeight: 1.55 }}>{error}</p>}</div></main>;
-  return <main className="csb-app csb-published"><a href="#story" className="csb-skip" onClick={e => { e.preventDefault(); const sec = document.querySelector<HTMLElement>('[id^="builder-section-"]'); const h = sec?.querySelector<HTMLElement>("h2") ?? sec; if (!h) return; h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); sec?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>Skip to the story</a>{!embed && <div className="csb-portfolio-link" style={{ position: "fixed", zIndex: 20, top: 20, left: 20 }}><a href="https://katelynwolfley.design" className="csb-quiet-button" style={{ textDecoration: "none" }}>← Portfolio</a></div>}<div className="csb-topright"><LiveScroll slug={slug} enabled={!embed} />{!presenting && <button type="button" className="csb-quiet-button csb-present-open" onClick={() => setPresenting(true)}>Present</button>}</div>{embed && <button type="button" className="csb-quiet-button csb-embed-back" onClick={backToSite}>← All work</button>}<ReadingProgress /><CaseStudyCanvas study={study} onBack={embed ? backToSite : undefined} />{presenting && <PresentMode scroller={() => document.scrollingElement as HTMLElement} onExit={() => setPresenting(false)} />}</main>;
+  return <main className="csb-app csb-published"><a href="#story" className="csb-skip" onClick={e => { e.preventDefault(); const sec = document.querySelector<HTMLElement>('[id^="builder-section-"]'); const h = sec?.querySelector<HTMLElement>("h2") ?? sec; if (!h) return; h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); sec?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>Skip to the story</a>{!embed && <div className="csb-portfolio-link" style={{ position: "fixed", zIndex: 20, top: 20, left: 20 }}><a href="https://katelynwolfley.design" className="csb-quiet-button" style={{ textDecoration: "none" }}>← Portfolio</a></div>}<div className="csb-topright"><LiveScroll slug={slug} enabled={!embed} onSession={setLive} extra={feedback.buttons} />{feedback.standalone}{!presenting && <button type="button" className="csb-quiet-button csb-present-open" onClick={() => setPresenting(true)}>Present</button>}</div>{embed && <button type="button" className="csb-quiet-button csb-embed-back" onClick={backToSite}>← All work</button>}<ReadingProgress />{feedback.layer}<CaseStudyCanvas study={study} onBack={embed ? backToSite : undefined} />{presenting && <PresentMode scroller={() => document.scrollingElement as HTMLElement} onExit={() => setPresenting(false)} />}</main>;
 }
 
 /* A thin line along the top that fills as you read. Shown on phones and small windows, where there's no side menu. */
