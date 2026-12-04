@@ -33,23 +33,39 @@ export default function PublishedCaseStudy({ slug, embed = false }: { slug: stri
     return () => controller.abort();
   }, [slug]);
   // A link can point at one section: #/p/<slug>?s=<section id> (the "Ask my portfolio" cards on katelynwolfley.design use this).
-  // Images above it keep loading and pushing it down, so it's lined up again a few times while the page settles,
-  // unless the reader has started scrolling themselves.
+  // Inside the site a veil covers this page while it settles, so: wait (up to 1.2s) for the images above the section to load,
+  // jump to it once, then tell the site it's ready ("csb-ready") so the veil can lift. Later, the section is only nudged back
+  // if something above it still moved it, and never once the reader has started scrolling.
   useEffect(() => {
+    if (!study) return;
+    const ready = () => { if (window.parent !== window) window.parent.postMessage({ type: "csb-ready" }, "*"); };
     const id = location.hash.match(/[?&]s=([a-zA-Z0-9-]+)/)?.[1];
-    if (!study || !id) return;
-    let stopped = false;
+    if (!id) { requestAnimationFrame(() => requestAnimationFrame(ready)); return; }
+    let stopped = false, cancelled = false;
     const stop = () => { stopped = true; };
     const opts: AddEventListenerOptions = { passive: true, once: true };
     window.addEventListener("wheel", stop, opts); window.addEventListener("touchstart", stop, opts); window.addEventListener("keydown", stop, opts);
-    const go = (first: boolean) => {
-      const sec = document.getElementById(`builder-section-${id}`);
-      if (!sec || stopped) return;
-      sec.scrollIntoView({ behavior: "auto", block: "start" }); // the page has only just opened, so jump rather than scroll through it
-      if (first) { const h = sec.querySelector<HTMLElement>("h2") ?? sec; h.setAttribute("tabindex", "-1"); h.style.outline = "none"; h.addEventListener("blur", () => { h.style.outline = ""; }, { once: true }); h.focus({ preventScroll: true }); }
+    const section = () => document.getElementById(`builder-section-${id}`);
+    const jump = () => { const sec = section(); if (sec) sec.scrollIntoView({ behavior: "auto", block: "start" }); return sec; };
+    const timers: number[] = [];
+    const t0 = performance.now();
+    const waitForSection = () => {
+      if (cancelled) return;
+      const sec = section();
+      if (!sec) { if (performance.now() - t0 < 1500) requestAnimationFrame(waitForSection); else ready(); return; }
+      // Images above the section that are still loading would push it down after the jump.
+      const above = [...document.images].filter(img => !img.complete && img.loading !== "lazy" && (sec.compareDocumentPosition(img) & Node.DOCUMENT_POSITION_PRECEDING));
+      const loaded = Promise.all(above.map(img => new Promise(res => { img.addEventListener("load", res, { once: true }); img.addEventListener("error", res, { once: true }); })));
+      Promise.race([loaded, new Promise(res => window.setTimeout(res, 1200))]).then(() => {
+        if (cancelled) return;
+        const s = jump();
+        if (s) { const h = s.querySelector<HTMLElement>("h2") ?? s; h.setAttribute("tabindex", "-1"); h.style.outline = "none"; h.addEventListener("blur", () => { h.style.outline = ""; }, { once: true }); h.focus({ preventScroll: true }); }
+        requestAnimationFrame(ready);
+        [800, 2000].forEach(ms => timers.push(window.setTimeout(() => { const s2 = section(); if (s2 && !stopped && Math.abs(s2.getBoundingClientRect().top) > 8) jump(); }, ms)));
+      });
     };
-    const timers = [250, 900, 1800, 3000].map((ms, i) => window.setTimeout(() => go(i === 0), ms));
-    return () => { timers.forEach(clearTimeout); window.removeEventListener("wheel", stop); window.removeEventListener("touchstart", stop); window.removeEventListener("keydown", stop); };
+    requestAnimationFrame(waitForSection);
+    return () => { cancelled = true; timers.forEach(clearTimeout); window.removeEventListener("wheel", stop); window.removeEventListener("touchstart", stop); window.removeEventListener("keydown", stop); };
   }, [study]);
   // Review mode on katelynwolfley.design (?review): the site asks which section is at a point so a note can say where it was
   // taken, and Option (Alt) is passed up so notes can be dropped while the cursor is inside this page.
