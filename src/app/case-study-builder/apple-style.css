@@ -5429,3 +5429,7 @@ html.csb-presenting .csb-ab>.csb-ab-results{margin:0!important}
    chapter was a second menu and squeezed the content. Chapters now read full width. */
 .csb-phase{display:block}
 .csb-phase-nav{display:none}
+/* Shown on katelynwolfley.design under the homepage card (embed with head=…): only the facts sit at the top. */
+.csb-embed-head{grid-column:1 / -1;flex:none}
+.csb-embed-facts{padding:clamp(32px,4cqw,48px) clamp(20px,4.5cqw,48px) 0}
+.csb-embed-facts .csb-hero-facts{margin-top:0}
