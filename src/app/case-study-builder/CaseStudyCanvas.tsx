@@ -395,10 +395,13 @@ function usePageScale(ref: React.RefObject<HTMLElement | null>, on: boolean) {
   }, [ref, on]);
 }
 
-export function CaseStudyCanvas({ study, selectedSectionId, onSelectSection, editorMode = false, onEditSection, onEditStudy, onUploadMedia, onSetPrototype, bare = false, forceMotion = false, onBack }: { onBack?: () => void; bare?: boolean; forceMotion?: boolean; study: BuilderStudy; selectedSectionId?: string | null; onSelectSection?: (id: string | null) => void; onEditSection?: (id:string,field:string,value:string)=>void; onEditStudy?: (field:string,value:string)=>void; onUploadMedia?: (sectionId:string,index:number,file:File)=>void; onSetPrototype?: (sectionId:string,link:string)=>void; editorMode?: boolean }) {
+export function CaseStudyCanvas({ study, selectedSectionId, onSelectSection, editorMode = false, onEditSection, onEditStudy, onUploadMedia, onSetPrototype, bare = false, forceMotion = false, onBack, heroless = false, headSpace = 0 }: { onBack?: () => void; heroless?: boolean; headSpace?: number; bare?: boolean; forceMotion?: boolean; study: BuilderStudy; selectedSectionId?: string | null; onSelectSection?: (id: string | null) => void; onEditSection?: (id:string,field:string,value:string)=>void; onEditStudy?: (field:string,value:string)=>void; onUploadMedia?: (sectionId:string,index:number,file:File)=>void; onSetPrototype?: (sectionId:string,link:string)=>void; editorMode?: boolean }) {
   const showNav = !bare && study.showNav !== false;
   useEffect(() => { if (study.brand?.display) loadFont(study.brand.display); if (study.brand?.text) loadFont(study.brand.text); }, [study.brand?.display, study.brand?.text]);
   const coverFirst = study.sections[0]?.kind === "coverHero";
+  // heroless: shown on katelynwolfley.design under the homepage card, which already is the hero. The page's own hero (or cover
+  // section) is left out, and only its facts (role, timeline and so on) stay at the top.
+  const noHero = heroless && !editorMode;
   const articleRef = useRef<HTMLElement>(null);
   useSolidElements(articleRef, study.gradOffEls, !!(study.accentGradient && study.accent2));
   useScrollAffordance(articleRef, !editorMode);
@@ -407,11 +410,13 @@ export function CaseStudyCanvas({ study, selectedSectionId, onSelectSection, edi
   usePageScale(articleRef, editorMode);
   return <StudyMeta.Provider value={{ slug: study.slug, published: !!(study as { publishedAt?: string }).publishedAt || !editorMode, title: study.title }}><MotionPrefs.Provider value={{ force: forceMotion, level: study.motion ?? "expressive" }}><article ref={articleRef} data-devices-page={study.deviceStyle === "frameless" ? "frameless" : undefined} className={`csb-motion-${study.motion ?? "expressive"} csb-canvas csb-theme-${study.theme ?? "editorial"} ${editorMode ? "csb-canvas-editable" : ""} ${showNav ? "has-side-nav" : ""}`} data-brand={study.brand ? "" : undefined} data-grad={study.accentGradient && study.accent2 ? "" : undefined} data-nograd={study.accentGradient && study.gradientOff?.length ? study.gradientOff.join(" ") : undefined} style={{ ...brandStyleVars(study.brand), "--csb-accent": study.accent, "--csb-accent-2": study.accent2 || study.accent, ...(study.accentGradient && study.accent2 ? { "--csb-accent-fill": `linear-gradient(120deg, ${study.accent}, ${study.accent2})`, "--csb-accent-grad-v": `linear-gradient(to top, ${study.accent}, ${study.accent2})` } : {}) } as React.CSSProperties}>
     {study.accentGradient && study.accent2 && <svg className="csb-grad-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs><linearGradient id="csb-accent-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style={{ stopColor: "var(--csb-accent)" }} /><stop offset="1" style={{ stopColor: "var(--csb-accent-2)" }} /></linearGradient></defs></svg>}
+    {headSpace > 0 && <div className="csb-embed-head" style={{ height: headSpace }} aria-hidden="true" />}
     {showNav && <SideNav study={study} editorMode={editorMode} onEditSection={onEditSection} onBack={onBack} />}
-    {!coverFirst && !bare && study.hero?.style === "immersive" && <EditingContext.Provider value={{edit:editorMode?onEditStudy:undefined}}><ImmersiveHero study={study} editorMode={editorMode} /></EditingContext.Provider>}
+    {!noHero && !coverFirst && !bare && study.hero?.style === "immersive" && <EditingContext.Provider value={{edit:editorMode?onEditStudy:undefined}}><ImmersiveHero study={study} editorMode={editorMode} /></EditingContext.Provider>}
     <div className="csb-doc-main">
-    {!coverFirst && !bare && study.hero?.style === "reveal" && <EditingContext.Provider value={{edit:editorMode?onEditStudy:undefined}}><RevealHeader study={study} editorMode={editorMode} /></EditingContext.Provider>}
-    {!coverFirst && !bare && !(study.hero?.style === "immersive" || study.hero?.style === "reveal") && <EditingContext.Provider value={{edit:editorMode?onEditStudy:undefined}}><header className="csb-hero" onClick={editorMode?()=>onSelectSection?.(null):undefined}>
+    {!noHero && !coverFirst && !bare && study.hero?.style === "reveal" && <EditingContext.Provider value={{edit:editorMode?onEditStudy:undefined}}><RevealHeader study={study} editorMode={editorMode} /></EditingContext.Provider>}
+    {noHero && !study.sections.some(section => section.kind === "details") && <div className="csb-embed-facts"><HeroFacts study={study} editorMode={false} /></div>}
+    {!noHero && !coverFirst && !bare && !(study.hero?.style === "immersive" || study.hero?.style === "reveal") && <EditingContext.Provider value={{edit:editorMode?onEditStudy:undefined}}><header className="csb-hero" onClick={editorMode?()=>onSelectSection?.(null):undefined}>
       <div className="csb-hero-copy"><p className="csb-eyebrow"><EditableText field="client" value={study.client} /><ReadTime study={study} /></p><h1><EditableText field="title" value={study.title} /></h1><p><EditableText field="summary" value={study.summary} /></p></div>
       <HeroFramePicker value={study.hero?.frame ?? "none"} />
       <div className="csb-hero-visual">
@@ -426,7 +431,7 @@ export function CaseStudyCanvas({ study, selectedSectionId, onSelectSection, edi
       const renderOne = (section: CaseStudySection) => { const index = study.sections.indexOf(section); return <EditingContext.Provider key={section.id} value={{edit:editorMode?(field,value)=>onEditSection?.(section.id,field,value):undefined,styles:section.textStyles}}><section id={`builder-section-${section.id}`} data-devices={(section.options?.devices === "framed" || section.options?.devices === "frameless" ? String(section.options.devices) : study.deviceStyle) === "frameless" ? "frameless" : undefined} data-grad-sec={section.options?.gradient === "off" || section.options?.gradient === "on" ? String(section.options.gradient) : undefined} data-hidden-label={section.hidden ? "Hidden from the page" : undefined} className={`csb-story-section ${section.hidden ? "is-hidden-section" : ""} csb-kind-${section.kind} csb-variant-${section.variant} ${section.kind === "fullMedia" ? "csb-full-media-section" : ""} ${section.kind === "photo" ? `csb-photo-${photoLayoutOf(section)}` : ""} ${selectedSectionId === section.id ? "is-selected" : ""}`} onClick={editorMode ? () => onSelectSection?.(section.id) : undefined}>
       {section.kind === "coverHero" ? <CoverHero section={section} editorMode={editorMode} onUploadMedia={onUploadMedia} /> : <div className="csb-section-inner"><Enter><SectionIntro section={section} index={index} /></Enter><SectionVisual section={section} editorMode={editorMode} onUploadMedia={onUploadMedia} onSetPrototype={onSetPrototype} /></div>}
     </section></EditingContext.Provider>; };
-      const visible = study.sections.filter(sec => !(sec.hidden && !editorMode));
+      const visible = study.sections.filter((sec, i) => !(sec.hidden && !editorMode) && !(noHero && i === 0 && sec.kind === "coverHero"));
       const out: React.ReactNode[] = [];
       for (let k = 0; k < visible.length; k++) {
         const g = String(visible[k].options?.group ?? '').trim();
