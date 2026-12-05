@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useMemo, useState } from 'react';
-import { MessagesSquare, ArrowDown, ArrowUp, BarChart3, Copy, CopyPlus, ExternalLink, ImagePlus, Link2, ListChecks, PenLine, Plus, Smartphone, Sparkles, Trash2, X } from 'lucide-react';
+import { MessagesSquare, FileDown, ArrowDown, ArrowUp, BarChart3, Copy, CopyPlus, ExternalLink, ImagePlus, Link2, ListChecks, PenLine, Plus, Smartphone, Sparkles, Trash2, X } from 'lucide-react';
 import { uploadToStudio } from '../media';
 import { SurveyMap } from './SurveyMap';
 import { QuestionViz, CompareScales, hasViz, Bars } from './ResultsViz';
@@ -7,6 +7,7 @@ import { authHeaders } from '../auth';
 import { projectId } from '../../../utils/supabase/info';
 import { UsabilityBuilder, UsabilityResults, UsabilityRun } from './Usability';
 import { SurveyRunner } from './SurveyRunner';
+import { ExportPanel } from './ExportResults';
 import { ACCENTS, BACKGROUNDS, duplicateQuestion, aggregate, BOOKED, call, CONTACT_FIELDS, contactModes, getPasscode, isCalendly, testLink, fmtMs, splitPrompt, estimateMinutes, answerWords, letterQuestions, aboutYouQuestions, groupQuestions, groupLabel, participantName, filterByGroups, bucketCount, AGE_RANGES, canFollowUp, isChoice, hasOptions, lintQuestion, DEFAULT_FOLLOWUP_BUDGET, NeedsPasscode, newQuestion, newStudy, newUsability, newInterview, npsQuestion, participantLink, shareLink, hasSharePage, QUESTION_TYPES, readDrafts, recruitQuestions, setPasscode, susQuestions, susScore, writeDrafts, moreQuestion, sectionEnd, sectionMore, isScreen, type ContactKey, type Ending, type ResultType, type FieldMode, type Question, type QuestionResult, type Response, type Study } from './research';
 import { createSection, type CaseStudySection } from '../model';
 import './research.css';
@@ -410,6 +411,7 @@ function Results({ study, onAddSections }: { study: Study; onAddSections: (s: Ca
   const load = () => { setError(''); call<{ study: Study; responses: Response[] }>('results', { id: study.id }, true).then(setData, e => setError(e instanceof Error ? e.message : 'Could not load results.')); };
   useEffect(load, [study.id]);
   const [picks, setPicks] = useState<Record<string, string>>({}); // group filter: question id → option
+  const [exporting, setExporting] = useState(false);
   const s = data?.study ?? study; const all = data?.responses ?? [];
   const responses = useMemo(() => filterByGroups(all, picks), [data, picks]);
   const results = useMemo(() => aggregate(s, responses), [data, picks]);
@@ -452,8 +454,12 @@ function Results({ study, onAddSections }: { study: Study; onAddSections: (s: Ca
       <div><strong>{medianSec ? `${Math.floor(medianSec / 60)}:${String(medianSec % 60).padStart(2, '0')}` : '—'}</strong><small>Median time</small></div>
       {sus && <div><strong>{sus.n ? Math.round(sus.score) : '—'}</strong><small>SUS {sus.grade && `· ${sus.grade}`}</small></div>}
       {nps && <div><strong>{nps.answered ? `${nps.score > 0 ? '+' : ''}${nps.score}` : '—'}</strong><small>NPS</small></div>}
-      <button type="button" className="csb-quiet-button" onClick={load}>Refresh</button>
+      <div className="rw-stats-actions">
+        <button type="button" className="csb-quiet-button" onClick={load}>Refresh</button>
+        <button type="button" className="csb-quiet-button" aria-expanded={exporting} disabled={!all.length} onClick={() => setExporting(x => !x)}><FileDown size={13} /> Export</button>
+      </div>
     </div>
+    {exporting && <ExportPanel study={s} responses={responses} filterNote={Object.values(picks).join(' + ')} onClose={() => setExporting(false)} />}
     <Groups study={s} all={all} picks={picks} setPicks={setPicks} />
     <EndingResults study={s} responses={responses} />
     {responses.length > 0 && <CompareScales study={s} results={results} />}
