@@ -1,3 +1,4 @@
+import { supabase } from './auth';
 import { useEffect, useState } from 'react';
 import { Copy, FileText, Figma, Plus, Trash2 } from 'lucide-react';
 import { projectId, publicAnonKey } from '../../utils/supabase/info';
@@ -35,7 +36,9 @@ function Card({ study, current, onOpen, actions, note }: { study: BuilderStudy; 
   </article>;
 }
 
-export function HomeGallery({ current, onOpen, onNew, onOpenResearch, owner = false }: { current: BuilderStudy; onOpen: (study: BuilderStudy) => void; onNew: () => void; onOpenResearch?: (id?: string) => void; owner?: boolean }) {
+export function HomeGallery({ current, onOpen, onNew, onOpenResearch, onOpenSite, owner = false }: { current: BuilderStudy; onOpen: (study: BuilderStudy) => void; onNew: () => void; onOpenResearch?: (id?: string) => void; onOpenSite?: () => void; owner?: boolean }) {
+  const [siteVersions, setSiteVersions] = useState<Array<{ slug: string; company: string; first_opened_at: string | null }>>([]);
+  useEffect(() => { if (onOpenSite) void supabase().from('site_versions').select('slug, company, first_opened_at').order('updated_at', { ascending: false }).then(({ data }) => setSiteVersions(data ?? []), () => undefined); }, []);
   // Bring the case studies from katelynwolfley.design in as drafts (owner only, once each).
   const [importing, setImporting] = useState('');
   const [toImport, setToImport] = useState(0);
@@ -92,6 +95,17 @@ export function HomeGallery({ current, onOpen, onNew, onOpenResearch, owner = fa
       <div className="csb-home-trash">{trash.map(t => <div key={t.id} className="csb-home-trash-row"><strong>{t.title}</strong><small>Deleted {new Date(t.deletedAt!).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</small>
         <button type="button" onClick={async () => { await restoreStudy(t.id); refresh(); }}>Restore</button>
         <button type="button" className="is-quiet" onClick={async () => { if (window.confirm(`Delete “${t.title}” for good?`)) { await purgeStudy(t.id); refresh(); } }}>Delete now</button></div>)}</div>
+    </section>}
+    {onOpenSite && <section className="csb-home-section">
+      <div className="csb-home-title"><h2>Site versions</h2><p>Your homepage tailored for one company, with its own link: the order of your work, a hello line and the resume to send.</p></div>
+      <div className="csb-home-research">
+        <button type="button" className="csb-home-study is-new" onClick={onOpenSite}><Plus size={16} /><strong>{siteVersions.length ? 'Open site versions' : 'New version'}</strong></button>
+        {siteVersions.map(v => <button key={v.slug} type="button" className="csb-home-study" onClick={onOpenSite}>
+          <span className={`csb-home-dot is-${v.first_opened_at ? 'open' : 'draft'}`} aria-hidden="true" />
+          <strong>{v.company}</strong>
+          <small>/for/{v.slug} · {v.first_opened_at ? `Opened ${new Date(v.first_opened_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}` : 'Not opened yet'}</small>
+        </button>)}
+      </div>
     </section>}
     {onOpenResearch && <section className="csb-home-section">
       <div className="csb-home-title"><h2>Research</h2><p>Surveys and usability tests. Results save to your server and Notion, and connect to charts in any case study.</p></div>

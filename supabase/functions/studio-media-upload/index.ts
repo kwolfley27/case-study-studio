@@ -11,7 +11,7 @@ import { caller } from '../_shared/access.ts';
 
 const allowed = new Set(['https://kwolfley27.github.io', 'https://studio.katelynwolfley.design', 'http://localhost:5173', 'http://127.0.0.1:5173']);
 const BUCKET = 'case-study-media';
-const TYPES = /^(video\/(mp4|webm|quicktime)|image\/(png|jpeg|webp|gif|avif))$/;
+const TYPES = /^(video\/(mp4|webm|quicktime)|image\/(png|jpeg|webp|gif|avif)|application\/pdf)$/;
 
 Deno.serve(async (request) => {
   const origin = request.headers.get('origin') || '';
@@ -66,9 +66,9 @@ Deno.serve(async (request) => {
     const { data: pub } = supabase.storage.from(BUCKET).getPublicUrl(path);
     return reply({ uploadUrl: data.signedUrl, token: data.token, path, publicUrl: pub.publicUrl });
   }
-  if (!TYPES.test(type)) return reply({ error: 'Upload a video (mp4, webm, mov) or an image.' }, 400);
+  if (!TYPES.test(type)) return reply({ error: 'Upload a video (mp4, webm, mov), an image or a PDF.' }, 400);
 
-  const ext = ({ 'video/mp4': 'mp4', 'video/webm': 'webm', 'video/quicktime': 'mov', 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif', 'image/avif': 'avif' } as Record<string, string>)[type];
+  const ext = ({ 'video/mp4': 'mp4', 'video/webm': 'webm', 'video/quicktime': 'mov', 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif', 'image/avif': 'avif', 'application/pdf': 'pdf' } as Record<string, string>)[type];
   const folder = String(body.study || 'studio').toLowerCase().replace(/[^a-z0-9-]+/g, '-').slice(0, 60) || 'studio';
   const path = `${who.userId ? `u/${who.userId}/` : ''}${folder}/${new Date().toISOString().slice(0, 10)}-${crypto.randomUUID().slice(0, 8)}.${ext}`;
 
