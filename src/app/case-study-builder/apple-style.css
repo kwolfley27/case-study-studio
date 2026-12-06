@@ -5433,3 +5433,7 @@ html.csb-presenting .csb-ab>.csb-ab-results{margin:0!important}
 .csb-embed-head{grid-column:1 / -1;flex:none}
 .csb-embed-facts{padding:clamp(32px,4cqw,48px) clamp(20px,4.5cqw,48px) 0}
 .csb-embed-facts .csb-hero-facts{margin-top:0}
+
+/* One "All work" at a time: the side menu's back link waits until the site's card header has scrolled away. */
+.csb-side-nav-back{transition:opacity .35s ease,background-color .2s ease,color .2s ease}
+html.csb-head-on .csb-side-nav-back{opacity:0!important;pointer-events:none!important;visibility:hidden;transition:opacity .2s ease,visibility 0s .2s}
