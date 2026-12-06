@@ -29,10 +29,12 @@ export default function PublishedCaseStudy({ slug, embed = false }: { slug: stri
   useEffect(() => {
     if (!head) return;
     let frame = 0;
-    const send = () => { frame = 0; window.parent.postMessage({ type: "csb-scroll", y: window.scrollY }, "*"); };
+    // While the site's card is still on screen above (it has its own "All work" button), the side menu's back link
+    // stays hidden; it fades in once the card has scrolled away, so there is only ever one.
+    const send = () => { frame = 0; window.parent.postMessage({ type: "csb-scroll", y: window.scrollY }, "*"); document.documentElement.classList.toggle("csb-head-on", window.scrollY < head - 72); };
     const on = () => { if (!frame) frame = requestAnimationFrame(send); };
     send(); window.addEventListener("scroll", on, { passive: true });
-    return () => { window.removeEventListener("scroll", on); if (frame) cancelAnimationFrame(frame); };
+    return () => { window.removeEventListener("scroll", on); if (frame) cancelAnimationFrame(frame); document.documentElement.classList.remove("csb-head-on"); };
   }, [head]);
   useEffect(() => {
     const controller = new AbortController();
