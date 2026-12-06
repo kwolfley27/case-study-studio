@@ -106,7 +106,7 @@
     "Has she worked with developers?",
     "How does she collaborate?"
    ],
-   "answer": "I work with engineers by showing, not just telling. A static screen leaves a lot open to interpretation, so I hand off prototypes people can feel beat by beat, plus GIFs of the key moments. At Lucid, where I worked with engineers and QA, a Figma Make prototype let my product manager feel exactly when we'd invite someone to get a license. On AttendEase, I stayed close to the engineers to make sure what got built matched the designs.",
+   "answer": "I work with engineers by showing, not just telling. A static screen leaves a lot open to interpretation, so I hand off prototypes people can feel beat by beat, plus GIFs of the key moments. At Lucid, where I worked with engineers and QA, a Figma Make prototype let the team feel exactly when we'd invite someone to get a license. On AttendEase, I stayed close to the engineers to make sure what got built matched the designs.",
    "cards": [
     "Lucid · Motion: A Figma Motion GIF that shows access unlocking",
     "AttendEase · Build: AI coded it from my drafts, then I redesigned on top",
@@ -120,7 +120,7 @@
     "Tell me about a time she was wrong",
     "How does she handle disagreement?"
    ],
-   "answer": "At Lucid I was asked to design a modal inviting people to request a paid license. But my own audit showed licenses were now given out automatically, and anyone without one went straight into a trial, so nobody needed to request one. Instead of just telling the team, I tested with 15 people, and 12 of them didn't realize they had a license at all. My product manager still wanted a modal, so I turned it into one that explains what a license lets you do, since most people had never seen the free version and didn't know what they'd gained.",
+   "answer": "At Lucid I was asked to design a modal inviting people to request a paid license. But my own audit showed licenses were now given out automatically, and anyone without one went straight into a trial, so nobody needed to request one. Instead of just telling the team, I tested with 15 people, and 12 of them didn't realize they had a license at all. So I kept the modal and changed its job: it now explains what a license lets you do, since most people had never seen the free version and didn't know what they'd gained.",
    "cards": [
     "Lucid · Early exploration: Rapid prototyping on the brief I was given",
     "Lucid · Flow audit: The audit that showed nobody needed to request",
@@ -409,7 +409,7 @@
     "What does she work on first when everything is urgent?",
     "How does she manage deadlines?"
    ],
-   "answer": "I prioritize by finding the smallest thing that has to work, and finishing it. On a team, that means balancing what my PM says matters most with my own deadlines, clearing the small things first and finishing one thing before starting the next. On Phyllo, where nobody sets deadlines for me, it means the minimum viable loop: the core flow that gets someone from point A to point B. Every other feature waits until that works.",
+   "answer": "I prioritize by finding the smallest thing that has to work, and finishing it. On a team, that means balancing what matters most to the team with my own deadlines, clearing the small things first and finishing one thing before starting the next. On Phyllo, where nobody sets deadlines for me, it means the minimum viable loop: the core flow that gets someone from point A to point B. Every other feature waits until that works.",
    "cards": [
     "Phyllo · The problem: Logging what you ate, as easy as texting a friend",
     "Phyllo · The solution: Say what you ate, check it, log it",
