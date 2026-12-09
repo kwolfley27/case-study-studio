@@ -460,8 +460,9 @@ export function readMinutes(study: BuilderStudy) {
   const count = words.join(" ").split(/\s+/).filter(Boolean).length;
   return Math.max(1, Math.round(count / 230 + pictures * 10 / 60));
 }
-export function ReadTime({ study }: { study: BuilderStudy }) {
-  return <span className="csb-readtime"> · {readMinutes(study)} min read</span>;
+// Reading time is no longer shown at the top of case studies (Katelyn, Dec 8 2026). readMinutes stays for anything else that wants it.
+export function ReadTime(_props: { study: BuilderStudy }) {
+  return null;
 }
 
 /* Reading focus: the section crossing the reading line (a little above the middle of the screen) is in full focus;
