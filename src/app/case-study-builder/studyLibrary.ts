@@ -21,11 +21,30 @@ const tx = async <T,>(mode: IDBTransactionMode, run: (store: IDBObjectStore) => 
 };
 
 // Every save also goes to the signed-in person's account (see cloud.ts).
-const toCloud = (s: SavedStudy & { deletedAt?: string }) => { void import('./cloud').then(c => c.queueCloudSave(s)).catch(() => undefined); };
-export const saveStudy = async (study: BuilderStudy) => { const rec = { ...study, updatedAt: new Date().toISOString() }; const r = await tx('readwrite', s => s.put(rec)); toCloud(rec); return r; };
+// base: the time of the copy this browser had before this save, so the account can refuse a save made on top of an older copy.
+const toCloud = (s: SavedStudy & { deletedAt?: string }, base?: string) => { void import('./cloud').then(c => c.queueCloudSave(s, base)).catch(() => undefined); };
+/** The study without its save time, to tell whether anything really changed. */
+export const contentOf = (s: object) => { const { updatedAt: _u, ...rest } = s as { updatedAt?: string }; void _u; return JSON.stringify(rest); };
+/* Saving only happens when something actually changed. An open tab re-saving an unchanged copy used to stamp it as the
+   newest and send it to the account, so a tab left open with an older copy could replace newer work (Dec 8 2026). */
+// What this tab last loaded or saved, per study: the base its next save builds on.
+const tabBase = new Map<string, { at: string; content: string }>();
+export const noteLoaded = (s: SavedStudy) => { tabBase.set(s.id, { at: s.updatedAt || '', content: contentOf(s) }); };
+/** True when this tab holds changes it hasn't saved yet. */
+export const hasUnsaved = (study: BuilderStudy) => { const b = tabBase.get(study.id); return !!b && b.content !== contentOf(study); };
+export const saveStudy = async (study: BuilderStudy) => {
+  const prev = await peekStudy(study.id).catch(() => undefined);
+  if (prev && !(prev as Trashed).deletedAt && contentOf(prev) === contentOf(study)) { noteLoaded(prev); return undefined; }
+  const base = tabBase.get(study.id)?.at ?? (prev ? prev.updatedAt || '' : undefined);
+  const rec = { ...study, updatedAt: new Date().toISOString() };
+  const r = await tx('readwrite', s => s.put(rec)); noteLoaded(rec); toCloud(rec, base); return r;
+};
 /** Store a record exactly as given (used when bringing a newer copy down from the account). */
 export const putRaw = (study: SavedStudy & { deletedAt?: string }) => tx('readwrite', s => s.put(study));
-export const getStudy = (id: string) => tx<SavedStudy | undefined>('readonly', s => s.get(id));
+/** Read without changing what this tab counts as its starting copy. */
+export const peekStudy = (id: string) => tx<SavedStudy | undefined>('readonly', s => s.get(id));
+/** Read a study to open it: it becomes this tab's starting copy. */
+export const getStudy = async (id: string) => { const s = await peekStudy(id); if (s) noteLoaded(s); return s; };
 /* Deleting moves a study to Recently deleted (kept 30 days) instead of removing it. */
 export type Trashed = SavedStudy & { deletedAt?: string };
 export const deleteStudy = async (id: string) => { const s = await getStudy(id); if (s) { const rec = { ...s, deletedAt: new Date().toISOString(), updatedAt: new Date().toISOString() }; await tx('readwrite', st => st.put(rec)); toCloud(rec); } };
