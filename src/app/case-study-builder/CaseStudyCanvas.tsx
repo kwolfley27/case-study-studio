@@ -48,6 +48,7 @@ import { EditingContext, EditableText } from "./EditableText";
 import { WireframeShowcase } from "./WireframeShowcase";
 import { ResearchVisual } from "./ResearchVisuals";
 import { StoryTable, IntentCards, HypothesisChain, TimeStrip } from "./StoryKit";
+import { CardHero } from "./CardHero";
 import { SurveyResults } from "./SurveyResults";
 import { AnnotatedScreen, IssueFlow, Journey, Persona } from "./AppleExtras";
 import { CoverHero, RevealHeader } from "./CoverHero";
@@ -417,7 +418,8 @@ export function CaseStudyCanvas({ study, selectedSectionId, onSelectSection, edi
     <div className="csb-doc-main">
     {!noHero && !coverFirst && !bare && study.hero?.style === "reveal" && <EditingContext.Provider value={{edit:editorMode?onEditStudy:undefined}}><RevealHeader study={study} editorMode={editorMode} /></EditingContext.Provider>}
     {noHero && !study.sections.some(section => section.kind === "details") && <div className="csb-embed-facts"><HeroFacts study={study} editorMode={false} /></div>}
-    {!noHero && !coverFirst && !bare && !(study.hero?.style === "immersive" || study.hero?.style === "reveal") && <EditingContext.Provider value={{edit:editorMode?onEditStudy:undefined}}><header className="csb-hero" onClick={editorMode?()=>onSelectSection?.(null):undefined}>
+    {!noHero && !coverFirst && !bare && study.hero?.style === "card" && <EditingContext.Provider value={{edit:editorMode?onEditStudy:undefined}}><div onClick={editorMode?()=>onSelectSection?.(null):undefined}><CardHero study={study} editorMode={editorMode} showFacts={!study.sections.some(section => section.kind === "details")} /></div></EditingContext.Provider>}
+    {!noHero && !coverFirst && !bare && !(study.hero?.style === "immersive" || study.hero?.style === "reveal" || study.hero?.style === "card") && <EditingContext.Provider value={{edit:editorMode?onEditStudy:undefined}}><header className="csb-hero" onClick={editorMode?()=>onSelectSection?.(null):undefined}>
       <div className="csb-hero-copy"><p className="csb-eyebrow"><EditableText field="client" value={study.client} /><ReadTime study={study} /></p><h1><EditableText field="title" value={study.title} /></h1><p><EditableText field="summary" value={study.summary} /></p></div>
       <HeroFramePicker value={study.hero?.frame ?? "none"} />
       <div className="csb-hero-visual">

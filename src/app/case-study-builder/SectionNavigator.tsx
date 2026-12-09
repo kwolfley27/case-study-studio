@@ -25,7 +25,7 @@ export function SectionNavigator({ study, selectedId, onSelect, onMove, onHide, 
 }) {
   const [menuFor, setMenuFor] = useState<string | null>(null);
   const [drag, setDrag] = useState<{ from: number; over: number } | null>(null);
-  const heroName = ({ standard: 'Standard header', reveal: 'Title reveal', immersive: 'Full-width header' } as Record<string, string>)[study.hero?.style ?? 'standard'];
+  const heroName = ({ card: 'Card header', standard: 'Standard header', reveal: 'Title reveal', immersive: 'Full-width header' } as Record<string, string>)[study.hero?.style ?? 'standard'];
   return <nav className="csb-nav" aria-label="Sections">
     <div className="csb-nav-head"><h2>Sections</h2><button type="button" className="csb-nav-add" onClick={onAdd} aria-label="Add a section" title="Add a section"><Plus size={16} /></button></div>
     <ol className="csb-nav-list" onDragOver={e => e.preventDefault()}>

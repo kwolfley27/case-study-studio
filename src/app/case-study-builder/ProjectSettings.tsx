@@ -40,7 +40,7 @@ export function ProjectSettings({ study, update, pickBgImage, onPickGradient }: 
     <section>
       <h3>Header</h3>
       <div className="csb-ps-tiles" role="radiogroup" aria-label="Header style">
-        {([['standard', 'Standard', 'Title, then the hero image'], ['reveal', 'Title reveal', 'Image scrolls up over the title'], ['immersive', 'Full width', 'Colour band, image rises over it']] as const).map(([v, l, hint]) =>
+        {([['card', 'Card', 'Phyllo style: a card that grows into the header, facts underneath'], ['standard', 'Standard', 'Title, then the hero image'], ['reveal', 'Title reveal', 'Image scrolls up over the title'], ['immersive', 'Full width', 'Colour band, image rises over it']] as const).map(([v, l, hint]) =>
           <button key={v} type="button" role="radio" aria-checked={hero.style === v} title={hint} onClick={() => setHero({ style: v })}>
             <span className={`csb-ps-pic is-${v}`} aria-hidden="true"><b /><i /></span><span>{l}</span>
           </button>)}
