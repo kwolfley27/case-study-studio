@@ -247,6 +247,28 @@ export default function CaseStudyBuilder({ account }: { account: Account }) {
   // While the real study is still being reopened from IndexedDB, don't save the placeholder over anything.
   const restoring = useRef(!!pendingRestoreId);
   useEffect(() => { if (restoring.current) return; const t = window.setTimeout(() => { void saveStudy(study).catch(() => undefined); }, 600); return () => window.clearTimeout(t); }, [study]);
+  // Another device or tab saved a newer copy: this tab never saves over it. When you come back to this tab, it quietly
+  // brings the newer copy in (only if you have nothing unsaved here); if you had changes, it says so instead.
+  useEffect(() => {
+    const onConflict = (e: Event) => { if ((e as CustomEvent<{ id: string }>).detail?.id !== studyRef.current.id) return; setMessage({ text: 'This case study was changed on another device or tab, so this tab didn’t save over it. Reload to see the newest copy.', error: true }); };
+    let busy = false;
+    const refresh = async () => {
+      if (busy || document.visibilityState !== 'visible') return; busy = true;
+      try {
+        const id = studyRef.current.id;
+        const lib = await import('./studyLibrary');
+        if (lib.hasUnsaved(studyRef.current)) return; // unsaved changes here: leave them alone
+        const { pullNewer } = await import('./cloud');
+        const newer = await pullNewer(id);
+        const here = newer ?? await lib.peekStudy(id);
+        // Bring in the newer copy, whether the account or another tab in this browser saved it.
+        if (here && studyRef.current.id === id && lib.contentOf(here) !== lib.contentOf(studyRef.current) && Date.parse(here.updatedAt || '0') > Date.parse(((studyRef.current as { updatedAt?: string }).updatedAt) || '0')) { lib.noteLoaded(here); setStudy(migrateStudy(here as BuilderStudy)); }
+      } catch { /* offline: keep what's here */ } finally { busy = false; }
+    };
+    addEventListener('csb-cloud-conflict', onConflict); addEventListener('focus', refresh); document.addEventListener('visibilitychange', refresh);
+    const t = window.setInterval(refresh, 30000);
+    return () => { removeEventListener('csb-cloud-conflict', onConflict); removeEventListener('focus', refresh); document.removeEventListener('visibilitychange', refresh); clearInterval(t); };
+  }, []);
   // The quick local copy can be too big once Figma frames are pulled in; then only its id is kept and the full study lives in IndexedDB.
   useEffect(() => { if (restoring.current) return; try { localStorage.setItem(STORAGE_KEY, JSON.stringify(study)); localStorage.removeItem(STORAGE_KEY + ":id"); } catch { try { localStorage.removeItem(STORAGE_KEY); localStorage.setItem(STORAGE_KEY + ":id", study.id); } catch { /* ignore */ } } }, [study]);
   // Open the case study named in the address (#/study/<id>).

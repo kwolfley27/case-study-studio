@@ -40,10 +40,17 @@ async function hostEmbedded<T>(value: T, folder: string): Promise<T> {
   return walk(value) as Promise<T>;
 }
 
-async function push(study: BuilderStudy & { updatedAt?: string; deletedAt?: string }) {
+async function push(study: BuilderStudy & { updatedAt?: string; deletedAt?: string }, base?: string) {
   const me = account(); if (!me) return;
   setState('saving');
   try {
+    // Never save over a newer copy: if the account has changed since this browser's copy was made (another device,
+    // another tab), keep this change here and say so, instead of replacing the newer work.
+    if (base !== undefined) {
+      const { data: row } = await supabase().from('studies').select('updated_at').eq('owner', me.session.user.id).eq('id', study.id).maybeSingle();
+      const cloudAt = (row as { updated_at?: string } | null)?.updated_at;
+      if (cloudAt && Date.parse(cloudAt) > Date.parse(base || '0')) { setState('saved'); window.dispatchEvent(new CustomEvent('csb-cloud-conflict', { detail: { id: study.id } })); return; }
+    }
     const data = await hostEmbedded(study, study.slug || 'case-study');
     const { error } = await supabase().from('studies').upsert({ owner: me.session.user.id, id: study.id, title: study.title, data, updated_at: study.updatedAt || new Date().toISOString(), deleted_at: study.deletedAt ?? null }, { onConflict: 'owner,id' });
     setState(error ? 'offline' : 'saved');
@@ -51,10 +58,28 @@ async function push(study: BuilderStudy & { updatedAt?: string; deletedAt?: stri
 }
 
 /** Called after every local save: send it to the account a couple of seconds later. */
-export function queueCloudSave(study: BuilderStudy & { updatedAt?: string; deletedAt?: string }) {
+const bases = new Map<string, string | undefined>();
+export function queueCloudSave(study: BuilderStudy & { updatedAt?: string; deletedAt?: string }, base?: string) {
   if (!account()) return;
+  // Several quick saves become one upload; the check uses the copy this browser had before the first of them.
+  if (!timers.has(study.id)) bases.set(study.id, base);
   clearTimeout(timers.get(study.id));
-  timers.set(study.id, window.setTimeout(() => { timers.delete(study.id); void push(study); }, 2500));
+  timers.set(study.id, window.setTimeout(() => { timers.delete(study.id); const b = bases.get(study.id); bases.delete(study.id); void push(study, b); }, 2500));
+}
+
+/** Bring this one study down from the account if the account's copy is newer than this browser's. Returns it, or null. */
+export async function pullNewer(id: string): Promise<(BuilderStudy & { updatedAt: string }) | null> {
+  const me = account(); if (!me || timers.has(id)) return null;
+  const lib = await import('./studyLibrary');
+  const { data, error } = await supabase().from('studies').select('data, updated_at, deleted_at').eq('owner', me.session.user.id).eq('id', id).maybeSingle();
+  if (error || !data) return null;
+  const row = data as { data: BuilderStudy; updated_at: string; deleted_at: string | null };
+  if (row.deleted_at) return null;
+  const local = await lib.peekStudy(id);
+  if (local && Date.parse(row.updated_at) <= Date.parse(local.updatedAt || '0')) return null;
+  const rec = { ...row.data, id, updatedAt: row.updated_at };
+  await lib.putRaw(rec);
+  return rec;
 }
 export async function cloudPurge(id: string) { const me = account(); if (!me) return; await supabase().from('studies').delete().eq('owner', me.session.user.id).eq('id', id); }
 
