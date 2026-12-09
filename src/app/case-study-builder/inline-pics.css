@@ -7,7 +7,7 @@
 .csb-pic figcaption .csb-editable-text:empty:before{content:'Add a caption';color:#a59f97}
 .csb-pic-frame.is-empty{display:grid;place-items:center;min-height:180px;border:1px dashed #d6d1ca;background:transparent;color:#8a837b;font-size:14px;cursor:pointer}
 /* One: the picture at its own shape */
-.csb-pics.is-one .csb-pic-frame img,.csb-pics.is-one .csb-pic-frame video{height:auto;object-fit:contain}
+.csb-pics.is-one .csb-pic-frame>.csb-fm:not(.is-boxed) img,.csb-pics.is-one .csb-pic-frame>.csb-fm:not(.is-boxed) video{height:auto;object-fit:contain}
 .csb-pics.is-one .csb-pic-frame.is-empty{aspect-ratio:16/9}
 /* Two and three side by side, same shape */
 .csb-pics.is-two{grid-template-columns:repeat(2,minmax(0,1fr))}

@@ -16,7 +16,7 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react"
 import { MoreHorizontal, ArrowDown, ArrowUp, ChevronDown, Copy, EyeOff, FlaskConical, ExternalLink, Palette, Presentation, Eye, FileDown, FileUp, Maximize2, Minimize2, Monitor, PanelLeft, PanelRight, Plus, RefreshCw, RotateCcw, Smartphone, Trash2, X } from "lucide-react";
 import { projectId, publicAnonKey } from "../../utils/supabase/info";
 import { CaseStudyCanvas } from "./CaseStudyCanvas";
-import { setPicImage } from "./InlinePics";
+import { setPicImage, growPics } from "./InlinePics";
 import { heroFacts, componentDescriptions, componentNames, createSection, isBuilderStudy, lucidExample, labelFromEyebrow, migrateStudy, navLabelFor, type BuilderStudy, type CaseStudySection, type SectionKind } from "./model";
 import { FigmaSourcePicker, MACROAI_URL } from "./FigmaSourcePicker";
 import { ComponentLibrary } from "./ComponentLibrary";
@@ -393,6 +393,30 @@ export default function CaseStudyBuilder({ account }: { account: Account }) {
     setStudy(previous => ({ ...previous, sections: previous.sections.map(section => section.id !== sectionId ? section : { ...section, items: [...section.items, ...Array.from({ length: Math.max(0, index + 1 - section.items.length) }, () => ({ title: "", detail: "" }))].map((item, i) => i === index ? { ...item, image: url, ...(url ? {} : { frameId: undefined }) } : item) }) }));
   }, []);
   const handleSlotFile = useCallback((slot: string, file: File) => { void uploadAsset(file, `slot-${slot}`, url => setSlotImage(slot, url)); }, [setSlotImage]);
+  // Several pictures picked or dropped together: the section makes room for them, then each fills the next spot.
+  const handleSlotFiles = useCallback((slot: string, files: File[]) => {
+    const pics = slot.match(/^pics:([^:]+):(\d+)$/);
+    if (pics) {
+      const [, sid, from] = pics; const k0 = Number(from); const list = files.slice(0, Math.max(0, 5 - k0));
+      setStudy(previous => ({ ...previous, sections: previous.sections.map(section => section.id === sid ? growPics(section, k0, list.length) : section) }));
+      list.forEach((file, j) => handleSlotFile(`pics:${sid}:${k0 + j}`, file));
+      if (files.length > list.length) setMessage({ text: `A section holds up to 5 pictures, so ${files.length - list.length} were left out.` });
+      return;
+    }
+    const item = slot.match(/^([^:]+):(\d+)$/);
+    if (!item) { handleSlotFile(slot, files[0]); return; }
+    const [, sid, from] = item; const k0 = Number(from);
+    const section = studyRef.current.sections.find(x => x.id === sid);
+    if (section?.kind === "photo") {
+      // A photo section shows two at most: two become a pair, and any more go into the section's pictures row.
+      const pairFrom = k0 > 1 ? 1 : k0; const inPair = files.slice(0, 2 - pairFrom); const rest = files.slice(inPair.length, inPair.length + 5);
+      setStudy(previous => ({ ...previous, sections: previous.sections.map(x => { if (x.id !== sid) return x; let next = inPair.length + pairFrom > 1 ? { ...x, options: { ...x.options, photoLayout: "pair" } } : x; if (rest.length) next = growPics(next, 0, rest.length); return next; }) }));
+      inPair.forEach((file, j) => handleSlotFile(`${sid}:${pairFrom + j}`, file));
+      rest.forEach((file, j) => handleSlotFile(`pics:${sid}:${j}`, file));
+      return;
+    }
+    files.forEach((file, j) => handleSlotFile(`${sid}:${k0 + j}`, file));
+  }, [handleSlotFile]);
   const handleSlotUrl = useCallback((slot: string, url: string, note?: string) => { setSlotImage(slot, url); setMessage({ text: note || "Image added." }); }, [setSlotImage]);
   const renderField = (label: string, value: string, onChange: (value: string) => void, multiline = false, note?: string, itemKey?: number) => {
     const id = `csb-${selectedId || "hero"}-${itemKey ?? "section"}-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
@@ -541,7 +565,7 @@ export default function CaseStudyBuilder({ account }: { account: Account }) {
     {showBrand && view !== "preview" && <BrandPanel study={study} onChange={updateStudy} onClose={() => setShowBrand(false)} notify={(text, error) => setMessage({ text, error })} />}
     <GradientPicker on={gradPick && view !== "preview"} off={study.gradOffEls ?? []} onChange={gradOffEls => updateStudy({ gradOffEls })} onDone={() => { setGradPick(false); setRightOpen(true); }} />
     <TextStyleBar accent={study.accent} accent2={study.accent2} enabled={view !== "preview"} styleOf={(sectionId, field) => study.sections.find(section => section.id === sectionId)?.textStyles?.[field]} onStyle={(sectionId, field, patch) => setStudy(previous => ({ ...previous, sections: previous.sections.map(section => { if (section.id !== sectionId) return section; const merged = { ...(section.textStyles?.[field] ?? {}), ...patch }; const clean = Object.fromEntries(Object.entries(merged).filter(([, v]) => v !== undefined)); const textStyles = { ...(section.textStyles ?? {}) }; if (Object.keys(clean).length) textStyles[field] = clean; else delete textStyles[field]; return { ...section, textStyles }; }) }))} />
-    <ImageSlotLayer enabled={view !== "preview"} onFile={handleSlotFile} onUrl={handleSlotUrl} onRemove={slot => setSlotImage(slot, "")} notify={(text, error) => setMessage({ text, error })} />
+    <ImageSlotLayer enabled={view !== "preview"} onFile={handleSlotFile} onFiles={handleSlotFiles} onUrl={handleSlotUrl} onRemove={slot => setSlotImage(slot, "")} notify={(text, error) => setMessage({ text, error })} />
     <ComponentLibrary open={showAdd} onOpenChange={setShowAdd} onAdd={addSection} study={study} onAddSection={insertSection} onBuildPicture={owner ? buildPicture : undefined}/>
   </div>;
 }

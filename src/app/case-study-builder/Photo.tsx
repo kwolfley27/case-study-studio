@@ -1,6 +1,7 @@
 import { ImagePlus } from 'lucide-react';
-import { EditableText } from './EditableText';
-import { Media } from './Media';
+import { useContext } from 'react';
+import { EditableText, EditingContext } from './EditableText';
+import { FramedMedia } from './FramedMedia';
 import type { CaseStudySection } from './model';
 
 /*
@@ -23,10 +24,11 @@ export function Photo({ section, editorMode }: { section: CaseStudySection; edit
   const count = layout === 'pair' ? 2 : 1;
   const items = Array.from({ length: count }, (_, i) => section.items[i] ?? { title: '', detail: '', image: '' });
   const ratio = section.options?.photoCrop === true;
+  const { edit } = useContext(EditingContext);
   return <div className={`csb-photo csb-photo-n${count} ${ratio ? 'is-cropped' : ''}`}>
     {items.map((item, i) => <figure key={i} className="csb-photo-figure">
       <div className={`csb-photo-frame ${item.image ? 'has-image' : ''}`} data-image-slot={`${section.id}:${i}`}>
-        {item.image ? <Media src={item.image} alt={item.title || 'Photo'} loading="lazy" />
+        {item.image ? <FramedMedia src={item.image} alt={item.title || 'Photo'} fit={(item as { fit?: string }).fit} natural={!ratio} onFit={editorMode && edit ? v => edit(`items.${i}.fit`, v) : undefined} />
           : editorMode ? <div className="csb-photo-empty"><ImagePlus size={22} strokeWidth={1.5} /><strong>Add a photo</strong><span>Click, paste or drop an image</span></div> : null}
       </div>
       {(editorMode || item.title) && <figcaption className="csb-photo-caption"><EditableText field={`items.${i}.title`} value={item.title} /></figcaption>}

@@ -85,7 +85,9 @@ const blobToDataUrl = (blob: Blob) => new Promise<string>((resolve, reject) => {
 
 type Menu = { slot: string; x: number; y: number; hasImage: boolean; mode: 'menu' | 'link' };
 
-export function ImageSlotLayer({ enabled, onFile, onUrl, onRemove, notify }: {
+export function ImageSlotLayer({ enabled, onFile, onFiles, onUrl, onRemove, notify }: {
+  /** Several pictures at once (picked or dropped together): fills this spot and the ones after it. */
+  onFiles?: (slot: string, files: File[]) => void;
   enabled: boolean;
   onFile: (slot: string, file: File) => void;
   onUrl: (slot: string, url: string, note?: string) => void;
@@ -145,8 +147,10 @@ export function ImageSlotLayer({ enabled, onFile, onUrl, onRemove, notify }: {
     const onDrop = (event: DragEvent) => {
       const element = slotFrom(event.target); if (!element) return;
       event.preventDefault(); event.stopPropagation(); element.classList.remove('csb-slot-drop');
-      const file = event.dataTransfer?.files?.[0];
-      if (file) onFile(element.dataset.imageSlot!, file);
+      const all = Array.from(event.dataTransfer?.files ?? []).filter(f => /^(image|video)\//.test(f.type));
+      const file = all[0] ?? event.dataTransfer?.files?.[0];
+      if (all.length > 1 && onFiles) onFiles(element.dataset.imageSlot!, all);
+      else if (file) onFile(element.dataset.imageSlot!, file);
       else { const text = event.dataTransfer?.getData('text/uri-list') || event.dataTransfer?.getData('text/plain') || ''; if (text) void applyLink(element.dataset.imageSlot!, text); }
     };
     const onPaste = (event: ClipboardEvent) => {
@@ -181,10 +185,10 @@ export function ImageSlotLayer({ enabled, onFile, onUrl, onRemove, notify }: {
       document.removeEventListener('keydown', onKey);
       document.querySelectorAll('.csb-slot-hover').forEach(node => node.classList.remove('csb-slot-hover'));
     };
-  }, [enabled, menu, onFile, onUrl]);
+  }, [enabled, menu, onFile, onFiles, onUrl]);
 
   return <>
-    <input ref={fileRef} type="file" accept="image/*,.gif,video/mp4,video/webm,video/quicktime" hidden onChange={event => { const file = event.target.files?.[0]; if (file && fileSlot.current) onFile(fileSlot.current, file); event.target.value = ''; }} />
+    <input ref={fileRef} type="file" multiple accept="image/*,.gif,video/mp4,video/webm,video/quicktime" hidden onChange={event => { const all = Array.from(event.target.files ?? []); if (fileSlot.current) { if (all.length > 1 && onFiles) onFiles(fileSlot.current, all); else if (all[0]) onFile(fileSlot.current, all[0]); } event.target.value = ''; }} />
     {menu && <>
       <div className="csb-slot-scrim" onMouseDown={() => setMenu(null)} onContextMenu={event => { event.preventDefault(); setMenu(null); }} />
       <div className="csb-slot-menu" role="menu" style={{ left: menu.x, top: menu.y }} onClick={event => event.stopPropagation()}>

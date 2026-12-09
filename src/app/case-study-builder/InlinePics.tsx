@@ -1,6 +1,6 @@
 import { useContext } from 'react';
 import { EditingContext, EditableText } from './EditableText';
-import { Media } from './Media';
+import { FramedMedia } from './FramedMedia';
 import type { CaseStudySection } from './model';
 import './inline-pics.css';
 
@@ -10,7 +10,7 @@ import './inline-pics.css';
   it without changing the case study format). Empty spots only show while editing.
 */
 export type PicsLayout = 'one' | 'two' | 'three' | 'bento';
-type Pic = { image?: string; caption?: string };
+type Pic = { image?: string; caption?: string; fit?: string };
 type Pics = { layout: PicsLayout; items: Pic[] };
 export const PIC_COUNT: Record<PicsLayout, number> = { one: 1, two: 2, three: 3, bento: 5 };
 export const readPics = (section: Pick<CaseStudySection, 'options'>): Pics | null => {
@@ -48,9 +48,9 @@ export function InlinePics({ section, editorMode, selected }: { section: CaseStu
   if (!shown.length) return picker || null;
   // Captions are edited in place; the change is written back into options.pics.
   const edit = outer.edit ? (field: string, value: string) => {
-    const m = field.match(/^pic\.(\d+)\.caption$/); if (!m) return;
+    const m = field.match(/^pic\.(\d+)\.(caption|fit)$/); if (!m) return;
     const items = [...pics.items]; const k = Number(m[1]); while (items.length <= k) items.push({});
-    items[k] = { ...items[k], caption: value };
+    items[k] = { ...items[k], [m[2]]: value || undefined };
     outer.edit!('options.pics', JSON.stringify({ ...pics, items }));
   } : undefined;
   return <>
@@ -59,11 +59,21 @@ export function InlinePics({ section, editorMode, selected }: { section: CaseStu
       <div className={`csb-pics is-${pics.layout} n-${shown.length}`}>
         {shown.map(({ p, k }) => <figure key={k} className={`csb-pic p-${k}`}>
           <div className={`csb-pic-frame ${p.image ? '' : 'is-empty'}`} data-image-slot={editorMode ? picSlot(section.id, k) : undefined}>
-            {p.image ? <Media src={p.image} alt={p.caption || ''} loading="lazy" /> : <span>Add a picture</span>}
+            {p.image ? <FramedMedia src={p.image} alt={p.caption || ''} fit={p.fit} natural={pics.layout === 'one'} onFit={editorMode && edit ? v => edit(`pic.${k}.fit`, v) : undefined} /> : <span>Add a picture</span>}
           </div>
           {(editorMode || p.caption?.trim()) && <figcaption><EditableText field={`pic.${k}.caption`} value={p.caption || ''} /></figcaption>}
         </figure>)}
       </div>
     </EditingContext.Provider>
   </>;
+}
+
+/** Layout that holds n pictures. */
+export const layoutFor = (n: number): PicsLayout => n <= 1 ? 'one' : n === 2 ? 'two' : n === 3 ? 'three' : 'bento';
+/** Grow a section's pictures so `n` more fit from spot `from`. Returns the section with options.pics updated. */
+export function growPics(section: CaseStudySection, from: number, n: number): CaseStudySection {
+  const p = readPics(section);
+  const need = Math.min(5, from + n);
+  const layout = p && PIC_COUNT[p.layout] >= need ? p.layout : layoutFor(need);
+  return { ...section, options: { ...section.options, pics: JSON.stringify({ layout, items: p?.items ?? [] }) } };
 }
