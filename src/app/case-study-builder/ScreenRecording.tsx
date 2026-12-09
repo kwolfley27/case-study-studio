@@ -16,6 +16,7 @@ import type { CaseStudySection } from './model';
 
 export type RecClick = { t: number; x: number; y: number; zoom?: number; hold?: number };
 export type Recording = NonNullable<CaseStudySection['recording']>;
+const fmtTime = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 export const defaultRecording: Recording = { src: '', background: 'accent', frame: 'browser', padding: 64, radius: 14, cursor: 'halo', zoom: 1.8, clicks: [], loop: true, controls: false, speed: 1 };
 
 const LEAD = .55, HOLD = 1.7, TRAVEL = .8;
@@ -54,6 +55,8 @@ export function ScreenRecording({ section, editorMode, onChange }: { section: Ca
   const [missing, setMissing] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [time, setTime] = useState(0);
+  // A visitor who pauses keeps it paused, even when scrolling away and back.
+  const userPaused = useRef(false);
   const [duration, setDuration] = useState(0);
   const [busy, setBusy] = useState<'' | 'recording' | 'saving'>('');
   const [linkMode, setLinkMode] = useState(false);
@@ -84,7 +87,7 @@ export function ScreenRecording({ section, editorMode, onChange }: { section: Ca
   useEffect(() => {
     const el = stage.current; const v = video.current; if (!el || !v) return;
     v.muted = true; v.defaultMuted = true; v.setAttribute('muted', '');
-    const io = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) void v.play().catch(() => undefined); else v.pause(); }, { threshold: .35 });
+    const io = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) { if (!userPaused.current) void v.play().catch(() => undefined); } else v.pause(); }, { threshold: .35 });
     io.observe(el); return () => io.disconnect();
   }, [url, reduce]);
 
@@ -112,7 +115,7 @@ export function ScreenRecording({ section, editorMode, onChange }: { section: Ca
       const hit = list.find(c => t - c.t >= 0 && t - c.t < .6);
       if (cursor.current) { cursor.current.style.left = `${p.x}%`; cursor.current.style.top = `${p.y}%`; cursor.current.style.transform = `scale(${hit && t - hit.t < .18 ? .82 : 1})`; }
       if (ripple.current) { if (hit) { const k = (t - hit.t) / .6; ripple.current.style.left = `${hit.x}%`; ripple.current.style.top = `${hit.y}%`; ripple.current.style.opacity = String(.55 * (1 - k)); ripple.current.style.transform = `translate(-50%,-50%) scale(${.4 + k * 1.8})`; } else ripple.current.style.opacity = '0'; }
-      if (!demo && editorMode && video.current) setTime(video.current.currentTime);
+      if (!demo && video.current) setTime(video.current.currentTime);
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
@@ -199,6 +202,13 @@ export function ScreenRecording({ section, editorMode, onChange }: { section: Ca
       {rec.frame === 'laptop' && <div className="csb-rec-base" aria-hidden="true" />}
     </div>
 
+    {!editorMode && !demo && url && duration > 0 && <div className="csb-rec-player">
+      <button type="button" aria-label={playing ? 'Pause video' : 'Play video'} onClick={() => { const v = video.current; if (!v) return; if (v.paused) { userPaused.current = false; void v.play().catch(() => undefined); } else { userPaused.current = true; v.pause(); } }}>
+        {playing ? <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="3" y="2" width="3" height="10" rx="1" fill="currentColor" /><rect x="8" y="2" width="3" height="10" rx="1" fill="currentColor" /></svg> : <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M4 2.5v9l7.5-4.5z" fill="currentColor" /></svg>}
+      </button>
+      <input type="range" min={0} max={duration} step={0.1} value={Math.min(time, duration)} aria-label="Video position" onChange={e => { const v = video.current; if (v) { v.currentTime = Number(e.target.value); setTime(v.currentTime); } }} style={{ ['--p' as string]: `${duration ? Math.min(100, time / duration * 100) : 0}%` }} />
+      <output>{fmtTime(time)} / {fmtTime(duration)}</output>
+    </div>}
     {editorMode && !demo && <div className="csb-rec-editbar" onClick={e => e.stopPropagation()}>
       <div className="csb-rec-progress" aria-hidden="true"><i style={{ width: `${duration ? Math.min(100, time / duration * 100) : 0}%` }} />{duration > 0 && clicks.map((c, i) => <span key={i} style={{ left: `${c.t / duration * 100}%` }} title={`Zoom moment ${i + 1}`} />)}</div>
       <span className="csb-rec-hint">{analyzing !== null ? `Finding your clicks… ${Math.round(analyzing * 100)}%` : cropping ? 'Drag a box around the part to show' : adding ? 'Click where the tap happens' : clicks.length ? `${clicks.length} zoom moment${clicks.length > 1 ? 's' : ''} found from your clicks` : rec.analyzed ? 'No clicks found — add a moment yourself' : 'Zoom moments come from your clicks'}</span>

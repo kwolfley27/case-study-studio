@@ -114,3 +114,30 @@
 .csb-sk-insight-more .csb-sk-strip-list{margin:4px 0 8px}
 @media (max-width:620px){.csb-sk-insight-top{grid-template-columns:1fr;gap:28px}.csb-sk-insight-ends{margin-left:0}.csb-sk-insight-mark b{font-size:12px}}
 @media (prefers-reduced-motion:reduce){.csb-sk-insight-more summary:after{transition:none}}
+
+/* Visitor controls under a screen recording: play or pause, scrub, time */
+.csb-rec-player{display:flex;align-items:center;gap:12px;margin-top:12px}
+.csb-rec-player button{flex:none;width:36px;height:36px;display:grid;place-items:center;border:0;border-radius:999px;background:var(--t-surface,#f5f3f1);color:var(--t-ink,#000);cursor:pointer}
+.csb-rec-player button:hover{background:var(--t-line,#ebe8e4)}
+.csb-rec-player button:focus-visible,.csb-rec-player input:focus-visible{outline:2px solid var(--t-ink,#000);outline-offset:2px}
+.csb-rec-player input{flex:1;min-width:0;height:24px;margin:0;background:transparent;-webkit-appearance:none;appearance:none;cursor:pointer}
+.csb-rec-player input::-webkit-slider-runnable-track{height:4px;border-radius:999px;background:linear-gradient(90deg,var(--t-graphite,#44403b) var(--p),var(--t-line,#ebe8e4) var(--p))}
+.csb-rec-player input::-moz-range-track{height:4px;border-radius:999px;background:linear-gradient(90deg,var(--t-graphite,#44403b) var(--p),var(--t-line,#ebe8e4) var(--p))}
+.csb-rec-player input::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;margin-top:-4px;border-radius:50%;background:var(--t-ink,#000)}
+.csb-rec-player input::-moz-range-thumb{width:12px;height:12px;border:0;border-radius:50%;background:var(--t-ink,#000)}
+.csb-rec-player output{flex:none;font-size:13px;color:var(--t-body,#67615a);font-variant-numeric:tabular-nums}
+
+/* The stages as a flow (time strip, insight layout) */
+.csb-sk-flow{margin-top:clamp(12px,2vw,24px)}
+.csb-sk-flow-key{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:14px;color:var(--t-body,#67615a)}
+.csb-sk-flow-key i{width:10px;height:10px;border-radius:3px;background:var(--csb-accent,#387a4c)}
+.csb-sk-flow ol{list-style:none;margin:0;padding:0;border-left:1px solid var(--t-line,#ebe8e4)}
+.csb-sk-flow li{position:relative;display:grid;grid-template-columns:56px 1fr auto;align-items:baseline;gap:6px 16px;padding:11px 0 11px 20px;font-size:16px;color:var(--t-ink,#000)}
+.csb-sk-flow li+li{border-top:1px solid color-mix(in srgb,var(--t-line,#ebe8e4) 70%,transparent)}
+.csb-sk-flow li::before{content:'';position:absolute;left:-4px;top:18px;width:7px;height:7px;border-radius:50%;background:#d0cac2}
+.csb-sk-flow li.is-hi::before{background:var(--csb-accent,#387a4c);width:9px;height:9px;left:-5px;top:17px}
+.csb-sk-flow li.is-hi .csb-sk-flow-name{font-weight:500}
+.csb-sk-flow li.is-end::before{background:var(--t-ink,#000)}
+.csb-sk-flow-at,.csb-sk-flow-t{font-size:14px;color:var(--t-body,#67615a);font-variant-numeric:tabular-nums}
+.csb-sk-flow-mark{grid-column:2/-1;font-size:13px;color:var(--t-graphite,#44403b)}
+@media (max-width:620px){.csb-sk-flow li{grid-template-columns:48px 1fr auto;gap:4px 10px;font-size:15px}}

@@ -106,6 +106,7 @@ export function HypothesisChain({ section }: { section: CaseStudySection }) {
 
 /* ── Time strip ────────────────────────────────────────────────────────── */
 const secs = (v?: string) => Number(String(v ?? '').replace(/[^\d.]/g, '')) || 0;
+const asClock = (n: number) => `${Math.floor(n / 60)}:${String(Math.round(n % 60)).padStart(2, '0')}`;
 const clock = (n: number) => { const m = Math.floor(n / 60), r = n - m * 60; return m ? `${m}:${(r < 10 ? '0' : '') + (Math.round(r * 10) / 10)}` : `${Math.round(n * 10) / 10}s`; };
 export function TimeStrip({ section }: { section: CaseStudySection }) {
   const reduce = useReducedMotion();
@@ -151,27 +152,21 @@ function StripInsight({ section, segs, total, hi, marker, mLabel, reduce }: { se
       <div className="csb-sk-insight-lead">
         <p className="csb-sk-insight-num" aria-label={`About ${pct} percent`}>{pct}<span>%</span></p>
         {o.statLine && <p className="csb-sk-insight-line"><Text field="options.statLine" value={String(o.statLine)} /></p>}
-        <dl className="csb-sk-insight-facts">
-          <div><dt>Whole attempt</dt><dd>{clock(total)}</dd></div>
-          {marker > 0 && <div><dt>{mLabel || 'Image in place'}</dt><dd>{clock(marker)}</dd></div>}
-          <div><dt>Rebuilding</dt><dd>{clock(hi)}</dd></div>
-        </dl>
+
       </div>
       {pics.length > 0 && <div className={`csb-sk-insight-pics n-${pics.length}`}>{pics.map(([src, label], k) => <figure key={k}><img src={src} alt={label || ''} loading="lazy" />{label && <figcaption><Text field={k === 0 ? 'options.beforeLabel' : 'options.afterLabel'} value={label} /></figcaption>}</figure>)}</div>}
     </div>
-    <div className="csb-sk-insight-bar" role="img" aria-label={`${clock(hi)} of ${clock(total)} went to ${String(o.hiLabel || 'rebuilding')}`}>
-      <div className="csb-sk-insight-runs">{runs.map((r, k) => <motion.span key={k} className={r.hi ? 'is-hi' : ''} style={{ left: `${r.start / total * 100}%`, width: `${r.s / total * 100}%`, transformOrigin: 'left' }}
-        initial={reduce ? false : { scaleX: 0 }} whileInView={{ scaleX: 1 }} viewport={{ once: true, amount: .6 }} transition={{ duration: .5, delay: k * .1, ease: [0.22, 1, 0.36, 1] }} />)}</div>
-      {marker > 0 && marker < total && <span className="csb-sk-insight-mark" style={{ left: `${marker / total * 100}%` }}><b>{mLabel || clock(marker)} · {clock(marker)}</b></span>}
+    <div className="csb-sk-flow">
+      <p className="csb-sk-flow-key"><i aria-hidden="true" />{String(o.flowKey || 'Green marks time spent rebuilding what the template already had.')}</p>
+      <ol>{segs.map(x => <li key={x.i} className={x.item.tag === 'highlight' ? 'is-hi' : ''}>
+        <span className="csb-sk-flow-at">{asClock(x.start)}</span>
+        <span className="csb-sk-flow-name"><Text field={`items.${x.i}.title`} value={x.item.title} /></span>
+        <span className="csb-sk-flow-t">{clock(x.s)}</span>
+        {marker > 0 && x.start < marker && x.start + x.s >= marker - .01 && <span className="csb-sk-flow-mark">{mLabel || 'Marker'} at {asClock(marker)}</span>}
+      </li>)}
+      <li className="is-end"><span className="csb-sk-flow-at">{asClock(total)}</span><span className="csb-sk-flow-name">Done</span><span className="csb-sk-flow-t" /></li></ol>
     </div>
-    <div className="csb-sk-insight-key"><span><i className="is-hi" aria-hidden="true" />{String(o.hiLabel || 'Rebuilding')}</span><span><i aria-hidden="true" />Everything else</span><span className="csb-sk-insight-ends">0:00 to {clock(total)}</span></div>
     {o.connect && <p className="csb-sk-insight-connect"><Text field="options.connect" value={String(o.connect)} /></p>}
-    <details className="csb-sk-insight-more">
-      <summary>All {segs.length} stages</summary>
-      <ol className="csb-sk-strip-list">{segs.map(x => <li key={x.i} className={x.item.tag === 'highlight' ? 'is-hi' : ''}>
-        <i aria-hidden="true" /><span className="csb-sk-strip-name"><Text field={`items.${x.i}.title`} value={x.item.title} /></span><span className="csb-sk-strip-t">{clock(x.s)}</span>
-      </li>)}</ol>
-    </details>
     {o.note && <p className="csb-sk-note"><Text field="options.note" value={String(o.note)} /></p>}
   </div>;
 }
