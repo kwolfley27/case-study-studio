@@ -1,4 +1,4 @@
-import { useContext } from 'react';
+import { useContext, useState } from 'react';
 import { EditingContext, EditableText } from './EditableText';
 import { FramedMedia } from './FramedMedia';
 import type { CaseStudySection } from './model';
@@ -9,10 +9,10 @@ import './inline-pics.css';
   or a bento grid of five. Stored on the section as options.pics (a small JSON string, so every section kind can have
   it without changing the case study format). Empty spots only show while editing.
 */
-export type PicsLayout = 'one' | 'two' | 'three' | 'bento';
+export type PicsLayout = 'one' | 'two' | 'three' | 'bento' | 'steps';
 type Pic = { image?: string; caption?: string; fit?: string };
 type Pics = { layout: PicsLayout; items: Pic[] };
-export const PIC_COUNT: Record<PicsLayout, number> = { one: 1, two: 2, three: 3, bento: 5 };
+export const PIC_COUNT: Record<PicsLayout, number> = { one: 1, two: 2, three: 3, bento: 5, steps: 6 };
 export const readPics = (section: Pick<CaseStudySection, 'options'>): Pics | null => {
   const raw = section.options?.pics; if (typeof raw !== 'string' || !raw) return null;
   try { const p = JSON.parse(raw) as Pics; return p && PIC_COUNT[p.layout] ? { layout: p.layout, items: Array.isArray(p.items) ? p.items : [] } : null; } catch { return null; }
@@ -35,10 +35,11 @@ export function setPicImage(section: CaseStudySection, k: number, url: string): 
 export function InlinePics({ section, editorMode, selected }: { section: CaseStudySection; editorMode: boolean; selected: boolean }) {
   const outer = useContext(EditingContext);
   const pics = readPics(section);
+  const [at, setAt] = useState(0);
   const setLayout = (layout: PicsLayout | null) => outer.edit?.('options.pics', picsWithLayout(section, layout));
   const picker = editorMode && selected && <div className="csb-pics-picker" role="group" aria-label="Pictures in this section" onClick={e => e.stopPropagation()}>
     <span>Pictures</span>
-    {([[null, 'None'], ['one', '1'], ['two', '2'], ['three', '3'], ['bento', 'Bento']] as const).map(([v, l]) =>
+    {([[null, 'None'], ['one', '1'], ['two', '2'], ['three', '3'], ['bento', 'Bento'], ['steps', 'Steps']] as const).map(([v, l]) =>
       <button key={l} type="button" aria-pressed={(pics?.layout ?? null) === v} onClick={() => setLayout(v)}>{l}</button>)}
   </div>;
   if (!pics) return picker || null;
@@ -53,6 +54,34 @@ export function InlinePics({ section, editorMode, selected }: { section: CaseStu
     items[k] = { ...items[k], [m[2]]: value || undefined };
     outer.edit!('options.pics', JSON.stringify({ ...pics, items }));
   } : undefined;
+  if (pics.layout === 'steps') {
+    // One large picture at a time, with its note, and arrows to step through (like clicking through a flow).
+    // While editing, the spots after the last picture stay so more can be added.
+    const list = editorMode ? shown.filter(({ p }, i) => p.image || i <= shown.findIndex(x => !x.p.image)) : shown;
+    const i = Math.min(at, list.length - 1); const cur = list[i];
+    const go = (d: number) => setAt((i + d + list.length) % list.length);
+    return <>
+      {picker}
+      <EditingContext.Provider value={{ ...outer, edit }}>
+        <div className="csb-pics is-steps" role="group" aria-roledescription="carousel" aria-label="Step through the pictures"
+          onKeyDown={e => { if ((e.target as HTMLElement).closest('.csb-editable-text')) return; if (e.key === 'ArrowRight') { e.preventDefault(); go(1); } if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); } }}>
+          <figure key={cur.k} className={`csb-pic p-${cur.k}`} aria-live="polite">
+            <div className={`csb-pic-frame ${cur.p.image ? '' : 'is-empty'}`} data-image-slot={editorMode ? picSlot(section.id, cur.k) : undefined}>
+              {cur.p.image ? <FramedMedia src={cur.p.image} alt={cur.p.caption || ''} fit={cur.p.fit} natural onFit={editorMode && edit ? v => edit(`pic.${cur.k}.fit`, v) : undefined} /> : <span>Add a picture</span>}
+            </div>
+            <div className="csb-steps-bar">
+              {(editorMode || cur.p.caption?.trim()) && <figcaption><EditableText field={`pic.${cur.k}.caption`} value={cur.p.caption || ''} /></figcaption>}
+              {list.length > 1 && <div className="csb-steps-nav" onClick={e => e.stopPropagation()}>
+                <button type="button" aria-label="Previous picture" onClick={() => go(-1)}><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10 3 5 8l5 5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg></button>
+                <output>{i + 1} / {list.length}</output>
+                <button type="button" aria-label="Next picture" onClick={() => go(1)}><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m6 3 5 5-5 5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg></button>
+              </div>}
+            </div>
+          </figure>
+        </div>
+      </EditingContext.Provider>
+    </>;
+  }
   return <>
     {picker}
     <EditingContext.Provider value={{ ...outer, edit }}>

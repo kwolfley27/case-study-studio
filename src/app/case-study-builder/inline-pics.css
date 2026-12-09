@@ -41,3 +41,19 @@
 .csb-canvas :is(.csb-photo-right,.csb-photo-left) .csb-section-inner>.csb-pics,
 .csb-canvas :is(.csb-photo-right,.csb-photo-left) .csb-section-inner>.csb-pics-picker{grid-column:1/-1;order:3}
 .csb-canvas :is(.csb-photo-right,.csb-photo-left) .csb-section-inner>.csb-pics-picker{justify-self:start}
+
+/* Steps: one large picture at a time with its note and arrows */
+.csb-pics.is-steps{display:block}
+.csb-pics.is-steps .csb-pic{gap:14px;animation:csb-step-in .35s ease both}
+.csb-pics.is-steps .csb-pic-frame{border-radius:16px;box-shadow:0 0 0 1px var(--t-line,#ebe8e4)}
+.csb-pics.is-steps .csb-pic-frame.is-empty{aspect-ratio:16/10;box-shadow:none}
+.csb-steps-bar{display:flex;align-items:flex-start;justify-content:space-between;gap:20px}
+.csb-pics.is-steps figcaption{font-size:clamp(17px,1.5vw,19px);line-height:1.5;color:var(--t-ink,#000);max-width:52ch}
+.csb-steps-nav{flex:none;display:flex;align-items:center;gap:6px;margin-left:auto}
+.csb-steps-nav button{width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:999px;background:var(--t-surface,#f5f3f1);color:var(--t-ink,#000);cursor:pointer;transition:background .15s}
+.csb-steps-nav button:hover{background:var(--t-line,#ebe8e4)}
+.csb-steps-nav button:focus-visible{outline:2px solid var(--t-ink,#000);outline-offset:2px}
+.csb-steps-nav output{min-width:44px;text-align:center;font-size:14px;color:var(--t-body,#67615a);font-variant-numeric:tabular-nums}
+@keyframes csb-step-in{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.csb-pics.is-steps .csb-pic{animation:none}.csb-steps-nav button{transition:none}}
+@media (max-width:620px){.csb-steps-bar{flex-direction:column;gap:12px}.csb-steps-nav{margin-left:0}}
