@@ -637,6 +637,9 @@
 .csb-rec-bg-night .csb-rec-stage,i.csb-rec-bg-night{background:radial-gradient(80% 70% at 50% 0%,color-mix(in srgb,var(--csb-accent) 35%,#151515) 0%,transparent 70%),#0d0d0f}
 .csb-rec-bg-image .csb-rec-stage{background-color:#222}
 .csb-rec-bg-none .csb-rec-stage{background:none;padding:0}
+/* One column that can shrink: without it the stage keeps the video's natural width and spills past the page on phones. */
+.csb-rec{grid-template-columns:minmax(0,1fr)}
+.csb-rec-stage{min-width:0}
 i.csb-rec-bg-image{background:repeating-linear-gradient(45deg,#ddd 0 6px,#eee 6px 12px);background-size:cover!important}
 i.csb-rec-bg-none{background:repeating-linear-gradient(45deg,#fff 0 5px,#eee 5px 10px)}
 .csb-rec-device{position:relative;width:100%;border-radius:var(--rec-radius);overflow:hidden;background:#fff;box-shadow:0 1px 1px #0000000d,0 30px 60px -20px #00000059,0 0 0 1px #0000000f}
