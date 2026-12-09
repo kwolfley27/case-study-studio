@@ -319,7 +319,7 @@ function SectionVisual({ section, editorMode, onUploadMedia, onSetPrototype }: {
       // "Pull out the key number": the first number in the text (34%, 1.2x, 3,500…) shown large beside the words, so it lands in a second.
       const stat = section.options?.bigStat ? (section.body || "").match(/[$€£]?\d[\d.,]*\s?(?:%|x|×|k|K|M)?/)?.[0]?.trim() : undefined;
       if (stat) return <Enter className="csb-editorial-statement has-bigstat"><CountUp className="csb-bigstat" text={stat} /><p>{<EditableText field="body" value={section.body} />}</p></Enter>;
-      return <Enter className={`csb-editorial-statement ${(section.body || "").length > 240 ? "is-reading" : ""}`}><span className="csb-editorial-glyph">✳</span><p>{<EditableText field="body" value={section.body} />}</p></Enter>;
+      return <Enter className={`csb-editorial-statement ${(section.body || "").length > 240 ? "is-reading" : ""}`}><span className="csb-editorial-glyph">✳</span><p>{<EditableText field="body" value={section.body}>{linkify(section.body, section.links)}</EditableText>}</p></Enter>;
     }
   }
 }
