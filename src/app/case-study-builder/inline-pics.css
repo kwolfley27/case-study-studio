@@ -37,3 +37,7 @@
   .csb-pics.is-bento.n-5 .p-4{grid-column:span 1}
   .csb-pics.is-bento.n-5 .p-4 .csb-pic-frame{aspect-ratio:4/3}
 }
+/* In a words-beside-photo section, the pictures row runs full width under both */
+.csb-canvas :is(.csb-photo-right,.csb-photo-left) .csb-section-inner>.csb-pics,
+.csb-canvas :is(.csb-photo-right,.csb-photo-left) .csb-section-inner>.csb-pics-picker{grid-column:1/-1;order:3}
+.csb-canvas :is(.csb-photo-right,.csb-photo-left) .csb-section-inner>.csb-pics-picker{justify-self:start}
