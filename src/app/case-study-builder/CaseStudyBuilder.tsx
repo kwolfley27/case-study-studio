@@ -16,6 +16,7 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react"
 import { MoreHorizontal, ArrowDown, ArrowUp, ChevronDown, Copy, EyeOff, FlaskConical, ExternalLink, Palette, Presentation, Eye, FileDown, FileUp, Maximize2, Minimize2, Monitor, PanelLeft, PanelRight, Plus, RefreshCw, RotateCcw, Smartphone, Trash2, X } from "lucide-react";
 import { projectId, publicAnonKey } from "../../utils/supabase/info";
 import { CaseStudyCanvas } from "./CaseStudyCanvas";
+import { setPicImage } from "./InlinePics";
 import { heroFacts, componentDescriptions, componentNames, createSection, isBuilderStudy, lucidExample, labelFromEyebrow, migrateStudy, navLabelFor, type BuilderStudy, type CaseStudySection, type SectionKind } from "./model";
 import { FigmaSourcePicker, MACROAI_URL } from "./FigmaSourcePicker";
 import { ComponentLibrary } from "./ComponentLibrary";
@@ -385,6 +386,7 @@ export default function CaseStudyBuilder({ account }: { account: Account }) {
     if (slot === "hero") { setStudy(previous => ({ ...previous, heroImage: url || undefined })); return; }
     if (slot === "heroSpot") { setStudy(previous => ({ ...previous, heroSpot: { ...SPOT_DEFAULT, ...previous.heroSpot, image: url || undefined } })); return; }
     if (slot.startsWith("more:")) { const k = Number(slot.slice(5)); setStudy(previous => { const list = [...(previous.moreStudies?.length ? previous.moreStudies : [{ title: "" }, { title: "" }, { title: "" }])]; list[k] = { ...list[k], image: url || undefined }; return { ...previous, moreStudies: list }; }); return; }
+    if (slot.startsWith("pics:")) { const [, sid, k] = slot.split(":"); setStudy(previous => ({ ...previous, sections: previous.sections.map(section => section.id === sid ? setPicImage(section, Number(k), url) : section) })); return; }
     if (slot.startsWith("art:")) { const id = slot.slice(4); setStudy(previous => ({ ...previous, sections: previous.sections.map(section => section.id !== id ? section : { ...section, options: { ...section.options, art: url || undefined } }) })); return; }
     if (/^[^:]+:b:/.test(slot)) { const [sid, , nodeId] = slot.split(":"); setStudy(previous => ({ ...previous, sections: previous.sections.map(section => section.id === sid ? setBuiltImage(section, nodeId, url) : section) })); return; }
     const [sectionId, rawIndex] = slot.split(":"); const index = Number(rawIndex);
