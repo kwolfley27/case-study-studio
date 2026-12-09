@@ -1,6 +1,7 @@
-import { useContext, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import { EditingContext, EditableText } from './EditableText';
 import { FramedMedia } from './FramedMedia';
+import { isVideo } from './Media';
 import type { CaseStudySection } from './model';
 import './inline-pics.css';
 
@@ -10,7 +11,7 @@ import './inline-pics.css';
   it without changing the case study format). Empty spots only show while editing.
 */
 export type PicsLayout = 'one' | 'two' | 'three' | 'bento' | 'steps';
-type Pic = { image?: string; caption?: string; fit?: string };
+type Pic = { image?: string; caption?: string; note?: string; fit?: string };
 type Pics = { layout: PicsLayout; items: Pic[] };
 export const PIC_COUNT: Record<PicsLayout, number> = { one: 1, two: 2, three: 3, bento: 5, steps: 6 };
 export const readPics = (section: Pick<CaseStudySection, 'options'>): Pics | null => {
@@ -49,36 +50,21 @@ export function InlinePics({ section, editorMode, selected }: { section: CaseStu
   if (!shown.length) return picker || null;
   // Captions are edited in place; the change is written back into options.pics.
   const edit = outer.edit ? (field: string, value: string) => {
-    const m = field.match(/^pic\.(\d+)\.(caption|fit)$/); if (!m) return;
+    const m = field.match(/^pic\.(\d+)\.(caption|note|fit)$/); if (!m) return;
     const items = [...pics.items]; const k = Number(m[1]); while (items.length <= k) items.push({});
     items[k] = { ...items[k], [m[2]]: value || undefined };
     outer.edit!('options.pics', JSON.stringify({ ...pics, items }));
   } : undefined;
   if (pics.layout === 'steps') {
-    // One large picture at a time, with its note, and arrows to step through (like clicking through a flow).
-    // While editing, the spots after the last picture stay so more can be added.
+    // One large picture at a time, with its title and a note on what is happening, and arrows to step through.
+    // Nothing moves while stepping: the stage takes the shape of the tallest picture (every picture fits inside it),
+    // and the words below keep the height of the longest step. While editing, the spots after the last picture
+    // stay so more can be added.
     const list = editorMode ? shown.filter(({ p }, i) => p.image || i <= shown.findIndex(x => !x.p.image)) : shown;
-    const i = Math.min(at, list.length - 1); const cur = list[i];
-    const go = (d: number) => setAt((i + d + list.length) % list.length);
     return <>
       {picker}
       <EditingContext.Provider value={{ ...outer, edit }}>
-        <div className="csb-pics is-steps" role="group" aria-roledescription="carousel" aria-label="Step through the pictures"
-          onKeyDown={e => { if ((e.target as HTMLElement).closest('.csb-editable-text')) return; if (e.key === 'ArrowRight') { e.preventDefault(); go(1); } if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); } }}>
-          <figure key={cur.k} className={`csb-pic p-${cur.k}`} aria-live="polite">
-            <div className={`csb-pic-frame ${cur.p.image ? '' : 'is-empty'}`} data-image-slot={editorMode ? picSlot(section.id, cur.k) : undefined}>
-              {cur.p.image ? <FramedMedia src={cur.p.image} alt={cur.p.caption || ''} fit={cur.p.fit} natural onFit={editorMode && edit ? v => edit(`pic.${cur.k}.fit`, v) : undefined} /> : <span>Add a picture</span>}
-            </div>
-            <div className="csb-steps-bar">
-              {(editorMode || cur.p.caption?.trim()) && <figcaption><EditableText field={`pic.${cur.k}.caption`} value={cur.p.caption || ''} /></figcaption>}
-              {list.length > 1 && <div className="csb-steps-nav" onClick={e => e.stopPropagation()}>
-                <button type="button" aria-label="Previous picture" onClick={() => go(-1)}><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10 3 5 8l5 5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg></button>
-                <output>{i + 1} / {list.length}</output>
-                <button type="button" aria-label="Next picture" onClick={() => go(1)}><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m6 3 5 5-5 5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg></button>
-              </div>}
-            </div>
-          </figure>
-        </div>
+        <StepsStage section={section} list={list} at={at} setAt={setAt} editorMode={editorMode} edit={edit} />
       </EditingContext.Provider>
     </>;
   }
@@ -105,4 +91,64 @@ export function growPics(section: CaseStudySection, from: number, n: number): Ca
   const need = Math.min(5, from + n);
   const layout = p && PIC_COUNT[p.layout] >= need ? p.layout : layoutFor(need);
   return { ...section, options: { ...section.options, pics: JSON.stringify({ layout, items: p?.items ?? [] }) } };
+}
+
+/** The tallest shape (width / height) among the pictures, so one stage holds every step without resizing. */
+function useTallestRatio(srcs: string[]) {
+  const [ratio, setRatio] = useState<number | null>(null);
+  const key = srcs.join('|');
+  useEffect(() => {
+    if (!srcs.length) { setRatio(null); return; }
+    let live = true;
+    const measure = (src: string) => new Promise<number>(resolve => {
+      if (isVideo(src)) { const v = document.createElement('video'); v.preload = 'metadata'; v.muted = true; v.onloadedmetadata = () => resolve(v.videoWidth && v.videoHeight ? v.videoWidth / v.videoHeight : 0); v.onerror = () => resolve(0); v.src = src; return; }
+      const img = new Image(); img.onload = () => resolve(img.naturalWidth && img.naturalHeight ? img.naturalWidth / img.naturalHeight : 0); img.onerror = () => resolve(0); img.src = src;
+    });
+    void Promise.all(srcs.map(measure)).then(rs => { const ok = rs.filter(r => r > 0); if (live) setRatio(ok.length ? Math.min(...ok) : null); });
+    return () => { live = false; };
+  }, [key]);
+  return ratio;
+}
+
+const Arrow = ({ dir }: { dir: 'prev' | 'next' }) => <svg width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+  <path d={dir === 'prev' ? 'M10 3 5 8l5 5' : 'm6 3 5 5-5 5'} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+
+function StepsStage({ section, list, at, setAt, editorMode, edit }: {
+  section: CaseStudySection; list: { p: Pic; k: number }[]; at: number; setAt: (n: number) => void; editorMode: boolean;
+  edit?: (field: string, value: string) => void;
+}) {
+  const n = list.length;
+  const i = Math.min(at, n - 1); const cur = list[i];
+  const go = (d: number) => setAt((i + d + n) % n);
+  const ratio = useTallestRatio(list.map(x => x.p.image).filter(Boolean) as string[]);
+  const words = (p: Pic, k: number, live: boolean) => <>
+    {(editorMode || p.caption?.trim()) && <p className="csb-steps-title">{live ? <EditableText field={`pic.${k}.caption`} value={p.caption || ''} /> : p.caption}</p>}
+    {(editorMode || p.note?.trim()) && <p className="csb-steps-note">{live ? <EditableText field={`pic.${k}.note`} value={p.note || ''} /> : p.note}</p>}
+  </>;
+  return <div className="csb-pics is-steps" role="group" aria-roledescription="carousel" aria-label="Step through the pictures"
+    onKeyDown={e => { if ((e.target as HTMLElement).closest('.csb-editable-text')) return; if (e.key === 'ArrowRight') { e.preventDefault(); go(1); } if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); } }}>
+    <figure className="csb-pic">
+      <div className={`csb-pic-frame csb-steps-stage ${cur.p.image ? '' : 'is-empty'}`} style={ratio ? { aspectRatio: String(ratio) } : undefined}
+        data-image-slot={editorMode ? picSlot(section.id, cur.k) : undefined}
+        onClick={e => { if (editorMode || n < 2 || (e.target as HTMLElement).closest('button')) return; go(1); }}>
+        {cur.p.image
+          ? <div key={cur.k} className="csb-steps-shot"><FramedMedia src={cur.p.image} alt={cur.p.caption || ''} fit={cur.p.fit} onFit={editorMode && edit ? v => edit(`pic.${cur.k}.fit`, v) : undefined} /></div>
+          : <span>Add a picture</span>}
+        {n > 1 && <>
+          <button type="button" data-no-slot className="csb-steps-arrow is-prev" aria-label="Previous picture" onClick={e => { e.stopPropagation(); go(-1); }}><Arrow dir="prev" /></button>
+          <button type="button" data-no-slot className="csb-steps-arrow is-next" aria-label="Next picture" onClick={e => { e.stopPropagation(); go(1); }}><Arrow dir="next" /></button>
+        </>}
+      </div>
+      <figcaption className="csb-steps-bar">
+        {/* Every step's words sit in the same cell; only the current one shows, so the block keeps the height of the longest. */}
+        <div className="csb-steps-words">
+          {list.map(({ p, k }, j) => <div key={k} className={`csb-steps-copy ${j === i ? 'is-on' : ''}`} aria-hidden={j !== i} aria-live={j === i ? 'polite' : undefined}>{words(p, k, j === i)}</div>)}
+        </div>
+        {n > 1 && <div className="csb-steps-progress" role="tablist" aria-label="Pictures">
+          {list.map((x, j) => <button key={x.k} type="button" role="tab" aria-selected={j === i} aria-label={`Picture ${j + 1}${x.p.caption ? `: ${x.p.caption}` : ''}`} className={j === i ? 'is-on' : j < i ? 'is-past' : ''} onClick={() => setAt(j)}><i /></button>)}
+          <output>{i + 1} / {n}</output>
+        </div>}
+      </figcaption>
+    </figure>
+  </div>;
 }
