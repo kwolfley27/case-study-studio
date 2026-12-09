@@ -116,6 +116,7 @@ export function TimeStrip({ section }: { section: CaseStudySection }) {
   const marker = secs(mAt);
   let start = 0;
   const segs = items.map(x => { const seg = { ...x, start }; start += x.s; return seg; });
+  if (section.options?.layout === 'insight') return <StripInsight section={section} segs={segs} total={total} hi={hi} marker={marker} mLabel={mLabel} reduce={!!reduce} />;
   return <div className="csb-sk-strip">
     <div className="csb-sk-strip-head"><span>0:00</span>{hi > 0 && <strong><i aria-hidden="true" />{`${clock(hi)} of ${clock(total)} (about ${Math.round(hi / total * 100)}%) went to ${String(section.options?.hiLabel || 'the highlighted stages')}`}</strong>}<span>{clock(total)}</span></div>
     <div className="csb-sk-strip-bar" role="img" aria-label={segs.map(x => `${x.item.title}, ${clock(x.s)}`).join('; ')}>
@@ -130,6 +131,48 @@ export function TimeStrip({ section }: { section: CaseStudySection }) {
       <i aria-hidden="true" /><span className="csb-sk-strip-name"><Text field={`items.${x.i}.title`} value={x.item.title} /></span><span className="csb-sk-strip-t">{clock(x.s)}</span>
     </li>)}</ol>
     {section.options?.note && <p className="csb-sk-note"><Text field="options.note" value={String(section.options.note)} /></p>}
+  </div>;
+}
+
+
+/* The time strip told as a finding: the share of time spent rebuilding leads in large type, with the real before and
+   after beside it, one simple bar (rebuilding versus everything else) under them, and every stage tucked into a
+   details row for anyone who wants the full breakdown. */
+type Seg = { item: CaseStudySection['items'][number]; i: number; s: number; start: number };
+function StripInsight({ section, segs, total, hi, marker, mLabel, reduce }: { section: CaseStudySection; segs: Seg[]; total: number; hi: number; marker: number; mLabel?: string; reduce: boolean }) {
+  const o = section.options ?? {};
+  // Neighbouring stages of the same kind become one run, so the bar reads as two kinds of time, not eight boxes.
+  const runs: { hi: boolean; start: number; s: number }[] = [];
+  for (const x of segs) { const h = x.item.tag === 'highlight'; const last = runs[runs.length - 1]; if (last && last.hi === h) last.s += x.s; else runs.push({ hi: h, start: x.start, s: x.s }); }
+  const pct = Math.round(hi / total * 100);
+  const pics = [[o.before, o.beforeLabel], [o.after, o.afterLabel]].filter(([src]) => src) as [string, string | undefined][];
+  return <div className="csb-sk-insight">
+    <div className="csb-sk-insight-top">
+      <div className="csb-sk-insight-lead">
+        <p className="csb-sk-insight-num" aria-label={`About ${pct} percent`}>{pct}<span>%</span></p>
+        {o.statLine && <p className="csb-sk-insight-line"><Text field="options.statLine" value={String(o.statLine)} /></p>}
+        <dl className="csb-sk-insight-facts">
+          <div><dt>Whole attempt</dt><dd>{clock(total)}</dd></div>
+          {marker > 0 && <div><dt>{mLabel || 'Image in place'}</dt><dd>{clock(marker)}</dd></div>}
+          <div><dt>Rebuilding</dt><dd>{clock(hi)}</dd></div>
+        </dl>
+      </div>
+      {pics.length > 0 && <div className={`csb-sk-insight-pics n-${pics.length}`}>{pics.map(([src, label], k) => <figure key={k}><img src={src} alt={label || ''} loading="lazy" />{label && <figcaption><Text field={k === 0 ? 'options.beforeLabel' : 'options.afterLabel'} value={label} /></figcaption>}</figure>)}</div>}
+    </div>
+    <div className="csb-sk-insight-bar" role="img" aria-label={`${clock(hi)} of ${clock(total)} went to ${String(o.hiLabel || 'rebuilding')}`}>
+      <div className="csb-sk-insight-runs">{runs.map((r, k) => <motion.span key={k} className={r.hi ? 'is-hi' : ''} style={{ left: `${r.start / total * 100}%`, width: `${r.s / total * 100}%`, transformOrigin: 'left' }}
+        initial={reduce ? false : { scaleX: 0 }} whileInView={{ scaleX: 1 }} viewport={{ once: true, amount: .6 }} transition={{ duration: .5, delay: k * .1, ease: [0.22, 1, 0.36, 1] }} />)}</div>
+      {marker > 0 && marker < total && <span className="csb-sk-insight-mark" style={{ left: `${marker / total * 100}%` }}><b>{mLabel || clock(marker)} · {clock(marker)}</b></span>}
+    </div>
+    <div className="csb-sk-insight-key"><span><i className="is-hi" aria-hidden="true" />{String(o.hiLabel || 'Rebuilding')}</span><span><i aria-hidden="true" />Everything else</span><span className="csb-sk-insight-ends">0:00 to {clock(total)}</span></div>
+    {o.connect && <p className="csb-sk-insight-connect"><Text field="options.connect" value={String(o.connect)} /></p>}
+    <details className="csb-sk-insight-more">
+      <summary>All {segs.length} stages</summary>
+      <ol className="csb-sk-strip-list">{segs.map(x => <li key={x.i} className={x.item.tag === 'highlight' ? 'is-hi' : ''}>
+        <i aria-hidden="true" /><span className="csb-sk-strip-name"><Text field={`items.${x.i}.title`} value={x.item.title} /></span><span className="csb-sk-strip-t">{clock(x.s)}</span>
+      </li>)}</ol>
+    </details>
+    {o.note && <p className="csb-sk-note"><Text field="options.note" value={String(o.note)} /></p>}
   </div>;
 }
 
