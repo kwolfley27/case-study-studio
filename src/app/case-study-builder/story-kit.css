@@ -1,0 +1,57 @@
+/* Story kit: table, status chips, two intentions, hypothesis chain (see StoryKit.tsx).
+   Text uses the design system roles: ink for titles, body for paragraphs, graphite for labels.
+   The accent is only a visual (tints, dots, hairlines), never the colour of words. */
+
+/* ── Table ─────────────────────────────────────────────────────────────── */
+.csb-sk-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.csb-sk-table{width:100%;border-collapse:collapse;font-family:var(--ts-font,Inter,system-ui,sans-serif)}
+.csb-sk-table th,.csb-sk-table td{padding:14px 16px 14px 0;text-align:left;vertical-align:top;border-bottom:1px solid var(--t-line,#ebe8e4)}
+.csb-sk-table thead th{font-size:var(--ts-label,13px);font-weight:var(--ts-label-w,500);color:var(--t-graphite,#44403b);padding-top:0;border-bottom-color:var(--t-ink,#000)}
+.csb-sk-table tbody th{font-size:var(--ts-sub,17px);font-weight:var(--ts-sub-w,500);letter-spacing:var(--ts-sub-ls,-.01em);color:var(--t-ink,#000);line-height:1.4;width:38%}
+.csb-sk-table tbody td{font-size:var(--ts-caption,15px);line-height:1.55;color:var(--t-body,#67615a)}
+.csb-sk-table-wrap.is-3 tbody th{width:40%}
+.csb-sk-table-wrap.is-3 td{width:30%}
+.csb-sk-tofill{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--t-muted,#6f6961)}
+.csb-sk-tofill::before{content:"";width:18px;height:0;border-top:1.5px dashed var(--t-line,#cfc9c1)}
+.csb-sk-table td.is-blank{color:var(--t-muted,#6f6961)}
+@media (max-width:620px){
+  .csb-sk-table thead{display:none}
+  .csb-sk-table tr{display:block;padding:14px 0;border-bottom:1px solid var(--t-line,#ebe8e4)}
+  .csb-sk-table th,.csb-sk-table td{display:block;border:0;padding:2px 0;width:auto!important}
+  .csb-sk-table td::before{content:attr(data-col);display:block;font-size:12px;color:var(--t-graphite,#44403b)}
+}
+
+/* ── Status chip on column cards ───────────────────────────────────────── */
+.csb-sk-chip{display:inline-flex;align-items:center;gap:7px;align-self:flex-start;margin-top:14px;height:26px;padding:0 11px 0 9px;border-radius:999px;font-size:13px;font-weight:500;line-height:1;color:var(--t-graphite,#44403b);background:var(--t-surface,#f5f3f1)}
+.csb-sk-chip i{width:7px;height:7px;border-radius:50%;background:#a59f97}
+.csb-sk-chip.is-done{background:color-mix(in srgb,var(--csb-accent,#387a4c) 12%,#fff)}
+.csb-sk-chip.is-done i{background:var(--csb-accent,#387a4c)}
+.csb-sk-chip.is-now i{background:#c9874a}
+.csb-sk-chip.is-now{background:#faf1e8}
+
+/* ── Two intentions ────────────────────────────────────────────────────── */
+.csb-sk-intents{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.csb-sk-intent{display:flex;flex-direction:column;gap:10px;padding:clamp(22px,2.4vw,32px);border-radius:20px;background:var(--t-surface,#f5f3f1);min-height:240px}
+.csb-sk-intent.is-highlight{background:color-mix(in srgb,var(--csb-accent,#387a4c) 11%,#fdfcfc);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--csb-accent,#387a4c) 22%,transparent)}
+.csb-sk-intent-icon{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:#fff;color:var(--t-ink,#000);box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.csb-sk-intent.is-highlight .csb-sk-intent-icon{color:var(--csb-accent,#387a4c)}
+.csb-sk-intent h3{margin:8px 0 0;font-size:var(--ts-sub,17px);font-weight:var(--ts-sub-w,500);letter-spacing:var(--ts-sub-ls,-.01em);color:var(--t-ink,#000)}
+.csb-sk-intent blockquote{margin:0;font-size:var(--ts-lead,22px);font-weight:300;letter-spacing:-.015em;line-height:1.35;color:var(--t-ink,#000)}
+.csb-sk-intent-foot{margin:auto 0 0;padding-top:16px;border-top:1px solid rgba(0,0,0,.08);font-size:14px;color:var(--t-graphite,#44403b)}
+@media (max-width:620px){.csb-sk-intents{grid-template-columns:1fr}.csb-sk-intent{min-height:0}}
+
+/* ── Hypothesis chain ──────────────────────────────────────────────────── */
+.csb-sk-chain{display:flex;flex-direction:column;align-items:center;gap:0;max-width:760px;margin:0 auto}
+.csb-sk-chain-step{display:flex;flex-direction:column;align-items:center;width:100%}
+.csb-sk-arrow{display:grid;place-items:center;height:44px;color:var(--t-muted,#a59f97);transform-origin:top}
+.csb-sk-chain-row{display:grid;gap:12px;width:100%;justify-content:center}
+.csb-sk-chain-row.is-1{grid-template-columns:minmax(0,420px)}
+.csb-sk-chain-row.is-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.csb-sk-chain-row.is-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.csb-sk-node{display:flex;flex-direction:column;gap:4px;padding:18px 22px;border-radius:20px;background:#fff;box-shadow:0 0 0 1px var(--t-line,#ebe8e4),0 8px 24px rgba(0,0,0,.04);text-align:center}
+.csb-sk-node strong{font-size:var(--ts-sub,17px);font-weight:500;letter-spacing:-.01em;color:var(--t-ink,#000)}
+.csb-sk-node span{font-size:14px;line-height:1.5;color:var(--t-body,#67615a)}
+.csb-sk-node.is-cause{background:var(--t-surface,#f5f3f1);box-shadow:none}
+.csb-sk-node.is-outcome{background:color-mix(in srgb,var(--csb-accent,#387a4c) 11%,#fdfcfc);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--csb-accent,#387a4c) 22%,transparent)}
+.csb-sk-note{margin:22px 0 0;font-size:14px;color:var(--t-muted,#6f6961);text-align:center}
+@media (max-width:620px){.csb-sk-chain-row.is-2,.csb-sk-chain-row.is-3{grid-template-columns:1fr}}
