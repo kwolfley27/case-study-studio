@@ -47,7 +47,7 @@ import { ArrowDownRight, ArrowUpRight, FileUp, MoveRight } from "lucide-react";
 import { EditingContext, EditableText } from "./EditableText";
 import { WireframeShowcase } from "./WireframeShowcase";
 import { ResearchVisual } from "./ResearchVisuals";
-import { StoryTable, IntentCards, HypothesisChain } from "./StoryKit";
+import { StoryTable, IntentCards, HypothesisChain, TimeStrip } from "./StoryKit";
 import { SurveyResults } from "./SurveyResults";
 import { AnnotatedScreen, IssueFlow, Journey, Persona } from "./AppleExtras";
 import { CoverHero, RevealHeader } from "./CoverHero";
@@ -299,7 +299,7 @@ function SectionVisual({ section, editorMode, onUploadMedia, onSetPrototype }: {
     case "fullMedia": return <FullWidthMedia section={section} editorMode={editorMode} onUploadMedia={onUploadMedia} />;
     case "survey": return <SurveyResults section={section} />;
     case "metrics": return <Metrics section={section} />;
-    case "flow": return section.options?.style === "chain" ? <HypothesisChain section={section} /> : section.options?.process ? <ProcessSteps section={section} /> : <Flow section={section} />;
+    case "flow": return section.options?.style === "chain" ? <HypothesisChain section={section} /> : section.options?.style === "strip" ? <TimeStrip section={section} /> : section.options?.process ? <ProcessSteps section={section} /> : <Flow section={section} />;
     case "quotes": return <QuotesView section={section} />;
     case "insights": return <Insights section={section} />;
     case "iterations": return <Iterations section={section} />;
