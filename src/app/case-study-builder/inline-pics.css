@@ -42,18 +42,40 @@
 .csb-canvas :is(.csb-photo-right,.csb-photo-left) .csb-section-inner>.csb-pics-picker{grid-column:1/-1;order:3}
 .csb-canvas :is(.csb-photo-right,.csb-photo-left) .csb-section-inner>.csb-pics-picker{justify-self:start}
 
-/* Steps: one large picture at a time with its note and arrows */
+/* Steps: one large picture at a time, with its title and note. Nothing moves while stepping:
+   the stage keeps one shape (the tallest picture) and the words keep the height of the longest step. */
 .csb-pics.is-steps{display:block}
-.csb-pics.is-steps .csb-pic{gap:14px;animation:csb-step-in .35s ease both}
-.csb-pics.is-steps .csb-pic-frame{border-radius:16px;box-shadow:0 0 0 1px var(--t-line,#ebe8e4)}
-.csb-pics.is-steps .csb-pic-frame.is-empty{aspect-ratio:16/10;box-shadow:none}
-.csb-steps-bar{display:flex;align-items:flex-start;justify-content:space-between;gap:20px}
-.csb-pics.is-steps figcaption{font-size:clamp(17px,1.5vw,19px);line-height:1.5;color:var(--t-ink,#000);max-width:52ch}
-.csb-steps-nav{flex:none;display:flex;align-items:center;gap:6px;margin-left:auto}
-.csb-steps-nav button{width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:999px;background:var(--t-surface,#f5f3f1);color:var(--t-ink,#000);cursor:pointer;transition:background .15s}
-.csb-steps-nav button:hover{background:var(--t-line,#ebe8e4)}
-.csb-steps-nav button:focus-visible{outline:2px solid var(--t-ink,#000);outline-offset:2px}
-.csb-steps-nav output{min-width:44px;text-align:center;font-size:14px;color:var(--t-body,#67615a);font-variant-numeric:tabular-nums}
+.csb-pics.is-steps .csb-pic{gap:18px}
+.csb-steps-stage{position:relative;aspect-ratio:16/10;border-radius:16px;box-shadow:0 0 0 1px var(--t-line,#ebe8e4);background:var(--t-surface,#f5f3f1);cursor:pointer}
+.csb-steps-stage.is-empty{box-shadow:none}
+.csb-steps-shot{position:absolute;inset:0;animation:csb-step-in .32s cubic-bezier(.32,.72,0,1) both}
+.csb-steps-shot>.csb-fm{height:100%}
+.csb-steps-shot>.csb-fm:not(.is-boxed)>img,.csb-steps-shot>.csb-fm:not(.is-boxed)>video{object-fit:contain}
+/* Arrows sit on the picture itself, where people look, large enough to notice */
+.csb-steps-arrow{position:absolute;top:50%;z-index:2;width:48px;height:48px;margin-top:-24px;display:grid;place-items:center;border:0;border-radius:999px;
+  background:rgba(253,252,252,.94);color:var(--t-ink,#000);box-shadow:0 0 0 1px rgba(0,0,0,.06),0 4px 14px rgba(0,0,0,.12);cursor:pointer;
+  transition:transform .18s cubic-bezier(.32,.72,0,1),background .15s}
+.csb-steps-arrow.is-prev{left:16px}.csb-steps-arrow.is-next{right:16px}
+.csb-steps-arrow:hover{background:#fff;transform:scale(1.06)}
+.csb-steps-arrow:focus-visible{outline:2px solid var(--t-ink,#000);outline-offset:2px}
+.csb-steps-bar{display:flex;align-items:flex-start;justify-content:space-between;gap:24px}
+.csb-steps-words{display:grid;flex:1;min-width:0;max-width:60ch}
+.csb-steps-copy{grid-area:1/1;visibility:hidden}
+.csb-steps-copy.is-on{visibility:visible;animation:csb-step-in .32s cubic-bezier(.32,.72,0,1) both}
+.csb-steps-title{margin:0;font-size:clamp(17px,1.5vw,19px);line-height:1.45;color:var(--t-ink,#000)}
+.csb-steps-note{margin:6px 0 0;font-size:15px;line-height:1.6;color:var(--t-body,#67615a)}
+.csb-steps-title .csb-editable-text:empty:before{content:'A title for this step';color:#a59f97}
+.csb-steps-note .csb-editable-text:empty:before{content:'What is happening in this picture';color:#a59f97}
+.csb-steps-progress{flex:none;display:flex;align-items:center;gap:6px;padding-top:6px}
+.csb-steps-progress button{width:28px;height:24px;padding:0;border:0;background:none;display:grid;place-items:center;cursor:pointer}
+.csb-steps-progress i{display:block;width:100%;height:3px;border-radius:2px;background:var(--t-line,#e3dfda);transition:background .2s}
+.csb-steps-progress button.is-past i{background:#bdb7b0}
+.csb-steps-progress button.is-on i{background:var(--t-ink,#000)}
+.csb-steps-progress button:focus-visible{outline:2px solid var(--t-ink,#000);outline-offset:2px;border-radius:4px}
+.csb-steps-progress output{min-width:40px;margin-left:6px;text-align:right;font-size:14px;color:var(--t-body,#67615a);font-variant-numeric:tabular-nums}
 @keyframes csb-step-in{from{opacity:0}to{opacity:1}}
-@media (prefers-reduced-motion:reduce){.csb-pics.is-steps .csb-pic{animation:none}.csb-steps-nav button{transition:none}}
-@media (max-width:620px){.csb-steps-bar{flex-direction:column;gap:12px}.csb-steps-nav{margin-left:0}}
+@media (prefers-reduced-motion:reduce){.csb-steps-shot,.csb-steps-copy.is-on{animation:none}.csb-steps-arrow{transition:none}}
+@media (max-width:620px){
+  .csb-steps-bar{flex-direction:column;gap:12px}
+  .csb-steps-arrow{width:40px;height:40px;margin-top:-20px}.csb-steps-arrow.is-prev{left:10px}.csb-steps-arrow.is-next{right:10px}
+}

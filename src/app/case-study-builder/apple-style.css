@@ -2291,6 +2291,11 @@ html.csb-presenting .csb-doc-main .csb-phase-step>.csb-story-section{min-height:
 .csb-it-why span{display:block;margin-bottom:4px;font-size:13px;font-weight:500;color:var(--t-muted,#6f6961)}
 .csb-it-arrows{display:flex;gap:8px;margin-top:24px}
 .csb-it-arrows button{display:grid;place-items:center;width:40px;height:40px;border:1px solid #e7e5e4;border-radius:9999px;background:#fdfcfc;color:#000;cursor:pointer}
+/* the way forward reads first: Next is filled, both are a little larger */
+.csb-it-arrows button{width:44px;height:44px;transition:transform .18s cubic-bezier(.32,.72,0,1),background .15s}
+.csb-it-arrows button:last-child:not(:disabled){background:var(--t-ink,#000);border-color:var(--t-ink,#000);color:#fdfcfc}
+.csb-it-arrows button:not(:disabled):hover{transform:scale(1.05)}
+@media (prefers-reduced-motion:reduce){.csb-it-arrows button{transition:none}}
 .csb-it-arrows button:disabled{opacity:.35;cursor:default}
 .csb-it-screen{position:relative;display:grid;place-items:center;min-height:clamp(360px,42vw,560px);cursor:pointer}
 .csb-it-frame{width:100%;display:grid;place-items:center}

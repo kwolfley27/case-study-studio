@@ -1,4 +1,4 @@
-import{c}from"./PrototypeEmbed-FHLV1GUk.js";/**
+import{c}from"./PrototypeEmbed-CTXxsDsG.js";/**
  * @license lucide-react v0.487.0 - ISC
  *
  * This source code is licensed under the ISC license.
