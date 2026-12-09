@@ -16,7 +16,7 @@ export function CardHero({ study, editorMode, showFacts }: { study: BuilderStudy
   const facts = heroFacts(study).filter(f => editorMode || (f.value.trim() && f.label.trim()));
   const noWork = !editorMode && frame === 'none' && !study.heroImage;
   return <header className="csb-card-hero">
-    <div className={`csb-card-hero-card${noWork ? ' no-work' : ''}`}>
+    <div className={`csb-card-hero-card${noWork ? ' no-work' : ''}${study.hero?.cardTone === 'stone' ? ' is-stone' : ''}${study.hero?.cardLayout === 'stacked' ? ' is-stacked' : ''}`}>
       <div className="csb-card-hero-copy">
         {(editorMode || study.client?.trim()) && <p className="csb-card-hero-label"><EditableText field="client" value={study.client} /></p>}
         <h1><EditableText field="title" value={study.title} /></h1>

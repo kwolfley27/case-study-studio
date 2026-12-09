@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { AppWindow, Ban, ImagePlus, Laptop, Monitor, Smartphone } from 'lucide-react';
+import { AppWindow, Ban, Columns2, ImagePlus, Laptop, Monitor, Rows2, Smartphone } from 'lucide-react';
 import { heroFacts, type BuilderStudy } from './model';
 import { SPOT_DEFAULT } from './HeroSpot';
 import { X } from 'lucide-react';
@@ -53,6 +53,18 @@ export function ProjectSettings({ study, update, pickBgImage, onPickGradient }: 
           <button type="button" role="radio" aria-checked={hero.bg === 'image'} className="csb-ps-swatch is-image" title="Image…" onClick={() => hero.bgImage ? setHero({ bg: 'image' }) : pickBgImage()} style={hero.bgImage ? { ['--img' as string]: `url(${hero.bgImage})` } : undefined}><i>{!hero.bgImage && <ImagePlus size={13} />}</i></button>
         </div>
         {hero.bg === 'image' && hero.bgImage && <button type="button" className="csb-link-button" onClick={() => setHero({ bg: 'accent', bgImage: undefined })}>Remove background image</button>}
+      </>}
+      {hero.style === 'card' && <>
+        <p className="csb-ps-label">Card colour</p>
+        <div className="csb-ps-swatches" role="radiogroup" aria-label="Card colour">
+          {([['dark', 'Dark', '#1c1916'], ['stone', 'Stone', '#ebe8e4']] as const).map(([v, l, c]) =>
+            <button key={v} type="button" role="radio" aria-checked={(hero.cardTone ?? 'dark') === v} className="csb-ps-swatch" style={{ ['--sw' as string]: c }} title={l} aria-label={l} onClick={() => setHero({ cardTone: v })}><i /></button>)}
+        </div>
+        <p className="csb-ps-label">Layout</p>
+        <Seg label="Card layout" value={hero.cardLayout ?? 'side'} onChange={cardLayout => setHero({ cardLayout })} options={[
+          { v: 'side', l: 'Side by side', icon: <Columns2 size={15} strokeWidth={1.6} /> },
+          { v: 'stacked', l: 'Stacked', icon: <Rows2 size={15} strokeWidth={1.6} /> },
+        ]} />
       </>}
       <p className="csb-ps-label">Frame</p>
       <Seg label="Hero image frame" value={hero.frame} onChange={frame => setHero({ frame })} options={[
