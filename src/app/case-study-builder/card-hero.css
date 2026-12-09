@@ -69,13 +69,13 @@ html.csb-presenting .csb-doc-main>div>.csb-card-hero>.csb-card-hero-card{flex:1 
 html.csb-presenting .csb-card-hero-facts{padding-block:calc(2.6vh / var(--present-zoom,1)) calc(2vh / var(--present-zoom,1));flex:none}
 
 /* Present mode title slide: words on the left, the work large on the right, turned slightly towards the words */
-html.csb-presenting .csb-doc-main>div>.csb-card-hero>.csb-card-hero-card{grid-template-columns:minmax(0,4fr) minmax(0,6fr);justify-items:stretch;align-items:center;align-content:stretch;text-align:left;gap:calc(3vw / var(--present-zoom,1));padding:calc(5vh / var(--present-zoom,1)) 0 calc(5vh / var(--present-zoom,1)) calc(5vw / var(--present-zoom,1))}
+html.csb-presenting .csb-doc-main>div>.csb-card-hero>.csb-card-hero-card{grid-template-columns:minmax(0,5fr) minmax(0,6fr);justify-items:stretch;align-items:center;align-content:stretch;text-align:left;gap:calc(3vw / var(--present-zoom,1));padding:calc(5vh / var(--present-zoom,1)) 0 calc(5vh / var(--present-zoom,1)) calc(5vw / var(--present-zoom,1))}
 html.csb-presenting .csb-card-hero-card .csb-card-hero-copy{align-items:flex-start;max-width:none}
-html.csb-presenting .csb-card-hero-card h1{font-size:calc(5.6vh / var(--present-zoom,1))!important}
+html.csb-presenting .csb-card-hero-card h1{font-size:calc(5.4vh / var(--present-zoom,1))!important;max-width:13em}
 html.csb-presenting .csb-card-hero-card .csb-card-hero-summary{font-size:calc(2.1vh / var(--present-zoom,1));max-width:34ch}
 html.csb-presenting .csb-card-hero-card .csb-card-hero-label{font-size:calc(1.7vh / var(--present-zoom,1))}
-html.csb-presenting .csb-card-hero-card .csb-card-hero-work{align-self:center;max-width:none;width:100%;perspective:calc(240vh / var(--present-zoom,1));display:block}
-html.csb-presenting .csb-card-hero-card .csb-card-hero-device,html.csb-presenting .csb-card-hero-card .csb-card-hero-art{width:min(calc(56vw / var(--present-zoom,1)),calc(88vh / var(--present-zoom,1)));max-width:none;margin-left:calc(1vw / var(--present-zoom,1));transform:rotateY(-17deg) rotateX(4deg) rotateZ(.6deg);transform-origin:0 50%;filter:drop-shadow(0 calc(3vh / var(--present-zoom,1)) calc(5vh / var(--present-zoom,1)) rgba(60,50,40,.18));animation:csb-present-tilt 1.1s cubic-bezier(.16,1,.3,1) .15s both}
+html.csb-presenting .csb-card-hero-card .csb-card-hero-work{align-self:center;max-width:none;width:100%;perspective:calc(240vh / var(--present-zoom,1));display:block;justify-items:start;place-items:start}
+html.csb-presenting .csb-card-hero-card .csb-card-hero-device,html.csb-presenting .csb-card-hero-card .csb-card-hero-art{width:min(calc(60vw / var(--present-zoom,1)),calc(96vh / var(--present-zoom,1)));max-width:none;justify-self:start;margin-left:calc(1vw / var(--present-zoom,1));transform:rotateY(16deg) rotateX(3deg) rotateZ(-.4deg);transform-origin:0 50%;filter:drop-shadow(0 calc(3vh / var(--present-zoom,1)) calc(5vh / var(--present-zoom,1)) rgba(60,50,40,.18));animation:csb-present-tilt 1.1s cubic-bezier(.16,1,.3,1) .15s both}
 html.csb-presenting .csb-card-hero-card .csb-frame-picker{display:none}
-@keyframes csb-present-tilt{from{opacity:0;transform:translateX(8%) rotateY(-32deg) rotateX(6deg)}to{opacity:1;transform:rotateY(-17deg) rotateX(4deg) rotateZ(.6deg)}}
+@keyframes csb-present-tilt{from{opacity:0;transform:translateX(6%) rotateY(30deg) rotateX(5deg)}to{opacity:1;transform:rotateY(16deg) rotateX(3deg) rotateZ(-.4deg)}}
 @media (prefers-reduced-motion:reduce){html.csb-presenting .csb-card-hero-card .csb-card-hero-device,html.csb-presenting .csb-card-hero-card .csb-card-hero-art{animation:none}}
