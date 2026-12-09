@@ -141,3 +141,11 @@
 .csb-sk-flow-at,.csb-sk-flow-t{font-size:14px;color:var(--t-body,#67615a);font-variant-numeric:tabular-nums}
 .csb-sk-flow-mark{grid-column:2/-1;font-size:13px;color:var(--t-graphite,#44403b)}
 @media (max-width:620px){.csb-sk-flow li{grid-template-columns:48px 1fr auto;gap:4px 10px;font-size:15px}}
+
+/* Present mode: the stat and pictures on the left, the steps on the right, so the whole story fits one screen */
+html.csb-presenting .csb-sk-insight{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,4vw,56px);align-items:start}
+html.csb-presenting .csb-sk-insight>*{grid-column:1/-1}
+html.csb-presenting .csb-sk-insight>.csb-sk-insight-top{grid-column:1;grid-template-columns:1fr;gap:28px}
+html.csb-presenting .csb-sk-insight>.csb-sk-flow{grid-column:2;grid-row:1;margin-top:0}
+html.csb-presenting .csb-sk-insight-num{font-size:clamp(80px,9vw,120px)}
+html.csb-presenting .csb-sk-flow li{padding-block:8px}

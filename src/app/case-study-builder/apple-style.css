@@ -5438,3 +5438,9 @@ html.csb-presenting .csb-ab>.csb-ab-results{margin:0!important}
 /* One "All work" at a time: the side menu's back link waits until the site's card header has scrolled away. */
 .csb-side-nav-back{transition:opacity .35s ease,background-color .2s ease,color .2s ease}
 html.csb-head-on .csb-side-nav-back{opacity:0!important;pointer-events:none!important;visibility:hidden;transition:opacity .2s ease,visibility 0s .2s}
+
+/* Present mode: a picture shrunk to fit the screen stays centred */
+/* Present mode: slides with only words get bigger words, so they read from the back of the room */
+html.csb-presenting .csb-doc-main .csb-story-section:is(.csb-kind-narrative,.csb-kind-photo):not(:has(img,video,iframe,canvas))>.csb-section-inner{zoom:1.3;width:calc(100% / 1.3)!important}
+html.csb-presenting .csb-doc-main .csb-story-section.csb-kind-rows:not(:has(img,video))>.csb-section-inner{zoom:1.15;width:calc(100% / 1.15)!important}
+html.csb-presenting .csb-live-start{display:none!important}

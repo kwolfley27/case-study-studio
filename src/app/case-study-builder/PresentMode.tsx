@@ -8,7 +8,7 @@ import { ChevronLeft, ChevronRight, X } from 'lucide-react';
   (scroller = the window).
 */
 
-const SLIDES = '.csb-canvas > .csb-hx, .csb-doc-main > .csb-reveal-header, .csb-doc-main > .csb-hero, .csb-doc-main > .csb-story-section, .csb-doc-main .csb-phase-step > .csb-story-section, .csb-doc-main .csb-sc-story > .csb-sc-steps > .csb-sc-step, .csb-doc-main > .csb-canvas-end';
+const SLIDES = '.csb-canvas > .csb-hx, .csb-doc-main > .csb-reveal-header, .csb-doc-main > .csb-hero, .csb-doc-main > div > .csb-card-hero, .csb-doc-main > .csb-story-section, .csb-doc-main .csb-phase-step > .csb-story-section, .csb-doc-main .csb-sc-story > .csb-sc-steps > .csb-sc-step, .csb-doc-main > .csb-canvas-end';
 
 export function PresentMode({ scroller, onExit }: { scroller: () => HTMLElement | null; onExit: () => void }) {
   const [index, setIndex] = useState(0);
@@ -35,9 +35,33 @@ export function PresentMode({ scroller, onExit }: { scroller: () => HTMLElement 
         visual.style.zoom = String(Math.max(.4, (vh - over - view * .05) / vh).toFixed(3));
       }
     };
-    const fitAll = () => { fit(); fitHeader(); };
+    // Every other slide is one screen too: when a picture or video makes a slide taller than the screen, narrow that picture (its height follows its width) until the words and the picture both fit. A few passes, because captions and controls keep their height.
+    const view = () => (scroller() && scroller() !== document.scrollingElement ? scroller()!.clientHeight : window.innerHeight);
+    const shrinkToFit = (measure: HTMLElement, visual: HTMLElement, room: number) => {
+      for (let pass = 0; pass < 4; pass++) {
+        const over = measure.getBoundingClientRect().height - room; if (over <= 2) return;
+        const vh = visual.getBoundingClientRect().height; if (!vh) return;
+        const factor = Math.max(.35, (vh - over) / vh);
+        visual.style.maxWidth = `${Math.round(visual.offsetWidth * factor)}px`; visual.style.marginInline = 'auto'; visual.dataset.presentFit = '1';
+      }
+    };
+    const fitSections = () => {
+      const root = scroller() ?? document; const h = view();
+      root.querySelectorAll<HTMLElement>('[data-present-fit]').forEach(el => { el.style.maxWidth = ''; el.style.marginInline = ''; delete el.dataset.presentFit; });
+      root.querySelectorAll<HTMLElement>('.csb-story-section').forEach(section => {
+        const inner = section.querySelector<HTMLElement>(':scope > .csb-section-inner'); if (!inner) return;
+        const cs = getComputedStyle(section); const scale = section.getBoundingClientRect().height / (section.offsetHeight || 1);
+        const room = h - (parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom)) * scale - h * .03;
+        if (inner.getBoundingClientRect().height <= room) return;
+        const visual = (Array.from(inner.children) as HTMLElement[]).filter(el => el.querySelector('img, video, canvas, iframe')).sort((a, b) => b.getBoundingClientRect().height - a.getBoundingClientRect().height)[0];
+        if (visual) shrinkToFit(inner, visual, room);
+      });
+    };
+    const fitAll = () => { fit(); fitHeader(); fitSections(); };
     fitAll(); window.addEventListener('resize', fitAll);
-    const later = [250, 900, 2000].map(ms => window.setTimeout(fitHeader, ms));
+    const later = [250, 900, 2000, 4000].map(ms => window.setTimeout(() => { fitHeader(); fitSections(); }, ms));
+    const onLoaded = (event: Event) => { const t = event.target as HTMLElement; if (t.tagName === 'IMG' || t.tagName === 'VIDEO') fitSections(); };
+    document.addEventListener('load', onLoaded, true); document.addEventListener('loadedmetadata', onLoaded, true);
     void document.documentElement.requestFullscreen?.().catch(() => undefined);
     const list = slides(); setCount(list.length);
     const io = new IntersectionObserver(entries => {
@@ -65,7 +89,7 @@ export function PresentMode({ scroller, onExit }: { scroller: () => HTMLElement 
     window.setTimeout(() => go(0), 50);
     return () => {
       document.documentElement.classList.remove('csb-presenting');
-      window.removeEventListener('resize', fitAll); later.forEach(clearTimeout); (scroller() ?? document).querySelectorAll<HTMLElement>('.csb-hero-visual, .csb-hx-media').forEach(el => { el.style.zoom = ''; }); document.documentElement.style.removeProperty('--present-zoom'); document.documentElement.style.removeProperty('--present-bg');
+      window.removeEventListener('resize', fitAll); later.forEach(clearTimeout); (scroller() ?? document).querySelectorAll<HTMLElement>('.csb-hero-visual, .csb-hx-media, [data-present-fit]').forEach(el => { el.style.zoom = ''; el.style.maxWidth = ''; el.style.marginInline = ''; delete el.dataset.presentFit; }); document.removeEventListener('load', onLoaded, true); document.removeEventListener('loadedmetadata', onLoaded, true); document.documentElement.style.removeProperty('--present-zoom'); document.documentElement.style.removeProperty('--present-bg');
       io.disconnect();
       window.removeEventListener('keydown', onKey);
       window.removeEventListener('mousemove', wake);

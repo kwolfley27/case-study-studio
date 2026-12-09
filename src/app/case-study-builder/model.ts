@@ -149,7 +149,7 @@ export interface BuilderStudy {
   /** Motion level: expressive (default) or calm. */
   motion?: "calm" | "expressive";
   /** Header layout: standard, or full width with the hero image rising over the title. */
-  hero?: { style: "standard" | "immersive" | "reveal" | "card"; bg: "accent" | "soft" | "paper" | "night" | "image"; bgImage?: string; frame: "none" | "laptop" | "desktop" | "browser" | "phone" };
+  hero?: { style: "standard" | "immersive" | "reveal" | "card"; bg: "accent" | "soft" | "paper" | "night" | "image"; bgImage?: string; frame: "none" | "laptop" | "desktop" | "browser" | "phone"; /** Card header only: the card colour and whether the work sits beside or under the title. */ cardTone?: "dark" | "stone"; cardLayout?: "side" | "stacked" };
   /** Brand tokens: colours, fonts, headline weight, corners. */
   brand?: Partial<import("./brand").Brand>;
   sections: CaseStudySection[];
