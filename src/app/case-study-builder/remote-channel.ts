@@ -54,6 +54,12 @@ export function openRemote(code: string, onMsg: (m: RemoteMsg) => void): RemoteC
    Present mode hides from the screen). Read from the page itself, so notes always match what you wrote. */
 export function slideWords(el: HTMLElement | undefined): { title: string; notes: string[] } {
   if (!el) return { title: '', notes: [] };
+  // A chapter opener: its notes list what the chapter covers.
+  if (el.matches('.csb-phase-open')) {
+    const title = (el.querySelector('h2')?.textContent ?? '').trim();
+    const parts = Array.from(el.parentElement?.querySelectorAll(':scope > .csb-phase-step h2') ?? []).map(h => (h.textContent ?? '').replace(/\s+/g, ' ').trim()).filter(Boolean);
+    return { title, notes: parts.length ? [`In this chapter: ${parts.join(' · ')}`] : [] };
+  }
   const text = (node: Element | null | undefined) => (node?.textContent ?? '').replace(/^\s*✳\s*/, '');
   const title = text(el.querySelector('h1, h2')).replace(/\s+/g, ' ').trim() || text(el.querySelector('.csb-eyebrow')).trim();
   const notes: string[] = [];

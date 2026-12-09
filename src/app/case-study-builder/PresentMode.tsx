@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Smartphone, X } from 'lucide-react';
 import { newRemoteCode, openRemote, remoteLink, REMOTE_KEY, slideWords, type RemoteChannel } from './remote-channel';
-import './remote.css';
+import './present-mode.css';
 
 /*
   Presentation mode for a case study: full screen, one section per screen,
@@ -10,7 +10,7 @@ import './remote.css';
   (scroller = the window).
 */
 
-const SLIDES = '.csb-canvas > .csb-hx, .csb-doc-main > .csb-reveal-header, .csb-doc-main > .csb-hero, .csb-doc-main > div > .csb-card-hero, .csb-doc-main > .csb-story-section, .csb-doc-main .csb-phase-step > .csb-story-section, .csb-doc-main .csb-sc-story > .csb-sc-steps > .csb-sc-step, .csb-doc-main > .csb-canvas-end';
+const SLIDES = '.csb-canvas > .csb-hx, .csb-doc-main > .csb-reveal-header, .csb-doc-main > .csb-hero, .csb-doc-main > div > .csb-card-hero, .csb-doc-main > .csb-story-section, .csb-doc-main .csb-phase-body > .csb-phase-open, .csb-doc-main .csb-phase-step > .csb-story-section, .csb-doc-main .csb-sc-story > .csb-sc-steps > .csb-sc-step, .csb-doc-main > .csb-canvas-end';
 
 export function PresentMode({ scroller, onExit }: { scroller: () => HTMLElement | null; onExit: () => void }) {
   const [index, setIndex] = useState(0);
@@ -27,7 +27,12 @@ export function PresentMode({ scroller, onExit }: { scroller: () => HTMLElement 
   const pairRef = useRef(false); pairRef.current = pairOpen;
 
   const slides = () => Array.from((scroller() ?? document).querySelectorAll<HTMLElement>(SLIDES));
-  const go = (next: number) => { const list = slides(); const target = list[Math.max(0, Math.min(list.length - 1, next))]; target?.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+  // Moving to a slide: it starts settling in right away, while the page scrolls to it, so the screen is never empty.
+  // Until the scroll lands, the scroll position doesn't get to pick the slide.
+  const steering = useRef(0);
+  const turnOn = (i: number) => { slides().forEach((el, k) => el.classList.toggle('is-present-on', k === i)); indexRef.current = i; setIndex(i); };
+  const here = () => (Date.now() < steering.current ? indexRef.current : current());
+  const go = (next: number) => { const list = slides(); const i = Math.max(0, Math.min(list.length - 1, next)); const target = list[i]; if (!target) return; steering.current = Date.now() + 900; turnOn(i); target.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
   const current = () => { const list = slides(); const i = list.findIndex(el => { const r = el.getBoundingClientRect(); return r.top > -window.innerHeight * .45 && r.top < window.innerHeight * .55; }); return i >= 0 ? i : indexRef.current; };
   const sendSlide = () => {
     const list = slides(); const i = Math.min(indexRef.current, Math.max(0, list.length - 1));
@@ -94,16 +99,20 @@ export function PresentMode({ scroller, onExit }: { scroller: () => HTMLElement 
     document.addEventListener('load', onLoaded, true); document.addEventListener('loadedmetadata', onLoaded, true);
     void document.documentElement.requestFullscreen?.().catch(() => undefined);
     const list = slides(); setCount(list.length);
-    const io = new IntersectionObserver(entries => {
-      for (const entry of entries) if (entry.isIntersecting) { const i = slides().indexOf(entry.target as HTMLElement); if (i >= 0) { indexRef.current = i; setIndex(i); } }
-    }, { root: scroller() === document.scrollingElement ? null : scroller(), threshold: .55 });
-    list.forEach(el => io.observe(el));
+    // The slide on screen gets is-present-on: its content settles in (see present-mode.css), the one you left fades out.
+    list.forEach(el => { el.dataset.presentSlide = ''; });
+    let frame = 0;
+    const mark = () => { frame = 0; if (Date.now() < steering.current) return; turnOn(current()); };
+    const onScroll = () => { if (!frame) frame = window.requestAnimationFrame(mark); };
+    const scrollTarget: HTMLElement | Window = scroller() && scroller() !== document.scrollingElement ? scroller()! : window;
+    scrollTarget.addEventListener('scroll', onScroll, { passive: true });
+    const marks = [80, 450].map(ms => window.setTimeout(mark, ms));
     const wake = () => { setIdle(false); if (timer.current) window.clearTimeout(timer.current); timer.current = window.setTimeout(() => setIdle(true), 2200); };
     wake();
     const onKey = (event: KeyboardEvent) => {
       const t = event.target as HTMLElement | null;
       if (t && (t.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName))) return;
-      const at = current();
+      const at = here();
       if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(event.key)) { event.preventDefault(); go(at + 1); }
       else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(event.key)) { event.preventDefault(); go(at - 1); }
       else if (event.key === 'Home') { event.preventDefault(); go(0); }
@@ -119,7 +128,8 @@ export function PresentMode({ scroller, onExit }: { scroller: () => HTMLElement 
     return () => {
       document.documentElement.classList.remove('csb-presenting');
       window.removeEventListener('resize', fitAll); later.forEach(clearTimeout); (scroller() ?? document).querySelectorAll<HTMLElement>('.csb-hero-visual, .csb-hx-media, [data-present-fit]').forEach(el => { el.style.zoom = ''; el.style.maxWidth = ''; el.style.marginInline = ''; delete el.dataset.presentFit; }); document.removeEventListener('load', onLoaded, true); document.removeEventListener('loadedmetadata', onLoaded, true); document.documentElement.style.removeProperty('--present-zoom'); document.documentElement.style.removeProperty('--present-bg');
-      io.disconnect();
+      scrollTarget.removeEventListener('scroll', onScroll); marks.forEach(clearTimeout); if (frame) window.cancelAnimationFrame(frame);
+      slides().forEach(el => { el.classList.remove('is-present-on'); delete el.dataset.presentSlide; });
       window.removeEventListener('keydown', onKey);
       window.removeEventListener('mousemove', wake);
       document.removeEventListener('fullscreenchange', onFullscreen);
@@ -133,7 +143,7 @@ export function PresentMode({ scroller, onExit }: { scroller: () => HTMLElement 
     if (!code) return;
     const ch = openRemote(code, m => {
       if (m.t === 'hello') { setPhone(true); sendSlide(); }
-      else if (m.t === 'go') go(current() + (m.to === 'next' ? 1 : -1));
+      else if (m.t === 'go') go(here() + (m.to === 'next' ? 1 : -1));
     });
     channel.current = ch;
     sendSlide();
