@@ -69,8 +69,19 @@ export function PresentMode({ scroller, onExit }: { scroller: () => HTMLElement 
         const cs = getComputedStyle(section); const scale = section.getBoundingClientRect().height / (section.offsetHeight || 1);
         const room = h - (parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom)) * scale - h * .03;
         if (inner.getBoundingClientRect().height <= room) return;
-        const visual = (Array.from(inner.children) as HTMLElement[]).filter(el => el.querySelector('img, video, canvas, iframe')).sort((a, b) => b.getBoundingClientRect().height - a.getBoundingClientRect().height)[0];
+        const visuals = (Array.from(inner.children) as HTMLElement[]).filter(el => el.querySelector('img, video, canvas, iframe')).sort((a, b) => b.getBoundingClientRect().height - a.getBoundingClientRect().height);
+        const visual = visuals[0];
         if (!visual) return;
+        // Two visuals on one slide (pictures above a video): shrink them together, so neither ends up tiny.
+        if (visuals.length > 1 && !visuals.some(v => v.matches('.csb-sk-insight'))) {
+          for (let pass = 0; pass < 4; pass++) {
+            const over = inner.getBoundingClientRect().height - room; if (over <= 2) break;
+            const total = visuals.reduce((sum, v) => sum + v.getBoundingClientRect().height, 0); if (!total) break;
+            const factor = Math.max(.35, (total - over) / total);
+            visuals.forEach(v => { v.style.maxWidth = `${Math.round(v.offsetWidth * factor)}px`; v.style.marginInline = 'auto'; v.dataset.presentFit = '1'; });
+          }
+          return;
+        }
         // A stat with a list of steps: narrowing would wrap the steps and make it taller, so scale it down instead.
         if (visual.matches('.csb-sk-insight')) { for (let pass = 0; pass < 4; pass++) { const over = inner.getBoundingClientRect().height - room; if (over <= 2) break; const vh = visual.getBoundingClientRect().height; const z = (parseFloat(visual.style.zoom) || 1) * Math.max(.7, (vh - over) / vh); visual.style.zoom = z.toFixed(3); visual.dataset.presentFit = '1'; } return; }
         shrinkToFit(inner, visual, room);
