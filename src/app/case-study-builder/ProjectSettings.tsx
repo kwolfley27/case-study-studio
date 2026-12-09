@@ -65,6 +65,11 @@ export function ProjectSettings({ study, update, pickBgImage, onPickGradient }: 
           { v: 'side', l: 'Side by side', icon: <Columns2 size={15} strokeWidth={1.6} /> },
           { v: 'stacked', l: 'Stacked', icon: <Rows2 size={15} strokeWidth={1.6} /> },
         ]} />
+        <p className="csb-ps-label">Present title slide</p>
+        <Seg label="Present title slide" value={hero.slideTilt ?? 'tilted'} onChange={slideTilt => setHero({ slideTilt })} options={[
+          { v: 'tilted', l: 'Tilted', icon: <Monitor size={15} strokeWidth={1.6} style={{ transform: 'perspective(40px) rotateY(-24deg)' }} /> },
+          { v: 'straight', l: 'Straight', icon: <Monitor size={15} strokeWidth={1.6} /> },
+        ]} />
       </>}
       <p className="csb-ps-label">Frame</p>
       <Seg label="Hero image frame" value={hero.frame} onChange={frame => setHero({ frame })} options={[
