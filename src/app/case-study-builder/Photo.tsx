@@ -25,6 +25,8 @@ export function Photo({ section, editorMode }: { section: CaseStudySection; edit
   const items = Array.from({ length: count }, (_, i) => section.items[i] ?? { title: '', detail: '', image: '' });
   const ratio = section.options?.photoCrop === true;
   const { edit } = useContext(EditingContext);
+  // On the page, a photo section with no photo yet shows only its words (no empty box).
+  if (!editorMode && !items.some(i => i.image)) return null;
   return <div className={`csb-photo csb-photo-n${count} ${ratio ? 'is-cropped' : ''}`}>
     {items.map((item, i) => <figure key={i} className="csb-photo-figure">
       <div className={`csb-photo-frame ${item.image ? 'has-image' : ''}`} data-image-slot={`${section.id}:${i}`}>
