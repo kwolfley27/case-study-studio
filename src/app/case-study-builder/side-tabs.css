@@ -64,3 +64,9 @@
 .csb-slide-beside p { margin: 0; color: #67615a; font-size: 12px; text-align: center }
 /* Inside the slide frame: only the slide */
 html.csb-slide-frame :is(.csb-present-hud, .csb-present-progress, .csb-present-builds, .csb-present-pair, .csb-studio-header, .csb-preview-exit, .csb-panel, .csb-main-toolbar, #csb-context-bar) { display: none !important }
+
+.csb-slide-target { display: flex; justify-self: center; gap: 2px; padding: 3px; border-radius: 9999px; background: #ebe8e4 }
+.csb-slide-target button { height: 30px; padding: 0 14px; border: 0; border-radius: 9999px; background: none; color: #44403b; font: 500 12.5px/1 Inter, -apple-system, sans-serif; cursor: pointer }
+.csb-slide-target button[aria-checked=true] { background: #fff; color: #000; box-shadow: 0 1px 2px #0000001a }
+.csb-slide-target button:focus-visible, .csb-slide-reset:focus-visible { outline: 2px solid #000; outline-offset: 2px }
+.csb-slide-reset { border: 0; background: none; padding: 0; color: #000; font: inherit; text-decoration: underline; cursor: pointer }

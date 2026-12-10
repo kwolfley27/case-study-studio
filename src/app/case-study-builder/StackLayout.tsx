@@ -31,8 +31,9 @@ export const readStack = (section: Pick<CaseStudySection, 'options'>): StackData
 };
 export const hasStack = (section: Pick<CaseStudySection, 'options'>) => !!readStack(section);
 export function setStackImage(section: CaseStudySection, id: string, url: string): CaseStudySection {
-  const d = readStack(section); if (!d) return section;
-  return { ...section, options: { ...section.options, stack: JSON.stringify({ ...d, items: d.items.map(i => i.id === id ? { ...i, src: url || undefined } : i) }) } };
+  const options = { ...section.options };
+  for (const key of ['stack', 'slideStack'] as const) { const raw = options[key]; if (typeof raw !== 'string' || !raw) continue; const d = readStack({ options: { stack: raw } }); if (d?.items.some(i => i.id === id)) options[key] = JSON.stringify({ ...d, items: d.items.map(i => i.id === id ? { ...i, src: url || undefined } : i) }); }
+  return { ...section, options };
 }
 const uid = () => crypto.randomUUID().slice(0, 8);
 const sizeOf = (fs: number): StackItem['size'] => fs >= 7 ? 'display' : fs >= 4 ? 'head' : fs >= 3 ? 'sub' : fs < 2 ? 'cap' : 'body';
