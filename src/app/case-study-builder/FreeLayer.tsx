@@ -41,8 +41,10 @@ const write = (d: FreeData) => isEmpty(d) ? '' : JSON.stringify(d);
 export const hasFree = (section: Pick<CaseStudySection, 'options'>) => typeof section.options?.free === 'string' && !!section.options.free;
 /** Put a picture into a free element (used by the image spots: slot "free:<sectionId>:<elementId>"). */
 export function setFreeImage(section: CaseStudySection, id: string, url: string): CaseStudySection {
-  const d = readFree(section);
-  return { ...section, options: { ...section.options, free: write({ ...d, els: d.els.map(e => e.id === id ? { ...e, src: url || undefined } : e) }) } };
+  // The element may live in the page layout, the slide layout, or both.
+  const options = { ...section.options };
+  for (const key of ['free', 'slideFree'] as const) { const raw = options[key]; if (typeof raw !== 'string' || !raw) continue; const d = readFree({ options: { free: raw } }); if (d.els.some(e => e.id === id)) options[key] = write({ ...d, els: d.els.map(e => e.id === id ? { ...e, src: url || undefined } : e) }); }
+  return { ...section, options };
 }
 
 const uid = () => crypto.randomUUID().slice(0, 8);
