@@ -758,3 +758,9 @@ body.csb-resizing .csb-panel{transition:none!important}
 .csb-textbar-hex:focus-within{outline:2px solid #7dd3b0}
 .csb-textbar-font{height:26px;max-width:130px;padding:0 6px;border:0;border-radius:7px;background:#ffffff1f;color:inherit;font:inherit}
 .csb-textbar-font option{color:#000}
+
+.csb-textbar-palette{position:absolute;left:0;top:calc(100% + 6px);width:252px;padding:10px;border-radius:12px;background:#1c1917;box-shadow:0 10px 30px #0000003d;display:grid;gap:10px;z-index:2}
+.csb-textbar-palette small{display:block;margin-bottom:6px;color:#d6d3d1;font-size:11px;line-height:1.4}
+.csb-textbar-palette>div>div{display:flex;flex-wrap:wrap;gap:4px}
+.csb-textbar-palette button{min-width:26px;width:26px;padding:0}
+.csb-textbar-palette b{display:block;width:18px;height:18px;border-radius:50%;box-shadow:0 0 0 1px #ffffff55}
