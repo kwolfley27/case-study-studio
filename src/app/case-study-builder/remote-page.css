@@ -19,3 +19,9 @@ html:has(.csb-remote), html:has(.csb-remote) body { background: #fdfcfc }
 .csb-remote-controls button:focus-visible, .csb-remote-clock:focus-visible { outline: 2px solid #000; outline-offset: 2px }
 @keyframes csb-remote-in { from { opacity: 0; transform: translateY(4px) } }
 @media (prefers-reduced-motion: reduce) { .csb-remote-notes { animation: none } .csb-remote-controls button { transition: none } }
+.csb-remote-where { display: inline-flex; align-items: center; gap: 12px }
+/* Builds on this slide: one dot per click, filled as they show */
+.csb-remote-builds { display: inline-flex; gap: 6px }
+.csb-remote-builds i { width: 7px; height: 7px; border-radius: 50%; box-shadow: inset 0 0 0 1.25px #a8a29e; transition: background-color .2s ease, box-shadow .2s ease }
+.csb-remote-builds i.is-on { background: #44403b; box-shadow: inset 0 0 0 1.25px #44403b }
+@media (prefers-reduced-motion: reduce) { .csb-remote-builds i { transition: none } }

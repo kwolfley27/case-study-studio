@@ -1,0 +1,36 @@
+/* ── Builds: a slide's visuals appear one click at a time ─────────────
+   A piece that hasn't been shown yet keeps its place (nothing moves) and waits, a touch lower, softly blurred.
+   When it's shown it settles in: 8px up, blur clearing, 320ms on the one curve. Pieces shown together follow
+   each other 70ms apart. Pictures also grow in a little, captions follow their picture. */
+html.csb-presenting.csb-presenting [data-present-slide] [data-present-build]:not(.is-built) {
+  opacity: 0 !important; transform: translateY(8px) !important; filter: blur(2px) !important; pointer-events: none;
+  transition: opacity .14s cubic-bezier(.4, 0, 1, 1), transform .14s cubic-bezier(.4, 0, 1, 1), filter .14s cubic-bezier(.4, 0, 1, 1) !important;
+}
+html.csb-presenting.csb-presenting [data-present-slide] [data-present-build].is-media-build:not(.is-built) { transform: translateY(8px) scale(.985) !important }
+html.csb-presenting.csb-presenting [data-present-slide].is-present-on [data-present-build].is-built {
+  opacity: 1 !important; transform: none !important; filter: none !important;
+  transition: opacity .32s cubic-bezier(.32, .72, 0, 1), transform .32s cubic-bezier(.32, .72, 0, 1), filter .32s cubic-bezier(.32, .72, 0, 1) !important;
+  transition-delay: calc(var(--build-i, 0) * 70ms) !important;
+}
+html.csb-presenting [data-present-slide].is-present-on [data-present-build].is-built :is(figcaption, .csb-pic-caption) { animation: csb-build-caption .32s cubic-bezier(.32, .72, 0, 1) calc(var(--build-i, 0) * 70ms + 90ms) both }
+@keyframes csb-build-caption { from { opacity: 0; transform: translateY(4px) } }
+
+/* The dots: bottom right, out of the way of the slide. One per click on this slide; the ones shown are filled. */
+.csb-present-builds { position: fixed; z-index: 89; right: 24px; bottom: 26px; display: flex; align-items: center; gap: 7px; padding: 9px 11px; border-radius: 9999px; background: #fdfcfccc; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 0 0 1px #1c19170f, 0 4px 14px #1c19170d; pointer-events: none; animation: csb-builds-in .32s cubic-bezier(.32, .72, 0, 1) .2s both; transition: opacity .4s ease }
+.csb-present-builds.is-done { opacity: .55 }
+.csb-present-builds i { width: 6px; height: 6px; border-radius: 50%; box-shadow: inset 0 0 0 1.25px #a8a29e; transition: background-color .32s cubic-bezier(.32, .72, 0, 1), box-shadow .32s cubic-bezier(.32, .72, 0, 1), transform .32s cubic-bezier(.32, .72, 0, 1) }
+.csb-present-builds i.is-on { background: #44403b; box-shadow: inset 0 0 0 1.25px #44403b }
+@keyframes csb-builds-in { from { opacity: 0; transform: translateY(4px) } }
+
+.csb-visually-hidden { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0 }
+
+/* A click anywhere moves on, so the slide shows the pointer you'd expect from a clicker (links keep theirs). */
+html.csb-presenting [data-present-slide].is-present-on { cursor: default }
+
+@media (prefers-reduced-motion: reduce) {
+  html.csb-presenting.csb-presenting [data-present-slide] [data-present-build]:not(.is-built),
+  html.csb-presenting.csb-presenting [data-present-slide] [data-present-build].is-media-build:not(.is-built) { transform: none !important; filter: none !important; transition: opacity .15s linear !important }
+  html.csb-presenting.csb-presenting [data-present-slide].is-present-on [data-present-build].is-built { transition: opacity .15s linear !important; transition-delay: 0s !important }
+  html.csb-presenting [data-present-slide].is-present-on [data-present-build].is-built :is(figcaption, .csb-pic-caption) { animation: none }
+  .csb-present-builds, .csb-present-builds i { animation: none; transition: none }
+}

@@ -9,7 +9,8 @@ import { projectId, publicAnonKey } from '../../utils/supabase/info';
   "next" or "back". The phone page only ever shows what the laptop sends it.
 */
 
-export type Slide = { i: number; n: number; title: string; notes: string[]; next?: string };
+// b / bn: which build of the slide is showing and how many it has (left out by older versions: treat as one).
+export type Slide = { i: number; n: number; title: string; notes: string[]; next?: string; b?: number; bn?: number };
 export type RemoteMsg = { t: 'hello' } | { t: 'go'; to: 'next' | 'prev' } | ({ t: 'slide' } & Slide) | { t: 'end' };
 export type RemoteChannel = { send: (m: RemoteMsg) => void; close: () => void };
 
