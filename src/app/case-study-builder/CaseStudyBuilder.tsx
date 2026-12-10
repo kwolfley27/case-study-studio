@@ -41,6 +41,7 @@ import { RoadmapControls } from "./Roadmap";
 import { FlowCompareControls } from "./FlowCompare";
 import { setFreeImage } from "./FreeLayer";
 import { SideTabs } from "./SideTabs";
+import { setStackImage } from "./StackLayout";
 import { FlowDiffControls, UserFlowControls } from "./UserFlow";
 import { JTBDControls } from "./JobsToBeDone";
 import { ScrollSiteControls } from "./ScrollSite";
@@ -391,6 +392,7 @@ export default function CaseStudyBuilder({ account }: { account: Account }) {
     if (slot === "hero") { setStudy(previous => ({ ...previous, heroImage: url || undefined })); return; }
     if (slot === "heroSpot") { setStudy(previous => ({ ...previous, heroSpot: { ...SPOT_DEFAULT, ...previous.heroSpot, image: url || undefined } })); return; }
     if (slot.startsWith("more:")) { const k = Number(slot.slice(5)); setStudy(previous => { const list = [...(previous.moreStudies?.length ? previous.moreStudies : [{ title: "" }, { title: "" }, { title: "" }])]; list[k] = { ...list[k], image: url || undefined }; return { ...previous, moreStudies: list }; }); return; }
+    if (slot.startsWith("stack:")) { const [, sid, bid] = slot.split(":"); setStudy(previous => ({ ...previous, sections: previous.sections.map(section => section.id === sid ? setStackImage(section, bid, url) : section) })); return; }
     if (slot.startsWith("free:")) { const [, sid, eid] = slot.split(":"); setStudy(previous => ({ ...previous, sections: previous.sections.map(section => section.id === sid ? setFreeImage(section, eid, url) : section) })); return; }
     if (slot.startsWith("pics:")) { const [, sid, k] = slot.split(":"); setStudy(previous => ({ ...previous, sections: previous.sections.map(section => section.id === sid ? setPicImage(section, Number(k), url) : section) })); return; }
     if (slot.startsWith("art:")) { const id = slot.slice(4); setStudy(previous => ({ ...previous, sections: previous.sections.map(section => section.id !== id ? section : { ...section, options: { ...section.options, art: url || undefined } }) })); return; }
