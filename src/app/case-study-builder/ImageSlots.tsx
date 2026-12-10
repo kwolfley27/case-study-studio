@@ -104,7 +104,7 @@ export function ImageSlotLayer({ enabled, onFile, onFiles, onUrl, onRemove, noti
 
   const slotFrom = (target: EventTarget | null) => {
     const element = (target as HTMLElement | null)?.closest?.('[data-image-slot]') as HTMLElement | null;
-    if (!element || !element.closest('.csb-preview-viewport')) return null;
+    if (!element || !element.closest('.csb-preview-viewport, #csb-context-bar')) return null;
     if ((target as HTMLElement).closest('.csb-editable-text, .csb-annot-pin, [data-no-slot], a, input, textarea, select')) return null;
     return element;
   };

@@ -1,4 +1,5 @@
 import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { ArrowDownToLine, ArrowUpToLine, BarChart3, Circle, CircleDashed, Copy, GripVertical, ImagePlus, ListOrdered, Minus, MoveHorizontal, Plus, Quote, RotateCcw, RotateCw, Rows3, Square, Shapes, Sigma, SplitSquareHorizontal, Trash2, Type, Undo2 } from 'lucide-react';
 import { EditableText, EditingContext } from './EditableText';
 import { isVideo, Media } from './Media';
@@ -48,6 +49,8 @@ const uid = () => crypto.randomUUID().slice(0, 8);
 const round = (n: number) => Math.round(n * 100) / 100;
 const clamp = (n: number, a: number, b: number) => Math.max(a, Math.min(b, n));
 
+/** Something to add to a slide from outside the layer (the side tabs): a text box, a picture or a component. */
+export type FreeAdd = { t: 'text'; fs: number; label: string } | { t: 'img'; src?: string } | { t: 'comp'; kind: SectionKind; w: number };
 const COMPONENTS: Array<{ kind: SectionKind; label: string; Icon: typeof Type; w: number }> = [
   { kind: 'taskSuccess', label: 'Rings', Icon: CircleDashed, w: 64 },
   { kind: 'metrics', label: 'Big numbers', Icon: Sigma, w: 70 },
@@ -58,6 +61,7 @@ const COMPONENTS: Array<{ kind: SectionKind; label: string; Icon: typeof Type; w
   { kind: 'comparison', label: 'Before and after', Icon: SplitSquareHorizontal, w: 70 },
 ];
 const TEXT_SIZES: Array<[string, number]> = [['Caption', 1.5], ['Body', 2], ['Subhead', 3], ['Heading', 4.6], ['Display', 7]];
+export const FREE_COMPONENTS = COMPONENTS; export const FREE_TEXT_SIZES = TEXT_SIZES;
 
 /* Edits made inside a component go to its own small section. */
 function editMini(sec: CaseStudySection, field: string, value: string): CaseStudySection {
@@ -210,7 +214,8 @@ export function FreeLayer({ section, editorMode, selected, renderVisual, library
     layer.current?.querySelectorAll<HTMLElement>(':scope > .csb-free-el').forEach(n => { bottom = Math.max(bottom, (n.offsetTop + n.offsetHeight) / u); });
     return { x: round(clamp(50 - w / 2, 0, 100 - w)), y: round(bottom + 3), w, h };
   };
-  const add = (el: FreeEl) => { commit({ ...saved, els: [...saved.els, { ...el, z: el.z ?? Math.max(0, ...saved.els.map(e => e.z ?? 0)) + 1 }] }); setSel(el.id); setMenu(false); };
+  const spot = useRef<{ x: number; y: number } | null>(null);
+  const add = (el0: FreeEl) => { const at = spot.current; spot.current = null; const el = at ? { ...el0, x: round(clamp(at.x - el0.w / 2, 0, 100 - el0.w)), y: round(Math.max(0, at.y - (el0.h ?? 4) / 2)) } : el0; commit({ ...saved, els: [...saved.els, { ...el, z: el.z ?? Math.max(0, ...saved.els.map(e => e.z ?? 0)) + 1 }] }); setSel(el.id); setMenu(false); };
   const addText = (label = 'Body', fs = 2) => { const w = fs >= 4 ? 70 : fs >= 3 ? 56 : 44; const p = place(w, 0); add({ id: uid(), t: 'text', x: p.x, y: p.y, w, text: fs >= 3 ? `Add a ${label.toLowerCase()}` : fs < 2 ? 'Add a caption' : 'Add a little bit of body text', fs }); setTexts(false); };
   const addImage = (src?: string) => { const p = place(36, 24); const id = uid(); add({ id, t: 'img', ...p, src }); setTray(false); return id; };
   // Files picked in the tray: each gets its own picture box, then goes through the normal image spot (so it is resized and stored the same way).
@@ -221,6 +226,18 @@ export function FreeLayer({ section, editorMode, selected, renderVisual, library
     window.setTimeout(() => made.forEach(([id, f]) => { const spot = layer.current?.querySelector(`[data-image-slot="${slot(id)}"]`); if (!spot) return; const dt = new DataTransfer(); dt.items.add(f); spot.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt })); }), 120);
   };
   const addComp = (kind: SectionKind, w: number) => { const p = place(w, 0); const sec = { ...createSection(kind), id: uid() }; add({ id: uid(), t: 'comp', x: p.x, y: p.y, w, sec }); };
+
+  // Things added from the side tabs (clicked, or dropped at a point on this section).
+  const outside = useRef<(d: { add: FreeAdd; at?: { x: number; y: number } }) => void>(() => undefined);
+  outside.current = d => {
+    if (!can) return; const inner = layer.current?.parentElement; if (!inner) return;
+    if (d.at) { const r = inner.getBoundingClientRect(); const u = r.width / 100 || 1; spot.current = { x: (d.at.x - r.left) / u, y: (d.at.y - r.top) / u }; }
+    if (d.add.t === 'text') addText(d.add.label, d.add.fs); else if (d.add.t === 'img') addImage(d.add.src); else addComp(d.add.kind, d.add.w);
+  };
+  useEffect(() => {
+    const on = (e: Event) => { const d = (e as CustomEvent).detail as { sectionId: string; add: FreeAdd; at?: { x: number; y: number } }; if (d?.sectionId === section.id) outside.current(d); };
+    window.addEventListener('csb-free-add', on); return () => window.removeEventListener('csb-free-add', on);
+  }, [section.id]);
 
   const order = (id: string, dir: 1 | -1) => { const zs = saved.els.map(e => e.z ?? 0); patchEl(id, { z: dir > 0 ? Math.max(...zs) + 1 : Math.min(...zs) - 1 }); };
   const dup = (id: string) => { const e = saved.els.find(o => o.id === id); if (!e) return; const copy = { ...structuredClone(e), id: uid(), x: round(Math.min(e.x + 2, 100 - e.w)), y: round(e.y + 2), z: Math.max(...saved.els.map(o => o.z ?? 0)) + 1 }; commit({ ...saved, els: [...saved.els, copy] }); setSel(copy.id); };
@@ -299,7 +316,7 @@ export function FreeLayer({ section, editorMode, selected, renderVisual, library
         </div>}
         {on && handles(e)}
         {on && <span className="csb-free-rot" aria-hidden="true" title="Drag to turn" onPointerDown={ev => start(ev, e.id, 'rot', e)}><RotateCw size={12} /></span>}
-        {on && bar(e)}
+        {on && (() => { const host = document.getElementById('csb-context-bar'); return host ? createPortal(bar(e), host) : bar(e); })()}
       </div>;
     })}
 

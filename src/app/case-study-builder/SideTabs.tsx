@@ -1,0 +1,123 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { BarChart3, Images, LayoutTemplate, ListTree, Search, SlidersHorizontal, Type, Upload } from 'lucide-react';
+import { templates, type ComponentTemplate } from './library';
+import { isVideo } from './Media';
+import { FREE_COMPONENTS, FREE_TEXT_SIZES, type FreeAdd } from './FreeLayer';
+import type { BuilderStudy } from './model';
+import './side-tabs.css';
+
+/*
+  The editor's left side, laid out like a design tool: a rail of tabs, and the open tab beside it.
+    Structure  the case study's sections (what the panel always held)
+    Templates  every section template, searchable; click to add, or drag onto the page where it should go
+    Uploads    drop files in; every picture and clip in the case study, ready to drag onto a slide
+    Text       text boxes to drop on a slide, and the text sections
+    Data       coded components (rings, numbers, charts) to drop on a slide, and the data sections
+  Dragging: the thing being dragged is kept in `dragging` (pictures are too big for the drag data itself).
+  Dropping on a section adds an element at that spot; a template lands before or after the section under the pointer.
+*/
+type TabId = 'structure' | 'templates' | 'uploads' | 'text' | 'data' | 'design';
+type Payload = { type: 'template'; template: ComponentTemplate } | { type: 'el'; add: FreeAdd };
+let dragging: Payload | null = null;
+const MIME = 'application/x-csb';
+const TEXT_KINDS = new Set(['narrative', 'quotes', 'columns', 'problem', 'details', 'rows', 'insights', 'findings', 'methods', 'interviewQs']);
+const DATA_KINDS = new Set(['metrics', 'barChart', 'taskSuccess', 'survey', 'abtest', 'timeline', 'roadmap', 'comparison', 'featureCompare', 'positioning', 'flowCompare', 'journey', 'affinity']);
+
+const sectionAt = (x: number, y: number) => (document.elementFromPoint(x, y)?.closest('.csb-preview-viewport [id^="builder-section-"]') ?? null) as HTMLElement | null;
+export const addToSlide = (sectionId: string, add: FreeAdd, at?: { x: number; y: number }) => window.dispatchEvent(new CustomEvent('csb-free-add', { detail: { sectionId, add, at } }));
+
+export function SideTabs({ structure, study, selectedId, onAddTemplate, onUploadFiles, pictures, notify, onDesignHost, hasSelection }: {
+  /** The Design tab's body: the section's (or the page's) settings are drawn into it by the builder. */ onDesignHost: (el: HTMLElement | null) => void; hasSelection: boolean;
+  structure: React.ReactNode; study: BuilderStudy; selectedId: string | null;
+  onAddTemplate: (template: ComponentTemplate, index?: number) => void; onUploadFiles: (files: File[]) => void; pictures: string[]; notify: (text: string) => void;
+}) {
+  const [tab, setTab] = useState<TabId>(() => { try { return (localStorage.getItem('csb-side-tab') as TabId) || 'structure'; } catch { return 'structure'; } });
+  useEffect(() => { try { localStorage.setItem('csb-side-tab', tab); } catch { /* storage off */ } }, [tab]);
+  const [query, setQuery] = useState('');
+  // Picking a section while looking at the structure opens its settings, as the right panel used to.
+  const lastSel = useRef(selectedId);
+  useEffect(() => { if (selectedId && selectedId !== lastSel.current && tab === 'structure' && document.activeElement?.closest('.csb-preview-viewport')) setTab('design'); lastSel.current = selectedId; }, [selectedId]);
+  const [over, setOver] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const live = useRef({ study, onAddTemplate }); live.current = { study, onAddTemplate };
+
+  // Where a click (no drag) puts things: the selected section, or the one in the middle of the page.
+  const target = () => selectedId && study.sections.some(s => s.id === selectedId && s.kind !== 'coverHero') ? selectedId
+    : (() => { const v = document.querySelector('.csb-preview-viewport')?.getBoundingClientRect(); const el = v ? sectionAt(v.left + v.width / 2, v.top + v.height / 2) : null; return el?.id.replace('builder-section-', '') ?? study.sections.find(s => s.kind !== 'coverHero')?.id ?? null; })();
+  const clickAdd = (add: FreeAdd) => { const id = target(); if (!id) { notify('Add a section first, then drop this on it.'); return; } addToSlide(id, add); document.getElementById(`builder-section-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+
+  // Dropping onto the page.
+  useEffect(() => {
+    let marked: HTMLElement | null = null;
+    const mark = (el: HTMLElement | null, cls = '') => { if (marked && marked !== el) marked.classList.remove('csb-drop-on', 'csb-drop-before', 'csb-drop-after'); marked = el; if (el) { el.classList.remove('csb-drop-on', 'csb-drop-before', 'csb-drop-after'); if (cls) el.classList.add(cls); } };
+    const ours = (e: DragEvent) => !!dragging && !!e.dataTransfer?.types.includes(MIME);
+    const onOver = (e: DragEvent) => {
+      if (!ours(e)) return; const sec = sectionAt(e.clientX, e.clientY); if (!sec) { mark(null); return; }
+      e.preventDefault(); e.dataTransfer!.dropEffect = 'copy';
+      if (dragging!.type === 'template') { const r = sec.getBoundingClientRect(); mark(sec, e.clientY > r.top + r.height / 2 ? 'csb-drop-after' : 'csb-drop-before'); } else mark(sec, 'csb-drop-on');
+    };
+    const onDrop = (e: DragEvent) => {
+      if (!ours(e)) return; const sec = sectionAt(e.clientX, e.clientY); const p = dragging; dragging = null; mark(null); if (!sec || !p) return;
+      e.preventDefault(); e.stopPropagation();
+      const id = sec.id.replace('builder-section-', '');
+      if (p.type === 'template') { const r = sec.getBoundingClientRect(); const i = live.current.study.sections.findIndex(s => s.id === id); live.current.onAddTemplate(p.template, i < 0 ? undefined : i + (e.clientY > r.top + r.height / 2 ? 1 : 0)); }
+      else addToSlide(id, p.add, { x: e.clientX, y: e.clientY });
+    };
+    const onEnd = () => { dragging = null; mark(null); };
+    document.addEventListener('dragover', onOver, true); document.addEventListener('drop', onDrop, true); document.addEventListener('dragend', onEnd, true);
+    return () => { document.removeEventListener('dragover', onOver, true); document.removeEventListener('drop', onDrop, true); document.removeEventListener('dragend', onEnd, true); };
+  }, []);
+
+  const drag = (payload: Payload) => ({ draggable: true, onDragStart: (e: React.DragEvent) => { dragging = payload; e.dataTransfer.setData(MIME, '1'); e.dataTransfer.effectAllowed = 'copy'; } });
+  const q = query.trim().toLowerCase();
+  const found = useMemo(() => templates.filter(t => !q || `${t.name} ${t.description} ${t.tags} ${t.phase}`.toLowerCase().includes(q)), [q]);
+  const templateRow = (t: ComponentTemplate) => <button key={t.id} type="button" className="csb-st-row" {...drag({ type: 'template', template: t })} onClick={() => onAddTemplate(t)} title="Click to add at the end, or drag onto the page">
+    <strong>{t.name}</strong><span>{t.description}</span></button>;
+  const search = (label: string) => <label className="csb-st-search"><Search size={14} aria-hidden="true" /><span className="csb-visually-hidden">{label}</span><input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder={label} /></label>;
+
+  const TABS: Array<[TabId, string, typeof Type]> = [['structure', 'Structure', ListTree], ['templates', 'Templates', LayoutTemplate], ['uploads', 'Uploads', Images], ['text', 'Text', Type], ['data', 'Data', BarChart3], ['design', 'Design', SlidersHorizontal]];
+  return <div className="csb-st">
+    <div className="csb-st-rail" role="tablist" aria-label="Editor panels" aria-orientation="vertical"
+      onKeyDown={e => { const i = TABS.findIndex(t => t[0] === tab); const d = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0; if (d) { e.preventDefault(); const next = TABS[(i + d + TABS.length) % TABS.length][0]; setTab(next); (e.currentTarget.querySelector(`[data-tab="${next}"]`) as HTMLElement | null)?.focus(); } }}>
+      {TABS.map(([id, label, Icon]) => <button key={id} type="button" role="tab" data-tab={id} id={`csb-st-tab-${id}`} aria-selected={tab === id} aria-controls="csb-st-pane" tabIndex={tab === id ? 0 : -1} onClick={() => { setTab(id); setQuery(''); }}><Icon size={18} strokeWidth={1.6} aria-hidden="true" /><span>{label}</span></button>)}
+    </div>
+    <div className="csb-st-pane" id="csb-st-pane" role="tabpanel" aria-labelledby={`csb-st-tab-${tab}`}>
+      {tab === 'structure' && structure}
+      {/* Always mounted, so the settings keep their state while you visit other tabs. */}
+      <div ref={onDesignHost} className="csb-st-design" hidden={tab !== 'design'} data-empty={hasSelection ? undefined : ''} />
+
+      {tab === 'templates' && <>
+        <h3>Templates</h3><p className="csb-st-hint">Click to add a section at the end, or drag it onto the page where it should go.</p>
+        {search('Search sections')}
+        <div className="csb-st-list">{found.length ? found.map(templateRow) : <p className="csb-st-hint">Nothing matches “{query}”.</p>}</div>
+      </>}
+
+      {tab === 'uploads' && <>
+        <h3>Uploads</h3>
+        <div className={`csb-st-drop ${over ? 'is-over' : ''}`} onDragOver={e => { if (e.dataTransfer.types.includes('Files')) { e.preventDefault(); setOver(true); } }} onDragLeave={() => setOver(false)}
+          onDrop={e => { if (!e.dataTransfer.files.length) return; e.preventDefault(); setOver(false); onUploadFiles(Array.from(e.dataTransfer.files)); }}>
+          <Upload size={18} aria-hidden="true" /><span>Drop pictures or clips here</span>
+          <button type="button" className="csb-st-primary" onClick={() => fileRef.current?.click()}>Upload files</button>
+          <input ref={fileRef} type="file" accept="image/*,video/*" multiple hidden onChange={e => { onUploadFiles(Array.from(e.target.files ?? [])); e.target.value = ''; }} />
+        </div>
+        <p className="csb-st-hint">{pictures.length ? 'Everything in this case study. Click to add to the slide, or drag it where you want it.' : 'Pictures you add to this case study show up here, ready to reuse.'}</p>
+        <div className="csb-st-grid" role="list">{pictures.slice(0, 90).map((src, k) => <button key={k} type="button" role="listitem" aria-label={`Picture ${k + 1}: add to the slide`} {...drag({ type: 'el', add: { t: 'img', src } })} onClick={() => clickAdd({ t: 'img', src })}>
+          {isVideo(src) ? <video src={src} muted playsInline preload="metadata" /> : <img src={src} alt="" loading="lazy" draggable={false} />}</button>)}</div>
+      </>}
+
+      {tab === 'text' && <>
+        <h3>Text</h3><p className="csb-st-hint">Click to add a text box to the slide, or drag it into place.</p>
+        <div className="csb-st-texts">{[...FREE_TEXT_SIZES].reverse().map(([label, fs]) => <button key={label} type="button" data-tier={fs >= 4 ? 'head' : fs >= 3 ? 'sub' : fs < 2 ? 'cap' : 'body'} {...drag({ type: 'el', add: { t: 'text', fs, label } })} onClick={() => clickAdd({ t: 'text', fs, label })}>{fs >= 3 ? `Add a ${label.toLowerCase()}` : fs < 2 ? 'Add a caption' : 'Add a little bit of body text'}</button>)}</div>
+        <h4>Text sections</h4>
+        <div className="csb-st-list">{templates.filter(t => TEXT_KINDS.has(t.kind)).map(templateRow)}</div>
+      </>}
+
+      {tab === 'data' && <>
+        <h3>Data</h3><p className="csb-st-hint">Coded components. Click to add one to the slide, or drag it into place. Their words and numbers are editable.</p>
+        <div className="csb-st-comps">{FREE_COMPONENTS.map(c => <button key={c.kind} type="button" {...drag({ type: 'el', add: { t: 'comp', kind: c.kind, w: c.w } })} onClick={() => clickAdd({ t: 'comp', kind: c.kind, w: c.w })}><c.Icon size={20} strokeWidth={1.5} aria-hidden="true" /><span>{c.label}</span></button>)}</div>
+        <h4>Data sections</h4>
+        <div className="csb-st-list">{templates.filter(t => DATA_KINDS.has(t.kind)).map(templateRow)}</div>
+      </>}
+    </div>
+  </div>;
+}
