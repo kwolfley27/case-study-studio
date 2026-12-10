@@ -124,7 +124,7 @@ export function PresentMode({ scroller, onExit }: { scroller: () => HTMLElement 
     const later = [250, 900, 2000, 4000].map(ms => window.setTimeout(() => { fitHeader(); fitSections(); }, ms));
     const onLoaded = (event: Event) => { const t = event.target as HTMLElement; if (t.tagName === 'IMG' || t.tagName === 'VIDEO') fitSections(); };
     document.addEventListener('load', onLoaded, true); document.addEventListener('loadedmetadata', onLoaded, true);
-    void document.documentElement.requestFullscreen?.().catch(() => undefined);
+    if (!document.documentElement.classList.contains('csb-slide-frame')) void document.documentElement.requestFullscreen?.().catch(() => undefined);
     const list = slides(); setCount(list.length);
     // The slide on screen gets is-present-on: its content settles in (see present-mode.css), the one you left fades out.
     list.forEach(el => { el.dataset.presentSlide = ''; });
