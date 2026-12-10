@@ -75,7 +75,7 @@ function editMini(sec: CaseStudySection, field: string, value: string): CaseStud
 
 /* Which piece of the slide a child of the section is. */
 function partKey(el: Element, seen: Record<string, number>): string | null {
-  if (el.matches('.csb-free, .csb-pics-picker, script, style')) return null;
+  if (el.matches('.csb-free, .csb-pics-picker, .csb-stack, .csb-stack-chooser, script, style')) return null;
   const base = el.matches('.csb-section-intro') || el.querySelector(':scope > .csb-section-intro, :scope > * > .csb-section-intro') ? 'intro' : el.matches('.csb-pics') ? 'pics' : 'visual';
   const n = seen[base] = (seen[base] ?? 0) + 1;
   return n > 1 ? `${base}${n}` : base;
@@ -210,7 +210,7 @@ export function FreeLayer({ section, editorMode, selected, renderVisual, library
   // New things land under what is already on the slide, so nothing gets covered; drag them wherever you like from there.
   const place = (w: number, h: number) => {
     const inner = layer.current?.parentElement; const u = (inner?.clientWidth ?? 920) / 100 || 1; let bottom = 0;
-    for (const el of Array.from(inner?.children ?? []) as HTMLElement[]) { if (!el.matches('.csb-free, .csb-pics-picker')) bottom = Math.max(bottom, (el.offsetTop + el.offsetHeight) / u); }
+    for (const el of Array.from(inner?.children ?? []) as HTMLElement[]) { if (!el.matches('.csb-free, .csb-pics-picker, .csb-stack-chooser')) bottom = Math.max(bottom, (el.offsetTop + el.offsetHeight) / u); }
     layer.current?.querySelectorAll<HTMLElement>(':scope > .csb-free-el').forEach(n => { bottom = Math.max(bottom, (n.offsetTop + n.offsetHeight) / u); });
     return { x: round(clamp(50 - w / 2, 0, 100 - w)), y: round(bottom + 3), w, h };
   };
@@ -235,7 +235,7 @@ export function FreeLayer({ section, editorMode, selected, renderVisual, library
     if (d.add.t === 'text') addText(d.add.label, d.add.fs); else if (d.add.t === 'img') addImage(d.add.src); else addComp(d.add.kind, d.add.w);
   };
   useEffect(() => {
-    const on = (e: Event) => { const d = (e as CustomEvent).detail as { sectionId: string; add: FreeAdd; at?: { x: number; y: number } }; if (d?.sectionId === section.id) outside.current(d); };
+    const on = (e: Event) => { const d = (e as CustomEvent).detail as { sectionId: string; add: FreeAdd; at?: { x: number; y: number } }; if (d?.sectionId === section.id && !section.options?.stack) outside.current(d); };
     window.addEventListener('csb-free-add', on); return () => window.removeEventListener('csb-free-add', on);
   }, [section.id]);
 

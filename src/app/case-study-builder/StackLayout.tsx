@@ -1,0 +1,173 @@
+import { useContext, useEffect, useRef, useState } from 'react';
+import { ChevronDown, Columns2, Columns3, GalleryHorizontal, GripVertical, ImagePlus, PanelLeft, PanelRight, Plus, RectangleVertical, Square, Trash2, Type } from 'lucide-react';
+import { EditableText, EditingContext } from './EditableText';
+import { Media } from './Media';
+import { FREE_COMPONENTS, type FreeAdd } from './FreeLayer';
+import { createSection, type CaseStudySection, type SectionKind } from './model';
+import './stack-layout.css';
+
+/*
+  Stackable layout: a section laid out as columns, each a stack of blocks.
+
+  The section's own pieces (its heading, its pictures, its main visual) are blocks too, next to blocks you add:
+  text, a picture or clip, a coded component. Drag a block by its grip to reorder it or move it to another column.
+  Because it is plain columns and stacks, it is responsive by construction: on a phone the columns stack in order.
+
+  Stored on the section as options.stack (a small JSON string):
+    n      how many columns (1 to 6)
+    ratio  for two columns: '1-1' (default), '1-2', '2-1'
+    mode   'grid' (default) · 'scroll' (columns become cards you scroll sideways) · 'fold' (everything after the
+           first column's first block sits behind a "show more" disclosure)
+    items  the blocks, in order: { id, col } for the section's own pieces (id intro | pics | visual), or
+           { id, col, t: 'text' | 'img' | 'comp', … } for added ones
+*/
+export type StackItem = { id: string; col: number; t?: 'text' | 'img' | 'comp'; text?: string; size?: 'cap' | 'body' | 'sub' | 'head' | 'display'; src?: string; alt?: string; sec?: CaseStudySection };
+export type StackData = { n: number; ratio?: '1-1' | '1-2' | '2-1'; mode?: 'grid' | 'scroll' | 'fold'; label?: string; items: StackItem[] };
+const OWN = ['intro', 'pics', 'visual'] as const;
+
+export const readStack = (section: Pick<CaseStudySection, 'options'>): StackData | null => {
+  const raw = section.options?.stack; if (typeof raw !== 'string' || !raw) return null;
+  try { const d = JSON.parse(raw) as StackData; return d && d.n >= 1 && Array.isArray(d.items) ? { ...d, n: Math.min(6, Math.max(1, Math.round(d.n))) } : null; } catch { return null; }
+};
+export const hasStack = (section: Pick<CaseStudySection, 'options'>) => !!readStack(section);
+export function setStackImage(section: CaseStudySection, id: string, url: string): CaseStudySection {
+  const d = readStack(section); if (!d) return section;
+  return { ...section, options: { ...section.options, stack: JSON.stringify({ ...d, items: d.items.map(i => i.id === id ? { ...i, src: url || undefined } : i) }) } };
+}
+const uid = () => crypto.randomUUID().slice(0, 8);
+const sizeOf = (fs: number): StackItem['size'] => fs >= 7 ? 'display' : fs >= 4 ? 'head' : fs >= 3 ? 'sub' : fs < 2 ? 'cap' : 'body';
+
+function editMini(sec: CaseStudySection, field: string, value: string): CaseStudySection {
+  if (field.startsWith('options.')) return { ...sec, options: { ...(sec.options ?? {}), [field.slice(8)]: value } };
+  if (field.startsWith('json:')) { try { return { ...sec, [field.slice(5)]: JSON.parse(value) }; } catch { return sec; } }
+  const p = field.split('.');
+  if (p[0] === 'items' && p.length >= 3) return { ...sec, items: sec.items.map((it, i) => i === Number(p[1]) ? { ...it, [p[2]]: value } : it) };
+  return { ...sec, [field]: value };
+}
+
+const LAYOUTS: Array<{ key: string; label: string; Icon: typeof Square; data: Partial<StackData> | null }> = [
+  { key: 'off', label: 'Standard', Icon: RectangleVertical, data: null },
+  { key: '2', label: 'Two columns', Icon: Columns2, data: { n: 2, ratio: '1-1', mode: 'grid' } },
+  { key: '1-2', label: 'Narrow left, wide right', Icon: PanelLeft, data: { n: 2, ratio: '1-2', mode: 'grid' } },
+  { key: '2-1', label: 'Wide left, narrow right', Icon: PanelRight, data: { n: 2, ratio: '2-1', mode: 'grid' } },
+  { key: '3', label: 'Three columns', Icon: Columns3, data: { n: 3, mode: 'grid' } },
+  { key: 'scroll', label: 'Sideways scroll', Icon: GalleryHorizontal, data: { n: 3, mode: 'scroll' } },
+  { key: 'fold', label: 'Collapsible', Icon: ChevronDown, data: { n: 1, mode: 'fold' } },
+];
+const keyOf = (d: StackData | null) => !d ? 'off' : d.mode === 'scroll' ? 'scroll' : d.mode === 'fold' ? 'fold' : d.n === 3 ? '3' : d.n === 2 ? (d.ratio && d.ratio !== '1-1' ? d.ratio : '2') : 'one';
+
+/** The layout picker shown under a selected section (also turns stacking on and off). */
+export function StackChooser({ section }: { section: CaseStudySection }) {
+  const { edit } = useContext(EditingContext); const d = readStack(section); const cur = keyOf(d);
+  const pick = (data: Partial<StackData> | null) => {
+    if (!data) { edit?.('options.stack', ''); return; }
+    const n = data.n ?? 1; const base: StackItem[] = d?.items ?? [{ id: 'intro', col: 0 }, { id: 'pics', col: n > 1 ? 1 : 0 }, { id: 'visual', col: n > 1 ? 1 : 0 }];
+    edit?.('options.stack', JSON.stringify({ label: d?.label, ...data, items: base.map(i => ({ ...i, col: Math.min(i.col, n - 1) })) }));
+  };
+  return <div className="csb-stack-chooser" role="radiogroup" aria-label="Section layout" onClick={e => e.stopPropagation()} onPointerDown={e => e.stopPropagation()}>
+    {LAYOUTS.map(l => <button key={l.key} type="button" role="radio" aria-checked={cur === l.key} aria-label={l.label} title={l.label} onClick={() => pick(l.data)}><l.Icon size={15} strokeWidth={1.6} aria-hidden="true" /></button>)}
+  </div>;
+}
+
+export function StackLayout({ section, stack, own, editorMode, selected, renderVisual }: {
+  section: CaseStudySection; stack: StackData; own: Record<typeof OWN[number], React.ReactNode>; editorMode: boolean; selected: boolean; renderVisual: (s: CaseStudySection) => React.ReactNode;
+}) {
+  const outer = useContext(EditingContext); const can = editorMode && !!outer.edit;
+  // The section's own pieces are always somewhere: any that are missing from the saved order go to the first column.
+  const items: StackItem[] = [...stack.items.filter(i => i.t || (OWN as readonly string[]).includes(i.id)), ...OWN.filter(k => !stack.items.some(i => i.id === k)).map(id => ({ id, col: 0 }))].map(i => ({ ...i, col: Math.min(Math.max(0, i.col), stack.n - 1) }));
+  const save = (next: StackItem[], extra?: Partial<StackData>) => outer.edit?.('options.stack', JSON.stringify({ ...stack, ...extra, items: next }));
+  const [drag, setDrag] = useState<{ id: string; col: number; at: number } | null>(null);
+  const [menu, setMenu] = useState<number | null>(null);
+  const root = useRef<HTMLDivElement>(null);
+  const live = useRef({ items, save }); live.current = { items, save };
+  const colItems = (c: number, list = items) => list.filter(i => i.col === c);
+
+  const move = (id: string, col: number, at: number) => {
+    const it = items.find(i => i.id === id); if (!it) return; const rest = items.filter(i => i.id !== id);
+    const before = colItems(col, rest)[at]; const idx = before ? rest.indexOf(before) : rest.length;
+    rest.splice(idx, 0, { ...it, col }); save(rest);
+  };
+  const where = (x: number, y: number) => {
+    const cols = Array.from(root.current?.querySelectorAll<HTMLElement>(':scope .csb-col') ?? []); if (!cols.length) return null;
+    let col = cols.findIndex(c => { const r = c.getBoundingClientRect(); return x >= r.left && x <= r.right; });
+    if (col < 0) col = x < cols[0].getBoundingClientRect().left ? 0 : cols.length - 1;
+    const blocks = Array.from(cols[col].querySelectorAll<HTMLElement>(':scope > .csb-sb'));
+    let at = blocks.findIndex(b => { const r = b.getBoundingClientRect(); return y < r.top + r.height / 2; }); if (at < 0) at = blocks.length;
+    return { col, at };
+  };
+  const startDrag = (e: React.PointerEvent, id: string) => {
+    if (!can || e.button !== 0) return; e.preventDefault(); e.stopPropagation();
+    const onMove = (ev: PointerEvent) => { const w = where(ev.clientX, ev.clientY); if (w) setDrag({ id, ...w }); };
+    const onUp = (ev: PointerEvent) => { window.removeEventListener('pointermove', onMove, true); window.removeEventListener('pointerup', onUp, true); document.documentElement.classList.remove('csb-free-dragging'); const w = where(ev.clientX, ev.clientY); setDrag(null); if (w) { const mine = colItems(w.col).findIndex(i => i.id === id); move(id, w.col, mine >= 0 && mine < w.at ? w.at - 1 : w.at); } };
+    document.documentElement.classList.add('csb-free-dragging');
+    window.addEventListener('pointermove', onMove, true); window.addEventListener('pointerup', onUp, true);
+  };
+  const gripKey = (e: React.KeyboardEvent, it: StackItem) => {
+    const list = colItems(it.col); const at = list.findIndex(i => i.id === it.id);
+    if (e.key === 'ArrowUp' && at > 0) { e.preventDefault(); move(it.id, it.col, at - 1); }
+    else if (e.key === 'ArrowDown' && at < list.length - 1) { e.preventDefault(); move(it.id, it.col, at + 1); }
+    else if (e.key === 'ArrowLeft' && it.col > 0) { e.preventDefault(); move(it.id, it.col - 1, colItems(it.col - 1).length); }
+    else if (e.key === 'ArrowRight' && it.col < stack.n - 1) { e.preventDefault(); move(it.id, it.col + 1, colItems(it.col + 1).length); }
+  };
+  const addBlock = (col: number, add: FreeAdd, at?: number) => {
+    const it: StackItem = add.t === 'text' ? { id: uid(), col, t: 'text', size: sizeOf(add.fs), text: add.fs >= 3 ? `Add a ${add.label.toLowerCase()}` : 'Add a little bit of body text' }
+      : add.t === 'img' ? { id: uid(), col, t: 'img', src: add.src } : { id: uid(), col, t: 'comp', sec: { ...createSection(add.kind as SectionKind), id: uid() } };
+    const list = [...live.current.items]; const before = at === undefined ? undefined : list.filter(i => i.col === col)[at]; list.splice(before ? list.indexOf(before) : list.length, 0, it);
+    live.current.save(list); setMenu(null);
+  };
+  // Things dropped or clicked in from the side tabs land in the column under the pointer.
+  useEffect(() => {
+    if (!can) return;
+    const on = (e: Event) => { const d = (e as CustomEvent).detail as { sectionId: string; add: FreeAdd; at?: { x: number; y: number } }; if (d?.sectionId !== section.id) return; const w = d.at ? where(d.at.x, d.at.y) : null; addBlock(w?.col ?? 0, d.add, w?.at); };
+    window.addEventListener('csb-free-add', on); return () => window.removeEventListener('csb-free-add', on);
+  }, [can, section.id]);
+
+  const block = (it: StackItem) => {
+    const name = it.t === 'text' ? 'text' : it.t === 'img' ? 'picture' : it.t === 'comp' ? 'component' : it.id === 'intro' ? 'heading' : it.id === 'pics' ? 'pictures' : 'main visual';
+    const body = !it.t ? own[it.id as typeof OWN[number]]
+      : it.t === 'text' ? <EditingContext.Provider value={{ ...outer, edit: can ? (_f, v) => save(items.map(i => i.id === it.id ? { ...i, text: v } : i)) : undefined }}><p className="csb-sb-text" data-size={it.size ?? 'body'}><EditableText field={`stack.${it.id}`} value={it.text ?? ''} /></p></EditingContext.Provider>
+      : it.t === 'img' ? (it.src ? <div className="csb-sb-media" data-image-slot={can ? `stack:${section.id}:${it.id}` : undefined}><Media src={it.src} alt={it.alt ?? ''} /></div> : can ? <div className="csb-sb-media is-empty" data-image-slot={`stack:${section.id}:${it.id}`}><ImagePlus size={20} aria-hidden="true" /><span>Add a picture or clip</span></div> : null)
+      : it.sec ? <div className="csb-sb-comp"><EditingContext.Provider value={{ edit: can ? (f, v) => save(items.map(i => i.id === it.id && i.sec ? { ...i, sec: editMini(i.sec, f, v) } : i)) : undefined, styles: it.sec.textStyles }}>{renderVisual(it.sec)}</EditingContext.Provider></div> : null;
+    if (!body && !can) return null;
+    return <div key={it.id} className={`csb-sb is-${it.t ?? it.id} ${drag?.id === it.id ? 'is-dragging' : ''}`} data-block={it.id}>
+      {can && <button type="button" className="csb-sb-grip" aria-label={`Move the ${name}. Drag it, or use the arrow keys: up and down to reorder, left and right to change column.`} title={`Move the ${name}`} onPointerDown={e => startDrag(e, it.id)} onKeyDown={e => gripKey(e, it)} onClick={e => e.stopPropagation()}><GripVertical size={14} aria-hidden="true" /></button>}
+      {can && it.t && <button type="button" className="csb-sb-del" aria-label={`Delete this ${name}`} title="Delete" onClick={e => { e.stopPropagation(); save(items.filter(i => i.id !== it.id)); }}><Trash2 size={13} aria-hidden="true" /></button>}
+      {body}
+    </div>;
+  };
+  const column = (c: number) => <div key={c} className="csb-col" {...(stack.mode === 'scroll' ? { role: 'group', 'aria-label': `Card ${c + 1} of ${stack.n}` } : {})}>
+    {colItems(c).flatMap((it, k) => [drag && drag.col === c && drag.at === k ? <i key={`d${k}`} className="csb-sb-drop" aria-hidden="true" /> : null, block(it)])}
+    {drag && drag.col === c && drag.at >= colItems(c).length && <i className="csb-sb-drop" aria-hidden="true" />}
+    {can && selected && <div className="csb-col-add" onClick={e => e.stopPropagation()}>
+      <button type="button" onClick={() => addBlock(c, { t: 'text', fs: 2, label: 'Body' })}><Type size={13} aria-hidden="true" /> Text</button>
+      <button type="button" onClick={() => addBlock(c, { t: 'img' })}><ImagePlus size={13} aria-hidden="true" /> Picture</button>
+      <button type="button" aria-expanded={menu === c} aria-haspopup="menu" onClick={() => setMenu(m => m === c ? null : c)}><Plus size={13} aria-hidden="true" /> Data</button>
+      {menu === c && <div className="csb-col-menu" role="menu">{FREE_COMPONENTS.map(f => <button key={f.kind} type="button" role="menuitem" onClick={() => addBlock(c, { t: 'comp', kind: f.kind, w: f.w })}><f.Icon size={14} aria-hidden="true" /> {f.label}</button>)}</div>}
+    </div>}
+  </div>;
+
+  const cols = Array.from({ length: stack.n }, (_, c) => c);
+  const template = stack.mode === 'scroll' ? undefined : stack.n === 2 ? (stack.ratio === '1-2' ? 'minmax(0,1fr) minmax(0,2fr)' : stack.ratio === '2-1' ? 'minmax(0,2fr) minmax(0,1fr)' : 'repeat(2,minmax(0,1fr))') : `repeat(${stack.n},minmax(0,1fr))`;
+  const grid = (list: number[], extra = '') => <div className={`csb-cols is-${stack.mode ?? 'grid'} ${extra}`} style={template ? { gridTemplateColumns: template } : undefined} {...(stack.mode === 'scroll' ? { tabIndex: 0, role: 'region', 'aria-label': 'Cards, scroll sideways' } : {})}>{list.map(column)}</div>;
+
+  if (stack.mode === 'fold') {
+    // Collapsible: the first block stays in view; the rest opens on demand (always open while editing).
+    const first = items[0]; const rest = items.slice(1);
+    return <div ref={root} className="csb-stack is-fold">
+      {first && block(first)}
+      <details className="csb-fold" open={editorMode || undefined}>
+        <summary onClick={editorMode ? e => e.preventDefault() : undefined}><EditingContext.Provider value={{ ...outer, edit: can ? (_f, v) => save(items, { label: v }) : undefined }}><EditableText field="stack.label" value={stack.label || 'Show the details'} /></EditingContext.Provider><ChevronDown size={16} aria-hidden="true" /></summary>
+        <div className="csb-cols is-grid"><div className="csb-col">{rest.map(block)}
+          {can && selected && <div className="csb-col-add" onClick={e => e.stopPropagation()}><button type="button" onClick={() => addBlock(0, { t: 'text', fs: 2, label: 'Body' })}><Type size={13} aria-hidden="true" /> Text</button><button type="button" onClick={() => addBlock(0, { t: 'img' })}><ImagePlus size={13} aria-hidden="true" /> Picture</button></div>}
+        </div></div>
+      </details>
+    </div>;
+  }
+  return <div ref={root} className="csb-stack">
+    {grid(cols)}
+    {can && selected && stack.mode === 'scroll' && <div className="csb-stack-cards" onClick={e => e.stopPropagation()}>
+      <button type="button" disabled={stack.n <= 2} onClick={() => save(items.map(i => ({ ...i, col: Math.min(i.col, stack.n - 2) })), { n: stack.n - 1 })}>Remove a card</button>
+      <button type="button" disabled={stack.n >= 6} onClick={() => save(items, { n: stack.n + 1 })}>Add a card</button>
+    </div>}
+  </div>;
+}
