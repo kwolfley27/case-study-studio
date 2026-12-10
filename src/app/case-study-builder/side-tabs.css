@@ -38,7 +38,7 @@
 @media (max-width: 1230px) { .csb-st { grid-template-columns: 52px minmax(0, 1fr) } .csb-st-rail button span { display: none } .csb-st-rail button { padding: 10px 0 } }
 
 /* ── Header bar: the tools for what you have selected sit in the bar above the page ── */
-#csb-context-bar { position: fixed; top: 68px; left: calc(var(--inset-l, 0px) + 16px); right: 16px; z-index: 45; width: fit-content; max-width: calc(100vw - var(--inset-l, 0px) - 32px); margin: 0 auto; display: flex; align-items: center; gap: 4px; padding: 5px 8px; border-radius: 14px; background: #fff; box-shadow: 0 1px 2px #0000000a, 0 8px 24px #00000014, 0 0 0 1px #ebe8e4; overflow-x: auto; scrollbar-width: none }
+#csb-context-bar { position: fixed; top: 68px; left: calc(var(--inset-l, 0px) + 16px); right: calc(var(--inset-r, 0px) + 16px); z-index: 45; width: fit-content; max-width: calc(100vw - var(--inset-l, 0px) - var(--inset-r, 0px) - 32px); margin: 0 auto; display: flex; align-items: center; gap: 4px; padding: 5px 8px; border-radius: 14px; background: #fff; box-shadow: 0 1px 2px #0000000a, 0 8px 24px #00000014, 0 0 0 1px #ebe8e4; overflow-x: auto; scrollbar-width: none }
 #csb-context-bar:empty { display: none }
 #csb-context-bar:has(.csb-textbar) .csb-free-bar { display: none }
 #csb-context-bar .csb-textbar, #csb-context-bar .csb-free-bar { position: static; transform: none !important; flex-wrap: nowrap; max-width: none; padding: 0; background: none; color: #1c1917; box-shadow: none; zoom: 1; font-size: 12.5px }
@@ -56,3 +56,11 @@
 /* Design tab: the settings that used to sit in the right panel */
 .csb-st-design > .csb-panel-kicker:first-child { margin-top: 0 }
 .csb-app.has-side-tabs .csb-panel-right { display: none }
+
+/* Slide beside the page */
+.csb-slide-beside { position: fixed; z-index: 30; top: 84px; right: 16px; width: min(44vw, 720px); display: grid; gap: 10px }
+.csb-slide-beside > div { aspect-ratio: 16 / 10; border-radius: 20px; overflow: hidden; background: #fff; box-shadow: 0 1px 2px #0000000a, 0 12px 32px #00000014, 0 0 0 1px #ebe8e4 }
+.csb-slide-beside iframe { display: block; width: 100%; height: 100%; border: 0 }
+.csb-slide-beside p { margin: 0; color: #67615a; font-size: 12px; text-align: center }
+/* Inside the slide frame: only the slide */
+html.csb-slide-frame :is(.csb-present-hud, .csb-present-progress, .csb-present-builds, .csb-present-pair, .csb-studio-header, .csb-preview-exit, .csb-panel, .csb-main-toolbar, #csb-context-bar) { display: none !important }
