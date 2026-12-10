@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Smartphone, X } from 'lucide-react';
-import { newRemoteCode, openRemote, remoteLink, REMOTE_KEY, slideWords, type RemoteChannel } from './remote-channel';
+import { newRemoteCode, openRemote, remoteLink, REMOTE_KEY, slideVisual, slideWords, type RemoteChannel } from './remote-channel';
 import { buildOf, clearBuilds, planBuilds, showBuild, type Plan } from './present-builds';
 import './present-mode.css';
 import './present-builds.css';
@@ -61,7 +61,8 @@ export function PresentMode({ scroller, onExit }: { scroller: () => HTMLElement 
   const sendSlide = () => {
     const list = slides(); const i = Math.min(indexRef.current, Math.max(0, list.length - 1));
     const { title, notes } = slideWords(list[i]);
-    channel.current?.send({ t: 'slide', i, n: list.length, title, notes, next: list[i + 1] ? slideWords(list[i + 1]).title : undefined, b: buildRef.current.b, bn: buildRef.current.n });
+    const nv = slideVisual(list[i + 1]);
+    channel.current?.send({ t: 'slide', i, n: list.length, title, notes, next: list[i + 1] ? slideWords(list[i + 1]).title : undefined, nextImg: nv?.src, nextVideo: nv?.video, b: buildRef.current.b, bn: buildRef.current.n });
   };
 
   useEffect(() => {
@@ -223,9 +224,9 @@ export function PresentMode({ scroller, onExit }: { scroller: () => HTMLElement 
     {pairOpen && code && <div id="csb-present-pair" className="csb-present-pair" role="dialog" aria-label="Notes on your phone">
       <button type="button" className="csb-present-pair-close" aria-label="Close" onClick={() => setPairOpen(false)}><X size={14} /></button>
       <div className="csb-present-pair-qr" aria-hidden="true" dangerouslySetInnerHTML={{ __html: qr }} />
-      <p><b>Notes on your phone</b>Scan with your phone camera. Your notes show there, never on this screen, and you can move the slides from it.</p>
+      <p><b>Speaker notes</b>Scan with your phone camera, or open the presenter view in a new tab. Your notes and the next slide show there, never on this screen, and you can move the slides from it.</p>
       <p className="csb-present-pair-status" aria-live="polite">{phone ? <><i className="is-on" />Phone connected</> : <><i />Waiting for your phone</>}</p>
-      <a href={remoteLink(code)} target="_blank" rel="noreferrer">Open on this computer instead</a>
+      <a href={remoteLink(code)} target="_blank" rel="noreferrer">Open presenter view in a new tab</a>
     </div>}
   </>;
 }

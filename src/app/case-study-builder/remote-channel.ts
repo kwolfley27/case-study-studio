@@ -10,7 +10,8 @@ import { projectId, publicAnonKey } from '../../utils/supabase/info';
 */
 
 // b / bn: which build of the slide is showing and how many it has (left out by older versions: treat as one).
-export type Slide = { i: number; n: number; title: string; notes: string[]; next?: string; b?: number; bn?: number };
+// nextImg / nextVideo: the next slide's main picture or clip, for the presenter view's preview (left out when too big for the network).
+export type Slide = { i: number; n: number; title: string; notes: string[]; next?: string; nextImg?: string; nextVideo?: boolean; b?: number; bn?: number };
 export type RemoteMsg = { t: 'hello' } | { t: 'go'; to: 'next' | 'prev' } | ({ t: 'slide' } & Slide) | { t: 'end' };
 export type RemoteChannel = { send: (m: RemoteMsg) => void; close: () => void };
 
@@ -45,7 +46,9 @@ export function openRemote(code: string, onMsg: (m: RemoteMsg) => void): RemoteC
   return {
     send: m => {
       try { bc?.postMessage(m); } catch { /* ignore */ }
-      if (rt) rt.send(m); else if (m.t === 'slide' || m.t === 'hello' || m.t === 'end') waiting = m;
+      // The realtime channel caps message size: a large inline picture only goes to tabs on this computer.
+      const net: RemoteMsg = m.t === 'slide' && m.nextImg && m.nextImg.length > 60000 ? { ...m, nextImg: undefined } : m;
+      if (rt) rt.send(net); else if (m.t === 'slide' || m.t === 'hello' || m.t === 'end') waiting = net;
     },
     close: () => { closed = true; try { bc?.close(); } catch { /* ignore */ } rt?.close(); },
   };
@@ -66,11 +69,23 @@ export function slideWords(el: HTMLElement | undefined): { title: string; notes:
   const title = text(el.querySelector('h1, h2')).replace(/\s+/g, ' ').trim() || text(el.querySelector('.csb-eyebrow')).trim()
     || (el.id ? text(document.querySelector(`a[href="#${el.id}"]`)).trim() : '');
   const notes: string[] = [];
-  const push = (raw: string) => { for (const part of raw.split(/\n\s*\n/)) { const s = part.replace(/\s+/g, ' ').trim(); if (s && !notes.includes(s)) notes.push(s); } };
+  const push = (raw: string) => { for (const part of raw.split(/\n+/)) { const s = part.replace(/\s+/g, ' ').trim(); if (s && !notes.includes(s)) notes.push(s); } };
   el.querySelectorAll('.csb-card-hero-summary, .csb-section-body, .csb-editorial-statement').forEach(b => push(text(b)));
   el.querySelectorAll('.csb-it-copy').forEach(c => {
     const h = text(c.querySelector('h3')).trim(); const d = text(c.querySelector('.csb-it-detail')).trim();
     if (h || d) push([h, d].filter(Boolean).join(': '));
   });
   return { title, notes };
+}
+
+/* The main picture or clip of a slide, for the presenter view's "next" preview: its first video, or its largest picture. */
+export function slideVisual(el: HTMLElement | undefined): { src: string; video: boolean } | null {
+  if (!el) return null;
+  const v = el.querySelector('video');
+  const vs = v ? (v.currentSrc || v.getAttribute('src') || v.querySelector('source')?.getAttribute('src') || '') : '';
+  if (vs) return { src: vs, video: true };
+  let best: HTMLImageElement | null = null;
+  el.querySelectorAll('img').forEach(img => { const w = img.naturalWidth || img.width; if (w >= 120 && (!best || w > (best.naturalWidth || best.width))) best = img; });
+  const src = best ? ((best as HTMLImageElement).currentSrc || (best as HTMLImageElement).src) : '';
+  return src ? { src, video: false } : null;
 }
