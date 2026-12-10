@@ -41,3 +41,8 @@ html.csb-presenting :is(.csb-story-section.is-present-on > .csb-section-inner, .
 @media (prefers-reduced-motion: reduce) {
   html.csb-presenting :is(.csb-story-section[data-present-slide] > .csb-section-inner, .csb-phase-open[data-present-slide], .csb-canvas-end[data-present-slide]) > * { transform: none !important; filter: none !important; transition: opacity .15s linear !important; transition-delay: 0s !important }
 }
+
+/* ── A full-screen moment ──────────────────────────────────────────────
+   A full-width picture section with its eyebrow, title and text all turned off becomes a slide that is
+   only the picture, as large as the screen allows. Use it for one "wow" per chapter. */
+html.csb-presenting .csb-canvas .csb-doc-main .csb-full-media-section:not(:has(.csb-section-intro)) :is(.csb-full-media-figure, .csb-gallery-image) :is(img, video) { max-height: calc(90vh / var(--present-zoom, 1)) !important }
