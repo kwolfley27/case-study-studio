@@ -58,9 +58,12 @@ export default function RemotePage({ code }: { code: string }) {
   }, []);
 
   const live = state === 'live' && slide;
+  // Builds: a slide can show its visuals a click at a time. Next and Back step through them first.
+  const bn = live ? Math.max(1, slide.bn ?? 1) : 1, b = live ? Math.min(bn - 1, Math.max(0, slide.b ?? 0)) : 0;
   return <main className="csb-remote">
     <header className="csb-remote-top">
-      <span aria-live="polite">{live ? `${slide.i + 1} of ${slide.n}` : 'Speaker notes'}</span>
+      <span className="csb-remote-where" aria-live="polite">{live ? `${slide.i + 1} of ${slide.n}` : 'Speaker notes'}
+        {live && bn > 1 && <span className="csb-remote-builds" role="img" aria-label={`Part ${b + 1} of ${bn} on this slide`}>{Array.from({ length: bn }, (_, k) => <i key={k} className={k <= b ? 'is-on' : ''} />)}</span>}</span>
       {start && <button type="button" className="csb-remote-clock" onClick={() => { setStart(Date.now()); setNow(Date.now()); }} aria-label={`Presenting for ${clock(now - start)}. Tap to restart the timer.`}>{clock(now - start)}</button>}
     </header>
     {live ? <>
@@ -74,8 +77,8 @@ export default function RemotePage({ code }: { code: string }) {
       <p>{state === 'ended' ? 'Keep this page open. Your notes come back when you present again.' : 'Open Present mode on your laptop and keep this page open. Your notes show up here as you move through the slides.'}</p>
     </div>}
     <nav className="csb-remote-controls" aria-label="Move the slides">
-      <button type="button" onClick={() => go('prev')} disabled={!live || slide.i === 0}>Back</button>
-      <button type="button" className="is-next" onClick={() => go('next')} disabled={!live || slide.i >= slide.n - 1}>Next</button>
+      <button type="button" onClick={() => go('prev')} disabled={!live || (slide.i === 0 && b === 0)}>Back</button>
+      <button type="button" className="is-next" onClick={() => go('next')} disabled={!live || (slide.i >= slide.n - 1 && b >= bn - 1)}>Next</button>
     </nav>
   </main>;
 }

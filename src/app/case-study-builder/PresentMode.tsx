@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Smartphone, X } from 'lucide-react';
 import { newRemoteCode, openRemote, remoteLink, REMOTE_KEY, slideWords, type RemoteChannel } from './remote-channel';
+import { buildOf, clearBuilds, planBuilds, showBuild, type Plan } from './present-builds';
 import './present-mode.css';
+import './present-builds.css';
 
 /*
   Presentation mode for a case study: full screen, one section per screen,
-  arrow keys / space / click to move, Esc to leave. Works inside the Studio's
+  arrow keys / space / click to move, Esc to leave. A slide with several visuals shows them one click at a
+  time (see present-builds.ts); going back into a slide shows it whole. Works inside the Studio's
   preview (scroller = the preview viewport) and on the published page
   (scroller = the window).
 */
@@ -15,6 +18,11 @@ const SLIDES = '.csb-canvas > .csb-hx, .csb-doc-main > .csb-reveal-header, .csb-
 export function PresentMode({ scroller, onExit }: { scroller: () => HTMLElement | null; onExit: () => void }) {
   const [index, setIndex] = useState(0);
   const [count, setCount] = useState(0);
+  // Builds on the slide that is showing: which one (0 = first) and how many.
+  const [build, setBuild] = useState(0);
+  const [builds, setBuilds] = useState(1);
+  const plan = useRef<Plan>({ kind: 'once' });
+  const buildRef = useRef({ b: 0, n: 1 });
   const [idle, setIdle] = useState(false);
   const timer = useRef<number | null>(null);
   const indexRef = useRef(0);
@@ -30,14 +38,30 @@ export function PresentMode({ scroller, onExit }: { scroller: () => HTMLElement 
   // Moving to a slide: it starts settling in right away, while the page scrolls to it, so the screen is never empty.
   // Until the scroll lands, the scroll position doesn't get to pick the slide.
   const steering = useRef(0);
-  const turnOn = (i: number) => { slides().forEach((el, k) => el.classList.toggle('is-present-on', k === i)); indexRef.current = i; setIndex(i); };
+  // A slide arriving: work out its builds and show the first (or all of them, when you come back to it or scroll to it).
+  const turnOn = (i: number, at: 'start' | 'end' = 'start') => {
+    const list = slides(); const slide = list[i];
+    if (slide) { const p = planBuilds(slide); plan.current = p; const n = p.kind === 'once' ? 1 : p.n; showBuild(slide, p, at === 'end' ? n - 1 : 0, true); setBuilt(at === 'end' ? n - 1 : 0, n); }
+    list.forEach((el, k) => el.classList.toggle('is-present-on', k === i)); indexRef.current = i; setIndex(i);
+  };
+  const setBuilt = (b: number, n: number) => { buildRef.current = { b, n }; setBuild(b); setBuilds(n); };
+  const resync = () => { const slide = slides()[indexRef.current], p = plan.current; if (slide && p.kind === 'stepper') setBuilt(buildOf(slide, p), p.n); };
+  // Next or back: the next piece of this slide, else the next slide (going back shows the slide before whole).
+  const step = (d: 1 | -1) => {
+    const i = here(), slide = slides()[i], p = plan.current;
+    if (slide && i === indexRef.current && p.kind !== 'once') {
+      const b = buildOf(slide, p);
+      if ((d > 0 && b < p.n - 1) || (d < 0 && b > 0)) { showBuild(slide, p, b + d); setBuilt(b + d, p.n); return; }
+    }
+    go(i + d, d > 0 ? 'start' : 'end');
+  };
   const here = () => (Date.now() < steering.current ? indexRef.current : current());
-  const go = (next: number) => { const list = slides(); const i = Math.max(0, Math.min(list.length - 1, next)); const target = list[i]; if (!target) return; steering.current = Date.now() + 900; turnOn(i); target.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+  const go = (next: number, at: 'start' | 'end' = 'start') => { const list = slides(); const i = Math.max(0, Math.min(list.length - 1, next)); const target = list[i]; if (!target) return; if (i === indexRef.current && next !== i) return; steering.current = Date.now() + 900; turnOn(i, at); target.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
   const current = () => { const list = slides(); const i = list.findIndex(el => { const r = el.getBoundingClientRect(); return r.top > -window.innerHeight * .45 && r.top < window.innerHeight * .55; }); return i >= 0 ? i : indexRef.current; };
   const sendSlide = () => {
     const list = slides(); const i = Math.min(indexRef.current, Math.max(0, list.length - 1));
     const { title, notes } = slideWords(list[i]);
-    channel.current?.send({ t: 'slide', i, n: list.length, title, notes, next: list[i + 1] ? slideWords(list[i + 1]).title : undefined });
+    channel.current?.send({ t: 'slide', i, n: list.length, title, notes, next: list[i + 1] ? slideWords(list[i + 1]).title : undefined, b: buildRef.current.b, bn: buildRef.current.n });
   };
 
   useEffect(() => {
@@ -102,7 +126,8 @@ export function PresentMode({ scroller, onExit }: { scroller: () => HTMLElement 
     // The slide on screen gets is-present-on: its content settles in (see present-mode.css), the one you left fades out.
     list.forEach(el => { el.dataset.presentSlide = ''; });
     let frame = 0;
-    const mark = () => { frame = 0; if (Date.now() < steering.current) return; turnOn(current()); };
+    // Scrolling to a slide (instead of clicking) shows it whole.
+    const mark = () => { frame = 0; if (Date.now() < steering.current) return; const c = current(); if (c !== indexRef.current) turnOn(c, 'end'); };
     const onScroll = () => { if (!frame) frame = window.requestAnimationFrame(mark); };
     const scrollTarget: HTMLElement | Window = scroller() && scroller() !== document.scrollingElement ? scroller()! : window;
     scrollTarget.addEventListener('scroll', onScroll, { passive: true });
@@ -112,16 +137,32 @@ export function PresentMode({ scroller, onExit }: { scroller: () => HTMLElement 
     const onKey = (event: KeyboardEvent) => {
       const t = event.target as HTMLElement | null;
       if (t && (t.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName))) return;
-      const at = here();
-      if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(event.key)) { event.preventDefault(); go(at + 1); }
-      else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(event.key)) { event.preventDefault(); go(at - 1); }
+      // Caught before the page sees it, so a stepper or carousel with its own arrow keys doesn't move twice.
+      if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(event.key)) { event.preventDefault(); event.stopPropagation(); step(1); }
+      else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(event.key)) { event.preventDefault(); event.stopPropagation(); step(-1); }
       else if (event.key === 'Home') { event.preventDefault(); go(0); }
-      else if (event.key === 'End') { event.preventDefault(); go(slides().length - 1); }
+      else if (event.key === 'End') { event.preventDefault(); go(slides().length - 1, 'end'); }
       else if (event.key === 'Escape') { if (pairRef.current) setPairOpen(false); else onExit(); }
       wake();
     };
     const onFullscreen = () => { if (!document.fullscreenElement) onExit(); };
-    window.addEventListener('keydown', onKey);
+    // A click anywhere on the slide moves on, like a keynote clicker. Links, buttons, fields, a video's own
+    // controls and the presentation controls keep working as usual, and so does selecting text.
+    const onClick = (event: MouseEvent) => {
+      if (!event.isTrusted || event.button !== 0 || event.defaultPrevented) return;
+      const t = event.target as HTMLElement | null;
+      if (!t || t.closest('a, button, input, textarea, select, label, summary, [role=button], [role=tab], [role=slider], [contenteditable], audio, iframe, video[controls], .csb-present-hud, .csb-present-pair, .csb-present-builds')) {
+        // A stepper's own arrows and dots move its pictures: keep the dots here and on the phone in step.
+        if (t?.closest('.csb-pics.is-steps')) window.setTimeout(resync, 60);
+        return;
+      }
+      if ((window.getSelection()?.toString() ?? '').trim()) return;
+      if (!t.closest('.csb-canvas, .csb-published, .csb-preview-viewport')) return;
+      event.preventDefault(); event.stopPropagation();
+      step(1); wake();
+    };
+    window.addEventListener('click', onClick, true);
+    window.addEventListener('keydown', onKey, true);
     window.addEventListener('mousemove', wake);
     document.addEventListener('fullscreenchange', onFullscreen);
     window.setTimeout(() => go(0), 50);
@@ -130,7 +171,9 @@ export function PresentMode({ scroller, onExit }: { scroller: () => HTMLElement 
       window.removeEventListener('resize', fitAll); later.forEach(clearTimeout); (scroller() ?? document).querySelectorAll<HTMLElement>('.csb-hero-visual, .csb-hx-media, [data-present-fit]').forEach(el => { el.style.zoom = ''; el.style.maxWidth = ''; el.style.marginInline = ''; delete el.dataset.presentFit; }); document.removeEventListener('load', onLoaded, true); document.removeEventListener('loadedmetadata', onLoaded, true); document.documentElement.style.removeProperty('--present-zoom'); document.documentElement.style.removeProperty('--present-bg');
       scrollTarget.removeEventListener('scroll', onScroll); marks.forEach(clearTimeout); if (frame) window.cancelAnimationFrame(frame);
       slides().forEach(el => { el.classList.remove('is-present-on'); delete el.dataset.presentSlide; });
-      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('keydown', onKey, true);
+      window.removeEventListener('click', onClick, true);
+      clearBuilds(scroller() ?? document);
       window.removeEventListener('mousemove', wake);
       document.removeEventListener('fullscreenchange', onFullscreen);
       if (timer.current) window.clearTimeout(timer.current);
@@ -143,13 +186,13 @@ export function PresentMode({ scroller, onExit }: { scroller: () => HTMLElement 
     if (!code) return;
     const ch = openRemote(code, m => {
       if (m.t === 'hello') { setPhone(true); sendSlide(); }
-      else if (m.t === 'go') go(here() + (m.to === 'next' ? 1 : -1));
+      else if (m.t === 'go') step(m.to === 'next' ? 1 : -1);
     });
     channel.current = ch;
     sendSlide();
     return () => { ch.send({ t: 'end' }); window.setTimeout(() => ch.close(), 400); channel.current = null; };
   }, [code]);
-  useEffect(() => { sendSlide(); }, [index, count]);
+  useEffect(() => { sendSlide(); }, [index, count, build, builds]);
   useEffect(() => { if (phone && pairOpen) { const t = window.setTimeout(() => setPairOpen(false), 1400); return () => window.clearTimeout(t); } }, [phone]);
   useEffect(() => {
     if (!pairOpen || !code) return;
@@ -165,10 +208,12 @@ export function PresentMode({ scroller, onExit }: { scroller: () => HTMLElement 
   const page = (scroller() ?? document).querySelector('.csb-canvas');
   const accent = page ? getComputedStyle(page).getPropertyValue('--csb-accent').trim() : '';
   return <>
-    <div className="csb-present-progress" aria-hidden="true" style={accent ? { '--csb-accent': accent } as React.CSSProperties : undefined}><i style={{ width: `${count > 1 ? index / (count - 1) * 100 : 0}%` }} /></div>
+    <div className="csb-present-progress" aria-hidden="true" style={accent ? { '--csb-accent': accent } as React.CSSProperties : undefined}><i style={{ width: `${count > 1 ? Math.min(1, (index + (builds > 1 ? build / builds : 0)) / (count - 1)) * 100 : 0}%` }} /></div>
+    {/* A quiet hint that this slide has more to show: one dot per click, filled as they appear. */}
+    {builds > 1 && <div className={`csb-present-builds ${build >= builds - 1 ? 'is-done' : ''}`} aria-hidden="true" key={index}>{Array.from({ length: builds }, (_, k) => <i key={k} className={k <= build ? 'is-on' : ''} />)}</div>}
     <div className={`csb-present-hud ${idle && !pairOpen ? 'is-idle' : ''}`} role="toolbar" aria-label="Presentation">
-      <button type="button" aria-label="Previous section" onClick={() => go(index - 1)} disabled={index === 0}><ChevronLeft size={16} /></button>
-      <span aria-live="polite">{index + 1} / {count || 1}</span>
+      <button type="button" aria-label="Previous section" onClick={() => go(index - 1, 'end')} disabled={index === 0}><ChevronLeft size={16} /></button>
+      <span aria-live="polite">{index + 1} / {count || 1}{builds > 1 && <span className="csb-visually-hidden">, part {build + 1} of {builds}</span>}</span>
       <button type="button" aria-label="Next section" onClick={() => go(index + 1)} disabled={index >= count - 1}><ChevronRight size={16} /></button>
       <span className="csb-present-sep" />
       <button type="button" className={`csb-present-phone ${phone ? 'is-paired' : ''}`} aria-expanded={pairOpen} aria-controls="csb-present-pair" onClick={openPair} title={phone ? 'Your phone is showing your notes' : 'See your notes on your phone'}><Smartphone size={14} /> Notes{phone && <i aria-label="phone connected" />}</button>
