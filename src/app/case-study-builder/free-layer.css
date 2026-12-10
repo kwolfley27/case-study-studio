@@ -1,0 +1,74 @@
+/* Free layout (see FreeLayer.tsx). 1 unit (--fu) = 1% of the section's content width. */
+.csb-section-inner.has-free { position: relative; min-height: calc(var(--free-h, 0) * var(--fu, 9.2px)) }
+.csb-free { position: absolute; inset: 0; pointer-events: none; z-index: 3 }
+.csb-free-el { position: absolute; left: calc(var(--x) * var(--fu, 9.2px)); top: calc(var(--y) * var(--fu, 9.2px)); width: calc(var(--w) * var(--fu, 9.2px)); pointer-events: auto; box-sizing: border-box }
+.csb-free-el.is-img { height: calc(var(--h, 20) * var(--fu, 9.2px)) }
+.csb-free-text { margin: 0; font-size: calc(var(--fs, 2) * var(--fu, 9.2px)); line-height: 1.45; color: var(--csb-secondary, #67615a); white-space: pre-wrap; overflow-wrap: anywhere }
+.csb-free-el[data-tier=sub] .csb-free-text { line-height: 1.3; color: var(--t-ink, #000) }
+.csb-free-el[data-tier=head] .csb-free-text { line-height: 1.1; font-weight: 300; letter-spacing: -.02em; color: var(--t-ink, #000) }
+.csb-variant-dark .csb-free-text { color: #ffffffc7 }
+.csb-free-media { width: 100%; height: 100%; overflow: hidden; border-radius: inherit; background: var(--csb-gray, #f5f3f1) }
+.csb-free-media img, .csb-free-media video { display: block; width: 100%; height: 100%; object-fit: cover }
+.csb-free-el.is-img.is-round { border-radius: calc(2.2 * var(--fu, 9.2px)) }
+.csb-free-el.is-img.has-shadow { box-shadow: 0 1px 2px #0000000a, 0 12px 32px #00000014 }
+.csb-free-media.is-empty { display: grid; place-content: center; justify-items: center; gap: 8px; color: #67615a; font: 500 13px/1.3 Inter, -apple-system, sans-serif; box-shadow: inset 0 0 0 1px #d6d3d1; cursor: pointer }
+.csb-free-comp { container-type: inline-size; width: 100% }
+
+/* The slide's own parts, moved or resized */
+[data-free-part] { translate: calc(var(--px, 0) * var(--fu, 9.2px)) calc(var(--py, 0) * var(--fu, 9.2px)); position: relative }
+[data-free-part][data-free-w] { width: var(--pw) !important; max-width: none !important; box-sizing: border-box }
+
+/* Phones: free elements stack under the slide in reading order; parts go back to their place */
+@container (max-width: 560px) {
+  .csb-section-inner.has-free { min-height: 0 }
+  .csb-free { position: static; display: flex; flex-direction: column; gap: 20px; margin-top: 24px }
+  .csb-free:empty { display: none }
+  .csb-free-el { position: static; width: 100% !important; z-index: auto !important }
+  .csb-free-el.is-img { height: auto; aspect-ratio: var(--w) / var(--h, 20) }
+  .csb-free-text { font-size: clamp(16px, calc(var(--fs, 2) * var(--fu, 9.2px) * 2.1), 34px) }
+  [data-free-part] { translate: none }
+  [data-free-part][data-free-w] { width: auto !important }
+}
+
+/* ── editing ─────────────────────────────────────────────── */
+.csb-free.is-editing .csb-free-el { cursor: grab; outline: 1px solid transparent; outline-offset: 3px; border-radius: 4px; touch-action: none }
+.csb-free.is-editing .csb-free-el:hover { outline-color: #a8a29e }
+.csb-free.is-editing .csb-free-el.is-sel, .csb-free.is-editing .csb-free-el:focus-visible { outline: 1.5px solid #0a7d5a }
+.csb-free.is-editing .csb-free-el.is-img.is-round { border-radius: calc(2.2 * var(--fu, 9.2px)) }
+.csb-free.is-editing .csb-free-text .csb-editable-text { cursor: text; display: block; min-height: 1em }
+html.csb-free-dragging, html.csb-free-dragging * { user-select: none !important; cursor: grabbing !important }
+.csb-free-h { position: absolute; width: 12px; height: 12px; margin: -6px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1.5px #0a7d5a, 0 1px 3px #0003; z-index: 2 }
+.csb-free-h::after { content: ''; position: absolute; inset: -7px }
+.csb-free-h.is-e { right: -3px; top: 50%; cursor: ew-resize } .csb-free-h.is-w { left: -3px; top: 50%; cursor: ew-resize }
+.csb-free-h.is-s { bottom: -3px; left: 50%; cursor: ns-resize }
+.csb-free-h.is-nw { left: -3px; top: -3px; cursor: nwse-resize } .csb-free-h.is-se { right: -3px; bottom: -3px; cursor: nwse-resize }
+.csb-free-h.is-ne { right: -3px; top: -3px; cursor: nesw-resize } .csb-free-h.is-sw { left: -3px; bottom: -3px; cursor: nesw-resize }
+.csb-free-bar, .csb-free-tools { display: flex; align-items: center; gap: 2px; padding: 4px; border-radius: 12px; background: #1c1917; color: #f5f3f1; box-shadow: 0 8px 24px #0000002e; font: 500 12px/1 Inter, -apple-system, BlinkMacSystemFont, sans-serif; white-space: nowrap; pointer-events: auto; cursor: default; letter-spacing: 0 }
+.csb-free-bar { position: absolute; left: 0; bottom: calc(100% + 10px); z-index: 5 }
+.csb-free-el[data-top] > .csb-free-bar { bottom: auto; top: calc(100% + 10px) }
+.csb-free-el[data-right] > .csb-free-bar { left: auto; right: 0 }
+.csb-free-tools { position: absolute; left: 0; bottom: -48px; z-index: 6 }
+.csb-free-bar button, .csb-free-tools button { display: inline-flex; align-items: center; gap: 6px; min-width: 28px; height: 28px; padding: 0 8px; justify-content: center; border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; cursor: pointer }
+.csb-free-bar button:hover, .csb-free-tools button:hover { background: #ffffff1f }
+.csb-free-bar button[aria-pressed=true], .csb-free-tools button[aria-expanded=true] { background: #ffffff2e }
+.csb-free-bar button:disabled { opacity: .4; cursor: default }
+.csb-free-bar button:focus-visible, .csb-free-tools button:focus-visible, .csb-free-grip:focus-visible { outline: 2px solid #7dd3b0; outline-offset: 1px }
+.csb-free-bar > i, .csb-free-tools > i { width: 1px; height: 16px; margin: 0 4px; background: #ffffff2e }
+.csb-free-bar-group { display: inline-flex; align-items: center; gap: 2px }
+.csb-free-bar-n { min-width: 16px; text-align: center; font-variant-numeric: tabular-nums }
+.csb-free-alt { width: 150px; height: 28px; padding: 0 8px; border: 0; border-radius: 8px; background: #ffffff1f; color: inherit; font: inherit }
+.csb-free-alt::placeholder { color: #d6d3d1 }
+.csb-free-menu { position: absolute; left: 0; bottom: calc(100% + 6px); display: grid; min-width: 180px; padding: 4px; border-radius: 12px; background: #1c1917; box-shadow: 0 8px 24px #0000002e }
+.csb-free-menu button { justify-content: flex-start; height: 32px }
+.csb-free-part { position: absolute; left: calc(var(--x) * var(--fu, 9.2px)); top: calc(var(--y) * var(--fu, 9.2px)); width: calc(var(--w) * var(--fu, 9.2px)); height: calc(var(--h) * var(--fu, 9.2px)); border-radius: 6px; outline: 1px dashed #a8a29e80; outline-offset: 4px; pointer-events: none }
+.csb-free-part.is-sel { outline: 1.5px solid #0a7d5a }
+.csb-free-grip { position: absolute; left: -34px; top: 0; display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 8px; background: #1c1917; color: #f5f3f1; cursor: grab; pointer-events: auto; touch-action: none; opacity: .55; transition: opacity .16s ease }
+.csb-free-grip.is-size { left: auto; right: -34px; top: calc(50% - 13px); cursor: ew-resize }
+.csb-free-part:hover .csb-free-grip, .csb-free-grip:hover, .csb-free-grip:focus-visible, .csb-free-part.is-sel .csb-free-grip { opacity: 1 }
+.csb-free-guide { position: absolute; background: #e0457b; pointer-events: none; z-index: 9 }
+.csb-free-guide.is-x { left: calc(var(--x) * var(--fu, 9.2px)); top: -12px; bottom: -12px; width: 1px }
+.csb-free-guide.is-y { top: calc(var(--y) * var(--fu, 9.2px)); left: -12px; right: -12px; height: 1px }
+@media (prefers-reduced-motion: reduce) { .csb-free-grip { transition: none } }
+
+/* The editor shows the page zoomed out; its own controls stay full size. */
+.csb-free-bar, .csb-free-tools, .csb-free-h, .csb-free-grip { zoom: calc(1 / var(--edit-zoom, 1)) }

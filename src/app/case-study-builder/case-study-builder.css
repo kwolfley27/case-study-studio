@@ -746,3 +746,15 @@ body.csb-resizing .csb-panel{transition:none!important}
 .csb-insp>:empty:not(.csb-inspector-divider){display:none!important}
 .csb-insp>.csb-inspector-divider{display:none!important}
 .csb-insp:not(:has(>:not(.csb-insp-basics,.csb-insp-content,.csb-inspector-divider,.csb-ai-brief,.csb-inspector-actions,:empty)))>.csb-insp-basics{margin-top:0!important;padding-top:0!important;border-top:0!important}
+
+/* Text bar: any colour, exact size, font, alignment */
+.csb-textbar{flex-wrap:wrap;max-width:min(760px,calc(100vw - 16px))}
+.csb-textbar button{display:inline-flex;align-items:center;justify-content:center}
+.csb-textbar button[aria-pressed=true]{background:#ffffff2e}
+.csb-textbar-pct{min-width:46px!important;font-variant-numeric:tabular-nums}
+.csb-textbar-hex{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:7px;cursor:pointer}
+.csb-textbar-hex input{width:18px;height:18px;padding:0;border:0;border-radius:50%;background:conic-gradient(#e0457b,#f0b429,#3fae7a,#3b82f6,#8b5cf6,#e0457b);cursor:pointer;appearance:none;-webkit-appearance:none}
+.csb-textbar-hex input::-webkit-color-swatch-wrapper{padding:0}.csb-textbar-hex input::-webkit-color-swatch{border:0;border-radius:50%;opacity:0}
+.csb-textbar-hex:focus-within{outline:2px solid #7dd3b0}
+.csb-textbar-font{height:26px;max-width:130px;padding:0 6px;border:0;border-radius:7px;background:#ffffff1f;color:inherit;font:inherit}
+.csb-textbar-font option{color:#000}

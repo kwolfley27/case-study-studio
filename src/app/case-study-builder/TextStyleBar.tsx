@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import type { TextStyle } from './EditableText';
+import { AlignCenter, AlignLeft, AlignRight, Minus, Plus } from 'lucide-react';
 import { ColorDots } from './ColorDots';
+import { fontChoices } from './brand';
 
 /*
   Floating toolbar for the text you're editing. Only design tokens are offered:
@@ -45,7 +47,9 @@ export function TextStyleBar({ accent, accent2, enabled, styleOf, onStyle, color
   const swatch = { ink: colors?.ink || read('--t-ink', '#1d1d1f'), muted: colors?.muted || read('--t-muted', '#86868b'), accent: colors?.accent || read('--csb-accent', '#c8553d'), accent2: colors?.accent2 || read('--csb-accent-2', read('--csb-accent', '#c8553d')) };
   const keep = (event: React.MouseEvent) => event.preventDefault(); // keep the caret in the text
   const top = target.rect.top > 70 ? target.rect.top - 48 : target.rect.bottom + 8;
-  const left = Math.max(8, Math.min(window.innerWidth - 420, target.rect.left));
+  const left = Math.max(8, Math.min(window.innerWidth - 760, target.rect.left));
+  const scale = style.scale ?? ({ s: .82, l: 1.25, xl: 1.6 } as Record<string, number>)[style.size ?? ''] ?? 1;
+  const step = (d: number) => { const next = Math.round(Math.max(.5, Math.min(4, scale + d)) * 100) / 100; set({ scale: next === 1 ? undefined : next, size: undefined }); };
 
   return <div className="csb-textbar" role="toolbar" aria-label="Text style" style={{ top, left }} onMouseDown={keep}>
     <div className="csb-textbar-group" aria-label="Colour"><ColorDots compact label="Text colour" value={style.tone ?? ''} onChange={v => set({ tone: (v || undefined) as TextStyle['tone'] })} options={[
@@ -57,7 +61,18 @@ export function TextStyleBar({ accent, accent2, enabled, styleOf, onStyle, color
       ...(accent2 ? [{ value: 'accent2', label: 'Accent 2', color: accent2 }] : []),
     ]} /></div>
     <span className="csb-textbar-sep" />
-    <div className="csb-textbar-group" aria-label="Size">{sizes.map(([size, label]) => <button key={label} type="button" aria-label={`Size ${label}`} aria-pressed={style.size === size} onClick={() => set({ size })}>{label}</button>)}</div>
+    <label className="csb-textbar-hex" title="Any colour"><span className="csb-visually-hidden">Any colour</span><input type="color" value={/^#[0-9a-f]{6}$/i.test(style.color ?? '') ? style.color : '#000000'} onChange={e => set({ color: e.target.value, tone: undefined })} /></label>
+    {style.color && <button type="button" aria-label="Back to the normal colour" onClick={() => set({ color: undefined })}>Reset</button>}
+    <span className="csb-textbar-sep" />
+    <div className="csb-textbar-group" role="group" aria-label="Size">
+      <button type="button" aria-label="Smaller" onClick={() => step(-.1)}><Minus size={13} aria-hidden="true" /></button>
+      <button type="button" className="csb-textbar-pct" aria-label={`Size ${Math.round(scale * 100)} percent. Press to go back to normal.`} onClick={() => set({ scale: undefined, size: undefined })}>{Math.round(scale * 100)}%</button>
+      <button type="button" aria-label="Larger" onClick={() => step(.1)}><Plus size={13} aria-hidden="true" /></button>
+    </div>
+    <span className="csb-textbar-sep" />
+    <select className="csb-textbar-font" aria-label="Font" value={style.font ?? ''} onMouseDown={e => e.stopPropagation()} onChange={e => set({ font: e.target.value || undefined })}><option value="">Page font</option>{fontChoices.map(f => <option key={f} value={f}>{f}</option>)}</select>
+    <span className="csb-textbar-sep" />
+    <div className="csb-textbar-group" role="group" aria-label="Alignment">{([['left', AlignLeft], ['center', AlignCenter], ['right', AlignRight]] as const).map(([a, Icon]) => <button key={a} type="button" aria-label={`Align ${a}`} aria-pressed={style.align === a} onClick={() => set({ align: style.align === a ? undefined : a })}><Icon size={13} aria-hidden="true" /></button>)}</div>
     <span className="csb-textbar-sep" />
     <div className="csb-textbar-group" aria-label="Weight">{weights.map(([weight, label]) => <button key={label} type="button" aria-label={`Weight ${label}`} aria-pressed={style.weight === weight} onClick={() => set({ weight })}>{label}</button>)}</div>
   </div>;

@@ -51,7 +51,7 @@ export function planBuilds(slide: HTMLElement): Plan {
   const inner = slide.querySelector<HTMLElement>(':scope > .csb-section-inner'); if (!inner) return { kind: 'once' };
   const stepper = inner.querySelector<HTMLElement>('.csb-pics.is-steps');
   if (stepper) { const n = stepper.querySelectorAll('.csb-steps-progress [role=tab]').length; return n > 1 ? { kind: 'stepper', n, el: stepper } : { kind: 'once' }; }
-  const kids = (Array.from(inner.children) as HTMLElement[]).filter(shown);
+  const kids = (Array.from(inner.children) as HTMLElement[]).filter(el => shown(el) && !el.matches('.csb-free'));
   const hasIntro = !!kids[0] && (kids[0].matches('.csb-section-intro') || !!kids[0].querySelector(':scope > .csb-section-intro'));
   const units = (hasIntro ? kids.slice(1) : kids).flatMap(k => piecesOf(k));
   if (units.length < 2) return { kind: 'once' };

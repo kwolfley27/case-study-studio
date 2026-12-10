@@ -1,0 +1,297 @@
+import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { ArrowDownToLine, ArrowUpToLine, BarChart3, CircleDashed, Copy, GripVertical, ImagePlus, ListOrdered, Minus, MoveHorizontal, Plus, Quote, RotateCcw, Rows3, Shapes, Sigma, SplitSquareHorizontal, Trash2, Type, Undo2 } from 'lucide-react';
+import { EditableText, EditingContext } from './EditableText';
+import { Media } from './Media';
+import { createSection, type CaseStudySection, type SectionKind } from './model';
+import './free-layer.css';
+
+/*
+  Free layout, on every section. Two things live here:
+
+  1. Free elements: text boxes, pictures (or clips) and coded components you add to a slide and place anywhere.
+  2. Parts: the slide's own pieces (its heading block, its pictures, its main visual), which can be moved and
+     made narrower or wider.
+
+  Everything is stored on the section as options.free (a small JSON string, so every section kind has it without
+  changing the case study format). Positions and sizes are in "units": 1 unit = 1% of the section's content width,
+  so a layout keeps its proportions on the page, in the editor (which zooms) and in Present mode.
+  On a phone, free elements stack under the slide in reading order and parts go back to their normal place.
+*/
+export type FreeEl = {
+  id: string; t: 'text' | 'img' | 'comp';
+  x: number; y: number; w: number; h?: number; z?: number;
+  text?: string; fs?: number;
+  src?: string; alt?: string; fit?: 'cover' | 'contain'; square?: boolean; shadow?: boolean;
+  sec?: CaseStudySection;
+};
+export type FreePart = { x?: number; y?: number; w?: number };
+export type FreeData = { els: FreeEl[]; parts?: Record<string, FreePart> };
+
+export const readFree = (section: Pick<CaseStudySection, 'options'>): FreeData => {
+  const raw = section.options?.free; if (typeof raw !== 'string' || !raw) return { els: [] };
+  try { const d = JSON.parse(raw) as FreeData; return { els: Array.isArray(d.els) ? d.els : [], parts: d.parts && typeof d.parts === 'object' ? d.parts : undefined }; } catch { return { els: [] }; }
+};
+const isEmpty = (d: FreeData) => !d.els.length && !Object.values(d.parts ?? {}).some(p => p.x || p.y || p.w);
+const write = (d: FreeData) => isEmpty(d) ? '' : JSON.stringify(d);
+export const hasFree = (section: Pick<CaseStudySection, 'options'>) => typeof section.options?.free === 'string' && !!section.options.free;
+/** Put a picture into a free element (used by the image spots: slot "free:<sectionId>:<elementId>"). */
+export function setFreeImage(section: CaseStudySection, id: string, url: string): CaseStudySection {
+  const d = readFree(section);
+  return { ...section, options: { ...section.options, free: write({ ...d, els: d.els.map(e => e.id === id ? { ...e, src: url || undefined } : e) }) } };
+}
+
+const uid = () => crypto.randomUUID().slice(0, 8);
+const round = (n: number) => Math.round(n * 100) / 100;
+const clamp = (n: number, a: number, b: number) => Math.max(a, Math.min(b, n));
+
+const COMPONENTS: Array<{ kind: SectionKind; label: string; Icon: typeof Type; w: number }> = [
+  { kind: 'taskSuccess', label: 'Rings', Icon: CircleDashed, w: 64 },
+  { kind: 'metrics', label: 'Big numbers', Icon: Sigma, w: 70 },
+  { kind: 'quotes', label: 'Quotes', Icon: Quote, w: 60 },
+  { kind: 'barChart', label: 'Bar chart', Icon: BarChart3, w: 60 },
+  { kind: 'flow', label: 'Steps', Icon: ListOrdered, w: 80 },
+  { kind: 'rows', label: 'Table rows', Icon: Rows3, w: 70 },
+  { kind: 'comparison', label: 'Before and after', Icon: SplitSquareHorizontal, w: 70 },
+];
+const TEXT_SIZES: Array<[string, number]> = [['Caption', 1.5], ['Body', 2], ['Subhead', 3], ['Heading', 4.6], ['Display', 7]];
+
+/* Edits made inside a component go to its own small section. */
+function editMini(sec: CaseStudySection, field: string, value: string): CaseStudySection {
+  if (field.startsWith('options.')) return { ...sec, options: { ...(sec.options ?? {}), [field.slice(8)]: value } };
+  if (field.startsWith('json:')) { try { return { ...sec, [field.slice(5)]: JSON.parse(value) }; } catch { return sec; } }
+  if (field.startsWith('deep:')) { const path = field.slice(5).split('.'); const root = path[0]; const next = structuredClone(((sec as unknown as Record<string, unknown>)[root] ?? {}) as Record<string, unknown>); let node: Record<string, unknown> | undefined = next; for (const k of path.slice(1, -1)) node = node?.[k] as Record<string, unknown> | undefined; if (node) node[path[path.length - 1]] = value; return { ...sec, [root]: next }; }
+  const p = field.split('.');
+  if (p[0] === 'items' && p.length >= 3) return { ...sec, items: sec.items.map((it, i) => i === Number(p[1]) ? { ...it, [p[2]]: value } : it) };
+  return { ...sec, [field]: value };
+}
+
+/* Which piece of the slide a child of the section is. */
+function partKey(el: Element, seen: Record<string, number>): string | null {
+  if (el.matches('.csb-free, .csb-pics-picker, script, style')) return null;
+  const base = el.matches('.csb-section-intro') || el.querySelector(':scope > .csb-section-intro, :scope > * > .csb-section-intro') ? 'intro' : el.matches('.csb-pics') ? 'pics' : 'visual';
+  const n = seen[base] = (seen[base] ?? 0) + 1;
+  return n > 1 ? `${base}${n}` : base;
+}
+const PART_NAMES: Record<string, string> = { intro: 'heading', pics: 'pictures', visual: 'main visual' };
+
+type Drag = { kind: 'move' | 'size'; id: string; handle?: string; sx: number; sy: number; u: number; start: FreeEl | (FreePart & { cw?: number }); moved: boolean };
+
+export function FreeLayer({ section, editorMode, selected, renderVisual }: { section: CaseStudySection; editorMode: boolean; selected: boolean; renderVisual: (s: CaseStudySection) => React.ReactNode }) {
+  const outer = useContext(EditingContext);
+  const saved = readFree(section);
+  const [draft, setDraft] = useState<FreeData | null>(null);
+  const data = draft ?? saved;
+  const [sel, setSel] = useState<string | null>(null);
+  const [menu, setMenu] = useState(false);
+  const [guides, setGuides] = useState<{ x?: number; y?: number }>({});
+  const [parts, setParts] = useState<Array<{ key: string; x: number; y: number; w: number; h: number }>>([]);
+  const [stacked, setStacked] = useState(false);
+  const layer = useRef<HTMLDivElement>(null);
+  const drag = useRef<Drag | null>(null);
+  const undo = useRef<string[]>([]);
+  const can = editorMode && !!outer.edit && !stacked;
+
+  const commit = (next: FreeData) => { undo.current.push(String(section.options?.free ?? '')); if (undo.current.length > 60) undo.current.shift(); outer.edit?.('options.free', write(next)); };
+  const back = () => { const prev = undo.current.pop(); if (prev !== undefined) { setSel(null); outer.edit?.('options.free', prev); } };
+  const patchEl = (id: string, p: Partial<FreeEl>) => commit({ ...saved, els: saved.els.map(e => e.id === id ? { ...e, ...p } : e) });
+
+  // 1 unit = 1% of the section's content width, as a CSS variable the layer and the parts both use.
+  useLayoutEffect(() => {
+    const inner = layer.current?.parentElement; if (!inner) return;
+    const fit = () => { inner.style.setProperty('--fu', `${inner.clientWidth / 100}px`); setStacked(getComputedStyle(layer.current!).position !== 'absolute'); };
+    fit(); const ro = new ResizeObserver(fit); ro.observe(inner);
+    return () => ro.disconnect();
+  }, []);
+
+  // Room for free elements that sit below the slide's own content.
+  // (Text boxes and components size themselves, so their real height is measured.)
+  useLayoutEffect(() => {
+    const el = layer.current, inner = el?.parentElement; if (!el || !inner) return;
+    inner.classList.add('has-free');
+    const u = inner.clientWidth / 100 || 1; let needed = 0;
+    if (getComputedStyle(el).position === 'absolute') el.querySelectorAll<HTMLElement>(':scope > .csb-free-el').forEach(n => { needed = Math.max(needed, (n.offsetTop + n.offsetHeight) / u); });
+    const next = needed ? String(round(needed)) : '';
+    if (inner.style.getPropertyValue('--free-h') !== next) { if (next) inner.style.setProperty('--free-h', next); else inner.style.removeProperty('--free-h'); }
+  });
+
+  // Move and size the slide's own parts, and remember where they are (for their grips).
+  useLayoutEffect(() => {
+    const inner = layer.current?.parentElement; if (!inner) return;
+    const seen: Record<string, number> = {}; const found: Array<[string, HTMLElement]> = [];
+    for (const el of Array.from(inner.children) as HTMLElement[]) { const key = partKey(el, seen); if (key) found.push([key, el]); }
+    for (const [key, el] of found) {
+      const p = data.parts?.[key];
+      if (p && (p.x || p.y || p.w)) { el.dataset.freePart = key; el.style.setProperty('--px', String(p.x ?? 0)); el.style.setProperty('--py', String(p.y ?? 0)); if (p.w) { el.dataset.freeW = ''; el.style.setProperty('--pw', `${p.w}%`); } else { delete el.dataset.freeW; el.style.removeProperty('--pw'); } }
+      else if (el.dataset.freePart) { delete el.dataset.freePart; delete el.dataset.freeW; el.style.removeProperty('--px'); el.style.removeProperty('--py'); el.style.removeProperty('--pw'); }
+    }
+    if (!can || !selected) { if (parts.length) setParts([]); return; }
+    const measure = () => {
+      const box = inner.getBoundingClientRect(); const u = box.width / 100 || 1;
+      const next = found.map(([key, el]) => { const r = el.getBoundingClientRect(); return { key, x: round((r.left - box.left) / u), y: round((r.top - box.top) / u), w: round(r.width / u), h: round(r.height / u) }; }).filter(p => p.h > 0.5);
+      setParts(prev => JSON.stringify(prev) === JSON.stringify(next) ? prev : next);
+    };
+    measure(); const t = window.setTimeout(measure, 350);
+    return () => window.clearTimeout(t);
+  });
+
+  useEffect(() => { if (!selected) { setSel(null); setMenu(false); } }, [selected]);
+
+  /* ── dragging ─────────────────────────────────────────────── */
+  const unit = () => (layer.current?.parentElement?.getBoundingClientRect().width ?? 920) / 100;
+  const snap = (el: FreeEl, others: FreeEl[]): { el: FreeEl; gx?: number; gy?: number } => {
+    const T = 0.6; let { x, y } = el; let gx: number | undefined, gy: number | undefined;
+    const xs = [0, 50, 100, ...others.flatMap(o => [o.x, o.x + o.w / 2, o.x + o.w])];
+    for (const [off] of [[0], [el.w / 2], [el.w]] as number[][]) { const hit = xs.find(v => Math.abs(x + off - v) < T); if (hit !== undefined) { x = hit - off; gx = hit; break; } }
+    const h = el.h ?? 0; const ys = others.flatMap(o => [o.y, o.y + (o.h ?? 0) / 2, o.y + (o.h ?? 0)]);
+    for (const off of [0, h / 2, h]) { const hit = ys.find(v => Math.abs(y + off - v) < T); if (hit !== undefined) { y = hit - off; gy = hit; break; } }
+    return { el: { ...el, x: round(x), y: round(y) }, gx, gy };
+  };
+  const onMove = (ev: PointerEvent) => {
+    const d = drag.current; if (!d) return;
+    const dx = (ev.clientX - d.sx) / d.u, dy = (ev.clientY - d.sy) / d.u;
+    if (!d.moved && Math.hypot(ev.clientX - d.sx, ev.clientY - d.sy) < 4) return;
+    if (!d.moved) { d.moved = true; (document.activeElement as HTMLElement | null)?.blur?.(); document.documentElement.classList.add('csb-free-dragging'); }
+    ev.preventDefault();
+    if (d.id.startsWith('part:')) {
+      const key = d.id.slice(5); const s = d.start as FreePart & { cw?: number };
+      const p: FreePart = d.kind === 'move' ? { ...s, x: round((s.x ?? 0) + dx), y: round((s.y ?? 0) + dy) } : { ...s, w: round(clamp((s.cw ?? 100) + dx, 20, 140)) };
+      delete (p as { cw?: number }).cw;
+      setDraft({ ...saved, parts: { ...(saved.parts ?? {}), [key]: p } }); return;
+    }
+    const s = d.start as FreeEl; let e: FreeEl = { ...s };
+    if (d.kind === 'move') { const r = snap({ ...s, x: s.x + dx, y: s.y + dy }, saved.els.filter(o => o.id !== s.id)); e = r.el; setGuides({ x: r.gx, y: r.gy }); }
+    else {
+      const hd = d.handle ?? 'e'; const ratio = s.h ? s.w / s.h : 0;
+      let w = s.w, h = s.h, x = s.x, y = s.y;
+      if (hd.includes('e')) w = s.w + dx; if (hd.includes('w')) { w = s.w - dx; x = s.x + dx; }
+      if (h !== undefined) { if (hd.includes('s')) h = s.h! + dy; if (hd.includes('n')) { h = s.h! - dy; y = s.y + dy; } }
+      w = Math.max(6, w); if (hd.includes('w')) x = s.x + s.w - w;
+      if (h !== undefined) { h = Math.max(3, h); if (ratio && hd.length === 2 && !ev.shiftKey) { h = w / ratio; if (hd.includes('n')) y = s.y + s.h! - h; } else if (hd.includes('n')) y = s.y + s.h! - h; }
+      e = { ...s, x: round(x), y: round(y), w: round(w), ...(h !== undefined ? { h: round(h) } : {}) };
+    }
+    setDraft({ ...saved, els: saved.els.map(o => o.id === e.id ? e : o) });
+  };
+  const draftRef = useRef<FreeData | null>(null); draftRef.current = draft;
+  const onUp = () => {
+    window.removeEventListener('pointermove', onMove, true); window.removeEventListener('pointerup', onUp, true);
+    document.documentElement.classList.remove('csb-free-dragging');
+    const d = drag.current; drag.current = null; setGuides({});
+    if (d?.moved && draftRef.current) commit(draftRef.current);
+    setDraft(null);
+  };
+  const start = (ev: React.PointerEvent, id: string, kind: 'move' | 'size', startAt: Drag['start'], handle?: string) => {
+    if (!can || ev.button !== 0) return;
+    if (kind === 'size' || id.startsWith('part:')) { ev.preventDefault(); ev.stopPropagation(); }
+    setSel(id);
+    drag.current = { kind, id, handle, sx: ev.clientX, sy: ev.clientY, u: unit(), start: startAt, moved: false };
+    window.addEventListener('pointermove', onMove, true); window.addEventListener('pointerup', onUp, true);
+  };
+
+  /* ── adding ───────────────────────────────────────────────── */
+  // New things land under what is already on the slide, so nothing gets covered; drag them wherever you like from there.
+  const place = (w: number, h: number) => {
+    const inner = layer.current?.parentElement; const u = (inner?.clientWidth ?? 920) / 100 || 1; let bottom = 0;
+    for (const el of Array.from(inner?.children ?? []) as HTMLElement[]) { if (!el.matches('.csb-free, .csb-pics-picker')) bottom = Math.max(bottom, (el.offsetTop + el.offsetHeight) / u); }
+    layer.current?.querySelectorAll<HTMLElement>(':scope > .csb-free-el').forEach(n => { bottom = Math.max(bottom, (n.offsetTop + n.offsetHeight) / u); });
+    return { x: round(clamp(50 - w / 2, 0, 100 - w)), y: round(bottom + 3), w, h };
+  };
+  const add = (el: FreeEl) => { commit({ ...saved, els: [...saved.els, { ...el, z: Math.max(0, ...saved.els.map(e => e.z ?? 0)) + 1 }] }); setSel(el.id); setMenu(false); };
+  const addText = () => { const p = place(40, 0); add({ id: uid(), t: 'text', x: p.x, y: p.y, w: 40, text: 'Type something', fs: 2 }); };
+  const addImage = () => { const p = place(36, 24); add({ id: uid(), t: 'img', ...p }); };
+  const addComp = (kind: SectionKind, w: number) => { const p = place(w, 0); const sec = { ...createSection(kind), id: uid() }; add({ id: uid(), t: 'comp', x: p.x, y: p.y, w, sec }); };
+
+  const order = (id: string, dir: 1 | -1) => { const zs = saved.els.map(e => e.z ?? 0); patchEl(id, { z: dir > 0 ? Math.max(...zs) + 1 : Math.min(...zs) - 1 }); };
+  const dup = (id: string) => { const e = saved.els.find(o => o.id === id); if (!e) return; const copy = { ...structuredClone(e), id: uid(), x: round(Math.min(e.x + 2, 100 - e.w)), y: round(e.y + 2), z: Math.max(...saved.els.map(o => o.z ?? 0)) + 1 }; commit({ ...saved, els: [...saved.els, copy] }); setSel(copy.id); };
+  const remove = (id: string) => { commit({ ...saved, els: saved.els.filter(e => e.id !== id) }); setSel(null); };
+  const resetParts = () => { commit({ ...saved, parts: undefined }); setSel(null); };
+
+  const onKey = (ev: React.KeyboardEvent, e: FreeEl) => {
+    if (!can) return;
+    const inText = (ev.target as HTMLElement).isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes((ev.target as HTMLElement).tagName);
+    if ((ev.metaKey || ev.ctrlKey) && ev.key.toLowerCase() === 'z' && !inText) { ev.preventDefault(); back(); return; }
+    if (inText) return;
+    const step = ev.shiftKey ? 2 : 0.25;
+    const moves: Record<string, [number, number]> = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
+    if (moves[ev.key]) { ev.preventDefault(); patchEl(e.id, { x: round(e.x + moves[ev.key][0]), y: round(e.y + moves[ev.key][1]) }); }
+    else if (ev.key === 'Delete' || ev.key === 'Backspace') { ev.preventDefault(); remove(e.id); }
+    else if (ev.key === 'Escape') { setSel(null); (ev.currentTarget as HTMLElement).blur(); }
+    else if ((ev.metaKey || ev.ctrlKey) && ev.key.toLowerCase() === 'd') { ev.preventDefault(); dup(e.id); }
+    else if (ev.key === ']') order(e.id, 1); else if (ev.key === '[') order(e.id, -1);
+  };
+
+  // In the page: nothing to draw unless something was added.
+  if (!editorMode && !data.els.length) return <div ref={layer} className="csb-free" aria-hidden="true" />;
+
+  const stop = (ev: React.SyntheticEvent) => ev.stopPropagation();
+  const els = [...data.els].sort((a, b) => a.y - b.y || a.x - b.x);
+  const movedParts = Object.values(saved.parts ?? {}).some(p => p.x || p.y || p.w);
+  const slot = (id: string) => `free:${section.id}:${id}`;
+
+  const bar = (e: FreeEl) => <div className="csb-free-bar" role="toolbar" aria-label="Arrange" onPointerDown={stop} onClick={stop}>
+    {e.t === 'text' && <span className="csb-free-bar-group" role="group" aria-label="Text size">{TEXT_SIZES.map(([label, fs]) => <button key={label} type="button" aria-pressed={(e.fs ?? 2) === fs} onClick={() => patchEl(e.id, { fs })}>{label}</button>)}</span>}
+    {e.t === 'img' && <>
+      <button type="button" data-image-slot={slot(e.id)} aria-label="Choose a picture or clip"><ImagePlus size={14} aria-hidden="true" /> {e.src ? 'Replace' : 'Choose'}</button>
+      <button type="button" aria-pressed={e.fit === 'contain'} onClick={() => patchEl(e.id, { fit: e.fit === 'contain' ? 'cover' : 'contain' })}>Show all</button>
+      <button type="button" aria-pressed={!e.square} onClick={() => patchEl(e.id, { square: !e.square })}>Rounded</button>
+      <button type="button" aria-pressed={!!e.shadow} onClick={() => patchEl(e.id, { shadow: !e.shadow })}>Shadow</button>
+      <input className="csb-free-alt" aria-label="Describe this picture for screen readers" placeholder="Describe the picture" defaultValue={e.alt ?? ''} onBlur={ev => { if (ev.target.value !== (e.alt ?? '')) patchEl(e.id, { alt: ev.target.value }); }} onKeyDown={ev => { ev.stopPropagation(); if (ev.key === 'Enter') (ev.target as HTMLInputElement).blur(); }} />
+    </>}
+    {e.t === 'comp' && e.sec && <span className="csb-free-bar-group" role="group" aria-label="Items">
+      <button type="button" aria-label="Remove the last item" disabled={e.sec.items.length <= 1} onClick={() => patchEl(e.id, { sec: { ...e.sec!, items: e.sec!.items.slice(0, -1), ...(e.sec!.layout?.count ? { layout: { ...e.sec!.layout, count: Math.max(1, e.sec!.items.length - 1) } } : {}) } })}><Minus size={14} aria-hidden="true" /></button>
+      <span className="csb-free-bar-n">{e.sec.items.length}</span>
+      <button type="button" aria-label="Add an item" disabled={e.sec.items.length >= 8} onClick={() => patchEl(e.id, { sec: { ...e.sec!, items: [...e.sec!.items, structuredClone(e.sec!.items[e.sec!.items.length - 1] ?? { title: 'New', detail: '' })], ...(e.sec!.layout?.count ? { layout: { ...e.sec!.layout, count: e.sec!.items.length + 1 } } : {}) } })}><Plus size={14} aria-hidden="true" /></button>
+    </span>}
+    <i aria-hidden="true" />
+    <button type="button" aria-label="Bring to front" title="Bring to front" onClick={() => order(e.id, 1)}><ArrowUpToLine size={14} aria-hidden="true" /></button>
+    <button type="button" aria-label="Send to back" title="Send to back" onClick={() => order(e.id, -1)}><ArrowDownToLine size={14} aria-hidden="true" /></button>
+    <button type="button" aria-label="Duplicate" title="Duplicate" onClick={() => dup(e.id)}><Copy size={14} aria-hidden="true" /></button>
+    <button type="button" aria-label="Delete" title="Delete" onClick={() => remove(e.id)}><Trash2 size={14} aria-hidden="true" /></button>
+  </div>;
+
+  const handles = (e: FreeEl) => (e.t === 'img' ? ['nw', 'ne', 'se', 'sw', 'e', 'w', 's'] : ['e', 'w']).map(hd =>
+    <span key={hd} className={`csb-free-h is-${hd}`} aria-hidden="true" onPointerDown={ev => start(ev, e.id, 'size', e, hd)} />);
+
+  return <div ref={layer} className={`csb-free ${can ? 'is-editing' : ''}`}>
+    {els.map(e => {
+      const on = can && sel === e.id;
+      const style = { '--x': e.x, '--y': e.y, '--w': e.w, ...(e.h ? { '--h': e.h } : {}), '--fs': e.fs ?? 2, zIndex: 2 + (e.z ?? 0) } as React.CSSProperties;
+      return <div key={e.id} className={`csb-free-el is-${e.t} ${on ? 'is-sel' : ''} ${e.t === 'img' && !e.square ? 'is-round' : ''} ${e.shadow ? 'has-shadow' : ''}`} style={style} data-tier={e.t === 'text' ? ((e.fs ?? 2) >= 4 ? 'head' : (e.fs ?? 2) >= 3 ? 'sub' : undefined) : undefined} data-top={e.y < 5 ? '' : undefined} data-right={e.x + e.w / 2 > 55 ? '' : undefined}
+        {...(can ? { tabIndex: 0, role: 'group', 'aria-label': `${e.t === 'text' ? 'Text box' : e.t === 'img' ? 'Picture' : 'Component'}. Drag to move, arrow keys to nudge, Delete to remove.`, onPointerDown: (ev: React.PointerEvent) => start(ev, e.id, 'move', e), onFocus: () => setSel(e.id), onKeyDown: (ev: React.KeyboardEvent) => onKey(ev, e) } : {})}>
+        {e.t === 'text' && <EditingContext.Provider value={{ ...outer, edit: can ? (_f, v) => outer.edit?.('options.free', write({ ...saved, els: saved.els.map(o => o.id === e.id ? { ...o, text: v } : o) })) : undefined }}>
+          <p className="csb-free-text"><EditableText field={`free.${e.id}`} value={e.text ?? ''} /></p>
+        </EditingContext.Provider>}
+        {e.t === 'img' && (e.src
+          ? <div className="csb-free-media" data-no-slot=""><Media src={e.src} alt={e.alt ?? ''} draggable={false} style={{ objectFit: e.fit === 'contain' ? 'contain' : 'cover' }} /></div>
+          : can ? <div className="csb-free-media is-empty" data-image-slot={slot(e.id)}><ImagePlus size={20} aria-hidden="true" /><span>Add a picture or clip</span></div> : null)}
+        {e.t === 'comp' && e.sec && <div className="csb-free-comp">
+          <EditingContext.Provider value={{ edit: can ? (f, v) => outer.edit?.('options.free', write({ ...saved, els: saved.els.map(o => o.id === e.id && o.sec ? { ...o, sec: editMini(o.sec, f, v) } : o) })) : undefined, styles: e.sec.textStyles }}>{renderVisual(e.sec)}</EditingContext.Provider>
+        </div>}
+        {on && handles(e)}
+        {on && bar(e)}
+      </div>;
+    })}
+
+    {can && selected && parts.map(p => {
+      const cur = saved.parts?.[p.key] ?? {}; const name = PART_NAMES[p.key.replace(/\d+$/, '')] ?? 'part';
+      return <div key={p.key} className={`csb-free-part ${sel === `part:${p.key}` ? 'is-sel' : ''}`} style={{ '--x': p.x, '--y': p.y, '--w': p.w, '--h': p.h } as React.CSSProperties}>
+        <button type="button" className="csb-free-grip" aria-label={`Move the ${name}. Drag, or use the arrow keys.`} title={`Move the ${name}`} onPointerDown={ev => start(ev, `part:${p.key}`, 'move', cur)} onClick={stop}
+          onKeyDown={ev => { const step = ev.shiftKey ? 2 : 0.5; const m: Record<string, [number, number]> = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }; if (m[ev.key]) { ev.preventDefault(); commit({ ...saved, parts: { ...(saved.parts ?? {}), [p.key]: { ...cur, x: round((cur.x ?? 0) + m[ev.key][0]), y: round((cur.y ?? 0) + m[ev.key][1]) } } }); } }}><GripVertical size={14} aria-hidden="true" /></button>
+        <button type="button" className="csb-free-grip is-size" aria-label={`Make the ${name} narrower or wider. Drag, or use the left and right arrow keys.`} title={`Resize the ${name}`} onPointerDown={ev => start(ev, `part:${p.key}`, 'size', { ...cur, cw: cur.w ?? 100 })} onClick={stop}
+          onKeyDown={ev => { const d = ev.key === 'ArrowLeft' ? -2 : ev.key === 'ArrowRight' ? 2 : 0; if (d) { ev.preventDefault(); commit({ ...saved, parts: { ...(saved.parts ?? {}), [p.key]: { ...cur, w: clamp((cur.w ?? 100) + d, 20, 140) } } }); } }}><MoveHorizontal size={14} aria-hidden="true" /></button>
+      </div>;
+    })}
+
+    {can && guides.x !== undefined && <i className="csb-free-guide is-x" style={{ '--x': guides.x } as React.CSSProperties} aria-hidden="true" />}
+    {can && guides.y !== undefined && <i className="csb-free-guide is-y" style={{ '--y': guides.y } as React.CSSProperties} aria-hidden="true" />}
+
+    {can && selected && <div className="csb-free-tools" role="toolbar" aria-label="Add to this slide" onPointerDown={stop} onClick={stop}>
+      <button type="button" onClick={addText}><Type size={14} aria-hidden="true" /> Text</button>
+      <button type="button" onClick={addImage}><ImagePlus size={14} aria-hidden="true" /> Picture</button>
+      <button type="button" aria-expanded={menu} aria-haspopup="menu" onClick={() => setMenu(m => !m)}><Shapes size={14} aria-hidden="true" /> Component</button>
+      {(undo.current.length > 0 || movedParts) && <i aria-hidden="true" />}
+      {undo.current.length > 0 && <button type="button" aria-label="Undo the last layout change" title="Undo (⌘Z)" onClick={back}><Undo2 size={14} aria-hidden="true" /></button>}
+      {movedParts && <button type="button" title="Put the slide's own parts back" onClick={resetParts}><RotateCcw size={14} aria-hidden="true" /> Reset</button>}
+      {menu && <div className="csb-free-menu" role="menu">{COMPONENTS.map(c => <button key={c.kind} type="button" role="menuitem" onClick={() => addComp(c.kind, c.w)}><c.Icon size={15} aria-hidden="true" /> {c.label}</button>)}</div>}
+    </div>}
+  </div>;
+}
