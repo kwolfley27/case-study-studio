@@ -50,7 +50,7 @@ import { ResearchVisual } from "./ResearchVisuals";
 import { StoryTable, IntentCards, HypothesisChain, TimeStrip } from "./StoryKit";
 import { CardHero } from "./CardHero";
 import { InlinePics } from "./InlinePics";
-import { FreeLayer, hasFree } from "./FreeLayer";
+import { FreeLayer, hasFree, readFree } from "./FreeLayer";
 import { SurveyResults } from "./SurveyResults";
 import { AnnotatedScreen, IssueFlow, Journey, Persona } from "./AppleExtras";
 import { CoverHero, RevealHeader } from "./CoverHero";
@@ -434,7 +434,7 @@ export function CaseStudyCanvas({ study, selectedSectionId, onSelectSection, edi
     {(() => {
       // Sections sharing options.group form one phase with a pinned step menu.
       const renderOne = (section: CaseStudySection) => { const index = study.sections.indexOf(section); return <EditingContext.Provider key={section.id} value={{edit:editorMode?(field,value)=>onEditSection?.(section.id,field,value):undefined,styles:section.textStyles}}><section id={`builder-section-${section.id}`} data-devices={(section.options?.devices === "framed" || section.options?.devices === "frameless" ? String(section.options.devices) : study.deviceStyle) === "frameless" ? "frameless" : undefined} data-grad-sec={section.options?.gradient === "off" || section.options?.gradient === "on" ? String(section.options.gradient) : undefined} data-hidden-label={section.hidden ? "Hidden from the page" : undefined} className={`csb-story-section ${section.hidden ? "is-hidden-section" : ""} csb-kind-${section.kind} csb-variant-${section.variant} ${section.kind === "fullMedia" ? "csb-full-media-section" : ""} ${section.kind === "photo" ? `csb-photo-${editorMode || section.items.some(i => i.image) ? photoLayoutOf(section) : "empty"}` : ""} ${selectedSectionId === section.id ? "is-selected" : ""}`} onClick={editorMode ? () => onSelectSection?.(section.id) : undefined}>
-      {section.kind === "coverHero" ? <CoverHero section={section} editorMode={editorMode} onUploadMedia={onUploadMedia} /> : <div className="csb-section-inner"><Enter><SectionIntro section={section} index={index} /></Enter><InlinePics section={section} editorMode={editorMode} selected={selectedSectionId === section.id} /><SectionVisual section={section} editorMode={editorMode} onUploadMedia={onUploadMedia} onSetPrototype={onSetPrototype} />{(editorMode || hasFree(section)) && <FreeLayer section={section} editorMode={editorMode} selected={selectedSectionId === section.id} renderVisual={mini => <SectionVisual section={mini} editorMode={editorMode} />} />}</div>}
+      {section.kind === "coverHero" ? <CoverHero section={section} editorMode={editorMode} onUploadMedia={onUploadMedia} /> : <div className="csb-section-inner"><Enter><SectionIntro section={section} index={index} /></Enter><InlinePics section={section} editorMode={editorMode} selected={selectedSectionId === section.id} /><SectionVisual section={section} editorMode={editorMode} onUploadMedia={onUploadMedia} onSetPrototype={onSetPrototype} />{(editorMode || hasFree(section)) && <FreeLayer section={section} editorMode={editorMode} selected={selectedSectionId === section.id} renderVisual={mini => <SectionVisual section={mini} editorMode={editorMode} />} library={() => studyPictures(study)} />}</div>}
     </section></EditingContext.Provider>; };
       const visible = study.sections.filter((sec, i) => !(sec.hidden && !editorMode) && !(noHero && i === 0 && sec.kind === "coverHero"));
       const out: React.ReactNode[] = [];
@@ -528,4 +528,16 @@ function CountUp({ text, className }: { text: string; className?: string }) {
     return () => { io.disconnect(); cancelAnimationFrame(raf); window.clearTimeout(done); setShown(text); };
   }, [text, editing]);
   return <strong ref={ref} className={className}><span aria-hidden="true">{shown}</span><span className="csb-sr-only">{text}</span></strong>;
+}
+
+/* Every picture and clip already in the case study (newest sections last), without repeats: the Pictures tray offers them for reuse. */
+function studyPictures(study: BuilderStudy): string[] {
+  const out = new Set<string>(); const add = (v?: string) => { if (v && typeof v === "string") out.add(v); };
+  add(study.heroImage); (study.assets ?? []).forEach(a => add(a.src));
+  for (const s of study.sections) {
+    s.items.forEach(i => add(i.image)); add(s.recording?.src);
+    try { const p = JSON.parse(String(s.options?.pics || "{}")) as { items?: Array<{ image?: string }> }; (p.items ?? []).forEach(i => add(i.image)); } catch { /* not pictures */ }
+    readFree(s).els.forEach(e => add(e.src));
+  }
+  return [...out];
 }
