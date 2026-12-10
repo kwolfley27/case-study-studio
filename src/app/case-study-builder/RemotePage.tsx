@@ -67,11 +67,23 @@ export default function RemotePage({ code }: { code: string }) {
       {start && <button type="button" className="csb-remote-clock" onClick={() => { setStart(Date.now()); setNow(Date.now()); }} aria-label={`Presenting for ${clock(now - start)}. Tap to restart the timer.`}>{clock(now - start)}</button>}
     </header>
     {live ? <>
-      <h1 className="csb-remote-title">{slide.title || 'Untitled slide'}</h1>
-      <div className="csb-remote-notes" ref={notesRef} key={slide.i}>
-        {slide.notes.length ? slide.notes.map((p, k) => <p key={k}>{p}</p>) : <p className="is-empty">No notes for this slide.</p>}
+      <div className="csb-remote-body">
+        <div className="csb-remote-now">
+          <h1 className="csb-remote-title">{slide.title || 'Untitled slide'}</h1>
+          <div className="csb-remote-notes" ref={notesRef} key={slide.i}>
+            {slide.notes.length ? <ul>{slide.notes.map((p, k) => <li key={k}>{p}</li>)}</ul> : <p className="is-empty">No notes for this slide.</p>}
+          </div>
+        </div>
+        <aside className="csb-remote-next" aria-label="Next slide">
+          {slide.next ? <>
+            <span className="csb-remote-next-label">Next</span>
+            {slide.nextImg && <div className="csb-remote-next-media" key={slide.nextImg.slice(-40)}>
+              {slide.nextVideo ? <video src={slide.nextImg} muted loop autoPlay playsInline aria-hidden="true" /> : <img src={slide.nextImg} alt="" />}
+            </div>}
+            <span className="csb-remote-next-title">{slide.next}</span>
+          </> : <span className="csb-remote-next-label">Last slide</span>}
+        </aside>
       </div>
-      <p className="csb-remote-next">{slide.next ? <>Next: <span>{slide.next}</span></> : 'Last slide'}</p>
     </> : <div className="csb-remote-wait">
       <h1 className="csb-remote-title">{state === 'ended' ? 'You left Present mode' : 'Waiting for your laptop'}</h1>
       <p>{state === 'ended' ? 'Keep this page open. Your notes come back when you present again.' : 'Open Present mode on your laptop and keep this page open. Your notes show up here as you move through the slides.'}</p>
