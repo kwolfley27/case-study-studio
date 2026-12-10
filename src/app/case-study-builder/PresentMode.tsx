@@ -99,7 +99,9 @@ export function PresentMode({ scroller, onExit }: { scroller: () => HTMLElement 
         const cs = getComputedStyle(section); const scale = section.getBoundingClientRect().height / (section.offsetHeight || 1);
         const room = h - (parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom)) * scale - h * .03;
         if (inner.getBoundingClientRect().height <= room) return;
-        const visuals = (Array.from(inner.children) as HTMLElement[]).filter(el => el.querySelector('img, video, canvas, iframe')).sort((a, b) => b.getBoundingClientRect().height - a.getBoundingClientRect().height);
+        // A slide with a free layout keeps its arrangement: the whole slide is scaled to fit instead.
+        if (inner.querySelector(':scope > .csb-free > .csb-free-el')) { const z = Math.max(.45, room / inner.getBoundingClientRect().height); inner.style.maxWidth = `${inner.clientWidth}px`; inner.style.marginInline = 'auto'; inner.style.zoom = z.toFixed(3); inner.dataset.presentFit = ''; return; }
+        const visuals = (Array.from(inner.children) as HTMLElement[]).filter(el => !el.matches('.csb-free') && el.querySelector('img, video, canvas, iframe')).sort((a, b) => b.getBoundingClientRect().height - a.getBoundingClientRect().height);
         const visual = visuals[0];
         if (!visual) return;
         // Two visuals on one slide (pictures above a video): shrink them together, so neither ends up tiny.

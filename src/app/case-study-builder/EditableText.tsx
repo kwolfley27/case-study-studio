@@ -1,7 +1,14 @@
-import { createContext, useContext, useLayoutEffect, useRef } from 'react';
+import { createContext, useContext, useEffect, useLayoutEffect, useRef } from 'react';
+import { loadFont } from './brand';
 
 /** Token-based text styles a designer can apply to any editable field. */
-export type TextStyle = { tone?: 'ink' | 'muted' | 'accent' | 'accent2'; size?: 's' | 'l' | 'xl'; weight?: 'light' | 'regular' | 'bold' };
+/** scale: exact size as a multiple of the text's normal size. color: any hex. font: a font family. align: left, center or right. */
+export type TextStyle = { tone?: 'ink' | 'muted' | 'paper' | 'accent' | 'accent2'; size?: 's' | 'l' | 'xl'; weight?: 'light' | 'regular' | 'bold'; scale?: number; color?: string; font?: string; align?: 'left' | 'center' | 'right' };
+const safeColor = (c?: string) => (c && /^#[0-9a-f]{3,8}$/i.test(c) ? c : undefined);
+const inlineStyle = (st?: TextStyle): React.CSSProperties | undefined => {
+  if (!st || !(st.scale || st.color || st.font || st.align)) return undefined;
+  return { ...(st.scale ? { fontSize: `${st.scale}em` } : {}), ...(safeColor(st.color) ? { color: safeColor(st.color) } : {}), ...(st.font ? { fontFamily: `"${st.font.replace(/["\\;{}]/g, '')}", ui-sans-serif, system-ui, sans-serif` } : {}), ...(st.align ? { display: 'block', textAlign: st.align } : {}) };
+};
 export const EditingContext = createContext<{ edit?: (field: string, value: string) => void; styles?: Record<string, TextStyle> }>({});
 
 /** No orphans: the last two words of each line of text stay together (a non-breaking space between them),
@@ -21,10 +28,12 @@ export function EditableText({ value, field, children }: { value: string; field:
   if (edit) installTextBoxFix();
   const ref = useRef<HTMLSpanElement>(null);
   const style = styles?.[field];
-  const tokens = style ? { 'data-tone': style.tone, 'data-size': style.size, 'data-weight': style.weight } : {};
+  const tokens = style ? { 'data-tone': safeColor(style.color) ? undefined : style.tone, 'data-size': style.scale ? undefined : style.size, 'data-weight': style.weight, 'data-custom': style.scale || safeColor(style.color) ? '' : undefined } : {};
+  const css = inlineStyle(style);
+  useEffect(() => { if (style?.font) loadFont(style.font); }, [style?.font]);
   useLayoutEffect(() => { if (ref.current && document.activeElement !== ref.current && ref.current.textContent !== value) ref.current.textContent = value; }, [value, !!edit]);
-  if (!edit) { const shown = children ?? noOrphan(value); return style && (style.tone || style.size || style.weight) ? <span className="csb-ts" {...tokens}>{shown}</span> : <>{shown}</>; }
-  return <span ref={ref} className="csb-editable-text csb-ts" data-field={field} {...tokens} contentEditable suppressContentEditableWarning role="textbox" aria-label={`Edit ${field.replace(/items\.\d+\./, 'item ')}`} aria-multiline="true" tabIndex={0}
+  if (!edit) { const shown = children ?? noOrphan(value); return style && (style.tone || style.size || style.weight || css) ? <span className="csb-ts" {...tokens} style={css}>{shown}</span> : <>{shown}</>; }
+  return <span ref={ref} className="csb-editable-text csb-ts" data-field={field} {...tokens} style={css} contentEditable suppressContentEditableWarning role="textbox" aria-label={`Edit ${field.replace(/items\.\d+\./, 'item ')}`} aria-multiline="true" tabIndex={0}
     onInput={e => edit(field, e.currentTarget.textContent || '')}
     onKeyDown={e => { if (e.key === 'Escape') { e.currentTarget.blur(); } if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); e.currentTarget.blur(); } }}
     onPaste={e => { e.preventDefault(); const text = e.clipboardData.getData('text/plain'); const selection = window.getSelection(); if (!selection?.rangeCount) return; const range = selection.getRangeAt(0); range.deleteContents(); const node = document.createTextNode(text); range.insertNode(node); range.setStartAfter(node); range.collapse(true); selection.removeAllRanges(); selection.addRange(range); edit(field, e.currentTarget.textContent || ''); }} />;
