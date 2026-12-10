@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { TextStyle } from './EditableText';
-import { AlignCenter, AlignLeft, AlignRight, Bold, CaseUpper, Italic, Minus, Plus, Underline } from 'lucide-react';
+import { AlignCenter, AlignLeft, AlignRight, Bold, CaseUpper, Italic, List, Minus, Palette, Plus, Underline } from 'lucide-react';
 import { ColorDots } from './ColorDots';
 import { fontChoices } from './brand';
 
@@ -16,8 +16,22 @@ const tones: Array<[TextStyle['tone'] | undefined, string, string]> = [[undefine
 const sizes: Array<[TextStyle['size'] | undefined, string]> = [['s', 'S'], [undefined, 'M'], ['l', 'L'], ['xl', 'XL']];
 const weights: Array<[TextStyle['weight'] | undefined, string]> = [['light', 'Light'], [undefined, 'Auto'], ['bold', 'Bold']];
 
+/* A few colours from a picture: it is drawn tiny, its pixels are grouped into coarse buckets, and the fullest buckets win. */
+async function pictureColors(src: string): Promise<string[]> {
+  try {
+    const img = new Image(); img.crossOrigin = 'anonymous'; img.src = src; await img.decode();
+    const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d', { willReadFrequently: true }); if (!g) return [];
+    g.drawImage(img, 0, 0, 32, 32); const d = g.getImageData(0, 0, 32, 32).data; const seen = new Map<string, { n: number; r: number; g: number; b: number }>();
+    for (let i = 0; i < d.length; i += 4) { if (d[i + 3] < 200) continue; const k = `${d[i] >> 5},${d[i + 1] >> 5},${d[i + 2] >> 5}`; const e = seen.get(k) ?? { n: 0, r: 0, g: 0, b: 0 }; e.n++; e.r += d[i]; e.g += d[i + 1]; e.b += d[i + 2]; seen.set(k, e); }
+    return [...seen.values()].sort((a, b) => b.n - a.n).slice(0, 6).map(e => '#' + [e.r, e.g, e.b].map(v => Math.round(v / e.n).toString(16).padStart(2, '0')).join(''));
+  } catch { return []; }
+}
+
 export function TextStyleBar({ accent, accent2, enabled, styleOf, onStyle, colors }: { accent?: string; accent2?: string; colors?: { ink: string; muted: string; accent: string; accent2: string }; enabled: boolean; styleOf: (sectionId: string, field: string) => TextStyle | undefined; onStyle: (sectionId: string, field: string, patch: TextStyle) => void }) {
   const [target, setTarget] = useState<Target | null>(null);
+  const [palette, setPalette] = useState(false);
+  const [photo, setPhoto] = useState<string[]>([]);
+  const field = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     if (!enabled) { setTarget(null); return; }
@@ -28,8 +42,8 @@ export function TextStyleBar({ accent, accent2, enabled, styleOf, onStyle, color
       if (!section || !field || !el.closest('.csb-preview-viewport')) return null;
       return { sectionId: section.id.replace('builder-section-', ''), field, rect: el.getBoundingClientRect() };
     };
-    const onFocus = (event: FocusEvent) => { const el = (event.target as HTMLElement)?.closest?.('.csb-editable-text') as HTMLElement | null; if (!el) return; current = el; setTarget(locate(el)); };
-    const onBlur = () => window.setTimeout(() => { const active = document.activeElement as HTMLElement | null; if (!active?.closest('.csb-editable-text, .csb-textbar')) { current = null; setTarget(null); } }, 0);
+    const onFocus = (event: FocusEvent) => { const el = (event.target as HTMLElement)?.closest?.('.csb-editable-text') as HTMLElement | null; if (!el) return; current = el; field.current = el; setTarget(locate(el)); };
+    const onBlur = () => window.setTimeout(() => { const active = document.activeElement as HTMLElement | null; if (!active?.closest('.csb-editable-text, .csb-textbar')) { current = null; setTarget(null); setPalette(false); } }, 0);
     const reposition = () => { if (current && document.contains(current)) setTarget(locate(current)); };
     document.addEventListener('focusin', onFocus);
     document.addEventListener('focusout', onBlur);
@@ -38,7 +52,19 @@ export function TextStyleBar({ accent, accent2, enabled, styleOf, onStyle, color
     return () => { document.removeEventListener('focusin', onFocus); document.removeEventListener('focusout', onBlur); window.removeEventListener('resize', reposition); document.removeEventListener('scroll', reposition, true); };
   }, [enabled]);
 
+  // Colours from the pictures on the slide being edited (when the palette is open).
+  useEffect(() => {
+    if (!palette || !target) return; let live = true;
+    const sec = document.getElementById(`builder-section-${target.sectionId}`);
+    const srcs = [...(sec?.querySelectorAll('img') ?? [])].map(i => i.currentSrc || i.src).filter(Boolean).slice(0, 3);
+    void Promise.all(srcs.map(pictureColors)).then(all => { if (live) setPhoto([...new Set(all.flat())].slice(0, 12)); });
+    return () => { live = false; };
+  }, [palette, target?.sectionId]);
   if (!target) return null;
+  // Colours already used in this case study: the theme's, plus any custom ones on the page.
+  const used = () => { const out = new Set<string>(); document.querySelectorAll<HTMLElement>('.csb-preview-viewport .csb-ts[data-custom], .csb-preview-viewport .csb-free-el.is-shape').forEach(el => { const m = (el.style.color || el.style.getPropertyValue('--fill') || '').trim(); if (/^(#|rgb)/.test(m)) out.add(m); }); return [...out].slice(0, 12); };
+  // Bullets are part of the words themselves ("• " at the start of each line), so they show the same everywhere.
+  const bullets = () => { const el = field.current; if (!el) return; const lines = (el.textContent || '').split('\n'); const on = lines.every(l => !l.trim() || l.startsWith('• ')); el.textContent = lines.map(l => !l.trim() ? l : on ? l.slice(2) : `• ${l}`).join('\n'); el.dispatchEvent(new Event('input', { bubbles: true })); };
   const style = styleOf(target.sectionId, target.field) ?? {};
   const set = (patch: TextStyle) => onStyle(target.sectionId, target.field, patch);
   // Read the real colours from the page so the swatches match what you'll get.
@@ -64,7 +90,12 @@ export function TextStyleBar({ accent, accent2, enabled, styleOf, onStyle, color
     ]} /></div>
     <span className="csb-textbar-sep" />
     <label className="csb-textbar-hex" title="Any colour"><span className="csb-visually-hidden">Any colour</span><input type="color" value={/^#[0-9a-f]{6}$/i.test(style.color ?? '') ? style.color : '#000000'} onChange={e => set({ color: e.target.value, tone: undefined })} /></label>
+    <button type="button" aria-label="More colours" aria-expanded={palette} onClick={() => setPalette(p => !p)}><Palette size={13} aria-hidden="true" /></button>
     {style.color && <button type="button" aria-label="Back to the normal colour" onClick={() => set({ color: undefined })}>Reset</button>}
+    {palette && <div className="csb-textbar-palette" role="dialog" aria-label="More colours">
+      {([['In this case study', [swatch.ink, swatch.muted, accent || swatch.accent, ...(accent2 ? [accent2] : []), ...used()]], ['From this slide’s pictures', photo]] as Array<[string, string[]]>).map(([label, list]) => list.length > 0 && <div key={label}><small>{label}</small><div>{[...new Set(list)].map(c => <button key={c} type="button" aria-label={`Colour ${c}`} title={c} onClick={() => set({ color: /^#[0-9a-f]{6}$/i.test(c) ? c : toHexColor(c), tone: undefined })}><b style={{ background: c }} /></button>)}</div></div>)}
+      {!photo.length && <small>Slides with pictures also offer colours picked from them.</small>}
+    </div>}
     <span className="csb-textbar-sep" />
     <div className="csb-textbar-group" role="group" aria-label="Size">
       <button type="button" aria-label="Smaller" onClick={() => step(-.1)}><Minus size={13} aria-hidden="true" /></button>
@@ -84,6 +115,15 @@ export function TextStyleBar({ accent, accent2, enabled, styleOf, onStyle, color
       <button type="button" aria-label="All capitals" aria-pressed={!!style.upper} onClick={() => set({ upper: style.upper ? undefined : true })}><CaseUpper size={14} aria-hidden="true" /></button>
     </div>
     <span className="csb-textbar-sep" />
+    <button type="button" aria-label="Bullets" onClick={bullets}><List size={14} aria-hidden="true" /></button>
+    <select className="csb-textbar-font" aria-label="Effect" value={style.effect ?? ''} onMouseDown={e => e.stopPropagation()} onChange={e => set({ effect: (e.target.value || undefined) as TextStyle['effect'] })}><option value="">No effect</option><option value="shadow">Shadow</option><option value="highlight">Highlight</option><option value="outline">Outline</option></select>
+    <span className="csb-textbar-sep" />
     <div className="csb-textbar-group" role="group" aria-label="Line spacing">{([['tight', 'Tight'], [undefined, 'Normal'], ['loose', 'Loose']] as const).map(([v, label]) => <button key={label} type="button" aria-pressed={style.leading === v} onClick={() => set({ leading: v })}>{label}</button>)}</div>
   </div>;
+}
+
+/* Any CSS colour (rgb(...), a name) as #rrggbb, by letting the browser resolve it. */
+function toHexColor(c: string): string {
+  const el = document.createElement('i'); el.style.color = c; document.body.appendChild(el); const m = getComputedStyle(el).color.match(/\d+/g); el.remove();
+  return m ? '#' + m.slice(0, 3).map(v => Number(v).toString(16).padStart(2, '0')).join('') : '#000000';
 }
