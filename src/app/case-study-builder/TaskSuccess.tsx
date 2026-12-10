@@ -17,18 +17,21 @@ const pct = (v?: string) => Math.max(0, Math.min(100, Number(String(v ?? '').rep
 export function TaskSuccess({ section }: { section: CaseStudySection }) {
   const reduce = useReducedMotion(); const expressive = useExpressive();
   const n = section.items.length;
+  // options.of: show people as a count ("4 of 5") in the ring instead of a percentage, for small samples
+  const of = Math.max(0, Math.round(Number(section.options?.of) || 0));
   return <div className={`csb-tsr ${n === 2 ? 'is-two' : n === 1 ? 'is-one' : ''} ${section.options?.color === 'accent' ? 'is-accent' : ''} ${section.options?.weight === 'bold' ? 'is-bold' : ''}`}>
     {section.items.map((item, i) => {
       const ok = pct(item.value), help = Math.min(100 - ok, pct(item.assist));
       const delay = (i % 3) * .14;
       return <motion.figure key={i} className="csb-tsr-item" initial={reduce ? false : { opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .4 }} transition={{ duration: .6, delay, ease: easeOut }}>
-        <div className="csb-tsr-ring" role="img" aria-label={`${item.title}: ${ok}% completed${help ? `, ${help}% with help` : ''}`}>
+        <div className="csb-tsr-ring" role="img" aria-label={of ? `${item.title}: ${Math.round(ok * of / 100)} of ${of} on their own${help ? `, ${Math.round(help * of / 100)} with help` : ''}` : `${item.title}: ${ok}% completed${help ? `, ${help}% with help` : ''}`}>
           <svg viewBox="0 0 100 100" aria-hidden="true">
             <circle className="csb-tsr-track" cx="50" cy="50" r={R} />
             {help > 0 && <motion.circle className="csb-tsr-help" cx="50" cy="50" r={R} strokeDasharray={`${C * help / 100} ${C}`} style={{ rotate: -90 + ok * 3.6, transformOrigin: '50% 50%' }} initial={reduce ? false : { opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ duration: .5, delay: delay + (expressive ? 1.1 : .3) }} />}
             <motion.circle className="csb-tsr-arc" cx="50" cy="50" r={R} style={{ rotate: -90, transformOrigin: '50% 50%' }} strokeDasharray={C} initial={reduce ? false : { strokeDashoffset: C }} whileInView={{ strokeDashoffset: C * (1 - ok / 100) }} viewport={{ once: true, amount: .5 }} transition={expressive ? { duration: 1.3, delay: delay + .1, ease: [0.65, 0, 0.35, 1] } : { duration: .5, delay }} />
           </svg>
-          <strong>{expressive ? <CountUp value={`${ok}%`} duration={1300} delay={(delay + .1) * 1000} /> : `${ok}%`}</strong>
+          {of ? <strong className="is-count">{expressive ? <CountUp value={`${Math.round(ok * of / 100)}`} duration={1300} delay={(delay + .1) * 1000} /> : Math.round(ok * of / 100)}<small> of {of}</small></strong>
+            : <strong>{expressive ? <CountUp value={`${ok}%`} duration={1300} delay={(delay + .1) * 1000} /> : `${ok}%`}</strong>}
         </div>
         <figcaption>
           <span className="csb-tsr-title"><EditableText field={`items.${i}.title`} value={item.title} /></span>
