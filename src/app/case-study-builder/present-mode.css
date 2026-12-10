@@ -46,3 +46,13 @@ html.csb-presenting :is(.csb-story-section.is-present-on > .csb-section-inner, .
    A full-width picture section with its eyebrow, title and text all turned off becomes a slide that is
    only the picture, as large as the screen allows. Use it for one "wow" per chapter. */
 html.csb-presenting .csb-canvas .csb-doc-main .csb-full-media-section:not(:has(.csb-section-intro)) :is(.csb-full-media-figure, .csb-gallery-image) :is(img, video) { max-height: calc(90vh / var(--present-zoom, 1)) !important }
+
+/* ── Pictures beside the video, not above it ─────────────────────────────
+   A slide with a row of pictures and a video (or a table) stacked them, so both shrank to fit the screen height
+   (a five-step slider and its video ended up a sixth of the width). Slides are wide, so put them side by side:
+   the video or table on the left, the pictures on the right. */
+html.csb-presenting .csb-story-section > .csb-section-inner:has(> .csb-pics):has(> :is(.csb-rec, .csb-sk-table-wrap)) { display: grid !important; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); column-gap: clamp(20px, 2.5vw, 40px); row-gap: 0; align-items: center }
+html.csb-presenting .csb-story-section > .csb-section-inner:has(> .csb-pics):has(> :is(.csb-rec, .csb-sk-table-wrap)) > :first-child { grid-column: 1 / -1 }
+html.csb-presenting .csb-story-section > .csb-section-inner:has(> .csb-pics):has(> :is(.csb-rec, .csb-sk-table-wrap)) > :is(.csb-rec, .csb-sk-table-wrap) { grid-column: 1; grid-row: 2; margin-top: 0 }
+html.csb-presenting .csb-story-section > .csb-section-inner:has(> .csb-pics):has(> :is(.csb-rec, .csb-sk-table-wrap)) > .csb-pics { grid-column: 2; grid-row: 2; margin-top: 0 }
+html.csb-presenting .csb-story-section > .csb-section-inner:has(> .csb-pics):has(> :is(.csb-rec, .csb-sk-table-wrap)) > .csb-pics .csb-steps-bar { flex-direction: column; gap: 10px }
