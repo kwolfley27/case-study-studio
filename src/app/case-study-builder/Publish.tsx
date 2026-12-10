@@ -36,6 +36,15 @@ async function hostImages(study: BuilderStudy, onStage: (s: string, fraction: nu
   copy.sections.forEach(s => {
     s.items.forEach(it => { if (it.image) slots.push({ get: () => it.image, set: v => { it.image = v; } }); });
     if (s.recording?.src) slots.push({ get: () => s.recording!.src, set: v => { s.recording!.src = v; } });
+    // Pictures inside a section's layouts (inline pictures, free elements, column blocks) are kept as small JSON strings in options.
+    const opts = s.options as Record<string, unknown> | undefined;
+    for (const key of ['pics', 'free', 'slideFree', 'stack', 'slideStack']) {
+      const raw = opts?.[key]; if (typeof raw !== 'string' || !(raw.includes('data:') || raw.includes('blob:'))) continue;
+      try {
+        const d = JSON.parse(raw) as { items?: Array<Record<string, unknown>>; els?: Array<Record<string, unknown>> };
+        for (const it of [...(d.items ?? []), ...(d.els ?? [])]) for (const f of ['image', 'src', 'mobile']) { if (typeof it[f] === 'string') slots.push({ get: () => it[f] as string, set: v => { it[f] = v; opts![key] = JSON.stringify(d); } }); }
+      } catch { /* not a layout */ }
+    }
     s.built?.nodes.forEach(n => { if (n.src) slots.push({ get: () => n.src, set: v => { n.src = v; } }); });
     (s.flowRace?.flows ?? []).forEach(f => f.apps.forEach(app => app.steps?.forEach(st => { if (st.thumb) slots.push({ get: () => st.thumb, set: v => { st.thumb = v; } }); })));
   });

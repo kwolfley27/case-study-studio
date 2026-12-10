@@ -103,11 +103,11 @@ export function FreeLayer({ section, editorMode, selected, renderVisual, library
   const [stacked, setStacked] = useState(false);
   const layer = useRef<HTMLDivElement>(null);
   const drag = useRef<Drag | null>(null);
-  const undo = useRef<string[]>([]);
   const can = editorMode && !!outer.edit && !stacked;
 
-  const commit = (next: FreeData) => { undo.current.push(String(section.options?.free ?? '')); if (undo.current.length > 60) undo.current.shift(); outer.edit?.('options.free', write(next)); };
-  const back = () => { const prev = undo.current.pop(); if (prev !== undefined) { setSel(null); outer.edit?.('options.free', prev); } };
+  const commit = (next: FreeData) => outer.edit?.('options.free', write(next));
+  // Undo belongs to the whole editor (see CaseStudyBuilder): it covers layout, words and sections alike.
+  const back = () => { setSel(null); window.dispatchEvent(new Event('csb-undo')); };
   const patchEl = (id: string, p: Partial<FreeEl>) => commit({ ...saved, els: saved.els.map(e => e.id === id ? { ...e, ...p } : e) });
 
   // 1 unit = 1% of the section's content width, as a CSS variable the layer and the parts both use.
@@ -340,8 +340,8 @@ export function FreeLayer({ section, editorMode, selected, renderVisual, library
       {texts && <div className="csb-free-menu is-text" role="menu">{[...TEXT_SIZES].reverse().map(([label, fs]) => <button key={label} type="button" role="menuitem" data-tier={fs >= 4 ? 'head' : fs >= 3 ? 'sub' : fs < 2 ? 'cap' : 'body'} onClick={() => addText(label, fs)}>{label}</button>)}</div>}
       <button type="button" aria-expanded={tray} onClick={() => { setTray(t => !t); setMenu(false); setTexts(false); }}><ImagePlus size={14} aria-hidden="true" /> Pictures</button>
       <button type="button" aria-expanded={menu} aria-haspopup="menu" onClick={() => { setMenu(m => !m); setTray(false); setTexts(false); }}><Shapes size={14} aria-hidden="true" /> Shape or component</button>
-      {(undo.current.length > 0 || movedParts) && <i aria-hidden="true" />}
-      {undo.current.length > 0 && <button type="button" aria-label="Undo the last layout change" title="Undo (⌘Z)" onClick={back}><Undo2 size={14} aria-hidden="true" /></button>}
+      <i aria-hidden="true" />
+      {<button type="button" aria-label="Undo the last layout change" title="Undo (⌘Z)" onClick={back}><Undo2 size={14} aria-hidden="true" /></button>}
       {movedParts && <button type="button" title="Put the slide's own parts back" onClick={resetParts}><RotateCcw size={14} aria-hidden="true" /> Reset</button>}
       {tray && <div className="csb-free-tray" role="dialog" aria-label="Pictures">
         <input ref={fileRef} type="file" accept="image/*,video/*" multiple hidden onChange={ev => { addFiles(Array.from(ev.target.files ?? [])); ev.target.value = ''; }} />

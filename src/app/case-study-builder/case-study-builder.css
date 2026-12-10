@@ -764,3 +764,5 @@ body.csb-resizing .csb-panel{transition:none!important}
 .csb-textbar-palette>div>div{display:flex;flex-wrap:wrap;gap:4px}
 .csb-textbar-palette button{min-width:26px;width:26px;padding:0}
 .csb-textbar-palette b{display:block;width:18px;height:18px;border-radius:50%;box-shadow:0 0 0 1px #ffffff55}
+.csb-hdr-btn.is-icon{width:34px;padding:0;justify-content:center}
+.csb-hdr-btn:disabled{opacity:.35;cursor:default}
