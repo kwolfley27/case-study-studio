@@ -62,7 +62,9 @@ export function slideWords(el: HTMLElement | undefined): { title: string; notes:
     return { title, notes: parts.length ? [`In this chapter: ${parts.join(' · ')}`] : [] };
   }
   const text = (node: Element | null | undefined) => (node?.textContent ?? '').replace(/^\s*✳\s*/, '');
-  const title = text(el.querySelector('h1, h2')).replace(/\s+/g, ' ').trim() || text(el.querySelector('.csb-eyebrow')).trim();
+  // A slide with no heading (a full-screen picture) goes by its name in the side menu.
+  const title = text(el.querySelector('h1, h2')).replace(/\s+/g, ' ').trim() || text(el.querySelector('.csb-eyebrow')).trim()
+    || (el.id ? text(document.querySelector(`a[href="#${el.id}"]`)).trim() : '');
   const notes: string[] = [];
   const push = (raw: string) => { for (const part of raw.split(/\n\s*\n/)) { const s = part.replace(/\s+/g, ' ').trim(); if (s && !notes.includes(s)) notes.push(s); } };
   el.querySelectorAll('.csb-card-hero-summary, .csb-section-body, .csb-editorial-statement').forEach(b => push(text(b)));
