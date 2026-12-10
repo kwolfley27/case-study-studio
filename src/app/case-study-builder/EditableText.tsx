@@ -3,11 +3,11 @@ import { loadFont } from './brand';
 
 /** Token-based text styles a designer can apply to any editable field. */
 /** scale: exact size as a multiple of the text's normal size. color: any hex. font: a font family. align: left, center or right. */
-export type TextStyle = { tone?: 'ink' | 'muted' | 'paper' | 'accent' | 'accent2'; size?: 's' | 'l' | 'xl'; weight?: 'light' | 'regular' | 'bold'; scale?: number; color?: string; font?: string; align?: 'left' | 'center' | 'right' };
+export type TextStyle = { tone?: 'ink' | 'muted' | 'paper' | 'accent' | 'accent2'; size?: 's' | 'l' | 'xl'; weight?: 'light' | 'regular' | 'bold'; scale?: number; color?: string; font?: string; align?: 'left' | 'center' | 'right'; italic?: boolean; underline?: boolean; upper?: boolean; /** Line spacing: tight or loose (normal when unset). */ leading?: 'tight' | 'loose' };
 const safeColor = (c?: string) => (c && /^#[0-9a-f]{3,8}$/i.test(c) ? c : undefined);
 const inlineStyle = (st?: TextStyle): React.CSSProperties | undefined => {
-  if (!st || !(st.scale || st.color || st.font || st.align)) return undefined;
-  return { ...(st.scale ? { fontSize: `${st.scale}em` } : {}), ...(safeColor(st.color) ? { color: safeColor(st.color) } : {}), ...(st.font ? { fontFamily: `"${st.font.replace(/["\\;{}]/g, '')}", ui-sans-serif, system-ui, sans-serif` } : {}), ...(st.align ? { display: 'block', textAlign: st.align } : {}) };
+  if (!st || !(st.scale || st.color || st.font || st.align || st.italic || st.underline || st.upper || st.leading)) return undefined;
+  return { ...(st.scale ? { fontSize: `${st.scale}em` } : {}), ...(safeColor(st.color) ? { color: safeColor(st.color) } : {}), ...(st.font ? { fontFamily: `"${st.font.replace(/["\\;{}]/g, '')}", ui-sans-serif, system-ui, sans-serif` } : {}), ...(st.align ? { display: 'block', textAlign: st.align } : {}), ...(st.italic ? { fontStyle: 'italic' } : {}), ...(st.underline ? { textDecoration: 'underline', textUnderlineOffset: '.15em' } : {}), ...(st.upper ? { textTransform: 'uppercase', letterSpacing: '.04em' } : {}), ...(st.leading ? { display: 'block', lineHeight: st.leading === 'tight' ? 1.1 : 1.8 } : {}) };
 };
 export const EditingContext = createContext<{ edit?: (field: string, value: string) => void; styles?: Record<string, TextStyle> }>({});
 

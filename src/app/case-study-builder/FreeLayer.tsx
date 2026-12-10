@@ -90,6 +90,7 @@ export function FreeLayer({ section, editorMode, selected, renderVisual, library
   // Shift-click adds more elements to the selection: they move, nudge and delete together.
   const [more, setMore] = useState<string[]>([]);
   const [tray, setTray] = useState(false);
+  const [texts, setTexts] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const [guides, setGuides] = useState<{ x?: number; y?: number }>({});
   const [parts, setParts] = useState<Array<{ key: string; x: number; y: number; w: number; h: number }>>([]);
@@ -142,7 +143,7 @@ export function FreeLayer({ section, editorMode, selected, renderVisual, library
     return () => window.clearTimeout(t);
   });
 
-  useEffect(() => { if (!selected) { setSel(null); setMore([]); setMenu(false); setTray(false); } }, [selected]);
+  useEffect(() => { if (!selected) { setSel(null); setMore([]); setMenu(false); setTray(false); setTexts(false); } }, [selected]);
 
   /* ── dragging ─────────────────────────────────────────────── */
   const unit = () => (layer.current?.parentElement?.getBoundingClientRect().width ?? 920) / 100;
@@ -210,7 +211,7 @@ export function FreeLayer({ section, editorMode, selected, renderVisual, library
     return { x: round(clamp(50 - w / 2, 0, 100 - w)), y: round(bottom + 3), w, h };
   };
   const add = (el: FreeEl) => { commit({ ...saved, els: [...saved.els, { ...el, z: el.z ?? Math.max(0, ...saved.els.map(e => e.z ?? 0)) + 1 }] }); setSel(el.id); setMenu(false); };
-  const addText = () => { const p = place(40, 0); add({ id: uid(), t: 'text', x: p.x, y: p.y, w: 40, text: 'Type something', fs: 2 }); };
+  const addText = (label = 'Body', fs = 2) => { const w = fs >= 4 ? 70 : fs >= 3 ? 56 : 44; const p = place(w, 0); add({ id: uid(), t: 'text', x: p.x, y: p.y, w, text: fs >= 3 ? `Add a ${label.toLowerCase()}` : fs < 2 ? 'Add a caption' : 'Add a little bit of body text', fs }); setTexts(false); };
   const addImage = (src?: string) => { const p = place(36, 24); const id = uid(); add({ id, t: 'img', ...p, src }); setTray(false); return id; };
   // Files picked in the tray: each gets its own picture box, then goes through the normal image spot (so it is resized and stored the same way).
   const addFiles = (files: File[]) => {
@@ -316,9 +317,10 @@ export function FreeLayer({ section, editorMode, selected, renderVisual, library
     {can && guides.y !== undefined && <i className="csb-free-guide is-y" style={{ '--y': guides.y } as React.CSSProperties} aria-hidden="true" />}
 
     {can && selected && <div className="csb-free-tools" role="toolbar" aria-label="Add to this slide" onPointerDown={stop} onClick={stop}>
-      <button type="button" onClick={addText}><Type size={14} aria-hidden="true" /> Text</button>
-      <button type="button" aria-expanded={tray} onClick={() => { setTray(t => !t); setMenu(false); }}><ImagePlus size={14} aria-hidden="true" /> Pictures</button>
-      <button type="button" aria-expanded={menu} aria-haspopup="menu" onClick={() => { setMenu(m => !m); setTray(false); }}><Shapes size={14} aria-hidden="true" /> Shape or component</button>
+      <button type="button" aria-expanded={texts} aria-haspopup="menu" onClick={() => { setTexts(t => !t); setTray(false); setMenu(false); }}><Type size={14} aria-hidden="true" /> Text</button>
+      {texts && <div className="csb-free-menu is-text" role="menu">{[...TEXT_SIZES].reverse().map(([label, fs]) => <button key={label} type="button" role="menuitem" data-tier={fs >= 4 ? 'head' : fs >= 3 ? 'sub' : fs < 2 ? 'cap' : 'body'} onClick={() => addText(label, fs)}>{label}</button>)}</div>}
+      <button type="button" aria-expanded={tray} onClick={() => { setTray(t => !t); setMenu(false); setTexts(false); }}><ImagePlus size={14} aria-hidden="true" /> Pictures</button>
+      <button type="button" aria-expanded={menu} aria-haspopup="menu" onClick={() => { setMenu(m => !m); setTray(false); setTexts(false); }}><Shapes size={14} aria-hidden="true" /> Shape or component</button>
       {(undo.current.length > 0 || movedParts) && <i aria-hidden="true" />}
       {undo.current.length > 0 && <button type="button" aria-label="Undo the last layout change" title="Undo (⌘Z)" onClick={back}><Undo2 size={14} aria-hidden="true" /></button>}
       {movedParts && <button type="button" title="Put the slide's own parts back" onClick={resetParts}><RotateCcw size={14} aria-hidden="true" /> Reset</button>}
