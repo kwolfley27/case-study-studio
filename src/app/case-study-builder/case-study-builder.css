@@ -748,7 +748,7 @@ body.csb-resizing .csb-panel{transition:none!important}
 .csb-insp:not(:has(>:not(.csb-insp-basics,.csb-insp-content,.csb-inspector-divider,.csb-ai-brief,.csb-inspector-actions,:empty)))>.csb-insp-basics{margin-top:0!important;padding-top:0!important;border-top:0!important}
 
 /* Text bar: any colour, exact size, font, alignment */
-.csb-textbar{flex-wrap:wrap;max-width:min(760px,calc(100vw - 16px))}
+.csb-textbar{flex-wrap:wrap;max-width:min(900px,calc(100vw - 16px))}
 .csb-textbar button{display:inline-flex;align-items:center;justify-content:center}
 .csb-textbar button[aria-pressed=true]{background:#ffffff2e}
 .csb-textbar-pct{min-width:46px!important;font-variant-numeric:tabular-nums}

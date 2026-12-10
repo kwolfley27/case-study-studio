@@ -94,3 +94,12 @@ html.csb-free-dragging, html.csb-free-dragging * { user-select: none !important;
 .csb-free-thumbs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px }
 .csb-free-tools .csb-free-thumbs button { height: auto; aspect-ratio: 1; padding: 0; overflow: hidden; background: #ffffff14; border-radius: 8px }
 .csb-free-thumbs img, .csb-free-thumbs video { width: 100%; height: 100%; object-fit: cover; display: block }
+
+.csb-free-menu.is-text { min-width: 220px }
+.csb-free-menu.is-text button { height: auto; padding: 8px 10px; line-height: 1.15 }
+.csb-free-menu.is-text button[data-tier=head] { font-size: 22px; font-weight: 300; letter-spacing: -.02em }
+.csb-free-menu.is-text button[data-tier=sub] { font-size: 16px }
+.csb-free-menu.is-text button[data-tier=cap] { font-size: 11px; color: #d6d3d1 }
+
+/* While typing in a text box, the text bar takes over from the arrange bar. */
+.csb-free-el:has(.csb-editable-text:focus) > .csb-free-bar { display: none }
