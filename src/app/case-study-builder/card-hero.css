@@ -68,7 +68,8 @@ html.csb-presenting .csb-card-hero-card.is-stacked .csb-card-hero-copy{position:
 /* Present mode: the card header is one screen */
 html.csb-presenting .csb-doc-main>div>.csb-card-hero{height:calc(100vh / var(--present-zoom,1));height:calc(100dvh / var(--present-zoom,1));display:flex;flex-direction:column;justify-content:center;box-sizing:border-box;scroll-snap-align:start;scroll-snap-stop:always;padding:calc(2.4vh / var(--present-zoom,1)) 0 0!important;width:auto!important;left:auto!important;translate:none!important}
 html.csb-presenting .csb-doc-main>div>.csb-card-hero>.csb-card-hero-card{flex:1 1 auto;min-height:0;align-content:center;padding-block:calc(4vh / var(--present-zoom,1))}
-html.csb-presenting .csb-card-hero-facts{padding-block:calc(2.6vh / var(--present-zoom,1)) calc(2vh / var(--present-zoom,1));flex:none}
+html.csb-presenting .csb-card-hero-facts{padding-block:calc(2.6vh / var(--present-zoom,1)) calc((2vh + 72px) / var(--present-zoom,1));flex:none}
+/* The present controls sit over the bottom ~70px, so the facts row keeps clear of them */
 
 /* Present mode title slide: words on the left, the whole iMac on the right. Tilted (its right side turned towards the room) or straight on. */
 html.csb-presenting .csb-doc-main>div>.csb-card-hero>.csb-card-hero-card{grid-template-columns:minmax(0,4fr) minmax(0,6fr);justify-items:stretch;align-items:center;align-content:stretch;text-align:left;gap:calc(3vw / var(--present-zoom,1));padding:calc(5vh / var(--present-zoom,1)) calc(4vw / var(--present-zoom,1)) calc(5vh / var(--present-zoom,1)) calc(5vw / var(--present-zoom,1))}
