@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import type { TextStyle } from './EditableText';
 import { AlignCenter, AlignLeft, AlignRight, Bold, CaseUpper, Italic, List, Minus, Palette, Plus, Underline } from 'lucide-react';
 import { ColorDots } from './ColorDots';
@@ -79,7 +80,8 @@ export function TextStyleBar({ accent, accent2, enabled, styleOf, onStyle, color
   const scale = style.scale ?? ({ s: .82, l: 1.25, xl: 1.6 } as Record<string, number>)[style.size ?? ''] ?? 1;
   const step = (d: number) => { const next = Math.round(Math.max(.5, Math.min(4, scale + d)) * 100) / 100; set({ scale: next === 1 ? undefined : next, size: undefined }); };
 
-  return <div className="csb-textbar" role="toolbar" aria-label="Text style" style={{ top, left, transform: above ? 'translateY(-100%)' : undefined }} onMouseDown={keep}>
+  const host = document.getElementById('csb-context-bar');
+  const view = <div className="csb-textbar" role="toolbar" aria-label="Text style" style={{ top, left, transform: above ? 'translateY(-100%)' : undefined }} onMouseDown={keep}>
     <div className="csb-textbar-group" aria-label="Colour"><ColorDots compact label="Text colour" value={style.tone ?? ''} onChange={v => set({ tone: (v || undefined) as TextStyle['tone'] })} options={[
       { value: '', label: 'Default', color: 'linear-gradient(135deg,#f5f5f7 50%,#86868b 50%)' },
       { value: 'ink', label: 'Black', color: swatch.ink },
@@ -118,8 +120,9 @@ export function TextStyleBar({ accent, accent2, enabled, styleOf, onStyle, color
     <button type="button" aria-label="Bullets" onClick={bullets}><List size={14} aria-hidden="true" /></button>
     <select className="csb-textbar-font" aria-label="Effect" value={style.effect ?? ''} onMouseDown={e => e.stopPropagation()} onChange={e => set({ effect: (e.target.value || undefined) as TextStyle['effect'] })}><option value="">No effect</option><option value="shadow">Shadow</option><option value="highlight">Highlight</option><option value="outline">Outline</option></select>
     <span className="csb-textbar-sep" />
-    <div className="csb-textbar-group" role="group" aria-label="Line spacing">{([['tight', 'Tight'], [undefined, 'Normal'], ['loose', 'Loose']] as const).map(([v, label]) => <button key={label} type="button" aria-pressed={style.leading === v} onClick={() => set({ leading: v })}>{label}</button>)}</div>
+    <select className="csb-textbar-font" aria-label="Line spacing" value={style.leading ?? ''} onMouseDown={e => e.stopPropagation()} onChange={e => set({ leading: (e.target.value || undefined) as TextStyle['leading'] })}><option value="tight">Tight lines</option><option value="">Normal lines</option><option value="loose">Loose lines</option></select>
   </div>;
+  return host ? createPortal(view, host) : view;
 }
 
 /* Any CSS colour (rgb(...), a name) as #rrggbb, by letting the browser resolve it. */

@@ -531,7 +531,7 @@ function CountUp({ text, className }: { text: string; className?: string }) {
 }
 
 /* Every picture and clip already in the case study (newest sections last), without repeats: the Pictures tray offers them for reuse. */
-function studyPictures(study: BuilderStudy): string[] {
+export function studyPictures(study: BuilderStudy): string[] {
   const out = new Set<string>(); const add = (v?: string) => { if (v && typeof v === "string") out.add(v); };
   add(study.heroImage); (study.assets ?? []).forEach(a => add(a.src));
   for (const s of study.sections) {

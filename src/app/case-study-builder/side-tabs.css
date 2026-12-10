@@ -1,0 +1,58 @@
+/* Editor side tabs (see SideTabs.tsx) */
+.csb-panel-left:has(.csb-st) .csb-panel-scroll { padding: 0; overflow: hidden }
+.csb-st { display: grid; grid-template-columns: 68px minmax(0, 1fr); height: 100% }
+.csb-st-rail { display: flex; flex-direction: column; gap: 2px; padding: 12px 6px; border-right: 1px solid var(--csb-line, #ebe8e4); background: #f5f3f1 }
+.csb-st-rail button { display: grid; justify-items: center; gap: 5px; padding: 9px 0 8px; border: 0; border-radius: 10px; background: none; color: #67615a; font: 500 10.5px/1 Inter, -apple-system, sans-serif; cursor: pointer }
+.csb-st-rail button:hover { background: #ebe8e4; color: #000 }
+.csb-st-rail button[aria-selected=true] { background: #fff; color: #000; box-shadow: 0 1px 2px #0000000f, 0 0 0 1px #ebe8e4 }
+.csb-st-rail button:focus-visible, .csb-st-pane button:focus-visible, .csb-st-search input:focus-visible { outline: 2px solid #000; outline-offset: 1px }
+.csb-st-pane { min-width: 0; overflow: auto; padding: 20px 14px 40px }
+.csb-st-pane > h3 { margin: 0 0 6px; font-size: 15px; font-weight: 600; letter-spacing: -.01em }
+.csb-st-pane > h4 { margin: 22px 0 8px; font-size: 12px; font-weight: 600; color: #44403b }
+.csb-st-hint { margin: 0 0 12px; color: #67615a; font-size: 12px; line-height: 1.45 }
+.csb-st-search { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 10px; margin-bottom: 10px; border-radius: 9999px; background: #f5f3f1; color: #67615a }
+.csb-st-search input { flex: 1; min-width: 0; border: 0; background: none; font: 400 13px/1 Inter, -apple-system, sans-serif; color: #000; outline: 0 }
+.csb-st-list { display: grid; gap: 6px }
+.csb-st-row { display: grid; gap: 3px; padding: 10px 12px; border: 1px solid #ebe8e4; border-radius: 12px; background: #fff; text-align: left; cursor: grab; font: inherit }
+.csb-st-row:hover { border-color: #a8a29e }
+.csb-st-row strong { font-size: 13px; font-weight: 600; color: #000 }
+.csb-st-row span { font-size: 11.5px; line-height: 1.4; color: #67615a; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden }
+.csb-st-drop { display: grid; justify-items: center; gap: 8px; padding: 16px 12px; margin-bottom: 12px; border: 1px dashed #a8a29e; border-radius: 16px; color: #67615a; font-size: 12px; text-align: center }
+.csb-st-drop.is-over { border-color: #000; background: #f5f3f1; color: #000 }
+.csb-st-primary { height: 32px; padding: 0 16px; border: 0; border-radius: 9999px; background: #000; color: #fff; font: 500 12.5px/1 Inter, -apple-system, sans-serif; cursor: pointer }
+.csb-st-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px }
+.csb-st-grid button { aspect-ratio: 1; padding: 0; border: 0; border-radius: 10px; overflow: hidden; background: #f5f3f1; cursor: grab }
+.csb-st-grid img, .csb-st-grid video { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none }
+.csb-st-texts { display: grid; gap: 6px }
+.csb-st-texts button { padding: 12px; border: 1px solid #ebe8e4; border-radius: 12px; background: #fff; text-align: left; color: #44403b; font: 400 13px/1.3 Inter, -apple-system, sans-serif; cursor: grab }
+.csb-st-texts button:hover, .csb-st-comps button:hover { border-color: #a8a29e }
+.csb-st-texts button[data-tier=head] { font-size: 22px; font-weight: 300; letter-spacing: -.02em; color: #000 }
+.csb-st-texts button[data-tier=sub] { font-size: 16px; color: #000 }
+.csb-st-texts button[data-tier=cap] { font-size: 11px; color: #67615a }
+.csb-st-comps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px }
+.csb-st-comps button { display: grid; justify-items: center; gap: 8px; padding: 14px 6px 12px; border: 1px solid #ebe8e4; border-radius: 12px; background: #fff; color: #000; font: 500 12px/1.2 Inter, -apple-system, sans-serif; cursor: grab }
+/* Where a dragged thing will land */
+.csb-story-section.csb-drop-on { outline: 2px solid #0a7d5a; outline-offset: -2px }
+.csb-story-section.csb-drop-before { box-shadow: inset 0 3px 0 #0a7d5a } .csb-story-section.csb-drop-after { box-shadow: inset 0 -3px 0 #0a7d5a }
+/* Narrow editors: tab names give way to icons */
+@media (max-width: 1230px) { .csb-st { grid-template-columns: 52px minmax(0, 1fr) } .csb-st-rail button span { display: none } .csb-st-rail button { padding: 10px 0 } }
+
+/* ── Header bar: the tools for what you have selected sit in the bar above the page ── */
+#csb-context-bar { position: fixed; top: 68px; left: calc(var(--inset-l, 0px) + 16px); right: 16px; z-index: 45; width: fit-content; max-width: calc(100vw - var(--inset-l, 0px) - 32px); margin: 0 auto; display: flex; align-items: center; gap: 4px; padding: 5px 8px; border-radius: 14px; background: #fff; box-shadow: 0 1px 2px #0000000a, 0 8px 24px #00000014, 0 0 0 1px #ebe8e4; overflow-x: auto; scrollbar-width: none }
+#csb-context-bar:empty { display: none }
+#csb-context-bar:has(.csb-textbar) .csb-free-bar { display: none }
+#csb-context-bar .csb-textbar, #csb-context-bar .csb-free-bar { position: static; transform: none !important; flex-wrap: nowrap; max-width: none; padding: 0; background: none; color: #1c1917; box-shadow: none; zoom: 1; font-size: 12.5px }
+#csb-context-bar .csb-textbar button, #csb-context-bar .csb-free-bar button { height: 30px; min-width: 30px }
+#csb-context-bar button:hover { background: #0000000f }
+#csb-context-bar button[aria-pressed=true], #csb-context-bar button[aria-expanded=true] { background: #0000001a }
+#csb-context-bar .csb-textbar-sep, #csb-context-bar .csb-free-bar > i { background: #d6d3d1 }
+#csb-context-bar .csb-textbar-font, #csb-context-bar .csb-free-alt { background: #f5f3f1; color: #1c1917; height: 30px }
+#csb-context-bar .csb-free-alt::placeholder { color: #67615a }
+#csb-context-bar .csb-colors-dot[aria-checked=true] { box-shadow: 0 0 0 2px #1c1917 }
+#csb-context-bar .csb-free-sw b, #csb-context-bar .csb-colors-dot i { box-shadow: 0 0 0 1px #00000026 }
+#csb-context-bar .csb-textbar-palette { position: fixed; top: auto; left: auto; margin-top: 44px }
+#csb-context-bar .csb-textbar-palette button:hover { background: #ffffff1f }
+
+/* Design tab: the settings that used to sit in the right panel */
+.csb-st-design > .csb-panel-kicker:first-child { margin-top: 0 }
+.csb-app.has-side-tabs .csb-panel-right { display: none }
