@@ -14,7 +14,7 @@ import { FloatingDevicesControls } from "./FloatingDevices";
 import { InterviewQuestionsControls } from "./InterviewQuestions";
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { MoreHorizontal, ArrowDown, ArrowUp, ChevronDown, Copy, EyeOff, FlaskConical, ExternalLink, Palette, Presentation, Eye, FileDown, FileUp, Maximize2, Minimize2, Monitor, PanelLeft, PanelRight, Plus, RefreshCw, RotateCcw, Smartphone, Trash2, X } from "lucide-react";
+import { MoreHorizontal, ArrowDown, ArrowUp, ChevronDown, Copy, EyeOff, FlaskConical, ExternalLink, Palette, Presentation, Redo2, Undo2, Eye, FileDown, FileUp, Maximize2, Minimize2, Monitor, PanelLeft, PanelRight, Plus, RefreshCw, RotateCcw, Smartphone, Trash2, X } from "lucide-react";
 import { projectId, publicAnonKey } from "../../utils/supabase/info";
 import { CaseStudyCanvas, studyPictures } from "./CaseStudyCanvas";
 import { setPicImage, growPics } from "./InlinePics";
@@ -165,6 +165,31 @@ export default function CaseStudyBuilder({ account }: { account: Account }) {
   // Which layout the editor is arranging: the page's (default) or the slide's own.
   const [editTarget, setEditTarget] = useState<"page" | "slide">("page");
   const slideFirst = useRef<string | null>(null);
+  /* Undo and redo, for every change to the case study (words, layout, sections, settings). Each step is the whole case
+     study as it was; unchanged parts are shared between steps, so this stays light. Changes less than 0.7 s apart
+     (typing, dragging) count as one step. Opening another case study starts a fresh history. */
+  const past = useRef<BuilderStudy[]>([]); const future = useRef<BuilderStudy[]>([]);
+  const seen = useRef(study); const stepping = useRef(false); const changedAt = useRef(0);
+  const [, setHistoryTick] = useState(0);
+  useEffect(() => {
+    const prev = seen.current; seen.current = study; if (prev === study) return;
+    if (stepping.current) { stepping.current = false; return; }
+    if (prev.id !== study.id || restoring.current) { past.current = []; future.current = []; setHistoryTick(n => n + 1); return; }
+    const now = Date.now(); if (now - changedAt.current > 700 || !past.current.length) { past.current.push(prev); if (past.current.length > 80) past.current.shift(); }
+    changedAt.current = now; future.current = []; setHistoryTick(n => n + 1);
+  }, [study]);
+  const undo = useCallback(() => { const prev = past.current.pop(); if (!prev) return; future.current.push(seen.current); stepping.current = true; changedAt.current = 0; setStudy(prev); setHistoryTick(n => n + 1); setMessage({ text: "Undone" }); }, []);
+  const redo = useCallback(() => { const next = future.current.pop(); if (!next) return; past.current.push(seen.current); stepping.current = true; changedAt.current = 0; setStudy(next); setHistoryTick(n => n + 1); setMessage({ text: "Redone" }); }, []);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== "z" || e.defaultPrevented) return;
+      const t = e.target as HTMLElement | null; if (t && (t.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName))) return;   // typing keeps its own undo
+      e.preventDefault(); if (e.shiftKey) redo(); else undo();
+    };
+    const onAsk = () => undo();
+    window.addEventListener("keydown", onKey); window.addEventListener("csb-undo", onAsk);
+    return () => { window.removeEventListener("keydown", onKey); window.removeEventListener("csb-undo", onAsk); };
+  }, [undo, redo]);
   // The editor keeps the slide frame in step: its content and which section is selected.
   useEffect(() => {
     if (SLIDE_OF !== null || !slidePane) return;
@@ -471,6 +496,8 @@ export default function CaseStudyBuilder({ account }: { account: Account }) {
         <button type="button" onClick={startPresenting} title="Full screen, one section at a time">Present</button>
       </div>
       <div className="csb-header-actions">
+        <button type="button" className="csb-hdr-btn is-icon" onClick={undo} disabled={!past.current.length} aria-label="Undo" title="Undo (⌘Z)"><Undo2 size={15} strokeWidth={1.7} /></button>
+        <button type="button" className="csb-hdr-btn is-icon" onClick={redo} disabled={!future.current.length} aria-label="Redo" title="Redo (⇧⌘Z)"><Redo2 size={15} strokeWidth={1.7} /></button>
         <button type="button" className="csb-hdr-btn" onClick={() => setShowResearch(true)} title="Run surveys and studies, then add the results"><FlaskConical size={15} strokeWidth={1.7} /><span>Research</span></button>
         <button type="button" className="csb-hdr-btn" aria-pressed={showBrand} onClick={() => setShowBrand(open => !open)} title="Fonts, colours and logo"><Palette size={15} strokeWidth={1.7} /><span>Brand</span></button>
         <span className="csb-hdr-sep" aria-hidden="true" />
