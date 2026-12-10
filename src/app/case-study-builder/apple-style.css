@@ -1396,6 +1396,8 @@ html.csb-presenting .csb-hx{min-height:calc(100vh / var(--present-zoom,1));scrol
 .csb-tsr-arc{stroke:currentColor}
 .csb-tsr-help{stroke:color-mix(in srgb,currentColor 32%,transparent)}
 .csb-tsr-ring strong{font-family:var(--brand-display,var(--ed-display,"Inter",ui-sans-serif,system-ui,sans-serif));font-weight:300;font-size:clamp(36px,4.4vw,52px);letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.csb-tsr-ring strong.is-count small{font-size:.36em;font-weight:400;letter-spacing:0;margin-left:.18em;opacity:.7}
+.csb-tsr-ring strong.is-count{display:flex;align-items:baseline}
 .csb-tsr-item figcaption{display:grid;gap:6px;max-width:240px}
 .csb-tsr-title{font-size:17px;line-height:1.3;font-weight:500;letter-spacing:-.005em}
 .csb-tsr-detail{font-size:14px;line-height:1.45;color:color-mix(in srgb,currentColor 66%,transparent)}
