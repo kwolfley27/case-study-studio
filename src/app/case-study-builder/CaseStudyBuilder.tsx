@@ -21,6 +21,7 @@ import { setPicImage, growPics } from "./InlinePics";
 import { heroFacts, componentDescriptions, componentNames, createSection, isBuilderStudy, lucidExample, labelFromEyebrow, migrateStudy, navLabelFor, type BuilderStudy, type CaseStudySection, type SectionKind } from "./model";
 import { FigmaSourcePicker, MACROAI_URL } from "./FigmaSourcePicker";
 import { ComponentLibrary } from "./ComponentLibrary";
+import { clipboard, forPage } from "./clip";
 import { LayoutControls } from "./LayoutControls";
 import { JOURNEY_ROWS, rowOn } from "./JourneyMap";
 import { EMPATHY_PRESETS } from "./EmpathyMap";
@@ -179,6 +180,18 @@ export default function CaseStudyBuilder({ account }: { account: Account }) {
     changedAt.current = now; future.current = []; setHistoryTick(n => n + 1);
   }, [study]);
   const delSection = useRef<() => boolean>(() => false);
+  const copyKeys = useRef<(k: string) => boolean>(() => false);
+  copyKeys.current = k => {
+    if (view === "preview" || presenting || SLIDE_OF !== null) return false;
+    const sec = study.sections.find(x => x.id === selectedId);
+    const insert = (source: typeof study.sections[number], word: string) => { const copy = { ...structuredClone(source), id: crypto.randomUUID() }; setStudy(previous => { const at = previous.sections.findIndex(x => x.id === selectedId); const sections = [...previous.sections]; sections.splice(at < 0 ? sections.length : at + 1, 0, copy); return { ...previous, sections }; }); setSelectedId(copy.id); setMessage({ text: `${word} “${source.title || "section"}”.` }); window.setTimeout(() => document.getElementById(`builder-section-${copy.id}`)?.scrollIntoView({ behavior: "smooth", block: "center" }), 60); };
+    if (k === "d") { if (!sec) return false; insert(sec, "Duplicated"); return true; }
+    if (k === "c") { if (!sec || (window.getSelection()?.toString() ?? "").length) return false; clipboard.value = { type: "section", section: structuredClone(sec) }; setMessage({ text: `Copied “${sec.title || "section"}”. Paste it with ⌘V.` }); return true; }
+    const clip = clipboard.value; if (!clip) return false;
+    if (clip.type === "section") { insert(clip.section, "Pasted"); return true; }
+    if (!sec) { setMessage({ text: "Select a section to paste into." }); return true; }
+    window.dispatchEvent(new CustomEvent("csb-paste", { detail: { sectionId: sec.id, items: clip.items, from: clip.from } })); return true;
+  };
   delSection.current = () => {
     if (view === "preview" || presenting || SLIDE_OF !== null || !selectedId) return false;
     const sec = study.sections.find(x => x.id === selectedId); if (!sec) return false;
@@ -203,9 +216,16 @@ export default function CaseStudyBuilder({ account }: { account: Account }) {
       if (document.querySelector("[role=dialog], [role=menu]")) return;
       const s = delSection.current(); if (s) e.preventDefault();
     };
-    window.addEventListener("keydown", onDel);
+    // Cmd/Ctrl+D duplicates the selected section, Cmd/Ctrl+C copies it, Cmd/Ctrl+V pastes what was copied (a section after the
+    // selected one; elements and blocks into it). Things inside a section take these keys first when they are selected.
+    const onCopyKeys = (e: KeyboardEvent) => {
+      if (!(e.metaKey || e.ctrlKey) || e.shiftKey || e.altKey || e.defaultPrevented || !forPage(e)) return; const k = e.key.toLowerCase(); if (k !== "c" && k !== "v" && k !== "d") return;
+      const t = e.target as HTMLElement | null; if (t && t !== document.body && !t.closest(".csb-preview-viewport")) return;
+      if (copyKeys.current(k)) e.preventDefault();
+    };
+    window.addEventListener("keydown", onDel); window.addEventListener("keydown", onCopyKeys);
     window.addEventListener("keydown", onKey); window.addEventListener("csb-undo", onAsk);
-    return () => { window.removeEventListener("keydown", onKey); window.removeEventListener("keydown", onDel); window.removeEventListener("csb-undo", onAsk); };
+    return () => { window.removeEventListener("keydown", onKey); window.removeEventListener("keydown", onDel); window.removeEventListener("keydown", onCopyKeys); window.removeEventListener("csb-undo", onAsk); };
   }, [undo, redo]);
   // The editor keeps the slide frame in step: its content and which section is selected.
   useEffect(() => {
@@ -535,6 +555,7 @@ export default function CaseStudyBuilder({ account }: { account: Account }) {
           onSelect={id => { setSelectedId(id); if (id) document.getElementById(`builder-section-${id}`)?.scrollIntoView({ behavior: "smooth", block: "center" }); }}
           onMove={(from, to) => setStudy(previous => { if (to < 0 || to >= previous.sections.length) return previous; const sections = [...previous.sections]; const [moved] = sections.splice(from, 1); sections.splice(to, 0, moved); return { ...previous, sections }; })}
           onHide={id => setStudy(previous => ({ ...previous, sections: previous.sections.map(item => item.id === id ? { ...item, hidden: !item.hidden } : item) }))}
+          onCopyTo={(from, to) => setStudy(previous => { const source = previous.sections[from]; if (!source) return previous; const sections = [...previous.sections]; sections.splice(Math.max(0, Math.min(sections.length, to + (from < to ? 1 : 0))), 0, { ...structuredClone(source), id: crypto.randomUUID() }); return { ...previous, sections }; })}
           onDuplicate={id => { const section = study.sections.find(item => item.id === id); if (!section) return; const copy = { ...structuredClone(section), id: crypto.randomUUID() }; setStudy(previous => { const at = previous.sections.findIndex(item => item.id === id); const sections = [...previous.sections]; sections.splice(at + 1, 0, copy); return { ...previous, sections }; }); setSelectedId(copy.id); }}
           onDelete={id => { const section = study.sections.find(item => item.id === id); setStudy(previous => ({ ...previous, sections: previous.sections.filter(item => item.id !== id) })); if (selectedId === id) setSelectedId(null); setMessage({ text: `Deleted “${section?.title ?? "section"}”.` }); }} />{addedComponentName && <div className="csb-add-confirmation" role="status"><strong>{addedComponentName} added</strong><button type="button" onClick={() => selectedId && document.getElementById(`builder-section-${selectedId}`)?.scrollIntoView({ behavior: "smooth", block: "center" })}>View section</button></div>}
         

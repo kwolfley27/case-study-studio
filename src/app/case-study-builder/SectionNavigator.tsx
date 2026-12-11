@@ -19,12 +19,13 @@ const ICONS: Record<SectionKind, Icon> = {
   gap: Crosshair, issueFlow: GitBranch,
 };
 
-export function SectionNavigator({ study, selectedId, onSelect, onMove, onHide, onDuplicate, onDelete, onAdd }: {
+export function SectionNavigator({ study, selectedId, onSelect, onMove, onCopyTo, onHide, onDuplicate, onDelete, onAdd }: {
+  /** Option/Alt + drag: leave the section where it is and put a copy where it was dropped. */ onCopyTo?: (from: number, to: number) => void;
   study: BuilderStudy; selectedId: string | null; onSelect: (id: string | null) => void;
   onMove: (from: number, to: number) => void; onHide: (id: string) => void; onDuplicate: (id: string) => void; onDelete: (id: string) => void; onAdd: () => void;
 }) {
   const [menuFor, setMenuFor] = useState<string | null>(null);
-  const [drag, setDrag] = useState<{ from: number; over: number } | null>(null);
+  const [drag, setDrag] = useState<{ from: number; over: number; copy?: boolean } | null>(null);
   const heroName = ({ card: 'Card header', standard: 'Standard header', reveal: 'Title reveal', immersive: 'Full-width header' } as Record<string, string>)[study.hero?.style ?? 'standard'];
   return <nav className="csb-nav" aria-label="Sections">
     <div className="csb-nav-head"><h2>Sections</h2><button type="button" className="csb-nav-add" onClick={onAdd} aria-label="Add a section" title="Add a section"><Plus size={16} /></button></div>
@@ -41,9 +42,9 @@ export function SectionNavigator({ study, selectedId, onSelect, onMove, onHide, 
         const type = componentNames[section.kind];
         const showType = type.toLowerCase() !== name.toLowerCase();
         const dropBefore = drag && drag.over === i && drag.from > i, dropAfter = drag && drag.over === i && drag.from < i;
-        return <li key={section.id} draggable onDragStart={e => { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', section.id); setDrag({ from: i, over: i }); }}
+        return <li key={section.id} draggable onDragStart={e => { e.dataTransfer.effectAllowed = 'copyMove'; e.dataTransfer.setData('text/plain', section.id); setDrag({ from: i, over: i, copy: e.altKey }); }}
           onDragEnter={() => setDrag(d => d && { ...d, over: i })} onDragEnd={() => setDrag(null)}
-          onDrop={e => { e.preventDefault(); if (drag && drag.from !== i) onMove(drag.from, i); setDrag(null); }}
+          onDrop={e => { e.preventDefault(); if (drag && (drag.copy || e.altKey) && onCopyTo) onCopyTo(drag.from, i); else if (drag && drag.from !== i) onMove(drag.from, i); setDrag(null); }}
           className={`csb-nav-row ${selectedId === section.id ? 'is-on' : ''} ${section.hidden ? 'is-hidden' : ''} ${menuFor === section.id ? 'has-menu' : ''} ${drag?.from === i ? 'is-dragging' : ''} ${dropBefore ? 'drop-before' : ''} ${dropAfter ? 'drop-after' : ''}`}>
           <button type="button" className="csb-nav-select" title={section.title} onClick={() => onSelect(section.id)}>
             <span className="csb-nav-icon"><Icon size={15} strokeWidth={1.6} /></span>
