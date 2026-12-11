@@ -24,7 +24,9 @@ import './stack-layout.css';
 */
 export type StackItem = { id: string; col: number; t?: 'text' | 'img' | 'comp'; text?: string; size?: 'cap' | 'body' | 'sub' | 'head' | 'display'; src?: string; alt?: string; sec?: CaseStudySection;
   /** Block settings. w: picture width in its column (small, medium; full when unset). align: where a picture or text sits. gap: space above (none, large; normal when unset). */
-  w?: 's' | 'm'; align?: 'c' | 'r'; gap?: 'none' | 'large'; look?: 'bw' | 'soft' | 'warm' | 'vivid' };
+  w?: 's' | 'm'; align?: 'c' | 'r'; gap?: 'none' | 'large'; look?: 'bw' | 'soft' | 'warm' | 'vivid';
+  /** row: sits beside the block above it instead of under it. scale and accent: a component's size and its accent colour. */
+  row?: boolean; scale?: 's' | 'l'; accent?: string };
 export type StackData = { n: number; ratio?: '1-1' | '1-2' | '2-1'; mode?: 'grid' | 'scroll' | 'fold'; label?: string; items: StackItem[];
   /** Column widths in percent, once a divider has been dragged (they replace the ratio). cards: columns drawn as cards. */
   widths?: number[]; cards?: number[] };
@@ -180,12 +182,15 @@ export function StackLayout({ section, stack, own, editorMode, selected, renderV
     if (!body && !can) return null;
     const patch = (v: Partial<StackItem>) => save(items.map(i => i.id === it.id ? { ...i, ...v } : i));
     const seg = <T extends string>(label: string, value: T, opts: Array<[T, string]>, on: (v: T) => void) => <span className="csb-sb-seg" role="radiogroup" aria-label={label}><em>{label}</em>{opts.map(([v, text]) => <button key={v} type="button" role="radio" aria-checked={value === v} onClick={() => on(v)}>{text}</button>)}</span>;
-    return <div key={it.id} className={`csb-sb is-${it.t ?? it.id} ${drag?.id === it.id ? 'is-dragging' : ''} ${can && selected && active === it.id ? 'is-active' : ''}`} data-block={it.id} data-w={it.t === 'img' ? it.w : undefined} data-align={it.align} data-gap={it.gap} data-look={it.t === 'img' ? it.look : undefined}>
+    return <div key={it.id} className={`csb-sb is-${it.t ?? it.id} ${drag?.id === it.id ? 'is-dragging' : ''} ${can && selected && active === it.id ? 'is-active' : ''}`} data-block={it.id} data-w={it.t === 'img' ? it.w : undefined} data-align={it.align} data-gap={it.gap} data-look={it.t === 'img' ? it.look : undefined} data-scale={it.t === 'comp' ? it.scale : undefined} style={it.t === 'comp' && /^#[0-9a-f]{6}$/i.test(it.accent ?? '') ? { ['--csb-accent' as string]: it.accent } : undefined}>
       {can && selected && <button type="button" className="csb-sb-set" aria-label={`Settings for this ${name}`} aria-expanded={setFor === it.id} title="Size, alignment and spacing" onClick={e => { e.stopPropagation(); setSetFor(v => v === it.id ? null : it.id); }}><SlidersHorizontal size={13} aria-hidden="true" /></button>}
       {can && selected && setFor === it.id && <div className="csb-sb-settings" role="group" aria-label={`Settings for this ${name}`} onClick={e => e.stopPropagation()} onPointerDown={e => e.stopPropagation()} onKeyDown={e => { if (e.key === 'Escape') setSetFor(null); }}>
         {it.t === 'img' && seg('Size', it.w ?? 'f', [['s', 'Small'], ['m', 'Medium'], ['f', 'Full']], v => patch({ w: v === 'f' ? undefined : v }))}
         {(it.t === 'img' || it.t === 'text') && seg('Align', it.align ?? 'l', [['l', 'Left'], ['c', 'Center'], ['r', 'Right']], v => patch({ align: v === 'l' ? undefined : v }))}
         {it.t === 'img' && <label className="csb-sb-seg"><em>Filter</em><select aria-label="Filter" value={it.look ?? ''} onChange={ev => patch({ look: (ev.target.value || undefined) as StackItem['look'] })}><option value="">None</option><option value="bw">Black and white</option><option value="soft">Soft</option><option value="warm">Warm</option><option value="vivid">Vivid</option></select></label>}
+        {it.t === 'comp' && seg('Size', it.scale ?? 'n', [['s', 'Small'], ['n', 'Normal'], ['l', 'Large']], v => patch({ scale: v === 'n' ? undefined : v }))}
+        {it.t === 'comp' && <label className="csb-sb-seg"><em>Accent</em><input type="color" aria-label="Accent colour for this component" value={/^#[0-9a-f]{6}$/i.test(it.accent ?? '') ? it.accent : '#0a7d5a'} onChange={ev => patch({ accent: ev.target.value })} />{it.accent && <button type="button" onClick={() => patch({ accent: undefined })}>Reset</button>}</label>}
+        {colItems(it.col)[0]?.id !== it.id && seg('Place', it.row ? 'beside' : 'under', [['under', 'Under'], ['beside', 'Beside the one above']], v => patch({ row: v === 'beside' || undefined }))}
         {seg('Space above', it.gap ?? 'normal', [['none', 'None'], ['normal', 'Normal'], ['large', 'Large']], v => patch({ gap: v === 'normal' ? undefined : v }))}
       </div>}
       {can && <button type="button" className="csb-sb-grip" aria-label={`Move the ${name}. Drag it (hold Option to drag a copy), or use the arrow keys: up and down to reorder, left and right to change column.${it.t ? ' Delete removes it.' : ''}`} title={`Move the ${name}`} onPointerDown={e => startDrag(e, it.id)} onKeyDown={e => gripKey(e, it)} onClick={e => e.stopPropagation()}><GripVertical size={14} aria-hidden="true" /></button>}
@@ -195,7 +200,16 @@ export function StackLayout({ section, stack, own, editorMode, selected, renderV
   };
  const isCard = (c: number) => stack.mode !== 'scroll' && !!stack.cards?.includes(c);
   const column = (c: number) => <div key={c} className={`csb-col ${isCard(c) ? 'is-card' : ''}`} {...(stack.mode === 'scroll' ? { role: 'group', 'aria-label': `Card ${c + 1} of ${stack.n}` } : {})}>
-    {colItems(c).flatMap((it, k) => [drag && drag.col === c && drag.at === k ? <i key={`d${k}`} className="csb-sb-drop" aria-hidden="true" /> : null, block(it)])}
+    {(() => {   // blocks marked "beside" share a row with the block before them
+      const list = colItems(c); const out: React.ReactNode[] = []; let k = 0;
+      while (k < list.length) {
+        let end = k + 1; while (end < list.length && list[end].row) end++;
+        if (drag && drag.col === c && drag.at === k) out.push(<i key={`d${k}`} className="csb-sb-drop" aria-hidden="true" />);
+        if (end - k === 1) out.push(block(list[k])); else out.push(<div key={`row-${list[k].id}`} className="csb-sb-row">{list.slice(k, end).map(block)}</div>);
+        k = end;
+      }
+      return out;
+    })()}
     {drag && drag.col === c && drag.at >= colItems(c).length && <i className="csb-sb-drop" aria-hidden="true" />}
     {can && selected && <div className="csb-col-add" onClick={e => e.stopPropagation()}>
       <button type="button" onClick={() => addBlock(c, { t: 'text', fs: 2, label: 'Body' })}><Type size={13} aria-hidden="true" /> Text</button>
