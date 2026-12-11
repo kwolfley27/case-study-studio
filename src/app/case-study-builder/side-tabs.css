@@ -75,3 +75,5 @@ html.csb-slide-frame :is(.csb-present-hud, .csb-present-progress, .csb-present-b
 .csb-st.is-collapsed { grid-template-columns: minmax(0, 1fr) } .csb-st.is-collapsed .csb-st-rail { border-right: 0 } .csb-st.is-collapsed .csb-st-rail button span { display: none } .csb-st.is-collapsed .csb-st-rail button { padding: 11px 0 }
 .csb-st-pane[hidden] { display: none }
 .csb-app.left-rail-tabs .csb-panel-left .csb-panel-hide { top: auto; bottom: 12px; right: 15px }
+#csb-context-bar .csb-textbar-extra { width: 206px; box-sizing: border-box }
+#csb-context-bar .csb-textbar-extra .csb-textbar-font { background: #ffffff1f; color: #f5f3f1 } #csb-context-bar .csb-textbar-extra button { color: #f5f3f1 }
