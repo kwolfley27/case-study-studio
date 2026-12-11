@@ -27,6 +27,8 @@ export type FreeEl = {
   outline?: boolean; arrow?: 'end' | 'both';
   /** g: elements sharing a group id select and move together. lock: cannot be moved, sized or deleted until unlocked. */
   g?: string; lock?: boolean;
+  /** Components: their own accent colour. */
+  accent?: string;
   /** Pictures: true once the box has taken the picture's own shape. */
   sized?: boolean;
   x: number; y: number; w: number; h?: number; z?: number;
@@ -407,6 +409,7 @@ export function FreeLayer({ section, editorMode, selected, renderVisual, library
       <span className="csb-free-bar-n">{e.sec.items.length}</span>
       <button type="button" aria-label="Add an item" disabled={e.sec.items.length >= 8} onClick={() => patchEl(e.id, { sec: { ...e.sec!, items: [...e.sec!.items, structuredClone(e.sec!.items[e.sec!.items.length - 1] ?? { title: 'New', detail: '' })], ...(e.sec!.layout?.count ? { layout: { ...e.sec!.layout, count: e.sec!.items.length + 1 } } : {}) } })}><Plus size={14} aria-hidden="true" /></button>
     </span>}
+    {e.t === 'comp' && <label className="csb-free-sw" title="Accent colour"><span className="csb-visually-hidden">Accent colour for this component</span><input type="color" value={/^#[0-9a-f]{6}$/i.test(e.accent ?? '') ? e.accent : '#0a7d5a'} onChange={ev => patchEl(e.id, { accent: ev.target.value })} /></label>}
     {e.t === 'shape' && <span className="csb-free-bar-group" role="group" aria-label="Colour">
       {[['Stone', '#ebe8e4'], ['Taupe', '#f5f3f1'], ['Ink', '#000000'], ['White', '#ffffff']].map(([n, c]) => <button key={c} type="button" className="csb-free-sw" aria-label={n} aria-pressed={(e.fill ?? '#ebe8e4') === c} onClick={() => patchEl(e.id, { fill: c })}><b style={{ background: c }} /></button>)}
       <button type="button" className="csb-free-sw" aria-label="Accent colour" aria-pressed={e.fill === 'accent'} onClick={() => patchEl(e.id, { fill: 'accent' })}><b style={{ background: 'var(--csb-accent)' }} /></button>
@@ -434,7 +437,7 @@ export function FreeLayer({ section, editorMode, selected, renderVisual, library
   return <div ref={layer} className={`csb-free ${can ? 'is-editing' : ''}`}>
     {els.map(e => {
       const on = can && sel === e.id && !more.length; const inSel = can && (sel === e.id || more.includes(e.id));
-      const style = { '--x': e.x, '--y': e.y, '--w': e.w, ...(e.h ? { '--h': e.h } : {}), '--fs': e.fs ?? 2, zIndex: on ? 400 : 2 + (e.z ?? 0), ...(e.r ? { rotate: `${e.r}deg` } : {}), ...(e.t === 'shape' ? { '--fill': e.fill === 'accent' ? 'var(--csb-accent)' : /^#[0-9a-f]{3,8}$/i.test(e.fill ?? '') ? e.fill : e.shape === 'line' ? '#44403b' : '#ebe8e4' } : {}) } as React.CSSProperties;
+      const style = { '--x': e.x, '--y': e.y, '--w': e.w, ...(e.h ? { '--h': e.h } : {}), '--fs': e.fs ?? 2, zIndex: on ? 400 : 2 + (e.z ?? 0), ...(e.r ? { rotate: `${e.r}deg` } : {}), ...(e.t === 'comp' && /^#[0-9a-f]{6}$/i.test(e.accent ?? '') ? { '--csb-accent': e.accent } : {}), ...(e.t === 'shape' ? { '--fill': e.fill === 'accent' ? 'var(--csb-accent)' : /^#[0-9a-f]{3,8}$/i.test(e.fill ?? '') ? e.fill : e.shape === 'line' ? '#44403b' : '#ebe8e4' } : {}) } as React.CSSProperties;
       return <div key={e.id} className={`csb-free-el is-${e.t} ${e.shape ? `is-${e.shape}` : ''} ${inSel ? 'is-sel' : ''} ${e.t === 'img' && !e.square ? 'is-round' : ''} ${e.shadow ? 'has-shadow' : ''} ${e.outline ? 'is-outline' : ''} ${e.arrow ? `has-arrow-${e.arrow}` : ''} ${e.lock ? 'is-locked' : ''} ${crop === e.id ? 'is-cropping' : ''}`} style={style} data-el={e.id} data-tier={e.t === 'text' ? ((e.fs ?? 2) >= 4 ? 'head' : (e.fs ?? 2) >= 3 ? 'sub' : undefined) : undefined} data-top={e.y < 5 ? '' : undefined} data-right={e.x + e.w / 2 > 55 ? '' : undefined}
         {...(can ? { tabIndex: 0, role: 'group', 'aria-label': `${e.t === 'text' ? 'Text box' : e.t === 'img' ? 'Picture' : e.t === 'shape' ? 'Shape' : 'Component'}. Drag to move (hold Option to drag a copy), arrow keys to nudge, Delete to remove.`, onPointerDown: (ev: React.PointerEvent) => start(ev, e.id, 'move', e), onFocus: () => { if (!more.length) { setSel(e.id); if (e.g) setMore(saved.els.filter(o => o.g === e.g && o.id !== e.id).map(o => o.id)); } }, onKeyDown: (ev: React.KeyboardEvent) => onKey(ev, e) } : {})}>
         {e.t === 'text' && <EditingContext.Provider value={{ ...outer, edit: can ? (_f, v) => outer.edit?.('options.free', write({ ...saved, els: saved.els.map(o => o.id === e.id ? { ...o, text: v } : o) })) : undefined }}>
