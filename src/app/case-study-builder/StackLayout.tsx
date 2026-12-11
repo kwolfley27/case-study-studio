@@ -1,5 +1,5 @@
 import { useContext, useEffect, useRef, useState } from 'react';
-import { ChevronDown, Columns2, Columns3, GalleryHorizontal, GripVertical, ImagePlus, PanelLeft, PanelRight, Plus, RectangleVertical, Square, Trash2, Type } from 'lucide-react';
+import { ChevronDown, Columns2, Columns3, GalleryHorizontal, GripVertical, ImagePlus, PanelLeft, PanelRight, Plus, RectangleVertical, SlidersHorizontal, Square, Trash2, Type } from 'lucide-react';
 import { EditableText, EditingContext } from './EditableText';
 import { Media } from './Media';
 import { FREE_COMPONENTS, type FreeAdd } from './FreeLayer';
@@ -21,8 +21,12 @@ import './stack-layout.css';
     items  the blocks, in order: { id, col } for the section's own pieces (id intro | pics | visual), or
            { id, col, t: 'text' | 'img' | 'comp', … } for added ones
 */
-export type StackItem = { id: string; col: number; t?: 'text' | 'img' | 'comp'; text?: string; size?: 'cap' | 'body' | 'sub' | 'head' | 'display'; src?: string; alt?: string; sec?: CaseStudySection };
-export type StackData = { n: number; ratio?: '1-1' | '1-2' | '2-1'; mode?: 'grid' | 'scroll' | 'fold'; label?: string; items: StackItem[] };
+export type StackItem = { id: string; col: number; t?: 'text' | 'img' | 'comp'; text?: string; size?: 'cap' | 'body' | 'sub' | 'head' | 'display'; src?: string; alt?: string; sec?: CaseStudySection;
+  /** Block settings. w: picture width in its column (small, medium; full when unset). align: where a picture or text sits. gap: space above (none, large; normal when unset). */
+  w?: 's' | 'm'; align?: 'c' | 'r'; gap?: 'none' | 'large' };
+export type StackData = { n: number; ratio?: '1-1' | '1-2' | '2-1'; mode?: 'grid' | 'scroll' | 'fold'; label?: string; items: StackItem[];
+  /** Column widths in percent, once a divider has been dragged (they replace the ratio). cards: columns drawn as cards. */
+  widths?: number[]; cards?: number[] };
 const OWN = ['intro', 'pics', 'visual'] as const;
 
 export const readStack = (section: Pick<CaseStudySection, 'options'>): StackData | null => {
@@ -79,6 +83,8 @@ export function StackLayout({ section, stack, own, editorMode, selected, renderV
   const save = (next: StackItem[], extra?: Partial<StackData>) => outer.edit?.('options.stack', JSON.stringify({ ...stack, ...extra, items: next }));
   const [drag, setDrag] = useState<{ id: string; col: number; at: number } | null>(null);
   const [menu, setMenu] = useState<number | null>(null);
+  const [setFor, setSetFor] = useState<string | null>(null);   // the block whose settings are open
+  const [liveW, setLiveW] = useState<number[] | null>(null);    // column widths while a divider is being dragged
   const root = useRef<HTMLDivElement>(null);
   // A collapsible section is shown open on its slide (there is nothing to click in a talk), and goes back to how the reader left it afterwards.
   const foldRef = useRef<HTMLDetailsElement>(null);
@@ -142,26 +148,57 @@ export function StackLayout({ section, stack, own, editorMode, selected, renderV
       : it.t === 'img' ? (it.src ? <div className="csb-sb-media" data-image-slot={can ? `stack:${section.id}:${it.id}` : undefined}><Media src={it.src} alt={it.alt ?? ''} /></div> : can ? <div className="csb-sb-media is-empty" data-image-slot={`stack:${section.id}:${it.id}`}><ImagePlus size={20} aria-hidden="true" /><span>Add a picture or clip</span></div> : null)
       : it.sec ? <div className="csb-sb-comp"><EditingContext.Provider value={{ edit: can ? (f, v) => save(items.map(i => i.id === it.id && i.sec ? { ...i, sec: editMini(i.sec, f, v) } : i)) : undefined, styles: it.sec.textStyles }}>{renderVisual(it.sec)}</EditingContext.Provider></div> : null;
     if (!body && !can) return null;
-    return <div key={it.id} className={`csb-sb is-${it.t ?? it.id} ${drag?.id === it.id ? 'is-dragging' : ''}`} data-block={it.id}>
+    const patch = (v: Partial<StackItem>) => save(items.map(i => i.id === it.id ? { ...i, ...v } : i));
+    const seg = <T extends string>(label: string, value: T, opts: Array<[T, string]>, on: (v: T) => void) => <span className="csb-sb-seg" role="radiogroup" aria-label={label}><em>{label}</em>{opts.map(([v, text]) => <button key={v} type="button" role="radio" aria-checked={value === v} onClick={() => on(v)}>{text}</button>)}</span>;
+    return <div key={it.id} className={`csb-sb is-${it.t ?? it.id} ${drag?.id === it.id ? 'is-dragging' : ''}`} data-block={it.id} data-w={it.t === 'img' ? it.w : undefined} data-align={it.align} data-gap={it.gap}>
+      {can && selected && <button type="button" className="csb-sb-set" aria-label={`Settings for this ${name}`} aria-expanded={setFor === it.id} title="Size, alignment and spacing" onClick={e => { e.stopPropagation(); setSetFor(v => v === it.id ? null : it.id); }}><SlidersHorizontal size={13} aria-hidden="true" /></button>}
+      {can && selected && setFor === it.id && <div className="csb-sb-settings" role="group" aria-label={`Settings for this ${name}`} onClick={e => e.stopPropagation()} onPointerDown={e => e.stopPropagation()} onKeyDown={e => { if (e.key === 'Escape') setSetFor(null); }}>
+        {it.t === 'img' && seg('Size', it.w ?? 'f', [['s', 'Small'], ['m', 'Medium'], ['f', 'Full']], v => patch({ w: v === 'f' ? undefined : v }))}
+        {(it.t === 'img' || it.t === 'text') && seg('Align', it.align ?? 'l', [['l', 'Left'], ['c', 'Center'], ['r', 'Right']], v => patch({ align: v === 'l' ? undefined : v }))}
+        {seg('Space above', it.gap ?? 'normal', [['none', 'None'], ['normal', 'Normal'], ['large', 'Large']], v => patch({ gap: v === 'normal' ? undefined : v }))}
+      </div>}
       {can && <button type="button" className="csb-sb-grip" aria-label={`Move the ${name}. Drag it, or use the arrow keys: up and down to reorder, left and right to change column.`} title={`Move the ${name}`} onPointerDown={e => startDrag(e, it.id)} onKeyDown={e => gripKey(e, it)} onClick={e => e.stopPropagation()}><GripVertical size={14} aria-hidden="true" /></button>}
       {can && it.t && <button type="button" className="csb-sb-del" aria-label={`Delete this ${name}`} title="Delete" onClick={e => { e.stopPropagation(); save(items.filter(i => i.id !== it.id)); }}><Trash2 size={13} aria-hidden="true" /></button>}
       {body}
     </div>;
   };
-  const column = (c: number) => <div key={c} className="csb-col" {...(stack.mode === 'scroll' ? { role: 'group', 'aria-label': `Card ${c + 1} of ${stack.n}` } : {})}>
+ const isCard = (c: number) => stack.mode !== 'scroll' && !!stack.cards?.includes(c);
+  const column = (c: number) => <div key={c} className={`csb-col ${isCard(c) ? 'is-card' : ''}`} {...(stack.mode === 'scroll' ? { role: 'group', 'aria-label': `Card ${c + 1} of ${stack.n}` } : {})}>
     {colItems(c).flatMap((it, k) => [drag && drag.col === c && drag.at === k ? <i key={`d${k}`} className="csb-sb-drop" aria-hidden="true" /> : null, block(it)])}
     {drag && drag.col === c && drag.at >= colItems(c).length && <i className="csb-sb-drop" aria-hidden="true" />}
     {can && selected && <div className="csb-col-add" onClick={e => e.stopPropagation()}>
       <button type="button" onClick={() => addBlock(c, { t: 'text', fs: 2, label: 'Body' })}><Type size={13} aria-hidden="true" /> Text</button>
       <button type="button" onClick={() => addBlock(c, { t: 'img' })}><ImagePlus size={13} aria-hidden="true" /> Picture</button>
       <button type="button" aria-expanded={menu === c} aria-haspopup="menu" onClick={() => setMenu(m => m === c ? null : c)}><Plus size={13} aria-hidden="true" /> Data</button>
+      {stack.mode !== 'scroll' && <button type="button" aria-pressed={isCard(c)} title="Give this column a soft background" onClick={() => save(items, { cards: isCard(c) ? (stack.cards ?? []).filter(x => x !== c) : [...(stack.cards ?? []), c] })}><Square size={13} aria-hidden="true" /> Card</button>}
       {menu === c && <div className="csb-col-menu" role="menu">{FREE_COMPONENTS.map(f => <button key={f.kind} type="button" role="menuitem" onClick={() => addBlock(c, { t: 'comp', kind: f.kind, w: f.w })}><f.Icon size={14} aria-hidden="true" /> {f.label}</button>)}</div>}
     </div>}
   </div>;
 
   const cols = Array.from({ length: stack.n }, (_, c) => c);
-  const template = stack.mode === 'scroll' ? undefined : stack.n === 2 ? (stack.ratio === '1-2' ? 'minmax(0,1fr) minmax(0,2fr)' : stack.ratio === '2-1' ? 'minmax(0,2fr) minmax(0,1fr)' : 'repeat(2,minmax(0,1fr))') : `repeat(${stack.n},minmax(0,1fr))`;
-  const grid = (list: number[], extra = '') => <div className={`csb-cols is-${stack.mode ?? 'grid'} ${extra}`} style={template ? { gridTemplateColumns: template } : undefined} {...(stack.mode === 'scroll' ? { tabIndex: 0, role: 'region', 'aria-label': 'Cards, scroll sideways' } : {})}>{list.map(column)}</div>;
+  // Column widths: dragged ones win over the preset ratio. Each column keeps at least 25%.
+  const preset = stack.n === 2 ? (stack.ratio === '1-2' ? [33.3, 66.7] : stack.ratio === '2-1' ? [66.7, 33.3] : [50, 50]) : cols.map(() => 100 / stack.n);
+  const widths = liveW ?? (stack.widths?.length === stack.n && stack.widths.every(w => w >= 5) ? stack.widths : preset);
+  const resizable = can && selected && (stack.mode ?? 'grid') === 'grid' && stack.n >= 2;
+  const setBoundary = (i: number, pct: number, from = widths) => { const before = from.slice(0, i).reduce((a, b) => a + b, 0); const pair = from[i] + from[i + 1]; const left = Math.min(pair - 25, Math.max(25, pct - before)); return from.map((w, k) => k === i ? Math.round(left * 10) / 10 : k === i + 1 ? Math.round((pair - left) * 10) / 10 : w); };
+  const dragDivider = (e: React.PointerEvent, i: number) => {
+    if (e.button !== 0) return; e.preventDefault(); e.stopPropagation();
+    const box = root.current?.querySelector<HTMLElement>(':scope > .csb-cols')?.getBoundingClientRect(); if (!box) return; const start = widths; let last = start;
+    const onMove = (ev: PointerEvent) => { last = setBoundary(i, (ev.clientX - box.left) / box.width * 100, start); setLiveW(last); };
+    const onUp = () => { window.removeEventListener('pointermove', onMove, true); window.removeEventListener('pointerup', onUp, true); document.documentElement.classList.remove('csb-free-dragging'); setLiveW(null); if (last !== start) live.current.save(live.current.items, { widths: last }); };
+    document.documentElement.classList.add('csb-free-dragging'); window.addEventListener('pointermove', onMove, true); window.addEventListener('pointerup', onUp, true);
+  };
+  const dividerKey = (e: React.KeyboardEvent, i: number) => {
+    const d = e.key === 'ArrowLeft' ? -2 : e.key === 'ArrowRight' ? 2 : 0; if (!d && e.key !== 'Home') return; e.preventDefault();
+    if (e.key === 'Home') { save(items, { widths: undefined }); return; }
+    save(items, { widths: setBoundary(i, widths.slice(0, i + 1).reduce((a, b) => a + b, 0) + d) });
+  };
+  const dividers = resizable ? cols.slice(0, -1).map(i => { const cum = widths.slice(0, i + 1).reduce((a, b) => a + b, 0) / 100;
+    return <button key={`dv${i}`} type="button" className={`csb-col-divider ${liveW ? 'is-live' : ''}`} role="separator" aria-orientation="vertical" aria-valuemin={25} aria-valuemax={75} aria-valuenow={Math.round(widths[i])} aria-label={`Width of column ${i + 1}: ${Math.round(widths[i])} percent. Drag, or use the left and right arrow keys. Home resets.`} title="Drag to change the column widths. Double-click to reset."
+      style={{ left: `calc((100% - var(--sg) * ${stack.n - 1}) * ${cum} + var(--sg) * ${i + .5})` }} onPointerDown={e => dragDivider(e, i)} onKeyDown={e => dividerKey(e, i)} onDoubleClick={e => { e.stopPropagation(); save(items, { widths: undefined }); }} onClick={e => e.stopPropagation()}>
+      {liveW && <span aria-hidden="true">{Math.round(widths[i])} / {Math.round(widths[i + 1])}</span>}</button>; }) : null;
+  const template = stack.mode === 'scroll' ? undefined : stack.widths?.length === stack.n || liveW ? widths.map(w => `minmax(0,${w}fr)`).join(' ') : stack.n === 2 ? (stack.ratio === '1-2' ? 'minmax(0,1fr) minmax(0,2fr)' : stack.ratio === '2-1' ? 'minmax(0,2fr) minmax(0,1fr)' : 'repeat(2,minmax(0,1fr))') : `repeat(${stack.n},minmax(0,1fr))`;
+  const grid = (list: number[], extra = '') => <div className={`csb-cols is-${stack.mode ?? 'grid'} ${extra}`} style={template ? { gridTemplateColumns: template } : undefined} {...(stack.mode === 'scroll' ? { tabIndex: 0, role: 'region', 'aria-label': 'Cards, scroll sideways' } : {})}>{list.map(column)}{extra === '' && dividers}</div>;
 
   if (stack.mode === 'fold') {
     // Collapsible: the first block stays in view; the rest opens on demand (always open while editing).

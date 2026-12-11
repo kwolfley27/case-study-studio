@@ -236,8 +236,10 @@ export function FreeLayer({ section, editorMode, selected, renderVisual, library
     if (d.at) { const r = inner.getBoundingClientRect(); const u = r.width / 100 || 1; spot.current = { x: (d.at.x - r.left) / u, y: (d.at.y - r.top) / u }; }
     if (d.add.t === 'text') addText(d.add.label, d.add.fs); else if (d.add.t === 'img') addImage(d.add.src); else addComp(d.add.kind, d.add.w);
   };
+  // In a column layout, things added from the side tabs go into a column (StackLayout), not onto this layer.
+  const inColumns = useRef(false); inColumns.current = !!section.options?.stack;
   useEffect(() => {
-    const on = (e: Event) => { const d = (e as CustomEvent).detail as { sectionId: string; add: FreeAdd; at?: { x: number; y: number } }; if (d?.sectionId === section.id && !section.options?.stack) outside.current(d); };
+    const on = (e: Event) => { const d = (e as CustomEvent).detail as { sectionId: string; add: FreeAdd; at?: { x: number; y: number } }; if (d?.sectionId === section.id && !inColumns.current) outside.current(d); };
     window.addEventListener('csb-free-add', on); return () => window.removeEventListener('csb-free-add', on);
   }, [section.id]);
 

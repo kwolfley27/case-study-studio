@@ -1,5 +1,5 @@
 /* Stackable layout (see StackLayout.tsx) */
-.csb-cols { display: grid; gap: clamp(20px, 4cqw, 48px); align-items: start }
+.csb-cols { --sg: clamp(20px, 4cqw, 48px); position: relative; display: grid; gap: var(--sg); align-items: start }
 .csb-col { display: flex; flex-direction: column; gap: clamp(16px, 2.4cqw, 28px); min-width: 0 }
 .csb-sb { position: relative; min-width: 0 }
 .csb-sb .csb-section-intro { margin-bottom: 0 }
@@ -66,3 +66,30 @@ html.csb-presenting .csb-fold > summary { display: none } html.csb-presenting .c
 /* On a slide nobody can scroll sideways, so the cards sit side by side and all show at once. */
 html.csb-presenting .csb-cols.is-scroll { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); overflow: visible; padding-bottom: 0 }
 html.csb-presenting .csb-cols.is-scroll > .csb-col { flex: none; min-width: 0 }
+/* Block settings: picture size, alignment, space above */
+.csb-sb[data-w=s] > .csb-sb-media { width: 50% } .csb-sb[data-w=m] > .csb-sb-media { width: 75% }
+.csb-sb[data-align=c] > .csb-sb-media { margin-inline: auto } .csb-sb[data-align=r] > .csb-sb-media { margin-left: auto }
+.csb-sb[data-align=c] > .csb-sb-text { text-align: center } .csb-sb[data-align=r] > .csb-sb-text { text-align: right }
+.csb-sb[data-gap=none] { margin-top: calc(-1 * clamp(16px, 2.4cqw, 28px)) } .csb-sb[data-gap=large] { margin-top: clamp(20px, 4cqw, 48px) }
+.csb-col > .csb-sb[data-gap]:first-child { margin-top: 0 }
+/* A column drawn as a card */
+.csb-col.is-card { padding: clamp(18px, 3cqw, 28px); border-radius: 20px; background: var(--csb-gray, #f5f3f1) }
+.csb-variant-tinted .csb-col.is-card { background: #fff } .csb-variant-dark .csb-col.is-card { background: #ffffff14 }
+/* editing: the settings button and strip, and the divider between columns */
+.csb-sb-set { position: absolute; top: 30px; right: -34px; display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 8px; background: #1c1917; color: #f5f3f1; cursor: pointer; z-index: 4; zoom: calc(1 / var(--edit-zoom, 1)) }
+.csb-sb:not(.is-text):not(.is-img):not(.is-comp) > .csb-sb-set { top: 0 }
+.csb-sb-set[aria-expanded=true] { background: #0a7d5a } .csb-sb-set:focus-visible, .csb-sb-seg button:focus-visible, .csb-col-divider:focus-visible { outline: 2px solid #0a7d5a; outline-offset: 2px }
+.csb-sb-settings { position: absolute; right: 0; top: -44px; z-index: 30; display: flex; gap: 10px; align-items: center; padding: 5px 8px; border-radius: 12px; background: #1c1917; box-shadow: 0 8px 24px #0000002e; white-space: nowrap; zoom: calc(1 / var(--edit-zoom, 1)) }
+.csb-sb-seg { display: inline-flex; align-items: center; gap: 2px } .csb-sb-seg em { margin-right: 4px; color: #d6d3d1; font: 500 11.5px/1 Inter, -apple-system, sans-serif; font-style: normal }
+.csb-sb-seg button { height: 26px; padding: 0 8px; border: 0; border-radius: 7px; background: none; color: #f5f3f1; font: 500 12px/1 Inter, -apple-system, sans-serif; cursor: pointer }
+.csb-sb-seg button:hover { background: #ffffff1f } .csb-sb-seg button[aria-checked=true] { background: #ffffff2e }
+.csb-col-add > button[aria-pressed=true] { border-style: solid; background: #1c1917; color: #f5f3f1 }
+.csb-col-divider { position: absolute; top: 0; bottom: 0; width: 24px; margin-left: -12px; padding: 0; border: 0; background: none; cursor: col-resize; touch-action: none; z-index: 5 }
+.csb-col-divider::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; margin-left: -1px; border-radius: 2px; background: #a8a29e; opacity: .55 }
+.csb-col-divider::after { content: ''; position: absolute; left: 50%; top: 50%; width: 6px; height: 36px; margin: -18px 0 0 -3px; border-radius: 3px; background: #1c1917; box-shadow: 0 0 0 2px #fff }
+.csb-col-divider:hover::before, .csb-col-divider.is-live::before, .csb-col-divider:focus-visible::before { background: #0a7d5a; opacity: 1 }
+.csb-col-divider span { position: absolute; left: 50%; top: -30px; translate: -50% 0; padding: 4px 8px; border-radius: 8px; background: #1c1917; color: #f5f3f1; font: 500 11.5px/1 Inter, -apple-system, sans-serif; white-space: nowrap }
+/* Last resort in a very narrow column: a heading word that cannot fit breaks instead of running into the next column */
+html body .csb-cols .csb-sb.is-intro .csb-section-intro :is(h2, h2 *) { overflow-wrap: anywhere !important }
+.csb-col.is-card { padding: clamp(14px, 2.2cqw, 28px) }
+.csb-story-section.csb-kind-problem .csb-col.is-card { background: var(--csb-gray, #f5f3f1) }
