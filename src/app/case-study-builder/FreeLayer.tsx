@@ -1,6 +1,6 @@
 import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowDownToLine, ArrowUpToLine, BarChart3, Circle, CircleDashed, Copy, GripVertical, ImagePlus, ListOrdered, Minus, MoveHorizontal, Plus, Quote, RotateCcw, RotateCw, Rows3, Square, Shapes, Sigma, SplitSquareHorizontal, Trash2, Type, Undo2 } from 'lucide-react';
+import { AlignCenterHorizontal, AlignCenterVertical, AlignEndHorizontal, AlignEndVertical, AlignHorizontalSpaceAround, AlignStartHorizontal, AlignStartVertical, AlignVerticalSpaceAround, ArrowDownToLine, ArrowUpToLine, BarChart3, Group, Lock, LockOpen, Move, Ungroup, Circle, CircleDashed, Copy, GripVertical, ImagePlus, ListOrdered, Minus, MoveHorizontal, Plus, Quote, RotateCcw, RotateCw, Rows3, Square, Shapes, Sigma, SplitSquareHorizontal, Trash2, Type, Undo2 } from 'lucide-react';
 import { EditableText, EditingContext } from './EditableText';
 import { isVideo, Media } from './Media';
 import { createSection, type CaseStudySection, type SectionKind } from './model';
@@ -23,6 +23,10 @@ export type FreeEl = {
   id: string; t: 'text' | 'img' | 'comp' | 'shape';
   /** Shapes: which one, and its colour. r: rotation in degrees (any element). */
   shape?: 'rect' | 'circle' | 'line'; fill?: string; r?: number;
+  /** Shapes: drawn as an outline instead of filled. Lines: an arrowhead at the end, or at both ends. */
+  outline?: boolean; arrow?: 'end' | 'both';
+  /** g: elements sharing a group id select and move together. lock: cannot be moved, sized or deleted until unlocked. */
+  g?: string; lock?: boolean;
   /** Pictures: true once the box has taken the picture's own shape. */
   sized?: boolean;
   x: number; y: number; w: number; h?: number; z?: number;
@@ -179,7 +183,7 @@ export function FreeLayer({ section, editorMode, selected, renderVisual, library
     // Copying: the originals stay where they are and copies (ids starting "copy-") follow the pointer.
     const topZ = Math.max(0, ...saved.els.map(o => o.z ?? 0));
     if (d.kind === 'move' && d.others?.length) { const all = [s, ...d.others]; setDraft(d.copy ? { ...saved, els: [...saved.els, ...all.map((m, k) => ({ ...structuredClone(m), id: `copy-${m.id}`, x: round(m.x + dx), y: round(m.y + dy), z: topZ + 1 + k }))] } : { ...saved, els: saved.els.map(o => { const m = all.find(a => a.id === o.id); return m ? { ...o, x: round(m.x + dx), y: round(m.y + dy) } : o; }) }); return; }
-    if (d.kind === 'move') { const r = snap({ ...s, x: s.x + dx, y: s.y + dy }, saved.els.filter(o => d.copy || o.id !== s.id)); e = r.el; setGuides({ x: r.gx, y: r.gy }); if (d.copy) { setDraft({ ...saved, els: [...saved.els, { ...structuredClone(e), id: `copy-${s.id}`, z: topZ + 1 }] }); return; } }
+    if (d.kind === 'move') { const r = snap({ ...s, x: s.x + dx, y: s.y + dy }, saved.els.filter(o => d.copy || o.id !== s.id)); e = { ...r.el, x: Math.min(Math.max(0, 100 - s.w), Math.max(0, r.el.x)), y: Math.max(0, r.el.y) }; setGuides({ x: r.gx, y: r.gy }); if (d.copy) { setDraft({ ...saved, els: [...saved.els, { ...structuredClone(e), id: `copy-${s.id}`, z: topZ + 1 }] }); return; } }
     else {
       const hd = d.handle ?? 'e'; const ratio = s.h ? s.w / s.h : 0;
       let w = s.w, h = s.h, x = s.x, y = s.y;
@@ -204,9 +208,12 @@ export function FreeLayer({ section, editorMode, selected, renderVisual, library
     if (kind !== 'move' || id.startsWith('part:')) { ev.preventDefault(); ev.stopPropagation(); }
     if (ev.shiftKey && kind === 'move' && !id.startsWith('part:') && sel && sel !== id && !sel.startsWith('part:')) { ev.preventDefault(); setMore(m => m.includes(id) ? m.filter(x => x !== id) : [...m, id]); return; }
     const group = !id.startsWith('part:') && (id === sel || more.includes(id)) && more.length ? [sel!, ...more].filter(x => x !== id) : [];
-    if (!group.length) { setSel(id); setMore([]); }
+    const me = saved.els.find(o => o.id === id);
+    const mates = !group.length && me?.g ? saved.els.filter(o => o.g === me.g && o.id !== id).map(o => o.id) : [];
+    if (!group.length) { setSel(id); setMore(mates); }
+    if (me?.lock || (kind === 'move' && [...group, ...mates].some(x => saved.els.find(o => o.id === x)?.lock))) { if (!(ev.target as HTMLElement).isContentEditable) ev.preventDefault(); return; }   // locked: select only, and don't start selecting text underneath
     const box = kind === 'rot' ? (ev.currentTarget as HTMLElement).parentElement?.getBoundingClientRect() : undefined;
-    drag.current = { cx: box ? box.left + box.width / 2 : 0, cy: box ? box.top + box.height / 2 : 0, others: saved.els.filter(o => group.includes(o.id)), kind, id, handle, sx: ev.clientX, sy: ev.clientY, u: unit(), start: startAt, moved: false, copy: ev.altKey && kind === 'move' && !id.startsWith('part:') };
+    drag.current = { cx: box ? box.left + box.width / 2 : 0, cy: box ? box.top + box.height / 2 : 0, others: saved.els.filter(o => group.includes(o.id) || mates.includes(o.id)), kind, id, handle, sx: ev.clientX, sy: ev.clientY, u: unit(), start: startAt, moved: false, copy: ev.altKey && kind === 'move' && !id.startsWith('part:') };
     window.addEventListener('pointermove', onMove, true); window.addEventListener('pointerup', onUp, true);
   };
 
@@ -247,9 +254,9 @@ export function FreeLayer({ section, editorMode, selected, renderVisual, library
   }, [section.id]);
 
   const order = (id: string, dir: 1 | -1) => { const zs = saved.els.map(e => e.z ?? 0); patchEl(id, { z: dir > 0 ? Math.max(...zs) + 1 : Math.min(...zs) - 1 }); };
-  const dup = (id: string) => { const e = saved.els.find(o => o.id === id); if (!e) return; const copy = { ...structuredClone(e), id: uid(), x: round(Math.min(e.x + 2, 100 - e.w)), y: round(e.y + 2), z: Math.max(...saved.els.map(o => o.z ?? 0)) + 1 }; commit({ ...saved, els: [...saved.els, copy] }); setSel(copy.id); };
+  const dup = (id: string) => { const e = saved.els.find(o => o.id === id); if (!e) return; const copy = { ...structuredClone(e), g: undefined, lock: undefined, id: uid(), x: round(Math.min(e.x + 2, 100 - e.w)), y: round(e.y + 2), z: Math.max(...saved.els.map(o => o.z ?? 0)) + 1 }; commit({ ...saved, els: [...saved.els, copy] }); setSel(copy.id); };
   const picked = (id: string) => more.length && (id === sel || more.includes(id)) ? [sel!, ...more] : [id];
-  const remove = (id: string) => { const ids = picked(id); commit({ ...saved, els: saved.els.filter(e => !ids.includes(e.id)) }); setSel(null); setMore([]); };
+  const remove = (id: string) => { const ids = picked(id).filter(x => !saved.els.find(e => e.id === x)?.lock); if (!ids.length) return; commit({ ...saved, els: saved.els.filter(e => !ids.includes(e.id)) }); setSel(null); setMore([]); };
   const addShape = (shape: 'rect' | 'circle' | 'line') => { const w = shape === 'line' ? 40 : shape === 'circle' ? 16 : 30; const h = shape === 'line' ? 0.3 : shape === 'circle' ? 16 : 18; const p = place(w, h); add({ id: uid(), t: 'shape', shape, ...p, z: -1 }); };
   // Delete works on the selected element even when the keyboard focus has moved off it (after a drag, say), so it never falls through to the section.
   const delRef = useRef<() => boolean>(() => false); delRef.current = () => { if (!can || !sel || sel.startsWith('part:')) return false; remove(sel); return true; };
@@ -282,6 +289,14 @@ export function FreeLayer({ section, editorMode, selected, renderVisual, library
     return () => { window.removeEventListener('keydown', onKey, true); window.removeEventListener('csb-paste', onPaste); };
   }, [section.id]);
   // Quiet by default: a part's outline and handles show only while the pointer is on it (or it is selected).
+  // Clicking anywhere that is not an element or one of its tools lets go of the selection.
+  useEffect(() => {
+    if (!can || !sel) return;
+    const onDown = (ev: PointerEvent) => { const t = ev.target as HTMLElement | null; if (t?.closest?.('.csb-free-el, .csb-free-part, .csb-free-bar, .csb-free-tools, .csb-free-pos, #csb-context-bar, .csb-st, .csb-textbar')) return; setSel(null); setMore([]); };
+    window.addEventListener('pointerdown', onDown, true); return () => window.removeEventListener('pointerdown', onDown, true);
+  }, [can, sel]);
+  const [pos, setPos] = useState(false); const posBtn = useRef<HTMLButtonElement>(null);
+  useEffect(() => { setPos(false); }, [sel]);
   const [hot, setHot] = useState<string | null>(null); const partsRef = useRef(parts); partsRef.current = parts;
   useEffect(() => {
     if (!can || !selected) { setHot(null); return; }
@@ -314,10 +329,52 @@ export function FreeLayer({ section, editorMode, selected, renderVisual, library
   if (!editorMode && !data.els.length) return <div ref={layer} className="csb-free" aria-hidden="true" />;
 
   const stop = (ev: React.SyntheticEvent) => ev.stopPropagation();
+  // Heights are only stored for pictures and shapes; text and components are measured.
+  const heightOf = (e: FreeEl) => { if (e.h) return e.h; const n = layer.current?.querySelector<HTMLElement>(`[data-el="${e.id}"]`); return n ? round(n.offsetHeight / unit()) : 6; };
+  const layerH = () => round((layer.current?.parentElement?.getBoundingClientRect().height ?? 0) / unit());
+  type Edge = 'left' | 'center' | 'right' | 'top' | 'middle' | 'bottom';
+  /** One element lines up with the section; several line up with each other. */
+  const align = (ids: string[], edge: Edge) => {
+    const list = saved.els.filter(o => ids.includes(o.id) && !o.lock); if (!list.length) return;
+    const many = list.length > 1; const x0 = many ? Math.min(...list.map(o => o.x)) : 0, x1 = many ? Math.max(...list.map(o => o.x + o.w)) : 100;
+    const y0 = many ? Math.min(...list.map(o => o.y)) : 0, y1 = many ? Math.max(...list.map(o => o.y + heightOf(o))) : layerH();
+    commit({ ...saved, els: saved.els.map(o => { if (!list.includes(o)) return o; const h = heightOf(o);
+      return edge === 'left' ? { ...o, x: round(x0) } : edge === 'center' ? { ...o, x: round((x0 + x1 - o.w) / 2) } : edge === 'right' ? { ...o, x: round(x1 - o.w) } : edge === 'top' ? { ...o, y: round(y0) } : edge === 'middle' ? { ...o, y: round((y0 + y1 - h) / 2) } : { ...o, y: round(y1 - h) }; }) });
+  };
+  /** Equal gaps between three or more elements, across or down. */
+  const distribute = (ids: string[], across: boolean) => {
+    const list = saved.els.filter(o => ids.includes(o.id) && !o.lock); if (list.length < 3) return;
+    const size = (o: FreeEl) => across ? o.w : heightOf(o); const at = (o: FreeEl) => across ? o.x : o.y;
+    const sorted = [...list].sort((a, b) => at(a) - at(b)); const first = at(sorted[0]); const last = at(sorted[sorted.length - 1]) + size(sorted[sorted.length - 1]);
+    const gap = (last - first - sorted.reduce((n, o) => n + size(o), 0)) / (sorted.length - 1); let pos = first; const to = new Map<string, number>();
+    for (const o of sorted) { to.set(o.id, round(pos)); pos += size(o) + gap; }
+    commit({ ...saved, els: saved.els.map(o => to.has(o.id) ? (across ? { ...o, x: to.get(o.id)! } : { ...o, y: to.get(o.id)! }) : o) });
+  };
+  const setGroup = (ids: string[], on: boolean) => { const g = on ? uid() : undefined; commit({ ...saved, els: saved.els.map(o => ids.includes(o.id) ? { ...o, g } : o) }); };
+  const setLock = (ids: string[], on: boolean) => commit({ ...saved, els: saved.els.map(o => ids.includes(o.id) ? { ...o, lock: on || undefined } : o) });
+  const alignButtons = (ids: string[]) => <span className="csb-free-bar-group" role="group" aria-label={ids.length > 1 ? 'Align to each other' : 'Align to the section'}>
+    {([['left', 'Align left', AlignStartVertical], ['center', 'Center across', AlignCenterVertical], ['right', 'Align right', AlignEndVertical], ['top', 'Align top', AlignStartHorizontal], ['middle', 'Center down', AlignCenterHorizontal], ['bottom', 'Align bottom', AlignEndHorizontal]] as const).map(([edge, label, Icon]) =>
+      <button key={edge} type="button" aria-label={label} title={label} onClick={() => align(ids, edge)}><Icon size={14} aria-hidden="true" /></button>)}
+  </span>;
+  const num = (label: string, value: number, on: (v: number) => void, step = 0.5) => <label className="csb-free-num"><span>{label}</span><input type="number" step={step} value={Number.isFinite(value) ? value : 0} aria-label={label === '°' ? 'Rotation in degrees' : `${label}, in percent of the section width`} onChange={ev => { const v = parseFloat(ev.target.value); if (Number.isFinite(v)) on(v); }} onKeyDown={ev => ev.stopPropagation()} /></label>;
+  // Several selected (or a group): align, space out, group, lock, copy, delete.
+  const manyBar = (ids: string[]) => { const list = saved.els.filter(o => ids.includes(o.id)); const grouped = list.length > 1 && !!list[0].g && list.every(o => o.g === list[0].g); const locked = list.every(o => o.lock);
+    return <div className="csb-free-bar is-many" role="toolbar" aria-label={`${list.length} selected`} onPointerDown={stop} onClick={stop}>
+      <span className="csb-free-bar-n">{list.length} selected</span><i aria-hidden="true" />
+      {alignButtons(ids)}
+      {list.length > 2 && <><i aria-hidden="true" /><button type="button" aria-label="Space evenly across" title="Space evenly across" onClick={() => distribute(ids, true)}><AlignHorizontalSpaceAround size={14} aria-hidden="true" /></button>
+        <button type="button" aria-label="Space evenly down" title="Space evenly down" onClick={() => distribute(ids, false)}><AlignVerticalSpaceAround size={14} aria-hidden="true" /></button></>}
+      <i aria-hidden="true" />
+      <button type="button" aria-pressed={grouped} onClick={() => setGroup(ids, !grouped)}>{grouped ? <Ungroup size={14} aria-hidden="true" /> : <Group size={14} aria-hidden="true" />} {grouped ? 'Ungroup' : 'Group'}</button>
+      <button type="button" aria-pressed={locked} onClick={() => setLock(ids, !locked)}>{locked ? <LockOpen size={14} aria-hidden="true" /> : <Lock size={14} aria-hidden="true" />} {locked ? 'Unlock' : 'Lock'}</button>
+      <button type="button" aria-label="Delete" title="Delete" onClick={() => remove(ids[0])}><Trash2 size={14} aria-hidden="true" /></button>
+    </div>; };
   const els = [...data.els].sort((a, b) => a.y - b.y || a.x - b.x);
   const movedParts = Object.values(saved.parts ?? {}).some(p => p.x || p.y || p.w);
 
-  const bar = (e: FreeEl) => <div className="csb-free-bar" role="toolbar" aria-label="Arrange" onPointerDown={stop} onClick={stop}>
+  const bar = (e: FreeEl) => e.lock ? <div className="csb-free-bar" role="toolbar" aria-label="Arrange" onPointerDown={stop} onClick={stop}>
+    <span className="csb-free-bar-n">Locked</span><button type="button" onClick={() => setLock([e.id], false)}><LockOpen size={14} aria-hidden="true" /> Unlock</button>
+  </div> : <div className="csb-free-bar" role="toolbar" aria-label="Arrange" onPointerDown={stop} onClick={stop}>
     {e.t === 'text' && <span className="csb-free-bar-group" role="group" aria-label="Text size">{TEXT_SIZES.map(([label, fs]) => <button key={label} type="button" aria-pressed={(e.fs ?? 2) === fs} onClick={() => patchEl(e.id, { fs })}>{label}</button>)}</span>}
     {e.t === 'img' && <>
       <button type="button" data-image-slot={slot(e.id)} aria-label="Choose a picture or clip"><ImagePlus size={14} aria-hidden="true" /> {e.src ? 'Replace' : 'Choose'}</button>
@@ -336,7 +393,14 @@ export function FreeLayer({ section, editorMode, selected, renderVisual, library
       <button type="button" className="csb-free-sw" aria-label="Accent colour" aria-pressed={e.fill === 'accent'} onClick={() => patchEl(e.id, { fill: 'accent' })}><b style={{ background: 'var(--csb-accent)' }} /></button>
       <label className="csb-free-sw" title="Any colour"><span className="csb-visually-hidden">Any colour</span><input type="color" value={/^#[0-9a-f]{6}$/i.test(e.fill ?? '') ? e.fill : '#ebe8e4'} onChange={ev => patchEl(e.id, { fill: ev.target.value })} /></label>
     </span>}
+    {e.t === 'shape' && e.shape !== 'line' && <button type="button" aria-pressed={!!e.outline} onClick={() => patchEl(e.id, { outline: !e.outline || undefined })}>Outline</button>}
+    {e.t === 'shape' && e.shape === 'line' && <span className="csb-free-bar-group" role="radiogroup" aria-label="Arrowheads">{([['', 'Line'], ['end', 'Arrow'], ['both', 'Both ends']] as const).map(([v, l]) => <button key={l} type="button" role="radio" aria-checked={(e.arrow ?? '') === v} aria-pressed={(e.arrow ?? '') === v} onClick={() => patchEl(e.id, { arrow: v || undefined })}>{l}</button>)}</span>}
     <i aria-hidden="true" />
+    <button ref={posBtn} type="button" aria-expanded={pos} aria-haspopup="dialog" title="Exact position, size and alignment" onClick={() => setPos(v => !v)}><Move size={14} aria-hidden="true" /> Position</button>
+    {pos && <div className="csb-free-pos" role="dialog" aria-label="Position and size" style={(r => r ? { position: 'fixed' as const, top: r.bottom + 10, left: Math.max(8, Math.min(window.innerWidth - 330, r.left - 120)) } : undefined)(posBtn.current?.getBoundingClientRect())} onKeyDown={ev => { if (ev.key === 'Escape') setPos(false); }}>
+      <div className="csb-free-pos-row">{num('X', e.x, v => patchEl(e.id, { x: round(v) }))}{num('Y', e.y, v => patchEl(e.id, { y: round(v) }))}{num('W', e.w, v => patchEl(e.id, { w: round(Math.max(2, v)) }))}{e.h !== undefined && num('H', e.h, v => patchEl(e.id, { h: round(Math.max(0.2, v)) }))}{num('°', e.r ?? 0, v => patchEl(e.id, { r: Math.round(v) % 360 || undefined }), 1)}</div>
+      <div className="csb-free-pos-row">{alignButtons([e.id])}<i aria-hidden="true" /><button type="button" onClick={() => { setLock([e.id], true); setPos(false); }}><Lock size={14} aria-hidden="true" /> Lock</button></div>
+    </div>}
     <button type="button" aria-label="Turn left 15 degrees" title="Turn left" onClick={() => patchEl(e.id, { r: (((e.r ?? 0) - 15) % 360) || undefined })}><RotateCcw size={14} aria-hidden="true" /></button>
     <button type="button" aria-label="Turn right 15 degrees" title="Turn right" onClick={() => patchEl(e.id, { r: (((e.r ?? 0) + 15) % 360) || undefined })}><RotateCw size={14} aria-hidden="true" /></button>
     <button type="button" aria-label="Bring to front" title="Bring to front" onClick={() => order(e.id, 1)}><ArrowUpToLine size={14} aria-hidden="true" /></button>
@@ -351,9 +415,9 @@ export function FreeLayer({ section, editorMode, selected, renderVisual, library
   return <div ref={layer} className={`csb-free ${can ? 'is-editing' : ''}`}>
     {els.map(e => {
       const on = can && sel === e.id && !more.length; const inSel = can && (sel === e.id || more.includes(e.id));
-      const style = { '--x': e.x, '--y': e.y, '--w': e.w, ...(e.h ? { '--h': e.h } : {}), '--fs': e.fs ?? 2, zIndex: on ? 400 : 2 + (e.z ?? 0), ...(e.r ? { rotate: `${e.r}deg` } : {}), ...(e.t === 'shape' ? { '--fill': e.fill === 'accent' ? 'var(--csb-accent)' : /^#[0-9a-f]{3,8}$/i.test(e.fill ?? '') ? e.fill : '#ebe8e4' } : {}) } as React.CSSProperties;
-      return <div key={e.id} className={`csb-free-el is-${e.t} ${e.shape ? `is-${e.shape}` : ''} ${inSel ? 'is-sel' : ''} ${e.t === 'img' && !e.square ? 'is-round' : ''} ${e.shadow ? 'has-shadow' : ''}`} style={style} data-tier={e.t === 'text' ? ((e.fs ?? 2) >= 4 ? 'head' : (e.fs ?? 2) >= 3 ? 'sub' : undefined) : undefined} data-top={e.y < 5 ? '' : undefined} data-right={e.x + e.w / 2 > 55 ? '' : undefined}
-        {...(can ? { tabIndex: 0, role: 'group', 'aria-label': `${e.t === 'text' ? 'Text box' : e.t === 'img' ? 'Picture' : e.t === 'shape' ? 'Shape' : 'Component'}. Drag to move (hold Option to drag a copy), arrow keys to nudge, Delete to remove.`, onPointerDown: (ev: React.PointerEvent) => start(ev, e.id, 'move', e), onFocus: () => { if (!more.length) setSel(e.id); }, onKeyDown: (ev: React.KeyboardEvent) => onKey(ev, e) } : {})}>
+      const style = { '--x': e.x, '--y': e.y, '--w': e.w, ...(e.h ? { '--h': e.h } : {}), '--fs': e.fs ?? 2, zIndex: on ? 400 : 2 + (e.z ?? 0), ...(e.r ? { rotate: `${e.r}deg` } : {}), ...(e.t === 'shape' ? { '--fill': e.fill === 'accent' ? 'var(--csb-accent)' : /^#[0-9a-f]{3,8}$/i.test(e.fill ?? '') ? e.fill : e.shape === 'line' ? '#44403b' : '#ebe8e4' } : {}) } as React.CSSProperties;
+      return <div key={e.id} className={`csb-free-el is-${e.t} ${e.shape ? `is-${e.shape}` : ''} ${inSel ? 'is-sel' : ''} ${e.t === 'img' && !e.square ? 'is-round' : ''} ${e.shadow ? 'has-shadow' : ''} ${e.outline ? 'is-outline' : ''} ${e.arrow ? `has-arrow-${e.arrow}` : ''} ${e.lock ? 'is-locked' : ''}`} style={style} data-el={e.id} data-tier={e.t === 'text' ? ((e.fs ?? 2) >= 4 ? 'head' : (e.fs ?? 2) >= 3 ? 'sub' : undefined) : undefined} data-top={e.y < 5 ? '' : undefined} data-right={e.x + e.w / 2 > 55 ? '' : undefined}
+        {...(can ? { tabIndex: 0, role: 'group', 'aria-label': `${e.t === 'text' ? 'Text box' : e.t === 'img' ? 'Picture' : e.t === 'shape' ? 'Shape' : 'Component'}. Drag to move (hold Option to drag a copy), arrow keys to nudge, Delete to remove.`, onPointerDown: (ev: React.PointerEvent) => start(ev, e.id, 'move', e), onFocus: () => { if (!more.length) { setSel(e.id); if (e.g) setMore(saved.els.filter(o => o.g === e.g && o.id !== e.id).map(o => o.id)); } }, onKeyDown: (ev: React.KeyboardEvent) => onKey(ev, e) } : {})}>
         {e.t === 'text' && <EditingContext.Provider value={{ ...outer, edit: can ? (_f, v) => outer.edit?.('options.free', write({ ...saved, els: saved.els.map(o => o.id === e.id ? { ...o, text: v } : o) })) : undefined }}>
           <p className="csb-free-text"><EditableText field={`free.${e.id}`} value={e.text ?? ''} /></p>
         </EditingContext.Provider>}
@@ -364,9 +428,10 @@ export function FreeLayer({ section, editorMode, selected, renderVisual, library
         {e.t === 'comp' && e.sec && <div className="csb-free-comp">
           <EditingContext.Provider value={{ edit: can ? (f, v) => outer.edit?.('options.free', write({ ...saved, els: saved.els.map(o => o.id === e.id && o.sec ? { ...o, sec: editMini(o.sec, f, v) } : o) })) : undefined, styles: e.sec.textStyles }}>{renderVisual(e.sec)}</EditingContext.Provider>
         </div>}
-        {on && handles(e)}
-        {on && <span className="csb-free-rot" aria-hidden="true" title="Drag to turn" onPointerDown={ev => start(ev, e.id, 'rot', e)}><RotateCw size={12} /></span>}
+        {on && !e.lock && handles(e)}
+        {on && !e.lock && <span className="csb-free-rot" aria-hidden="true" title="Drag to turn" onPointerDown={ev => start(ev, e.id, 'rot', e)}><RotateCw size={12} /></span>}
         {on && (() => { const host = document.getElementById('csb-context-bar'); return host ? createPortal(bar(e), host) : bar(e); })()}
+        {can && sel === e.id && more.length > 0 && (() => { const host = document.getElementById('csb-context-bar'); const b = manyBar([e.id, ...more]); return host ? createPortal(b, host) : b; })()}
       </div>;
     })}
 
