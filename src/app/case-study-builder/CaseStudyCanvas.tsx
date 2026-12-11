@@ -389,14 +389,14 @@ function usePageScale(ref: React.RefObject<HTMLElement | null>, on: boolean, fix
     const el = ref.current; if (!el) return;
     if (!on) { el.removeAttribute('data-page-scale'); el.style.removeProperty('--edit-zoom'); return; }
     const fit = () => {
-      const room = el.clientWidth;
+      const room = (el.parentElement ?? el).clientWidth - (parseFloat(getComputedStyle(el).getPropertyValue('--inset-l')) || 0);   // the space beside the rail; the open panel floats over part of it
       if (room < 600) { el.removeAttribute('data-page-scale'); el.style.removeProperty('--edit-zoom'); return; }
       el.setAttribute('data-page-scale', '');
       el.style.setProperty('--edit-zoom', String(fixed ?? Math.min(1, (room - 32) / PAGE_COLUMN)));
       if (fixed && fixed * PAGE_COLUMN > room) el.setAttribute('data-zoomed', ''); else el.removeAttribute('data-zoomed');
     };
     fit();
-    const ro = new ResizeObserver(fit); ro.observe(el);
+    const ro = new ResizeObserver(fit); ro.observe(el); if (el.parentElement) ro.observe(el.parentElement);
     return () => ro.disconnect();
   }, [ref, on, fixed]);
 }

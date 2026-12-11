@@ -26,7 +26,9 @@ export type StackItem = { id: string; col: number; t?: 'text' | 'img' | 'comp'; 
   /** Block settings. w: picture width in its column (small, medium; full when unset). align: where a picture or text sits. gap: space above (none, large; normal when unset). */
   w?: 's' | 'm'; align?: 'c' | 'r'; gap?: 'none' | 'large'; look?: 'bw' | 'soft' | 'warm' | 'vivid';
   /** row: sits beside the block above it instead of under it. scale and accent: a component's size and its accent colour. */
-  row?: boolean; scale?: 's' | 'l'; accent?: string };
+  row?: boolean; scale?: 's' | 'l'; accent?: string;
+  /** A picture's frame: its own shape when unset, or cropped to square, wide (16:9) or tall (4:5). */
+  shape?: 'square' | 'wide' | 'tall' };
 export type StackData = { n: number; ratio?: '1-1' | '1-2' | '2-1'; mode?: 'grid' | 'scroll' | 'fold'; label?: string; items: StackItem[];
   /** Column widths in percent, once a divider has been dragged (they replace the ratio). cards: columns drawn as cards. */
   widths?: number[]; cards?: number[] };
@@ -182,11 +184,12 @@ export function StackLayout({ section, stack, own, editorMode, selected, renderV
     if (!body && !can) return null;
     const patch = (v: Partial<StackItem>) => save(items.map(i => i.id === it.id ? { ...i, ...v } : i));
     const seg = <T extends string>(label: string, value: T, opts: Array<[T, string]>, on: (v: T) => void) => <span className="csb-sb-seg" role="radiogroup" aria-label={label}><em>{label}</em>{opts.map(([v, text]) => <button key={v} type="button" role="radio" aria-checked={value === v} onClick={() => on(v)}>{text}</button>)}</span>;
-    return <div key={it.id} className={`csb-sb is-${it.t ?? it.id} ${drag?.id === it.id ? 'is-dragging' : ''} ${can && selected && active === it.id ? 'is-active' : ''}`} data-block={it.id} data-w={it.t === 'img' ? it.w : undefined} data-align={it.align} data-gap={it.gap} data-look={it.t === 'img' ? it.look : undefined} data-scale={it.t === 'comp' ? it.scale : undefined} style={it.t === 'comp' && /^#[0-9a-f]{6}$/i.test(it.accent ?? '') ? { ['--csb-accent' as string]: it.accent } : undefined}>
+    return <div key={it.id} className={`csb-sb is-${it.t ?? it.id} ${drag?.id === it.id ? 'is-dragging' : ''} ${can && selected && active === it.id ? 'is-active' : ''}`} data-block={it.id} data-w={it.t === 'img' ? it.w : undefined} data-align={it.align} data-gap={it.gap} data-look={it.t === 'img' ? it.look : undefined} data-scale={it.t === 'comp' ? it.scale : undefined} data-shape={it.t === 'img' ? it.shape : undefined} style={it.t === 'comp' && /^#[0-9a-f]{6}$/i.test(it.accent ?? '') ? { ['--csb-accent' as string]: it.accent } : undefined}>
       {can && selected && <button type="button" className="csb-sb-set" aria-label={`Settings for this ${name}`} aria-expanded={setFor === it.id} title="Size, alignment and spacing" onClick={e => { e.stopPropagation(); setSetFor(v => v === it.id ? null : it.id); }}><SlidersHorizontal size={13} aria-hidden="true" /></button>}
       {can && selected && setFor === it.id && <div className="csb-sb-settings" role="group" aria-label={`Settings for this ${name}`} onClick={e => e.stopPropagation()} onPointerDown={e => e.stopPropagation()} onKeyDown={e => { if (e.key === 'Escape') setSetFor(null); }}>
         {it.t === 'img' && seg('Size', it.w ?? 'f', [['s', 'Small'], ['m', 'Medium'], ['f', 'Full']], v => patch({ w: v === 'f' ? undefined : v }))}
         {(it.t === 'img' || it.t === 'text') && seg('Align', it.align ?? 'l', [['l', 'Left'], ['c', 'Center'], ['r', 'Right']], v => patch({ align: v === 'l' ? undefined : v }))}
+        {it.t === 'img' && seg('Shape', it.shape ?? 'o', [['o', 'Original'], ['square', 'Square'], ['wide', 'Wide'], ['tall', 'Tall']], v => patch({ shape: v === 'o' ? undefined : v }))}
         {it.t === 'img' && <label className="csb-sb-seg"><em>Filter</em><select aria-label="Filter" value={it.look ?? ''} onChange={ev => patch({ look: (ev.target.value || undefined) as StackItem['look'] })}><option value="">None</option><option value="bw">Black and white</option><option value="soft">Soft</option><option value="warm">Warm</option><option value="vivid">Vivid</option></select></label>}
         {it.t === 'comp' && seg('Size', it.scale ?? 'n', [['s', 'Small'], ['n', 'Normal'], ['l', 'Large']], v => patch({ scale: v === 'n' ? undefined : v }))}
         {it.t === 'comp' && <label className="csb-sb-seg"><em>Accent</em><input type="color" aria-label="Accent colour for this component" value={/^#[0-9a-f]{6}$/i.test(it.accent ?? '') ? it.accent : '#0a7d5a'} onChange={ev => patch({ accent: ev.target.value })} />{it.accent && <button type="button" onClick={() => patch({ accent: undefined })}>Reset</button>}</label>}
