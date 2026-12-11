@@ -26,7 +26,8 @@ const DATA_KINDS = new Set(['metrics', 'barChart', 'taskSuccess', 'survey', 'abt
 const sectionAt = (x: number, y: number) => (document.elementFromPoint(x, y)?.closest('.csb-preview-viewport [id^="builder-section-"]') ?? null) as HTMLElement | null;
 export const addToSlide = (sectionId: string, add: FreeAdd, at?: { x: number; y: number }) => window.dispatchEvent(new CustomEvent('csb-free-add', { detail: { sectionId, add, at } }));
 
-export function SideTabs({ structure, study, selectedId, onAddTemplate, onUploadFiles, pictures, notify, onDesignHost, hasSelection, collapsed = false, onExpand }: {
+export function SideTabs({ structure, study, selectedId, onAddTemplate, onUploadFiles, pictures, notify, onDesignHost, hasSelection, collapsed = false, onExpand, onSlotImage }: {
+  /** A picture dragged from the panel onto a picture spot fills (or replaces) that spot. */ onSlotImage?: (slot: string, src: string) => void;
   /** Shrunk to the rail of tabs: picking a tab opens the panel again on that tab. */ collapsed?: boolean; onExpand?: () => void;
   /** The Design tab's body: the section's (or the page's) settings are drawn into it by the builder. */ onDesignHost: (el: HTMLElement | null) => void; hasSelection: boolean;
   structure: React.ReactNode; study: BuilderStudy; selectedId: string | null;
@@ -40,7 +41,7 @@ export function SideTabs({ structure, study, selectedId, onAddTemplate, onUpload
   useEffect(() => { if (selectedId && selectedId !== lastSel.current && tab === 'structure' && document.activeElement?.closest('.csb-preview-viewport')) setTab('design'); lastSel.current = selectedId; }, [selectedId]);
   const [over, setOver] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
-  const live = useRef({ study, onAddTemplate }); live.current = { study, onAddTemplate };
+  const live = useRef({ study, onAddTemplate, onSlotImage }); live.current = { study, onAddTemplate, onSlotImage };
 
   // Where a click (no drag) puts things: the selected section, or the one in the middle of the page.
   const target = () => selectedId && study.sections.some(s => s.id === selectedId && s.kind !== 'coverHero') ? selectedId
@@ -52,19 +53,27 @@ export function SideTabs({ structure, study, selectedId, onAddTemplate, onUpload
     let marked: HTMLElement | null = null;
     const mark = (el: HTMLElement | null, cls = '') => { if (marked && marked !== el) marked.classList.remove('csb-drop-on', 'csb-drop-before', 'csb-drop-after'); marked = el; if (el) { el.classList.remove('csb-drop-on', 'csb-drop-before', 'csb-drop-after'); if (cls) el.classList.add(cls); } };
     const ours = (e: DragEvent) => !!dragging && !!e.dataTransfer?.types.includes(MIME);
+    let slotOn: HTMLElement | null = null;
+    const markSlot = (el: HTMLElement | null) => { if (slotOn && slotOn !== el) slotOn.classList.remove('csb-slot-drop'); slotOn = el; el?.classList.add('csb-slot-drop'); };
+    const hover = (sectionId: string, x = 0, y = 0) => window.dispatchEvent(new CustomEvent('csb-drop-hover', { detail: { sectionId, x, y } }));
+    // A picture over an existing picture spot goes into that spot instead of becoming a new element.
+    const slotAt = (e: DragEvent) => { if (dragging?.type !== 'el' || dragging.add.t !== 'img' || !dragging.add.src) return null; const t = e.target as HTMLElement | null; const el = t?.closest?.('[data-image-slot]') as HTMLElement | null; return el && el.closest('.csb-preview-viewport') && !t!.closest('.csb-editable-text, .csb-annot-pin, [data-no-slot], a, input, textarea, select') ? el : null; };
     const onOver = (e: DragEvent) => {
-      if (!ours(e)) return; const sec = sectionAt(e.clientX, e.clientY); if (!sec) { mark(null); return; }
+      if (!ours(e)) return; const sec = sectionAt(e.clientX, e.clientY); if (!sec) { mark(null); markSlot(null); hover(''); return; }
       e.preventDefault(); e.dataTransfer!.dropEffect = 'copy';
+      const slot = slotAt(e); markSlot(slot); if (slot) { mark(null); hover(''); return; }
+      if (dragging!.type === 'el') hover(sec.id.replace('builder-section-', ''), e.clientX, e.clientY);
       if (dragging!.type === 'template') { const r = sec.getBoundingClientRect(); mark(sec, e.clientY > r.top + r.height / 2 ? 'csb-drop-after' : 'csb-drop-before'); } else mark(sec, 'csb-drop-on');
     };
     const onDrop = (e: DragEvent) => {
-      if (!ours(e)) return; const sec = sectionAt(e.clientX, e.clientY); const p = dragging; dragging = null; mark(null); if (!sec || !p) return;
+      if (!ours(e)) return; const sec = sectionAt(e.clientX, e.clientY); const slot = slotAt(e); const p = dragging; dragging = null; mark(null); markSlot(null); hover(''); if (!sec || !p) return;
       e.preventDefault(); e.stopPropagation();
+      if (slot && p.type === 'el' && p.add.t === 'img' && p.add.src) { live.current.onSlotImage?.(slot.dataset.imageSlot!, p.add.src); return; }
       const id = sec.id.replace('builder-section-', '');
       if (p.type === 'template') { const r = sec.getBoundingClientRect(); const i = live.current.study.sections.findIndex(s => s.id === id); live.current.onAddTemplate(p.template, i < 0 ? undefined : i + (e.clientY > r.top + r.height / 2 ? 1 : 0)); }
       else addToSlide(id, p.add, { x: e.clientX, y: e.clientY });
     };
-    const onEnd = () => { dragging = null; mark(null); };
+    const onEnd = () => { dragging = null; mark(null); markSlot(null); hover(''); };
     document.addEventListener('dragover', onOver, true); document.addEventListener('drop', onDrop, true); document.addEventListener('dragend', onEnd, true);
     return () => { document.removeEventListener('dragover', onOver, true); document.removeEventListener('drop', onDrop, true); document.removeEventListener('dragend', onEnd, true); };
   }, []);
@@ -101,7 +110,7 @@ export function SideTabs({ structure, study, selectedId, onAddTemplate, onUpload
           <button type="button" className="csb-st-primary" onClick={() => fileRef.current?.click()}>Upload files</button>
           <input ref={fileRef} type="file" accept="image/*,video/*" multiple hidden onChange={e => { onUploadFiles(Array.from(e.target.files ?? [])); e.target.value = ''; }} />
         </div>
-        <p className="csb-st-hint">{pictures.length ? 'Everything in this case study. Click to add to the slide, or drag it where you want it.' : 'Pictures you add to this case study show up here, ready to reuse.'}</p>
+        <p className="csb-st-hint">{pictures.length ? 'Everything in this case study. Drag one onto a picture spot to fill or replace it, or anywhere else on a section to add it. Clicking adds it to the selected section.' : 'Pictures you add to this case study show up here, ready to reuse.'}</p>
         <div className="csb-st-grid" role="list">{pictures.slice(0, 90).map((src, k) => <button key={k} type="button" role="listitem" aria-label={`Picture ${k + 1}: add to the slide`} {...drag({ type: 'el', add: { t: 'img', src } })} onClick={() => clickAdd({ t: 'img', src })}>
           {isVideo(src) ? <video src={src} muted playsInline preload="metadata" /> : <img src={src} alt="" loading="lazy" draggable={false} />}</button>)}</div>
       </>}
