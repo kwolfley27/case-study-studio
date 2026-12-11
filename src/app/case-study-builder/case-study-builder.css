@@ -770,3 +770,8 @@ body.csb-resizing .csb-panel{transition:none!important}
 /* Narrow windows: Undo and Redo move beside the Studio name so they don't sit under the Edit / Preview / Present switch. */
 @media (max-width:1100px){.csb-hdr-history{position:absolute;left:216px;top:50%;translate:0 -50%}}
 @media (max-width:840px){.csb-hdr-history{display:none}}
+.csb-textbar{position:fixed}.csb-textbar-more{position:relative}
+.csb-textbar-more[data-on]::after{content:'';position:absolute;top:3px;right:3px;width:6px;height:6px;border-radius:50%;background:#3fae7a}
+.csb-textbar-extra{position:absolute;right:0;top:calc(100% + 6px);display:grid;gap:8px;padding:10px;border-radius:12px;background:#1c1917;color:#f5f3f1;box-shadow:0 10px 30px #0000003d;z-index:2}
+.csb-textbar-extra .csb-textbar-font{max-width:none;width:100%;background:#ffffff1f;color:#f5f3f1}
+.csb-textbar-extra button{color:#f5f3f1}.csb-textbar-extra button:hover{background:#ffffff1f}

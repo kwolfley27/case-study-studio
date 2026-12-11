@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { TextStyle } from './EditableText';
-import { AlignCenter, AlignLeft, AlignRight, Bold, CaseUpper, Italic, List, Minus, Palette, Plus, Underline } from 'lucide-react';
+import { AlignCenter, AlignLeft, AlignRight, Bold, Ellipsis, Italic, List, Minus, Palette, Plus } from 'lucide-react';
 import { ColorDots } from './ColorDots';
 import { fontChoices } from './brand';
 
@@ -31,8 +31,10 @@ async function pictureColors(src: string): Promise<string[]> {
 export function TextStyleBar({ accent, accent2, enabled, styleOf, onStyle, colors }: { accent?: string; accent2?: string; colors?: { ink: string; muted: string; accent: string; accent2: string }; enabled: boolean; styleOf: (sectionId: string, field: string) => TextStyle | undefined; onStyle: (sectionId: string, field: string, patch: TextStyle) => void }) {
   const [target, setTarget] = useState<Target | null>(null);
   const [palette, setPalette] = useState(false);
+  const [more, setMore] = useState(false);   // the less-used controls: light, underline, capitals, effect, line spacing
   const [photo, setPhoto] = useState<string[]>([]);
   const field = useRef<HTMLElement | null>(null);
+  const moreBtn = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!enabled) { setTarget(null); return; }
@@ -44,7 +46,7 @@ export function TextStyleBar({ accent, accent2, enabled, styleOf, onStyle, color
       return { sectionId: section.id.replace('builder-section-', ''), field, rect: el.getBoundingClientRect() };
     };
     const onFocus = (event: FocusEvent) => { const el = (event.target as HTMLElement)?.closest?.('.csb-editable-text') as HTMLElement | null; if (!el) return; current = el; field.current = el; setTarget(locate(el)); };
-    const onBlur = () => window.setTimeout(() => { const active = document.activeElement as HTMLElement | null; if (!active?.closest('.csb-editable-text, .csb-textbar')) { current = null; setTarget(null); setPalette(false); } }, 0);
+    const onBlur = () => window.setTimeout(() => { const active = document.activeElement as HTMLElement | null; if (!active?.closest('.csb-editable-text, .csb-textbar')) { current = null; setTarget(null); setPalette(false); setMore(false); } }, 0);
     const reposition = () => { if (current && document.contains(current)) setTarget(locate(current)); };
     document.addEventListener('focusin', onFocus);
     document.addEventListener('focusout', onBlur);
@@ -92,7 +94,7 @@ export function TextStyleBar({ accent, accent2, enabled, styleOf, onStyle, color
     ]} /></div>
     <span className="csb-textbar-sep" />
     <label className="csb-textbar-hex" title="Any colour"><span className="csb-visually-hidden">Any colour</span><input type="color" value={/^#[0-9a-f]{6}$/i.test(style.color ?? '') ? style.color : '#000000'} onChange={e => set({ color: e.target.value, tone: undefined })} /></label>
-    <button type="button" aria-label="More colours" aria-expanded={palette} onClick={() => setPalette(p => !p)}><Palette size={13} aria-hidden="true" /></button>
+    <button type="button" aria-label="More colours" aria-expanded={palette} onClick={() => { setPalette(p => !p); setMore(false); }}><Palette size={13} aria-hidden="true" /></button>
     {style.color && <button type="button" aria-label="Back to the normal colour" onClick={() => set({ color: undefined })}>Reset</button>}
     {palette && <div className="csb-textbar-palette" role="dialog" aria-label="More colours">
       {([['In this case study', [swatch.ink, swatch.muted, accent || swatch.accent, ...(accent2 ? [accent2] : []), ...used()]], ['From this slide’s pictures', photo]] as Array<[string, string[]]>).map(([label, list]) => list.length > 0 && <div key={label}><small>{label}</small><div>{[...new Set(list)].map(c => <button key={c} type="button" aria-label={`Colour ${c}`} title={c} onClick={() => set({ color: /^#[0-9a-f]{6}$/i.test(c) ? c : toHexColor(c), tone: undefined })}><b style={{ background: c }} /></button>)}</div></div>)}
@@ -110,17 +112,22 @@ export function TextStyleBar({ accent, accent2, enabled, styleOf, onStyle, color
     <div className="csb-textbar-group" role="group" aria-label="Alignment">{([['left', AlignLeft], ['center', AlignCenter], ['right', AlignRight]] as const).map(([a, Icon]) => <button key={a} type="button" aria-label={`Align ${a}`} aria-pressed={style.align === a} onClick={() => set({ align: style.align === a ? undefined : a })}><Icon size={13} aria-hidden="true" /></button>)}</div>
     <span className="csb-textbar-sep" />
     <div className="csb-textbar-group" role="group" aria-label="Style">
-      <button type="button" aria-label="Light" aria-pressed={style.weight === 'light'} onClick={() => set({ weight: style.weight === 'light' ? undefined : 'light' })}>Light</button>
       <button type="button" aria-label="Bold" aria-pressed={style.weight === 'bold'} onClick={() => set({ weight: style.weight === 'bold' ? undefined : 'bold' })}><Bold size={13} aria-hidden="true" /></button>
       <button type="button" aria-label="Italic" aria-pressed={!!style.italic} onClick={() => set({ italic: style.italic ? undefined : true })}><Italic size={13} aria-hidden="true" /></button>
-      <button type="button" aria-label="Underline" aria-pressed={!!style.underline} onClick={() => set({ underline: style.underline ? undefined : true })}><Underline size={13} aria-hidden="true" /></button>
-      <button type="button" aria-label="All capitals" aria-pressed={!!style.upper} onClick={() => set({ upper: style.upper ? undefined : true })}><CaseUpper size={14} aria-hidden="true" /></button>
     </div>
     <span className="csb-textbar-sep" />
     <button type="button" aria-label="Bullets" onClick={bullets}><List size={14} aria-hidden="true" /></button>
-    <select className="csb-textbar-font" aria-label="Effect" value={style.effect ?? ''} onMouseDown={e => e.stopPropagation()} onChange={e => set({ effect: (e.target.value || undefined) as TextStyle['effect'] })}><option value="">No effect</option><option value="shadow">Shadow</option><option value="highlight">Highlight</option><option value="outline">Outline</option></select>
     <span className="csb-textbar-sep" />
-    <select className="csb-textbar-font" aria-label="Line spacing" value={style.leading ?? ''} onMouseDown={e => e.stopPropagation()} onChange={e => set({ leading: (e.target.value || undefined) as TextStyle['leading'] })}><option value="tight">Tight lines</option><option value="">Normal lines</option><option value="loose">Loose lines</option></select>
+    <button ref={moreBtn} type="button" className="csb-textbar-more" aria-label="More text options" aria-expanded={more} aria-haspopup="dialog" title="Light, underline, capitals, effects, line spacing" data-on={(style.weight === 'light' || style.underline || style.upper || style.effect || style.leading) ? '' : undefined} onClick={() => { setMore(m => !m); setPalette(false); }}><Ellipsis size={15} aria-hidden="true" /></button>
+    {more && <div className="csb-textbar-extra" style={host && moreBtn.current ? (r => ({ position: 'fixed' as const, top: r.bottom + 10, left: Math.max(8, r.right - 206), right: 'auto' }))(moreBtn.current.getBoundingClientRect()) : undefined} role="dialog" aria-label="More text options" onKeyDown={e => { if (e.key === 'Escape') setMore(false); }}>
+      <div className="csb-textbar-group" role="group" aria-label="More styles">
+      <button type="button" aria-label="Light" aria-pressed={style.weight === 'light'} onClick={() => set({ weight: style.weight === 'light' ? undefined : 'light' })}>Light</button>
+      <button type="button" aria-label="Underline" aria-pressed={!!style.underline} onClick={() => set({ underline: style.underline ? undefined : true })}>Underline</button>
+      <button type="button" aria-label="All capitals" aria-pressed={!!style.upper} onClick={() => set({ upper: style.upper ? undefined : true })}>Capitals</button>
+      </div>
+      <select className="csb-textbar-font" aria-label="Effect" value={style.effect ?? ''} onMouseDown={e => e.stopPropagation()} onChange={e => set({ effect: (e.target.value || undefined) as TextStyle['effect'] })}><option value="">No effect</option><option value="shadow">Shadow</option><option value="highlight">Highlight</option><option value="outline">Outline</option></select>
+      <select className="csb-textbar-font" aria-label="Line spacing" value={style.leading ?? ''} onMouseDown={e => e.stopPropagation()} onChange={e => set({ leading: (e.target.value || undefined) as TextStyle['leading'] })}><option value="tight">Tight lines</option><option value="">Normal lines</option><option value="loose">Loose lines</option></select>
+    </div>}
   </div>;
   return host ? createPortal(view, host) : view;
 }
