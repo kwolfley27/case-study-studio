@@ -4,6 +4,7 @@ import { EditableText, EditingContext } from './EditableText';
 import { Media } from './Media';
 import { FREE_COMPONENTS, type FreeAdd } from './FreeLayer';
 import { createSection, type CaseStudySection, type SectionKind } from './model';
+import { clipboard, forPage, type ClipItem } from './clip';
 import './stack-layout.css';
 
 /*
@@ -124,12 +125,28 @@ export function StackLayout({ section, stack, own, editorMode, selected, renderV
   };
   // Delete removes the active block (added blocks only; a section's own heading and visual stay).
   const delRef = useRef<() => boolean>(() => false); delRef.current = () => { const it = items.find(i => i.id === active); if (!can || !selected || !it?.t) return false; save(items.filter(i => i.id !== it.id)); setActive(null); return true; };
+  const keysRef = useRef<(ev: KeyboardEvent) => boolean>(() => false);
+  keysRef.current = ev => {
+    if (!can || !selected || !forPage(ev)) return false; const mod = ev.metaKey || ev.ctrlKey; const k = ev.key.toLowerCase();
+    if (!mod && (ev.key === 'Delete' || ev.key === 'Backspace')) { const done = delRef.current(); if (done) (window as unknown as { csbDeletedAt?: number }).csbDeletedAt = Date.now(); return done; }
+    const it = items.find(i => i.id === active); if (!mod || !it?.t) return false;
+    if (k === 'd') { copyTo(it.id, it.col, colItems(it.col).findIndex(i => i.id === it.id) + 1); return true; }
+    if (k === 'c') { if ((window.getSelection()?.toString() ?? '').length) return false; clipboard.value = { type: 'items', from: section.id, items: [{ t: it.t, text: it.text, fs: ({ cap: 1.5, body: 2, sub: 3, head: 4.6, display: 7 } as Record<string, number>)[it.size ?? 'body'], src: it.src, alt: it.alt, sec: it.sec }] }; return true; }
+    return false;
+  };
+  const pasteRef = useRef<(list: ClipItem[]) => void>(() => undefined);
+  pasteRef.current = list => {
+    if (!can) return; const at = items.find(i => i.id === active); const col = at?.col ?? 0;
+    const made = list.map((c): StackItem | null => c.t === 'text' ? { id: uid(), col, t: 'text', text: c.text ?? '', size: sizeOf(c.fs ?? 2) } : c.t === 'img' ? { id: uid(), col, t: 'img', src: c.src, alt: c.alt } : c.t === 'comp' && c.sec ? { id: uid(), col, t: 'comp', sec: { ...structuredClone(c.sec), id: uid() } } : null).filter((x): x is StackItem => !!x);
+    if (!made.length) return; const next = [...items]; next.splice(at ? next.indexOf(at) + 1 : next.length, 0, ...made); save(next); setActive(made[0].id);
+  };
   useEffect(() => {
-    const onKey = (ev: KeyboardEvent) => { if (ev.key === 'Escape') { setActive(null); return; } if (ev.key !== 'Delete' && ev.key !== 'Backspace') return; const t = ev.target as HTMLElement | null; if (t && (t.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName))) return; if (delRef.current()) { ev.preventDefault(); ev.stopImmediatePropagation(); (window as unknown as { csbDeletedAt?: number }).csbDeletedAt = Date.now(); } };
+    const onKey = (ev: KeyboardEvent) => { if (ev.key === 'Escape') { setActive(null); return; } if (keysRef.current(ev)) { ev.preventDefault(); ev.stopImmediatePropagation(); } };
     const onDown = (ev: PointerEvent) => { const b = (ev.target as HTMLElement | null)?.closest?.('.csb-sb') as HTMLElement | null; setActive(b && root.current?.contains(b) ? b.dataset.block ?? null : null); };
-    window.addEventListener('keydown', onKey, true); window.addEventListener('pointerdown', onDown, true);
-    return () => { window.removeEventListener('keydown', onKey, true); window.removeEventListener('pointerdown', onDown, true); };
-  }, []);
+    const onPaste = (e: Event) => { const d = (e as CustomEvent).detail as { sectionId: string; items: ClipItem[] }; if (d?.sectionId === section.id) pasteRef.current(d.items); };
+    window.addEventListener('keydown', onKey, true); window.addEventListener('pointerdown', onDown, true); window.addEventListener('csb-paste', onPaste);
+    return () => { window.removeEventListener('keydown', onKey, true); window.removeEventListener('pointerdown', onDown, true); window.removeEventListener('csb-paste', onPaste); };
+  }, [section.id]);
   useEffect(() => { if (!selected) setActive(null); }, [selected]);
   const gripKey = (e: React.KeyboardEvent, it: StackItem) => {
     const list = colItems(it.col); const at = list.findIndex(i => i.id === it.id);

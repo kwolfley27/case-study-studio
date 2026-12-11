@@ -4,6 +4,7 @@ import { ArrowDownToLine, ArrowUpToLine, BarChart3, Circle, CircleDashed, Copy, 
 import { EditableText, EditingContext } from './EditableText';
 import { isVideo, Media } from './Media';
 import { createSection, type CaseStudySection, type SectionKind } from './model';
+import { clipboard, forPage, type ClipItem } from './clip';
 import './free-layer.css';
 
 /*
@@ -252,10 +253,34 @@ export function FreeLayer({ section, editorMode, selected, renderVisual, library
   const addShape = (shape: 'rect' | 'circle' | 'line') => { const w = shape === 'line' ? 40 : shape === 'circle' ? 16 : 30; const h = shape === 'line' ? 0.3 : shape === 'circle' ? 16 : 18; const p = place(w, h); add({ id: uid(), t: 'shape', shape, ...p, z: -1 }); };
   // Delete works on the selected element even when the keyboard focus has moved off it (after a drag, say), so it never falls through to the section.
   const delRef = useRef<() => boolean>(() => false); delRef.current = () => { if (!can || !sel || sel.startsWith('part:')) return false; remove(sel); return true; };
+  // Cmd/Ctrl+D duplicates the selection, Cmd/Ctrl+C copies it; a paste aimed at this section lands here.
+  const keysRef = useRef<(ev: KeyboardEvent) => boolean>(() => false);
+  keysRef.current = ev => {
+    if (!can || !forPage(ev)) return false; const mod = ev.metaKey || ev.ctrlKey; const k = ev.key.toLowerCase();
+    if (!mod && (ev.key === 'Delete' || ev.key === 'Backspace')) { const done = delRef.current(); if (done) (window as unknown as { csbDeletedAt?: number }).csbDeletedAt = Date.now(); return done; }
+    if (!mod || !sel || sel.startsWith('part:')) return false; const ids = picked(sel); const els = saved.els.filter(e => ids.includes(e.id));
+    if (k === 'd') { const top = Math.max(0, ...saved.els.map(o => o.z ?? 0)); const copies = els.map((e, n) => ({ ...structuredClone(e), id: uid(), x: round(Math.min(e.x + 2, 100 - e.w)), y: round(e.y + 2), z: top + 1 + n })); commit({ ...saved, els: [...saved.els, ...copies] }); setSel(copies[0].id); setMore(copies.slice(1).map(c => c.id)); return true; }
+    if (k === 'c') { if ((window.getSelection()?.toString() ?? '').length) return false; clipboard.value = { type: 'items', from: section.id, items: els.map(e => ({ t: e.t, text: e.text, fs: e.fs, src: e.src, alt: e.alt, sec: e.sec, el: structuredClone(e) as unknown as Record<string, unknown> })) }; return true; }
+    return false;
+  };
+  const pasteRef = useRef<(items: ClipItem[], from: string) => void>(() => undefined);
+  pasteRef.current = (items, from) => {
+    if (!can || inColumns.current) return; const top = Math.max(0, ...saved.els.map(o => o.z ?? 0)); const below = Math.max(0, ...saved.els.map(o => o.y + (o.h ?? 6))) + 2;
+    const made = items.map((it, n): FreeEl | null => {
+      if (it.el) { const e = structuredClone(it.el) as unknown as FreeEl; return { ...e, id: uid(), ...(from === section.id ? { x: round(Math.min(e.x + 2, 100 - e.w)), y: round(e.y + 2) } : {}), z: top + 1 + n, ...(e.sec ? { sec: { ...e.sec, id: uid() } } : {}) }; }
+      if (it.t === 'text') return { id: uid(), t: 'text', x: 4, y: below + n * 6, w: 44, text: it.text ?? '', fs: it.fs ?? 2, z: top + 1 + n };
+      if (it.t === 'img') return { id: uid(), t: 'img', x: 4, y: below + n * 6, w: 36, h: 24, src: it.src, alt: it.alt, z: top + 1 + n };
+      if (it.t === 'comp' && it.sec) return { id: uid(), t: 'comp', x: 4, y: below + n * 6, w: 60, sec: { ...structuredClone(it.sec), id: uid() }, z: top + 1 + n };
+      return null;
+    }).filter((e): e is FreeEl => !!e);
+    if (!made.length) return; commit({ ...saved, els: [...saved.els, ...made] }); setSel(made[0].id); setMore(made.slice(1).map(m => m.id));
+  };
   useEffect(() => {
-    const onKey = (ev: KeyboardEvent) => { if (ev.key !== 'Delete' && ev.key !== 'Backspace') return; const t = ev.target as HTMLElement | null; if (t && (t.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName))) return; if (delRef.current()) { ev.preventDefault(); ev.stopImmediatePropagation(); (window as unknown as { csbDeletedAt?: number }).csbDeletedAt = Date.now(); } };
-    window.addEventListener('keydown', onKey, true); return () => window.removeEventListener('keydown', onKey, true);
-  }, []);
+    const onKey = (ev: KeyboardEvent) => { if (keysRef.current(ev)) { ev.preventDefault(); ev.stopImmediatePropagation(); } };
+    const onPaste = (e: Event) => { const d = (e as CustomEvent).detail as { sectionId: string; items: ClipItem[]; from: string }; if (d?.sectionId === section.id) pasteRef.current(d.items, d.from); };
+    window.addEventListener('keydown', onKey, true); window.addEventListener('csb-paste', onPaste);
+    return () => { window.removeEventListener('keydown', onKey, true); window.removeEventListener('csb-paste', onPaste); };
+  }, [section.id]);
   // Quiet by default: a part's outline and handles show only while the pointer is on it (or it is selected).
   const [hot, setHot] = useState<string | null>(null); const partsRef = useRef(parts); partsRef.current = parts;
   useEffect(() => {
