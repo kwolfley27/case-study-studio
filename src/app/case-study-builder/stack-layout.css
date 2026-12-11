@@ -103,3 +103,5 @@ html body .csb-cols .csb-sb.is-intro .csb-section-intro :is(h2, h2 *) { overflow
 .csb-cols:hover > .csb-col-divider::before { opacity: .35 }
 @media (prefers-reduced-motion: reduce) { .csb-sb-set, .csb-col-add, .csb-col-divider::after { transition: none } }
 .csb-sb-settings .csb-sb-seg button { font-size: 12px !important; line-height: 1 !important } .csb-sb-settings .csb-sb-seg em { font-size: 11.5px !important }
+/* A section's own pictures block with no pictures in it only shows (as its picker) while that section is selected */
+.csb-story-section:not(.is-selected) .csb-sb.is-pics:not(:has(img, video)) { display: none }

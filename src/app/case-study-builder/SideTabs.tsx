@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { BarChart3, Images, LayoutTemplate, ListTree, Search, SlidersHorizontal, Type, Upload } from 'lucide-react';
+import { BarChart3, Images, LayoutTemplate, ListTree, Search, SlidersHorizontal, Type, Upload, X } from 'lucide-react';
 import { templates, type ComponentTemplate , phases, type Phase } from './library';
 import { TemplatePreview } from './ComponentLibrary';
 import { isVideo } from './Media';
@@ -27,7 +27,8 @@ const DATA_KINDS = new Set(['metrics', 'barChart', 'taskSuccess', 'survey', 'abt
 const sectionAt = (x: number, y: number) => (document.elementFromPoint(x, y)?.closest('.csb-preview-viewport [id^="builder-section-"]') ?? null) as HTMLElement | null;
 export const addToSlide = (sectionId: string, add: FreeAdd, at?: { x: number; y: number }) => window.dispatchEvent(new CustomEvent('csb-free-add', { detail: { sectionId, add, at } }));
 
-export function SideTabs({ structure, study, selectedId, onAddTemplate, onUploadFiles, pictures, notify, onDesignHost, hasSelection, collapsed = false, onExpand, onSlotImage }: {
+export function SideTabs({ structure, study, selectedId, onAddTemplate, onUploadFiles, pictures, notify, onDesignHost, hasSelection, collapsed = false, onExpand, onSlotImage, assets = [], onRemoveAsset }: {
+  /** Pictures kept in the library (uploaded here). They can be removed from it; ones still used on the page stay listed. */ assets?: string[]; onRemoveAsset?: (src: string) => void;
   /** A picture dragged from the panel onto a picture spot fills (or replaces) that spot. */ onSlotImage?: (slot: string, src: string) => void;
   /** Shrunk to the rail of tabs: picking a tab opens the panel again on that tab. */ collapsed?: boolean; onExpand?: () => void;
   /** The Design tab's body: the section's (or the page's) settings are drawn into it by the builder. */ onDesignHost: (el: HTMLElement | null) => void; hasSelection: boolean;
@@ -120,8 +121,9 @@ export function SideTabs({ structure, study, selectedId, onAddTemplate, onUpload
           <input ref={fileRef} type="file" accept="image/*,video/*" multiple hidden onChange={e => { onUploadFiles(Array.from(e.target.files ?? [])); e.target.value = ''; }} />
         </div>
         <p className="csb-st-hint">{pictures.length ? 'Everything in this case study. Drag one onto a picture spot to fill or replace it, or anywhere else on a section to add it. Clicking adds it to the selected section.' : 'Pictures you add to this case study show up here, ready to reuse.'}</p>
-        <div className="csb-st-grid" role="list">{pictures.slice(0, 90).map((src, k) => <button key={k} type="button" role="listitem" aria-label={`Picture ${k + 1}: add to the slide`} {...drag({ type: 'el', add: { t: 'img', src } })} onClick={() => clickAdd({ t: 'img', src })}>
-          {isVideo(src) ? <video src={src} muted playsInline preload="metadata" /> : <img src={src} alt="" loading="lazy" draggable={false} />}</button>)}</div>
+        <div className="csb-st-grid" role="list">{pictures.slice(0, 90).map((src, k) => <div key={k} role="listitem" className="csb-st-pic"><button type="button" aria-label={`Picture ${k + 1}: add to the slide`} {...drag({ type: 'el', add: { t: 'img', src } })} onClick={() => clickAdd({ t: 'img', src })}>
+          {isVideo(src) ? <video src={src} muted playsInline preload="metadata" /> : <img src={src} alt="" loading="lazy" draggable={false} />}</button>
+          {assets.includes(src) && onRemoveAsset && <button type="button" className="csb-st-pic-x" aria-label={`Remove picture ${k + 1} from the library`} title="Remove from the library" onClick={() => { onRemoveAsset(src); notify('Removed from the library. If it is still used on the page, it stays listed.'); }}><X size={12} aria-hidden="true" /></button>}</div>)}</div>
       </>}
 
       {tab === 'text' && <>
