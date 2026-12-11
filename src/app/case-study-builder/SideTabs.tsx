@@ -26,7 +26,8 @@ const DATA_KINDS = new Set(['metrics', 'barChart', 'taskSuccess', 'survey', 'abt
 const sectionAt = (x: number, y: number) => (document.elementFromPoint(x, y)?.closest('.csb-preview-viewport [id^="builder-section-"]') ?? null) as HTMLElement | null;
 export const addToSlide = (sectionId: string, add: FreeAdd, at?: { x: number; y: number }) => window.dispatchEvent(new CustomEvent('csb-free-add', { detail: { sectionId, add, at } }));
 
-export function SideTabs({ structure, study, selectedId, onAddTemplate, onUploadFiles, pictures, notify, onDesignHost, hasSelection }: {
+export function SideTabs({ structure, study, selectedId, onAddTemplate, onUploadFiles, pictures, notify, onDesignHost, hasSelection, collapsed = false, onExpand }: {
+  /** Shrunk to the rail of tabs: picking a tab opens the panel again on that tab. */ collapsed?: boolean; onExpand?: () => void;
   /** The Design tab's body: the section's (or the page's) settings are drawn into it by the builder. */ onDesignHost: (el: HTMLElement | null) => void; hasSelection: boolean;
   structure: React.ReactNode; study: BuilderStudy; selectedId: string | null;
   onAddTemplate: (template: ComponentTemplate, index?: number) => void; onUploadFiles: (files: File[]) => void; pictures: string[]; notify: (text: string) => void;
@@ -76,12 +77,12 @@ export function SideTabs({ structure, study, selectedId, onAddTemplate, onUpload
   const search = (label: string) => <label className="csb-st-search"><Search size={14} aria-hidden="true" /><span className="csb-visually-hidden">{label}</span><input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder={label} /></label>;
 
   const TABS: Array<[TabId, string, typeof Type]> = [['structure', 'Structure', ListTree], ['templates', 'Templates', LayoutTemplate], ['uploads', 'Uploads', Images], ['text', 'Text', Type], ['data', 'Data', BarChart3], ['design', 'Design', SlidersHorizontal]];
-  return <div className="csb-st">
+  return <div className={`csb-st ${collapsed ? 'is-collapsed' : ''}`}>
     <div className="csb-st-rail" role="tablist" aria-label="Editor panels" aria-orientation="vertical"
       onKeyDown={e => { const i = TABS.findIndex(t => t[0] === tab); const d = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0; if (d) { e.preventDefault(); const next = TABS[(i + d + TABS.length) % TABS.length][0]; setTab(next); (e.currentTarget.querySelector(`[data-tab="${next}"]`) as HTMLElement | null)?.focus(); } }}>
-      {TABS.map(([id, label, Icon]) => <button key={id} type="button" role="tab" data-tab={id} id={`csb-st-tab-${id}`} aria-selected={tab === id} aria-controls="csb-st-pane" tabIndex={tab === id ? 0 : -1} onClick={() => { setTab(id); setQuery(''); }}><Icon size={18} strokeWidth={1.6} aria-hidden="true" /><span>{label}</span></button>)}
+      {TABS.map(([id, label, Icon]) => <button key={id} type="button" role="tab" data-tab={id} id={`csb-st-tab-${id}`} aria-selected={!collapsed && tab === id} aria-controls="csb-st-pane" tabIndex={tab === id ? 0 : -1} title={collapsed ? label : undefined} onClick={() => { setTab(id); setQuery(''); if (collapsed) onExpand?.(); }}><Icon size={18} strokeWidth={1.6} aria-hidden="true" /><span>{label}</span></button>)}
     </div>
-    <div className="csb-st-pane" id="csb-st-pane" role="tabpanel" aria-labelledby={`csb-st-tab-${tab}`}>
+    <div className="csb-st-pane" id="csb-st-pane" hidden={collapsed} role="tabpanel" aria-labelledby={`csb-st-tab-${tab}`}>
       {tab === 'structure' && structure}
       {/* Always mounted, so the settings keep their state while you visit other tabs. */}
       <div ref={onDesignHost} className="csb-st-design" hidden={tab !== 'design'} data-empty={hasSelection ? undefined : ''} />
