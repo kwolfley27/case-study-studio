@@ -97,7 +97,7 @@ export function ScreenGroupsControls({ section, onChange }: { section: CaseStudy
     <div className="csb-sb-row">
       <span className="csb-sb-label">Open when the page loads</span>
       <div className="csb-sb-chips" role="radiogroup" aria-label="Open when the page loads">
-        {([['first', 'First page'], ['all', 'All'], ['none', 'None']] as const).map(([v, l]) => <button key={v} type="button" role="radio" aria-checked={String(o.open ?? 'first') === v} aria-pressed={String(o.open ?? 'first') === v} onClick={() => onChange({ options: { ...o, open: v } })}>{l}</button>)}
+        {([['first', 'First page'], ['all', 'All'], ['none', 'None']] as const).map(([v, l]) => <button key={v} type="button" role="radio" aria-checked={String(o.open ?? 'first') === v} onClick={() => onChange({ options: { ...o, open: v } })}>{l}</button>)}
       </div>
     </div>
     <label className="csb-tsc-field"><span>Call them</span><input value={String(o.noun || 'screen')} onChange={e => onChange({ options: { ...o, noun: e.target.value } })} placeholder="screen, wireframe, mockup…" /></label>

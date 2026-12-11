@@ -28,7 +28,7 @@ export type StackItem = { id: string; col: number; t?: 'text' | 'img' | 'comp'; 
   /** row: sits beside the block above it instead of under it. scale and accent: a component's size and its accent colour. */
   row?: boolean; scale?: 's' | 'l'; accent?: string;
   /** A picture's frame: its own shape when unset, or cropped to square, wide (16:9) or tall (4:5). */
-  shape?: 'square' | 'wide' | 'tall' };
+  shape?: 'square' | 'wide' | 'tall'; px?: number; py?: number };
 export type StackData = { n: number; ratio?: '1-1' | '1-2' | '2-1'; mode?: 'grid' | 'scroll' | 'fold'; label?: string; items: StackItem[];
   /** Column widths in percent, once a divider has been dragged (they replace the ratio). cards: columns drawn as cards. */
   widths?: number[]; cards?: number[] };
@@ -88,6 +88,7 @@ export function StackLayout({ section, stack, own, editorMode, selected, renderV
   const save = (next: StackItem[], extra?: Partial<StackData>) => outer.edit?.('options.stack', JSON.stringify({ ...stack, ...extra, items: next }));
   const [drag, setDrag] = useState<{ id: string; col: number; at: number } | null>(null);
   const [menu, setMenu] = useState<number | null>(null);
+  const [cropping, setCropping] = useState<string | null>(null);   // a shaped picture being re-framed by dragging inside it
   const [active, setActive] = useState<string | null>(null);   // the block Delete acts on (clicked, or grabbed by its handle)
   const [setFor, setSetFor] = useState<string | null>(null);   // the block whose settings are open
   const [liveW, setLiveW] = useState<number[] | null>(null);    // column widths while a divider is being dragged
@@ -118,10 +119,12 @@ export function StackLayout({ section, stack, own, editorMode, selected, renderV
     return { col, at };
   };
   // Option/Alt + drag places a copy of an added block and leaves the original.
-  const copyTo = (id: string, col: number, at: number) => { const it = items.find(i => i.id === id); if (!it?.t) return; const list = [...items]; const before = colItems(col)[at]; const copy: StackItem = { ...structuredClone(it), id: uid(), col, ...(it.sec ? { sec: { ...structuredClone(it.sec), id: uid() } } : {}) }; list.splice(before ? list.indexOf(before) : list.length, 0, copy); save(list); setActive(copy.id); };
+  const copyTo = (id: string, col: number, at: number) => { const it = items.find(i => i.id === id); if (!it || (!it.t && id !== 'intro' && id !== 'visual')) return; const list = [...items]; const before = colItems(col)[at];
+    // a section's own heading copies as a text block; its own visual copies as a component
+    const copy: StackItem = id === 'intro' ? { id: uid(), col, t: 'text', text: section.title || 'Heading', size: 'head' } : id === 'visual' ? { id: uid(), col, t: 'comp', sec: { ...structuredClone(section), id: uid(), hidden: false, options: Object.fromEntries(Object.entries(section.options ?? {}).filter(([k]) => !['free', 'stack', 'slideFree', 'slideStack', 'slideWords', 'pics'].includes(k))) } } : { ...structuredClone(it), id: uid(), col, ...(it.sec ? { sec: { ...structuredClone(it.sec), id: uid() } } : {}) }; list.splice(before ? list.indexOf(before) : list.length, 0, copy); save(list); setActive(copy.id); };
   const startDrag = (e: React.PointerEvent, id: string) => {
     if (!can || e.button !== 0) return; e.preventDefault(); e.stopPropagation(); setActive(id); (document.activeElement as HTMLElement | null)?.blur?.();
-    const copying = e.altKey && !!items.find(i => i.id === id)?.t;
+    const copying = e.altKey && (!!items.find(i => i.id === id)?.t || id === 'intro' || id === 'visual');
     const onMove = (ev: PointerEvent) => { const w = where(ev.clientX, ev.clientY); if (w) setDrag({ id, ...w }); };
     const onUp = (ev: PointerEvent) => { window.removeEventListener('pointermove', onMove, true); window.removeEventListener('pointerup', onUp, true); document.documentElement.classList.remove('csb-free-dragging'); const w = where(ev.clientX, ev.clientY); setDrag(null); if (w && copying) copyTo(id, w.col, w.at); else if (w) { const mine = colItems(w.col).findIndex(i => i.id === id); move(id, w.col, mine >= 0 && mine < w.at ? w.at - 1 : w.at); } };
     document.documentElement.classList.add('csb-free-dragging');
@@ -179,7 +182,11 @@ export function StackLayout({ section, stack, own, editorMode, selected, renderV
     const name = it.t === 'text' ? 'text' : it.t === 'img' ? 'picture' : it.t === 'comp' ? 'component' : it.id === 'intro' ? 'heading' : it.id === 'pics' ? 'pictures' : 'main visual';
     const body = !it.t ? own[it.id as typeof OWN[number]]
       : it.t === 'text' ? <EditingContext.Provider value={{ ...outer, edit: can ? (_f, v) => save(items.map(i => i.id === it.id ? { ...i, text: v } : i)) : undefined }}><p className="csb-sb-text" data-size={it.size ?? 'body'}><EditableText field={`stack.${it.id}`} value={it.text ?? ''} /></p></EditingContext.Provider>
-      : it.t === 'img' ? (it.src ? <div className="csb-sb-media" data-image-slot={can ? `stack:${section.id}:${it.id}` : undefined}><Media src={it.src} alt={it.alt ?? ''} /></div> : can ? <div className="csb-sb-media is-empty" data-image-slot={`stack:${section.id}:${it.id}`}><ImagePlus size={20} aria-hidden="true" /><span>Add a picture or clip</span></div> : null)
+      : it.t === 'img' ? (it.src ? <div className={`csb-sb-media ${cropping === it.id ? 'is-cropping' : ''}`} data-image-slot={can && cropping !== it.id ? `stack:${section.id}:${it.id}` : undefined} style={it.shape && (it.px !== undefined || it.py !== undefined) ? { ['--op' as string]: `${it.px ?? 50}% ${it.py ?? 50}%` } : undefined}
+          onPointerDown={cropping === it.id ? ev => { ev.preventDefault(); ev.stopPropagation(); const box = ev.currentTarget.getBoundingClientRect(); const host = ev.currentTarget; const sx = ev.clientX, sy = ev.clientY, x0 = it.px ?? 50, y0 = it.py ?? 50; let px = x0, py = y0;
+            const mv = (e2: PointerEvent) => { px = Math.round(Math.max(0, Math.min(100, x0 - (e2.clientX - sx) / box.width * 100))); py = Math.round(Math.max(0, Math.min(100, y0 - (e2.clientY - sy) / box.height * 100))); host.style.setProperty('--op', `${px}% ${py}%`); };
+            const up = () => { window.removeEventListener('pointermove', mv, true); window.removeEventListener('pointerup', up, true); if (px !== x0 || py !== y0) live.current.save(live.current.items.map(i => i.id === it.id ? { ...i, px, py } : i)); };
+            window.addEventListener('pointermove', mv, true); window.addEventListener('pointerup', up, true); } : undefined}><Media src={it.src} alt={it.alt ?? ''} /></div> : can ? <div className="csb-sb-media is-empty" data-image-slot={`stack:${section.id}:${it.id}`}><ImagePlus size={20} aria-hidden="true" /><span>Add a picture or clip</span></div> : null)
       : it.sec ? <div className="csb-sb-comp"><EditingContext.Provider value={{ edit: can ? (f, v) => save(items.map(i => i.id === it.id && i.sec ? { ...i, sec: editMini(i.sec, f, v) } : i)) : undefined, styles: it.sec.textStyles }}>{renderVisual(it.sec)}</EditingContext.Provider></div> : null;
     if (!body && !can) return null;
     const patch = (v: Partial<StackItem>) => save(items.map(i => i.id === it.id ? { ...i, ...v } : i));
@@ -190,6 +197,7 @@ export function StackLayout({ section, stack, own, editorMode, selected, renderV
         {it.t === 'img' && seg('Size', it.w ?? 'f', [['s', 'Small'], ['m', 'Medium'], ['f', 'Full']], v => patch({ w: v === 'f' ? undefined : v }))}
         {(it.t === 'img' || it.t === 'text') && seg('Align', it.align ?? 'l', [['l', 'Left'], ['c', 'Center'], ['r', 'Right']], v => patch({ align: v === 'l' ? undefined : v }))}
         {it.t === 'img' && seg('Shape', it.shape ?? 'o', [['o', 'Original'], ['square', 'Square'], ['wide', 'Wide'], ['tall', 'Tall']], v => patch({ shape: v === 'o' ? undefined : v }))}
+        {it.t === 'img' && it.shape && <span className="csb-sb-seg"><button type="button" aria-pressed={cropping === it.id} onClick={() => setCropping(c => c === it.id ? null : it.id)}>{cropping === it.id ? 'Done' : 'Move the picture in its frame'}</button></span>}
         {it.t === 'img' && <label className="csb-sb-seg"><em>Filter</em><select aria-label="Filter" value={it.look ?? ''} onChange={ev => patch({ look: (ev.target.value || undefined) as StackItem['look'] })}><option value="">None</option><option value="bw">Black and white</option><option value="soft">Soft</option><option value="warm">Warm</option><option value="vivid">Vivid</option></select></label>}
         {it.t === 'comp' && seg('Size', it.scale ?? 'n', [['s', 'Small'], ['n', 'Normal'], ['l', 'Large']], v => patch({ scale: v === 'n' ? undefined : v }))}
         {it.t === 'comp' && <label className="csb-sb-seg"><em>Accent</em><input type="color" aria-label="Accent colour for this component" value={/^#[0-9a-f]{6}$/i.test(it.accent ?? '') ? it.accent : '#0a7d5a'} onChange={ev => patch({ accent: ev.target.value })} />{it.accent && <button type="button" onClick={() => patch({ accent: undefined })}>Reset</button>}</label>}

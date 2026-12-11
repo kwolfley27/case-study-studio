@@ -50,7 +50,7 @@ export function IsoShowcaseControls({ section, onChange }: { section: CaseStudyS
   const o = section.options ?? {};
   const set = (k: string, v: string) => onChange({ options: { ...o, [k]: v } });
   const chips = (key: string, label: string, opts: Array<[string, string]>, def: string) => <div className="csb-sb-row"><span className="csb-sb-label">{label}</span>
-    <div className="csb-sb-chips" role="radiogroup" aria-label={label}>{opts.map(([v, l]) => { const on = String(o[key] ?? def) === v; return <button key={v} type="button" role="radio" aria-checked={on} aria-pressed={on} onClick={() => set(key, v)}>{l}</button>; })}</div></div>;
+    <div className="csb-sb-chips" role="radiogroup" aria-label={label}>{opts.map(([v, l]) => { const on = String(o[key] ?? def) === v; return <button key={v} type="button" role="radio" aria-checked={on} onClick={() => set(key, v)}>{l}</button>; })}</div></div>;
   return <div className="csb-tsc">
     {chips('shape', 'Screens', [['web', 'Web pages'], ['phone', 'Phone screens']], 'web')}
     {chips('angle', 'Angle', [['flat', 'Gentle'], ['tilt', 'Tilted'], ['steep', 'Steep']], 'tilt')}

@@ -96,7 +96,7 @@ export function GifBoardControls({ section, onChange }: { section: CaseStudySect
     setBusy(''); if (fails.length) setErr(fails.join(' '));
   };
   const chips = (key: string, label: string, opts: Array<[string, string]>, def: string) => <div className="csb-sb-row"><span className="csb-sb-label">{label}</span>
-    <div className="csb-sb-chips" role="radiogroup" aria-label={label}>{opts.map(([v, l]) => { const on = String(o[key] ?? def) === v; return <button key={v} type="button" role="radio" aria-checked={on} aria-pressed={on} onClick={() => set(key, v)}>{l}</button>; })}</div></div>;
+    <div className="csb-sb-chips" role="radiogroup" aria-label={label}>{opts.map(([v, l]) => { const on = String(o[key] ?? def) === v; return <button key={v} type="button" role="radio" aria-checked={on} onClick={() => set(key, v)}>{l}</button>; })}</div></div>;
   return <div className="csb-tsc">
     <div className={`csb-gb-drop ${over ? 'is-over' : ''}`} onDragOver={e => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={e => { e.preventDefault(); setOver(false); void addFiles([...e.dataTransfer.files]); }}>
       <ImagePlus size={18} strokeWidth={1.6} />

@@ -776,3 +776,8 @@ body.csb-resizing .csb-panel{transition:none!important}
 .csb-textbar-extra .csb-textbar-font{max-width:none;width:100%;background:#ffffff1f;color:#f5f3f1}
 .csb-textbar-extra button{color:#f5f3f1}.csb-textbar-extra button:hover{background:#ffffff1f}
 @media (min-width:1101px) and (max-width:1340px){.csb-header-actions .csb-hdr-btn:not(.is-icon){font-size:0;gap:0;padding-inline:9px}}
+.csb-bullet-line{display:block;padding-left:1.05em;text-indent:-1.05em}
+/* Radio-style choices mark the chosen one with aria-checked (aria-pressed is for toggle buttons) */
+.csb-segment button[aria-checked=true]{background:#fff;box-shadow:0 1px 3px #0000001f;font-weight:600}
+.csb-sb-chips button[aria-checked=true],.csb-brand-ctl-row .csb-sb-chips button[aria-checked=true],.csb-tsc-card .csb-sb-chips button[aria-checked=true]{background:#1c1917;color:#fff}
+.csb-field-note{color:#67615a}

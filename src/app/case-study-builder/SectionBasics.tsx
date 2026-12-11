@@ -48,7 +48,7 @@ export function SectionBasics({ study, section, onChange, onChangeOther }: { stu
     <div className="csb-sb-row">
       <span className="csb-sb-label">Device mockups</span>
       <div className="csb-sb-chips" role="radiogroup" aria-label="Device mockups">
-        {([['', 'Page setting'], ['framed', 'With hardware'], ['frameless', 'Frameless']] as const).map(([v, l]) => { const on = String(o.devices ?? '') === v; return <button key={l} type="button" role="radio" aria-checked={on} aria-pressed={on} onClick={() => set({ devices: v || undefined })}>{l}</button>; })}
+        {([['', 'Page setting'], ['framed', 'With hardware'], ['frameless', 'Frameless']] as const).map(([v, l]) => { const on = String(o.devices ?? '') === v; return <button key={l} type="button" role="radio" aria-checked={on} onClick={() => set({ devices: v || undefined })}>{l}</button>; })}
       </div>
     </div>
 
@@ -57,7 +57,7 @@ export function SectionBasics({ study, section, onChange, onChangeOther }: { stu
     {study.accentGradient && study.accent2 && <div className="csb-sb-row">
       <span className="csb-sb-label">Gradient</span>
       <div className="csb-sb-chips" role="radiogroup" aria-label="Gradient in this section">
-        {([['', 'Page setting'], ['on', 'On'], ['off', 'Off']] as const).map(([v, l]) => <button key={l} type="button" role="radio" aria-checked={String(o.gradient ?? '') === v} aria-pressed={String(o.gradient ?? '') === v} onClick={() => set({ gradient: v || undefined })}>{l}</button>)}
+        {([['', 'Page setting'], ['on', 'On'], ['off', 'Off']] as const).map(([v, l]) => <button key={l} type="button" role="radio" aria-checked={String(o.gradient ?? '') === v} onClick={() => set({ gradient: v || undefined })}>{l}</button>)}
       </div>
     </div>}
 
