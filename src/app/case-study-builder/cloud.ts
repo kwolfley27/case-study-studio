@@ -26,6 +26,8 @@ async function hostEmbedded<T>(value: T, folder: string): Promise<T> {
   const seen = new Map<string, string>();
   const walk = async (v: unknown): Promise<unknown> => {
     if (typeof v === 'string') {
+      // A section's layouts (free elements, column blocks, inline pictures) are kept as JSON text, so pictures can sit inside a string.
+      if (v.length >= 2000 && (v[0] === '{' || v[0] === '[') && /"data:(image|video)\//.test(v)) { try { return JSON.stringify(await walk(JSON.parse(v))); } catch { return v; } }
       if (!/^data:(image|video)\//.test(v) || v.length < 2000) return v;
       if (seen.has(v)) return seen.get(v);
       const blob = await (await fetch(v)).blob(); const fp = await fingerprint(blob);
