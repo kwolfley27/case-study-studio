@@ -1,7 +1,10 @@
-/* ── Present mode: 90% visual ─────────────────────────────────────────
-   On a slide with a picture or video, the paragraphs step off the screen (title, picture and captions stay).
-   They move to your speaker notes on your phone. Slides with no picture keep their words. */
-html.csb-presenting .csb-story-section:has(.csb-section-inner :is(img, video, canvas)) :is(.csb-section-body, .csb-editorial-statement, .csb-it-detail) { display: none }
+/* ── Slides match the page ────────────────────────────────────────────
+   A slide shows the same words and pictures as its section on the page, scaled to fit the screen. Nothing steps off
+   or moves on its own. The rules below apply only to sections where "Focus the slide on the visual" is turned on
+   (class csb-slide-focus), or where the slide has been arranged by hand.
+
+   Focus: on a slide with a picture or video, the paragraphs step off the screen (title, picture and captions stay). */
+html.csb-presenting .csb-story-section.csb-slide-focus:has(.csb-section-inner :is(img, video, canvas)) :is(.csb-section-body, .csb-editorial-statement, .csb-it-detail) { display: none }
 
 /* The Notes button in the presentation toolbar */
 .csb-present-phone { position: relative }
@@ -47,14 +50,14 @@ html.csb-presenting :is(.csb-story-section.is-present-on > .csb-section-inner, .
    only the picture, as large as the screen allows. Use it for one "wow" per chapter. */
 html.csb-presenting .csb-canvas .csb-doc-main .csb-full-media-section:not(:has(.csb-section-intro)) :is(.csb-full-media-figure, .csb-gallery-image) :is(img, video) { max-height: calc(90vh / var(--present-zoom, 1)) !important }
 
-/* ── One big visual per slide ─────────────────────────────────────────────
+/* ── One big visual per slide (only with Focus on) ─────────────────────────────────────────────
    A slide with a row of pictures and a video stacked them, and the fit-to-screen step shrank both until they were
    too small to present. On a slide the video carries the moment, and the pictures are stills from it, so the
    pictures stay on the page and step off the slide. A step-by-step slider is the exception: it is the point of
    its slide, so it stays and the video steps off. A table with pictures sits side by side. */
-html.csb-presenting .csb-story-section > .csb-section-inner:has(> .csb-rec):has(> .csb-pics:not(.is-steps)) > .csb-pics { display: none !important }
-html.csb-presenting .csb-story-section > .csb-section-inner:has(> .csb-rec):has(> .csb-pics.is-steps) > .csb-rec { display: none !important }
-html.csb-presenting .csb-story-section > .csb-section-inner:has(> .csb-pics):has(> .csb-sk-table-wrap) { display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); column-gap: clamp(20px, 2.5vw, 40px); row-gap: 0; align-items: center }
-html.csb-presenting .csb-story-section > .csb-section-inner:has(> .csb-pics):has(> .csb-sk-table-wrap) > :first-child { grid-column: 1 / -1 }
-html.csb-presenting .csb-story-section > .csb-section-inner:has(> .csb-pics):has(> .csb-sk-table-wrap) > .csb-pics { grid-column: 1; grid-row: 2; margin-top: 0 }
-html.csb-presenting .csb-story-section > .csb-section-inner:has(> .csb-pics):has(> .csb-sk-table-wrap) > .csb-sk-table-wrap { grid-column: 2; grid-row: 2; margin-top: 0 }
+html.csb-presenting .csb-story-section.csb-slide-focus > .csb-section-inner:has(> .csb-rec):has(> .csb-pics:not(.is-steps)) > .csb-pics { display: none !important }
+html.csb-presenting .csb-story-section.csb-slide-focus > .csb-section-inner:has(> .csb-rec):has(> .csb-pics.is-steps) > .csb-rec { display: none !important }
+html.csb-presenting .csb-story-section.csb-slide-focus > .csb-section-inner:has(> .csb-pics):has(> .csb-sk-table-wrap) { display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); column-gap: clamp(20px, 2.5vw, 40px); row-gap: 0; align-items: center }
+html.csb-presenting .csb-story-section.csb-slide-focus > .csb-section-inner:has(> .csb-pics):has(> .csb-sk-table-wrap) > :first-child { grid-column: 1 / -1 }
+html.csb-presenting .csb-story-section.csb-slide-focus > .csb-section-inner:has(> .csb-pics):has(> .csb-sk-table-wrap) > .csb-pics { grid-column: 1; grid-row: 2; margin-top: 0 }
+html.csb-presenting .csb-story-section.csb-slide-focus > .csb-section-inner:has(> .csb-pics):has(> .csb-sk-table-wrap) > .csb-sk-table-wrap { grid-column: 2; grid-row: 2; margin-top: 0 }
