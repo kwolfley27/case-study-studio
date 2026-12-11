@@ -61,6 +61,8 @@ export function SectionBasics({ study, section, onChange, onChangeOther }: { stu
       </div>
     </div>}
 
+    <Switch label="Focus the slide on the visual" hint="In Present mode only. Off, the slide shows the same words and pictures as the page. On, paragraphs and extra stills step off the slide so the main picture or video is as large as possible." on={o.slideFocus === 'on'} onChange={v => set({ slideFocus: v ? 'on' : undefined })} />
+
     <Switch label="Part of a chapter" hint="Groups this with the sections next to it under one name. A small step menu stays pinned beside them while someone reads." on={!!g} onChange={v => v ? startChapter() : set({ group: '' })} />
     {g && <div className="csb-sb-chapter">
       <label><span className="csb-sb-label">Chapter name</span><input value={String(o.group ?? '')} onChange={e => set({ group: e.target.value })} placeholder="e.g. Discover" /></label>
