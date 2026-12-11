@@ -34,12 +34,12 @@ html.csb-presenting .csb-fold > summary { display: none } html.csb-presenting .c
 
 /* ── editing ── */
 .csb-canvas-editable .csb-sb { outline: 1px dashed transparent; outline-offset: 6px; border-radius: 8px }
-.csb-canvas-editable .csb-story-section.is-selected .csb-sb, .csb-canvas-editable .csb-sb:hover { outline-color: #a8a29e99 }
+.csb-canvas-editable .csb-story-section.is-selected .csb-sb:hover, .csb-canvas-editable .csb-sb:focus-within { outline-color: #a8a29e99 }
 .csb-sb.is-dragging { opacity: .35 }
 .csb-sb-grip, .csb-sb-del { position: absolute; top: 0; display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 8px; background: #1c1917; color: #f5f3f1; opacity: 0; transition: opacity .16s ease; z-index: 4; zoom: calc(1 / var(--edit-zoom, 1)) }
 .csb-sb-grip { left: -34px; cursor: grab; touch-action: none } .csb-sb-del { right: -34px; cursor: pointer }
 .csb-col + .csb-col .csb-sb-grip { left: -30px }
-.csb-sb:hover > .csb-sb-grip, .csb-sb:hover > .csb-sb-del, .csb-sb-grip:focus-visible, .csb-sb-del:focus-visible, .csb-story-section.is-selected .csb-sb-grip { opacity: 1 }
+.csb-story-section.is-selected .csb-sb:hover > :is(.csb-sb-grip, .csb-sb-del, .csb-sb-set), .csb-sb.is-active > :is(.csb-sb-grip, .csb-sb-del, .csb-sb-set), :is(.csb-sb-grip, .csb-sb-del, .csb-sb-set):focus-visible, .csb-sb-set[aria-expanded=true] { opacity: 1 }
 .csb-sb-grip:focus-visible, .csb-sb-del:focus-visible, .csb-col-add button:focus-visible, .csb-stack-chooser button:focus-visible, .csb-stack-cards button:focus-visible { outline: 2px solid #0a7d5a; outline-offset: 2px }
 .csb-sb-drop { display: block; height: 3px; margin: -8px 0; border-radius: 3px; background: #0a7d5a }
 .csb-col-add { position: relative; display: flex; gap: 4px; flex-wrap: wrap }
@@ -93,3 +93,13 @@ html.csb-presenting .csb-cols.is-scroll > .csb-col { flex: none; min-width: 0 }
 html body .csb-cols .csb-sb.is-intro .csb-section-intro :is(h2, h2 *) { overflow-wrap: anywhere !important }
 .csb-col.is-card { padding: clamp(14px, 2.2cqw, 28px) }
 .csb-story-section.csb-kind-problem .csb-col.is-card { background: var(--csb-gray, #f5f3f1) }
+.csb-canvas-editable .csb-story-section.is-selected .csb-sb.is-active { outline: 2px solid #0a7d5a; outline-offset: 6px }
+/* Quiet by default: one thing looks selected at a time. Handles, outlines and the add row show for the block or column under the pointer. */
+.csb-sb-set { opacity: 0; transition: opacity .16s ease }
+.csb-sb-grip::before, .csb-sb-del::before, .csb-sb-set::before { content: ''; position: absolute; inset: -6px -10px }
+.csb-col-add { opacity: 0; transition: opacity .16s ease } .csb-col:hover > .csb-col-add, .csb-col-add:focus-within, .csb-col:only-child > .csb-col-add, .csb-col:not(:has(> .csb-sb)) > .csb-col-add { opacity: 1 }
+.csb-col-divider::after { opacity: 0; transition: opacity .16s ease } .csb-col-divider::before { opacity: 0 }
+.csb-cols:hover > .csb-col-divider::after, .csb-col-divider:hover::after, .csb-col-divider:focus-visible::after, .csb-col-divider.is-live::after { opacity: 1 }
+.csb-cols:hover > .csb-col-divider::before { opacity: .35 }
+@media (prefers-reduced-motion: reduce) { .csb-sb-set, .csb-col-add, .csb-col-divider::after { transition: none } }
+.csb-sb-settings .csb-sb-seg button { font-size: 12px !important; line-height: 1 !important } .csb-sb-settings .csb-sb-seg em { font-size: 11.5px !important }

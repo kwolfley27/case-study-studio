@@ -8,7 +8,7 @@ import { getMySections, removeFromMySections, sectionFromLayout, type SavedLayou
 
 /* A real, miniature render of the component in the current page style. */
 const PREVIEW_WIDTH = 920;
-function TemplatePreview({ template, study }: { template: ComponentTemplate; study?: BuilderStudy }) {
+export function TemplatePreview({ template, study }: { template: ComponentTemplate; study?: BuilderStudy }) {
   const section = useMemo(() => sectionFromTemplate(template), [template]);
   return <LivePreview section={section} study={study} />;
 }

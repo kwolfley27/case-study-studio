@@ -66,11 +66,12 @@ html.csb-free-dragging, html.csb-free-dragging * { user-select: none !important;
 .csb-free-alt::placeholder { color: #d6d3d1 }
 .csb-free-menu { position: absolute; left: 0; bottom: calc(100% + 6px); display: grid; min-width: 180px; padding: 4px; border-radius: 12px; background: #1c1917; box-shadow: 0 8px 24px #0000002e }
 .csb-free-menu button { justify-content: flex-start; height: 32px }
-.csb-free-part { position: absolute; left: calc(var(--x) * var(--fu, 9.2px)); top: calc(var(--y) * var(--fu, 9.2px)); width: calc(var(--w) * var(--fu, 9.2px)); height: calc(var(--h) * var(--fu, 9.2px)); border-radius: 6px; outline: 1px dashed #a8a29e80; outline-offset: 4px; pointer-events: none }
+.csb-free-part { position: absolute; left: calc(var(--x) * var(--fu, 9.2px)); top: calc(var(--y) * var(--fu, 9.2px)); width: calc(var(--w) * var(--fu, 9.2px)); height: calc(var(--h) * var(--fu, 9.2px)); border-radius: 6px; outline: 1px dashed transparent; outline-offset: 4px; pointer-events: none }
+.csb-free-part.is-hot, .csb-free-part:focus-within { outline-color: #a8a29e99 }
 .csb-free-part.is-sel { outline: 1.5px solid #0a7d5a }
-.csb-free-grip { position: absolute; left: -34px; top: 0; display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 8px; background: #1c1917; color: #f5f3f1; cursor: grab; pointer-events: auto; touch-action: none; opacity: .55; transition: opacity .16s ease }
+.csb-free-grip { position: absolute; left: -34px; top: 0; display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 8px; background: #1c1917; color: #f5f3f1; cursor: grab; pointer-events: auto; touch-action: none; opacity: 0; transition: opacity .16s ease }
 .csb-free-grip.is-size { left: auto; right: -34px; top: calc(50% - 13px); cursor: ew-resize }
-.csb-free-part:hover .csb-free-grip, .csb-free-grip:hover, .csb-free-grip:focus-visible, .csb-free-part.is-sel .csb-free-grip { opacity: 1 }
+.csb-free-part.is-hot .csb-free-grip, .csb-free-grip:hover, .csb-free-grip:focus-visible, .csb-free-part.is-sel .csb-free-grip { opacity: 1 }
 .csb-free-guide { position: absolute; background: #e0457b; pointer-events: none; z-index: 9 }
 .csb-free-guide.is-x { left: calc(var(--x) * var(--fu, 9.2px)); top: -12px; bottom: -12px; width: 1px }
 .csb-free-guide.is-y { top: calc(var(--y) * var(--fu, 9.2px)); left: -12px; right: -12px; height: 1px }

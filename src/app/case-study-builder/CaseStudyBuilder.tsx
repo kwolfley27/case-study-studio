@@ -178,6 +178,13 @@ export default function CaseStudyBuilder({ account }: { account: Account }) {
     const now = Date.now(); if (now - changedAt.current > 700 || !past.current.length) { past.current.push(prev); if (past.current.length > 80) past.current.shift(); }
     changedAt.current = now; future.current = []; setHistoryTick(n => n + 1);
   }, [study]);
+  const delSection = useRef<() => boolean>(() => false);
+  delSection.current = () => {
+    if (view === "preview" || presenting || SLIDE_OF !== null || !selectedId) return false;
+    const sec = study.sections.find(x => x.id === selectedId); if (!sec) return false;
+    setStudy(previous => ({ ...previous, sections: previous.sections.filter(x => x.id !== sec.id) })); setSelectedId(null);
+    setMessage({ text: `Deleted “${sec.title || "section"}”. Press ⌘Z to bring it back.` }); return true;
+  };
   const undo = useCallback(() => { const prev = past.current.pop(); if (!prev) return; future.current.push(seen.current); stepping.current = true; changedAt.current = 0; setStudy(prev); setHistoryTick(n => n + 1); setMessage({ text: "Undone" }); }, []);
   const redo = useCallback(() => { const next = future.current.pop(); if (!next) return; past.current.push(seen.current); stepping.current = true; changedAt.current = 0; setStudy(next); setHistoryTick(n => n + 1); setMessage({ text: "Redone" }); }, []);
   useEffect(() => {
@@ -187,8 +194,18 @@ export default function CaseStudyBuilder({ account }: { account: Account }) {
       e.preventDefault(); if (e.shiftKey) redo(); else undo();
     };
     const onAsk = () => undo();
+    // Delete or Backspace removes the selected section, unless something inside it (a free element, a column block, text) took the key first.
+    const onDel = (e: KeyboardEvent) => {
+      if ((e.key !== "Delete" && e.key !== "Backspace") || e.defaultPrevented || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (Date.now() - ((window as unknown as { csbDeletedAt?: number }).csbDeletedAt ?? 0) < 1500) return;   // a second press right after deleting an element should not take the section too
+      const t = e.target as HTMLElement | null; if (t && (t.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName))) return;
+      if (t && t !== document.body && !t.closest(".csb-preview-viewport")) return;   // focus is in a panel or the header
+      if (document.querySelector("[role=dialog], [role=menu]")) return;
+      const s = delSection.current(); if (s) e.preventDefault();
+    };
+    window.addEventListener("keydown", onDel);
     window.addEventListener("keydown", onKey); window.addEventListener("csb-undo", onAsk);
-    return () => { window.removeEventListener("keydown", onKey); window.removeEventListener("csb-undo", onAsk); };
+    return () => { window.removeEventListener("keydown", onKey); window.removeEventListener("keydown", onDel); window.removeEventListener("csb-undo", onAsk); };
   }, [undo, redo]);
   // The editor keeps the slide frame in step: its content and which section is selected.
   useEffect(() => {

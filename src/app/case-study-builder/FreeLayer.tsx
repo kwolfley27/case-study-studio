@@ -84,7 +84,7 @@ function partKey(el: Element, seen: Record<string, number>): string | null {
 }
 const PART_NAMES: Record<string, string> = { intro: 'heading', pics: 'pictures', visual: 'main visual' };
 
-type Drag = { others?: FreeEl[]; cx?: number; cy?: number; kind: 'move' | 'size' | 'rot'; id: string; handle?: string; sx: number; sy: number; u: number; start: FreeEl | (FreePart & { cw?: number }); moved: boolean };
+type Drag = { /** Option/Alt was held: the drag leaves the original and places a copy. */ copy?: boolean; others?: FreeEl[]; cx?: number; cy?: number; kind: 'move' | 'size' | 'rot'; id: string; handle?: string; sx: number; sy: number; u: number; start: FreeEl | (FreePart & { cw?: number }); moved: boolean };
 
 export function FreeLayer({ section, editorMode, selected, renderVisual, library }: { section: CaseStudySection; editorMode: boolean; selected: boolean; renderVisual: (s: CaseStudySection) => React.ReactNode; /** Every picture and clip already in the case study, for the Pictures tray. */ library?: () => string[] }) {
   const outer = useContext(EditingContext);
@@ -175,8 +175,10 @@ export function FreeLayer({ section, editorMode, selected, renderVisual, library
     }
     const s = d.start as FreeEl; let e: FreeEl = { ...s };
     if (d.kind === 'rot') { let a = Math.round(Math.atan2(ev.clientY - d.cy!, ev.clientX - d.cx!) * 180 / Math.PI - 90); a = ((a % 360) + 360) % 360; const near = Math.round(a / 45) * 45; if (Math.abs(a - near) <= 4) a = near % 360; setDraft({ ...saved, els: saved.els.map(o => o.id === s.id ? { ...s, r: a || undefined } : o) }); return; }
-    if (d.kind === 'move' && d.others?.length) { const all = [s, ...d.others]; setDraft({ ...saved, els: saved.els.map(o => { const m = all.find(a => a.id === o.id); return m ? { ...o, x: round(m.x + dx), y: round(m.y + dy) } : o; }) }); return; }
-    if (d.kind === 'move') { const r = snap({ ...s, x: s.x + dx, y: s.y + dy }, saved.els.filter(o => o.id !== s.id)); e = r.el; setGuides({ x: r.gx, y: r.gy }); }
+    // Copying: the originals stay where they are and copies (ids starting "copy-") follow the pointer.
+    const topZ = Math.max(0, ...saved.els.map(o => o.z ?? 0));
+    if (d.kind === 'move' && d.others?.length) { const all = [s, ...d.others]; setDraft(d.copy ? { ...saved, els: [...saved.els, ...all.map((m, k) => ({ ...structuredClone(m), id: `copy-${m.id}`, x: round(m.x + dx), y: round(m.y + dy), z: topZ + 1 + k }))] } : { ...saved, els: saved.els.map(o => { const m = all.find(a => a.id === o.id); return m ? { ...o, x: round(m.x + dx), y: round(m.y + dy) } : o; }) }); return; }
+    if (d.kind === 'move') { const r = snap({ ...s, x: s.x + dx, y: s.y + dy }, saved.els.filter(o => d.copy || o.id !== s.id)); e = r.el; setGuides({ x: r.gx, y: r.gy }); if (d.copy) { setDraft({ ...saved, els: [...saved.els, { ...structuredClone(e), id: `copy-${s.id}`, z: topZ + 1 }] }); return; } }
     else {
       const hd = d.handle ?? 'e'; const ratio = s.h ? s.w / s.h : 0;
       let w = s.w, h = s.h, x = s.x, y = s.y;
@@ -193,7 +195,7 @@ export function FreeLayer({ section, editorMode, selected, renderVisual, library
     window.removeEventListener('pointermove', onMove, true); window.removeEventListener('pointerup', onUp, true);
     document.documentElement.classList.remove('csb-free-dragging');
     const d = drag.current; drag.current = null; setGuides({});
-    if (d?.moved && draftRef.current) commit(draftRef.current);
+    if (d?.moved && draftRef.current) { let first = ''; const done = d.copy ? { ...draftRef.current, els: draftRef.current.els.map(o => { if (!o.id.startsWith('copy-')) return o; const id = uid(); first ||= id; return { ...o, id, ...(o.sec ? { sec: { ...o.sec, id: uid() } } : {}) }; }) } : draftRef.current; commit(done); if (first) { setSel(first); setMore([]); } }
     setDraft(null);
   };
   const start = (ev: React.PointerEvent, id: string, kind: 'move' | 'size' | 'rot', startAt: Drag['start'], handle?: string) => {
@@ -203,7 +205,7 @@ export function FreeLayer({ section, editorMode, selected, renderVisual, library
     const group = !id.startsWith('part:') && (id === sel || more.includes(id)) && more.length ? [sel!, ...more].filter(x => x !== id) : [];
     if (!group.length) { setSel(id); setMore([]); }
     const box = kind === 'rot' ? (ev.currentTarget as HTMLElement).parentElement?.getBoundingClientRect() : undefined;
-    drag.current = { cx: box ? box.left + box.width / 2 : 0, cy: box ? box.top + box.height / 2 : 0, others: saved.els.filter(o => group.includes(o.id)), kind, id, handle, sx: ev.clientX, sy: ev.clientY, u: unit(), start: startAt, moved: false };
+    drag.current = { cx: box ? box.left + box.width / 2 : 0, cy: box ? box.top + box.height / 2 : 0, others: saved.els.filter(o => group.includes(o.id)), kind, id, handle, sx: ev.clientX, sy: ev.clientY, u: unit(), start: startAt, moved: false, copy: ev.altKey && kind === 'move' && !id.startsWith('part:') };
     window.addEventListener('pointermove', onMove, true); window.addEventListener('pointerup', onUp, true);
   };
 
@@ -248,6 +250,25 @@ export function FreeLayer({ section, editorMode, selected, renderVisual, library
   const picked = (id: string) => more.length && (id === sel || more.includes(id)) ? [sel!, ...more] : [id];
   const remove = (id: string) => { const ids = picked(id); commit({ ...saved, els: saved.els.filter(e => !ids.includes(e.id)) }); setSel(null); setMore([]); };
   const addShape = (shape: 'rect' | 'circle' | 'line') => { const w = shape === 'line' ? 40 : shape === 'circle' ? 16 : 30; const h = shape === 'line' ? 0.3 : shape === 'circle' ? 16 : 18; const p = place(w, h); add({ id: uid(), t: 'shape', shape, ...p, z: -1 }); };
+  // Delete works on the selected element even when the keyboard focus has moved off it (after a drag, say), so it never falls through to the section.
+  const delRef = useRef<() => boolean>(() => false); delRef.current = () => { if (!can || !sel || sel.startsWith('part:')) return false; remove(sel); return true; };
+  useEffect(() => {
+    const onKey = (ev: KeyboardEvent) => { if (ev.key !== 'Delete' && ev.key !== 'Backspace') return; const t = ev.target as HTMLElement | null; if (t && (t.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName))) return; if (delRef.current()) { ev.preventDefault(); ev.stopImmediatePropagation(); (window as unknown as { csbDeletedAt?: number }).csbDeletedAt = Date.now(); } };
+    window.addEventListener('keydown', onKey, true); return () => window.removeEventListener('keydown', onKey, true);
+  }, []);
+  // Quiet by default: a part's outline and handles show only while the pointer is on it (or it is selected).
+  const [hot, setHot] = useState<string | null>(null); const partsRef = useRef(parts); partsRef.current = parts;
+  useEffect(() => {
+    if (!can || !selected) { setHot(null); return; }
+    let timer = 0;
+    const onMove = (ev: PointerEvent) => {
+      const box = layer.current?.getBoundingClientRect(); const u = unit(); if (!box || !u) return;
+      const x = (ev.clientX - box.left) / u, y = (ev.clientY - box.top) / u; const pad = 44 / u;
+      const hit = partsRef.current.find(p => x >= p.x - pad && x <= p.x + p.w + pad && y >= p.y - 1 && y <= p.y + p.h + 1)?.key ?? null;
+      window.clearTimeout(timer); if (hit) setHot(hit); else timer = window.setTimeout(() => setHot(null), 250);
+    };
+    window.addEventListener('pointermove', onMove, { passive: true }); return () => { window.removeEventListener('pointermove', onMove); window.clearTimeout(timer); };
+  }, [can, selected]);
   const resetParts = () => { commit({ ...saved, parts: undefined }); setSel(null); };
 
   const onKey = (ev: React.KeyboardEvent, e: FreeEl) => {
@@ -307,7 +328,7 @@ export function FreeLayer({ section, editorMode, selected, renderVisual, library
       const on = can && sel === e.id && !more.length; const inSel = can && (sel === e.id || more.includes(e.id));
       const style = { '--x': e.x, '--y': e.y, '--w': e.w, ...(e.h ? { '--h': e.h } : {}), '--fs': e.fs ?? 2, zIndex: on ? 400 : 2 + (e.z ?? 0), ...(e.r ? { rotate: `${e.r}deg` } : {}), ...(e.t === 'shape' ? { '--fill': e.fill === 'accent' ? 'var(--csb-accent)' : /^#[0-9a-f]{3,8}$/i.test(e.fill ?? '') ? e.fill : '#ebe8e4' } : {}) } as React.CSSProperties;
       return <div key={e.id} className={`csb-free-el is-${e.t} ${e.shape ? `is-${e.shape}` : ''} ${inSel ? 'is-sel' : ''} ${e.t === 'img' && !e.square ? 'is-round' : ''} ${e.shadow ? 'has-shadow' : ''}`} style={style} data-tier={e.t === 'text' ? ((e.fs ?? 2) >= 4 ? 'head' : (e.fs ?? 2) >= 3 ? 'sub' : undefined) : undefined} data-top={e.y < 5 ? '' : undefined} data-right={e.x + e.w / 2 > 55 ? '' : undefined}
-        {...(can ? { tabIndex: 0, role: 'group', 'aria-label': `${e.t === 'text' ? 'Text box' : e.t === 'img' ? 'Picture' : e.t === 'shape' ? 'Shape' : 'Component'}. Drag to move, arrow keys to nudge, Delete to remove.`, onPointerDown: (ev: React.PointerEvent) => start(ev, e.id, 'move', e), onFocus: () => { if (!more.length) setSel(e.id); }, onKeyDown: (ev: React.KeyboardEvent) => onKey(ev, e) } : {})}>
+        {...(can ? { tabIndex: 0, role: 'group', 'aria-label': `${e.t === 'text' ? 'Text box' : e.t === 'img' ? 'Picture' : e.t === 'shape' ? 'Shape' : 'Component'}. Drag to move (hold Option to drag a copy), arrow keys to nudge, Delete to remove.`, onPointerDown: (ev: React.PointerEvent) => start(ev, e.id, 'move', e), onFocus: () => { if (!more.length) setSel(e.id); }, onKeyDown: (ev: React.KeyboardEvent) => onKey(ev, e) } : {})}>
         {e.t === 'text' && <EditingContext.Provider value={{ ...outer, edit: can ? (_f, v) => outer.edit?.('options.free', write({ ...saved, els: saved.els.map(o => o.id === e.id ? { ...o, text: v } : o) })) : undefined }}>
           <p className="csb-free-text"><EditableText field={`free.${e.id}`} value={e.text ?? ''} /></p>
         </EditingContext.Provider>}
@@ -326,7 +347,7 @@ export function FreeLayer({ section, editorMode, selected, renderVisual, library
 
     {can && selected && parts.map(p => {
       const cur = saved.parts?.[p.key] ?? {}; const name = PART_NAMES[p.key.replace(/\d+$/, '')] ?? 'part';
-      return <div key={p.key} className={`csb-free-part ${sel === `part:${p.key}` ? 'is-sel' : ''}`} style={{ '--x': p.x, '--y': p.y, '--w': p.w, '--h': p.h } as React.CSSProperties}>
+      return <div key={p.key} className={`csb-free-part ${sel === `part:${p.key}` ? 'is-sel' : ''} ${hot === p.key ? 'is-hot' : ''}`} style={{ '--x': p.x, '--y': p.y, '--w': p.w, '--h': p.h } as React.CSSProperties}>
         <button type="button" className="csb-free-grip" aria-label={`Move the ${name}. Drag, or use the arrow keys.`} title={`Move the ${name}`} onPointerDown={ev => start(ev, `part:${p.key}`, 'move', cur)} onClick={stop}
           onKeyDown={ev => { const step = ev.shiftKey ? 2 : 0.5; const m: Record<string, [number, number]> = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }; if (m[ev.key]) { ev.preventDefault(); commit({ ...saved, parts: { ...(saved.parts ?? {}), [p.key]: { ...cur, x: round((cur.x ?? 0) + m[ev.key][0]), y: round((cur.y ?? 0) + m[ev.key][1]) } } }); } }}><GripVertical size={14} aria-hidden="true" /></button>
         <button type="button" className="csb-free-grip is-size" aria-label={`Make the ${name} narrower or wider. Drag, or use the left and right arrow keys.`} title={`Resize the ${name}`} onPointerDown={ev => start(ev, `part:${p.key}`, 'size', { ...cur, cw: cur.w ?? 100 })} onClick={stop}
