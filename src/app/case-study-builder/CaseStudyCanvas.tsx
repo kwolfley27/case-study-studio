@@ -384,7 +384,7 @@ function HeroFacts({ study, editorMode }: { study: BuilderStudy; editorMode: boo
    (so every line breaks exactly where it will on the page) and scaled down to fit between the panels.
    Skipped in the phone preview. */
 const PAGE_COLUMN = 920;
-function usePageScale(ref: React.RefObject<HTMLElement | null>, on: boolean) {
+function usePageScale(ref: React.RefObject<HTMLElement | null>, on: boolean, fixed: number | null = null) {
   useEffect(() => {
     const el = ref.current; if (!el) return;
     if (!on) { el.removeAttribute('data-page-scale'); el.style.removeProperty('--edit-zoom'); return; }
@@ -392,12 +392,13 @@ function usePageScale(ref: React.RefObject<HTMLElement | null>, on: boolean) {
       const room = el.clientWidth;
       if (room < 600) { el.removeAttribute('data-page-scale'); el.style.removeProperty('--edit-zoom'); return; }
       el.setAttribute('data-page-scale', '');
-      el.style.setProperty('--edit-zoom', String(Math.min(1, (room - 32) / PAGE_COLUMN)));
+      el.style.setProperty('--edit-zoom', String(fixed ?? Math.min(1, (room - 32) / PAGE_COLUMN)));
+      if (fixed && fixed * PAGE_COLUMN > room) el.setAttribute('data-zoomed', ''); else el.removeAttribute('data-zoomed');
     };
     fit();
     const ro = new ResizeObserver(fit); ro.observe(el);
     return () => ro.disconnect();
-  }, [ref, on]);
+  }, [ref, on, fixed]);
 }
 
 /* A slide can have its own layout. When the target is "slide" (presenting, or editing the slide layout), a section's
@@ -405,7 +406,7 @@ function usePageScale(ref: React.RefObject<HTMLElement | null>, on: boolean) {
 const forSlide = (section: CaseStudySection): CaseStudySection => { const o = section.options ?? {}; const pick = (own: unknown, page: unknown) => (typeof own === "string" && own ? own : page) as string; return o.slideFree || o.slideStack ? { ...section, options: { ...o, free: pick(o.slideFree, o.free), stack: pick(o.slideStack, o.stack) } } : section; };
 const slideField = (field: string) => field === "options.free" ? "options.slideFree" : field === "options.stack" ? "options.slideStack" : field;
 
-export function CaseStudyCanvas({ hideNav = false, layoutTarget = "page", study, selectedSectionId, onSelectSection, editorMode = false, onEditSection, onEditStudy, onUploadMedia, onSetPrototype, bare = false, forceMotion = false, onBack, heroless = false, headSpace = 0 }: { /** The editor hides the page's own side menu while its side panel is open (the Structure tab already lists the sections). */ hideNav?: boolean; /** Which layout the sections show and edit: the page's, or the slide's. */ layoutTarget?: "page" | "slide"; onBack?: () => void; heroless?: boolean; headSpace?: number; bare?: boolean; forceMotion?: boolean; study: BuilderStudy; selectedSectionId?: string | null; onSelectSection?: (id: string | null) => void; onEditSection?: (id:string,field:string,value:string)=>void; onEditStudy?: (field:string,value:string)=>void; onUploadMedia?: (sectionId:string,index:number,file:File)=>void; onSetPrototype?: (sectionId:string,link:string)=>void; editorMode?: boolean }) {
+export function CaseStudyCanvas({ editZoom = null, hideNav = false, layoutTarget = "page", study, selectedSectionId, onSelectSection, editorMode = false, onEditSection, onEditStudy, onUploadMedia, onSetPrototype, bare = false, forceMotion = false, onBack, heroless = false, headSpace = 0 }: { /** Editor zoom: null fits the page between the panels, a number is that scale. */ editZoom?: number | null; /** The editor hides the page's own side menu while its side panel is open (the Structure tab already lists the sections). */ hideNav?: boolean; /** Which layout the sections show and edit: the page's, or the slide's. */ layoutTarget?: "page" | "slide"; onBack?: () => void; heroless?: boolean; headSpace?: number; bare?: boolean; forceMotion?: boolean; study: BuilderStudy; selectedSectionId?: string | null; onSelectSection?: (id: string | null) => void; onEditSection?: (id:string,field:string,value:string)=>void; onEditStudy?: (field:string,value:string)=>void; onUploadMedia?: (sectionId:string,index:number,file:File)=>void; onSetPrototype?: (sectionId:string,link:string)=>void; editorMode?: boolean }) {
   const showNav = !bare && !hideNav && study.showNav !== false;
   useEffect(() => { if (study.brand?.display) loadFont(study.brand.display); if (study.brand?.text) loadFont(study.brand.text); }, [study.brand?.display, study.brand?.text]);
   const coverFirst = study.sections[0]?.kind === "coverHero";
@@ -417,7 +418,7 @@ export function CaseStudyCanvas({ hideNav = false, layoutTarget = "page", study,
   useScrollAffordance(articleRef, !editorMode);
   useHoverFocus(articleRef, !editorMode && !bare);
   useReadingFocus(articleRef, !editorMode && !bare && study.focusMode !== false);
-  usePageScale(articleRef, editorMode);
+  usePageScale(articleRef, editorMode, editZoom);
   return <StudyMeta.Provider value={{ slug: study.slug, published: !!(study as { publishedAt?: string }).publishedAt || !editorMode, title: study.title }}><MotionPrefs.Provider value={{ force: forceMotion, level: study.motion ?? "expressive" }}><article ref={articleRef} data-devices-page={study.deviceStyle === "frameless" ? "frameless" : undefined} className={`csb-motion-${study.motion ?? "expressive"} csb-canvas csb-theme-${study.theme ?? "editorial"} ${editorMode ? "csb-canvas-editable" : ""} ${showNav ? "has-side-nav" : ""}`} data-brand={study.brand ? "" : undefined} data-grad={study.accentGradient && study.accent2 ? "" : undefined} data-nograd={study.accentGradient && study.gradientOff?.length ? study.gradientOff.join(" ") : undefined} style={{ ...brandStyleVars(study.brand), "--csb-accent": study.accent, "--csb-accent-2": study.accent2 || study.accent, ...(study.accentGradient && study.accent2 ? { "--csb-accent-fill": `linear-gradient(120deg, ${study.accent}, ${study.accent2})`, "--csb-accent-grad-v": `linear-gradient(to top, ${study.accent}, ${study.accent2})` } : {}) } as React.CSSProperties}>
     {study.accentGradient && study.accent2 && <svg className="csb-grad-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs><linearGradient id="csb-accent-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style={{ stopColor: "var(--csb-accent)" }} /><stop offset="1" style={{ stopColor: "var(--csb-accent-2)" }} /></linearGradient></defs></svg>}
     {headSpace > 0 && <div className="csb-embed-head" style={{ height: headSpace }} aria-hidden="true" />}
