@@ -58,3 +58,11 @@ html.csb-presenting .csb-fold > summary { display: none } html.csb-presenting .c
 .csb-variant-dark .csb-col-add > button:hover, .csb-variant-dark .csb-stack-cards button:hover:not(:disabled) { background: #ffffff1f }
 /* In a narrow column, a recording's editor tools wrap instead of running out of the column */
 .csb-sb :has(> .csb-rec-tool) { flex-wrap: wrap; row-gap: 6px }
+/* A problem section keeps a light page behind its dark statement card, so added text there is dark on light. */
+.csb-story-section.csb-kind-problem p.csb-sb-text { color: var(--csb-secondary, #67615a) }
+.csb-story-section.csb-kind-problem p.csb-sb-text:is([data-size=sub], [data-size=head], [data-size=display]) { color: var(--t-ink, #000) }
+/* A section's main visual lays itself out for the column it sits in (numbers stack in a narrow column instead of colliding). */
+.csb-sb.is-visual { container-type: inline-size }
+/* On a slide nobody can scroll sideways, so the cards sit side by side and all show at once. */
+html.csb-presenting .csb-cols.is-scroll { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); overflow: visible; padding-bottom: 0 }
+html.csb-presenting .csb-cols.is-scroll > .csb-col { flex: none; min-width: 0 }

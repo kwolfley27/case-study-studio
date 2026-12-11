@@ -80,6 +80,15 @@ export function StackLayout({ section, stack, own, editorMode, selected, renderV
   const [drag, setDrag] = useState<{ id: string; col: number; at: number } | null>(null);
   const [menu, setMenu] = useState<number | null>(null);
   const root = useRef<HTMLDivElement>(null);
+  // A collapsible section is shown open on its slide (there is nothing to click in a talk), and goes back to how the reader left it afterwards.
+  const foldRef = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    if (stack.mode !== 'fold' || editorMode) return;
+    const html = document.documentElement; let was: boolean | null = null;
+    const sync = () => { const d = foldRef.current; if (!d) return; const on = html.classList.contains('csb-presenting'); if (on && was === null) { was = d.open; d.open = true; } else if (!on && was !== null) { d.open = was; was = null; } };
+    sync(); const mo = new MutationObserver(sync); mo.observe(html, { attributes: true, attributeFilter: ['class'] });
+    return () => mo.disconnect();
+  }, [stack.mode, editorMode]);
   const live = useRef({ items, save }); live.current = { items, save };
   const colItems = (c: number, list = items) => list.filter(i => i.col === c);
 
@@ -156,7 +165,7 @@ export function StackLayout({ section, stack, own, editorMode, selected, renderV
     const first = items[0]; const rest = items.slice(1);
     return <div ref={root} className="csb-stack is-fold">
       {first && block(first)}
-      <details className="csb-fold" open={editorMode || undefined}>
+      <details className="csb-fold" ref={foldRef} open={editorMode || undefined}>
         <summary onClick={editorMode ? e => e.preventDefault() : undefined}><EditingContext.Provider value={{ ...outer, edit: can ? (_f, v) => save(items, { label: v }) : undefined }}><EditableText field="stack.label" value={stack.label || 'Show the details'} /></EditingContext.Provider><ChevronDown size={16} aria-hidden="true" /></summary>
         <div className="csb-cols is-grid"><div className="csb-col">{rest.map(block)}
           {can && selected && <div className="csb-col-add" onClick={e => e.stopPropagation()}><button type="button" onClick={() => addBlock(0, { t: 'text', fs: 2, label: 'Body' })}><Type size={13} aria-hidden="true" /> Text</button><button type="button" onClick={() => addBlock(0, { t: 'img' })}><ImagePlus size={13} aria-hidden="true" /> Picture</button></div>}

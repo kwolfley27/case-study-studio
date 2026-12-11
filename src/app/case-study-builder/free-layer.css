@@ -103,3 +103,7 @@ html.csb-free-dragging, html.csb-free-dragging * { user-select: none !important;
 
 /* While typing in a text box, the text bar takes over from the arrange bar. */
 .csb-free-el:has(.csb-editable-text:focus) > .csb-free-bar { display: none }
+/* Larger free text on a dark section is white; on a problem section (light page, dark card) it stays dark. */
+.csb-variant-dark .csb-free-el[data-tier] .csb-free-text { color: #fff }
+.csb-story-section.csb-kind-problem .csb-free-el .csb-free-text { color: var(--csb-secondary, #67615a) }
+.csb-story-section.csb-kind-problem .csb-free-el[data-tier] .csb-free-text { color: var(--t-ink, #000) }
