@@ -129,7 +129,10 @@ export function StackLayout({ section, stack, own, editorMode, selected, renderV
   useEffect(() => {
     if (!can) return;
     const on = (e: Event) => { const d = (e as CustomEvent).detail as { sectionId: string; add: FreeAdd; at?: { x: number; y: number } }; if (d?.sectionId !== section.id) return; const w = d.at ? where(d.at.x, d.at.y) : null; addBlock(w?.col ?? 0, d.add, w?.at); };
-    window.addEventListener('csb-free-add', on); return () => window.removeEventListener('csb-free-add', on);
+    // While something from the side tabs is dragged over this section, a line shows where it will land.
+    const onHover = (e: Event) => { const d = (e as CustomEvent).detail as { sectionId: string; x: number; y: number }; if (d?.sectionId !== section.id) { setDrag(p => p && p.id === '' ? null : p); return; } const w = where(d.x, d.y); setDrag(p => w ? (p && p.id === '' && p.col === w.col && p.at === w.at ? p : { id: '', ...w }) : null); };
+    window.addEventListener('csb-free-add', on); window.addEventListener('csb-drop-hover', onHover);
+    return () => { window.removeEventListener('csb-free-add', on); window.removeEventListener('csb-drop-hover', onHover); };
   }, [can, section.id]);
 
   const block = (it: StackItem) => {
