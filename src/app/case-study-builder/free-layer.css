@@ -108,3 +108,20 @@ html.csb-free-dragging, html.csb-free-dragging * { user-select: none !important;
 .csb-variant-dark .csb-free-el[data-tier] .csb-free-text { color: #fff }
 .csb-story-section.csb-kind-problem .csb-free-el .csb-free-text { color: var(--csb-secondary, #67615a) }
 .csb-story-section.csb-kind-problem .csb-free-el[data-tier] .csb-free-text { color: var(--t-ink, #000) }
+/* Outlined shapes, arrows, locked elements */
+.csb-free-el.is-outline .csb-free-shape { background: none; border: max(1.5px, calc(.28 * var(--fu, 9.2px))) solid var(--fill, #ebe8e4); box-sizing: border-box }
+.csb-free-el.is-line .csb-free-shape { position: relative }
+.csb-free-el[class*=has-arrow-] .csb-free-shape::after, .csb-free-el.has-arrow-both .csb-free-shape::before { content: ''; position: absolute; top: 50%; translate: 0 -50%; border-block: calc(.9 * var(--fu, 9.2px)) solid transparent }
+.csb-free-el[class*=has-arrow-] .csb-free-shape::after { right: calc(-.3 * var(--fu, 9.2px)); border-left: calc(1.7 * var(--fu, 9.2px)) solid var(--fill, #ebe8e4) }
+.csb-free-el.has-arrow-both .csb-free-shape::before { left: calc(-.3 * var(--fu, 9.2px)); border-right: calc(1.7 * var(--fu, 9.2px)) solid var(--fill, #ebe8e4) }
+.csb-free.is-editing .csb-free-el.is-locked { cursor: default }
+/* Position panel and the bar for several selected */
+.csb-free-pos { display: grid; gap: 8px; padding: 10px; border-radius: 12px; background: #1c1917; color: #f5f3f1; box-shadow: 0 10px 30px #0000003d; z-index: 60; font: 500 12px/1 Inter, -apple-system, sans-serif; zoom: calc(1 / var(--edit-zoom, 1)) }
+.csb-free-pos-row { display: flex; align-items: center; gap: 6px } .csb-free-pos-row > i { width: 1px; height: 16px; margin: 0 4px; background: #ffffff2e }
+.csb-free-num { display: inline-flex; align-items: center; gap: 4px; color: #d6d3d1 } .csb-free-num input { width: 52px; height: 28px; padding: 0 6px; border: 0; border-radius: 8px; background: #ffffff1f; color: #fff; font: inherit; font-variant-numeric: tabular-nums }
+.csb-free-num input:focus-visible { outline: 2px solid #7dd3b0; outline-offset: 1px }
+.csb-free-bar.is-many .csb-free-bar-n { padding: 0 8px; white-space: nowrap }
+#csb-context-bar .csb-free-pos { zoom: 1 }
+.csb-free-el.is-line { overflow: visible } .csb-free-el.is-line .csb-free-shape { min-height: 2px; overflow: visible }
+.csb-variant-dark .csb-free-el.is-line:not([style*='--fill: #']) { --fill: #d6d3d1 !important }
+.csb-free-num input { width: 58px }
