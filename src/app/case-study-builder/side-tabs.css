@@ -102,3 +102,14 @@ html.csb-slide-frame :is(.csb-present-hud, .csb-present-progress, .csb-present-b
 .csb-zoom select:focus-visible { outline: 2px solid #000; outline-offset: 1px }
 .csb-st-grid .csb-st-pic-x { aspect-ratio: auto; border-radius: 50%; background: #1c1917cc; cursor: pointer }
 .csb-canvas.csb-canvas-editable[data-zoomed] { overflow-x: auto }
+/* ── The side panel floats over the page ──────────────────────────────
+   The page is laid out beside the slim rail and keeps its true size. It starts clear of the open panel; when the
+   window is too narrow for both, the page scrolls sideways (under the panel) instead of shrinking. */
+.csb-view-canvas .csb-preview-wrap:not(.is-mobile) .csb-preview-viewport { overflow-x: auto }
+.csb-view-canvas .csb-preview-wrap:not(.is-mobile):has(.csb-canvas-editable) { padding-left: 0 !important }
+.csb-view-canvas .csb-preview-wrap:not(.is-mobile) .csb-preview-viewport > .csb-canvas.csb-canvas-editable { box-sizing: border-box; padding-left: calc(var(--inset-l, 0px) + var(--under-l, 0px)); transition: padding-left .3s cubic-bezier(.22,1,.36,1) }
+.csb-view-canvas .csb-preview-wrap:not(.is-mobile) .csb-preview-viewport > .csb-canvas.csb-canvas-editable[data-page-scale] { min-width: calc(var(--inset-l, 0px) + var(--under-l, 0px) + 920px * var(--edit-zoom, 1)) }
+.csb-view-canvas .csb-panel-left { box-shadow: 0 1px 2px #0000000a, 0 12px 40px #00000014; z-index: 46 }
+#csb-context-bar { left: calc(var(--inset-l, 0px) + var(--under-l, 0px) + 16px); max-width: calc(100vw - var(--inset-l, 0px) - var(--under-l, 0px) - var(--inset-r, 0px) - 32px) }
+.csb-view-canvas .csb-main-toolbar { left: calc(50% + (var(--inset-l, 0px) + var(--under-l, 0px) - var(--inset-r, 0px)) / 2) !important }
+@media (prefers-reduced-motion: reduce) { .csb-view-canvas .csb-preview-viewport > .csb-canvas { transition: none !important } }
