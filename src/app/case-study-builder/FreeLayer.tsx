@@ -1,6 +1,6 @@
 import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { AlignCenterHorizontal, AlignCenterVertical, AlignEndHorizontal, AlignEndVertical, AlignHorizontalSpaceAround, AlignStartHorizontal, AlignStartVertical, AlignVerticalSpaceAround, ArrowDownToLine, ArrowUpToLine, BarChart3, Group, Lock, LockOpen, Move, Ungroup, Circle, CircleDashed, Copy, GripVertical, ImagePlus, ListOrdered, Minus, MoveHorizontal, Plus, Quote, RotateCcw, RotateCw, Rows3, Square, Shapes, Sigma, SplitSquareHorizontal, Trash2, Type, Undo2 } from 'lucide-react';
+import { AlignCenterHorizontal, AlignCenterVertical, AlignEndHorizontal, AlignEndVertical, AlignHorizontalSpaceAround, AlignStartHorizontal, AlignStartVertical, AlignVerticalSpaceAround, ArrowDownToLine, ArrowUpToLine, BarChart3, Crop, Group, Lock, LockOpen, Move, Ungroup, Circle, CircleDashed, Copy, GripVertical, ImagePlus, ListOrdered, Minus, MoveHorizontal, Plus, Quote, RotateCcw, RotateCw, Rows3, Square, Shapes, Sigma, SplitSquareHorizontal, Trash2, Type, Undo2 } from 'lucide-react';
 import { EditableText, EditingContext } from './EditableText';
 import { isVideo, Media } from './Media';
 import { createSection, type CaseStudySection, type SectionKind } from './model';
@@ -32,11 +32,14 @@ export type FreeEl = {
   x: number; y: number; w: number; h?: number; z?: number;
   text?: string; fs?: number;
   src?: string; alt?: string; fit?: 'cover' | 'contain'; square?: boolean; shadow?: boolean;
+  /** Cropping: zoom inside the frame (1 = fills it), and which part shows (0 to 100 across and down; 50 is the middle). look: a simple filter. */
+  pz?: number; px?: number; py?: number; look?: 'bw' | 'soft' | 'warm' | 'vivid';
   sec?: CaseStudySection;
 };
 export type FreePart = { x?: number; y?: number; w?: number };
 export type FreeData = { els: FreeEl[]; parts?: Record<string, FreePart> };
 
+export const LOOKS: Record<string, string> = { bw: 'grayscale(1)', soft: 'contrast(.92) brightness(1.05) saturate(.88)', warm: 'sepia(.22) saturate(1.1)', vivid: 'saturate(1.28) contrast(1.06)' };
 export const readFree = (section: Pick<CaseStudySection, 'options'>): FreeData => {
   const raw = section.options?.free; if (typeof raw !== 'string' || !raw) return { els: [] };
   try { const d = JSON.parse(raw) as FreeData; return { els: Array.isArray(d.els) ? d.els : [], parts: d.parts && typeof d.parts === 'object' ? d.parts : undefined }; } catch { return { els: [] }; }
@@ -209,6 +212,12 @@ export function FreeLayer({ section, editorMode, selected, renderVisual, library
     if (ev.shiftKey && kind === 'move' && !id.startsWith('part:') && sel && sel !== id && !sel.startsWith('part:')) { ev.preventDefault(); setMore(m => m.includes(id) ? m.filter(x => x !== id) : [...m, id]); return; }
     const group = !id.startsWith('part:') && (id === sel || more.includes(id)) && more.length ? [sel!, ...more].filter(x => x !== id) : [];
     const me = saved.els.find(o => o.id === id);
+    if (crop === id && kind === 'move' && me) {   // cropping: the drag slides the picture inside its frame
+      ev.preventDefault(); ev.stopPropagation(); const box = (ev.currentTarget as HTMLElement).getBoundingClientRect(); const sx = ev.clientX, sy = ev.clientY; const x0 = me.px ?? 50, y0 = me.py ?? 50; let last: Partial<FreeEl> | null = null;
+      const mv = (e2: PointerEvent) => { last = { px: Math.round(Math.max(0, Math.min(100, x0 - (e2.clientX - sx) / box.width * 100))), py: Math.round(Math.max(0, Math.min(100, y0 - (e2.clientY - sy) / box.height * 100))) }; setDraft({ ...saved, els: saved.els.map(o => o.id === id ? { ...o, ...last } : o) }); };
+      const up = () => { window.removeEventListener('pointermove', mv, true); window.removeEventListener('pointerup', up, true); setDraft(null); if (last) patchEl(id, last); };
+      window.addEventListener('pointermove', mv, true); window.addEventListener('pointerup', up, true); return;
+    }
     const mates = !group.length && me?.g ? saved.els.filter(o => o.g === me.g && o.id !== id).map(o => o.id) : [];
     if (!group.length) { setSel(id); setMore(mates); }
     if (me?.lock || (kind === 'move' && [...group, ...mates].some(x => saved.els.find(o => o.id === x)?.lock))) { if (!(ev.target as HTMLElement).isContentEditable) ev.preventDefault(); return; }   // locked: select only, and don't start selecting text underneath
@@ -295,6 +304,8 @@ export function FreeLayer({ section, editorMode, selected, renderVisual, library
     const onDown = (ev: PointerEvent) => { const t = ev.target as HTMLElement | null; if (t?.closest?.('.csb-free-el, .csb-free-part, .csb-free-bar, .csb-free-tools, .csb-free-pos, #csb-context-bar, .csb-st, .csb-textbar')) return; setSel(null); setMore([]); };
     window.addEventListener('pointerdown', onDown, true); return () => window.removeEventListener('pointerdown', onDown, true);
   }, [can, sel]);
+  const [crop, setCrop] = useState<string | null>(null);   // the picture being cropped: dragging it moves the picture inside its frame
+  useEffect(() => { setCrop(c => c && c !== sel ? null : c); }, [sel]);
   const [pos, setPos] = useState(false); const posBtn = useRef<HTMLButtonElement>(null);
   useEffect(() => { setPos(false); }, [sel]);
   const [hot, setHot] = useState<string | null>(null); const partsRef = useRef(parts); partsRef.current = parts;
@@ -378,7 +389,15 @@ export function FreeLayer({ section, editorMode, selected, renderVisual, library
     {e.t === 'text' && <span className="csb-free-bar-group" role="group" aria-label="Text size">{TEXT_SIZES.map(([label, fs]) => <button key={label} type="button" aria-pressed={(e.fs ?? 2) === fs} onClick={() => patchEl(e.id, { fs })}>{label}</button>)}</span>}
     {e.t === 'img' && <>
       <button type="button" data-image-slot={slot(e.id)} aria-label="Choose a picture or clip"><ImagePlus size={14} aria-hidden="true" /> {e.src ? 'Replace' : 'Choose'}</button>
-      <button type="button" aria-pressed={e.fit === 'contain'} onClick={() => patchEl(e.id, { fit: e.fit === 'contain' ? 'cover' : 'contain' })}>Show all</button>
+      {e.src && !isVideo(e.src) && <button type="button" aria-pressed={crop === e.id} title="Drag the picture inside its frame; resize the frame with its handles" onClick={() => setCrop(c => c === e.id ? null : e.id)}><Crop size={14} aria-hidden="true" /> {crop === e.id ? 'Done' : 'Crop'}</button>}
+      {crop === e.id && <span className="csb-free-bar-group" role="group" aria-label="Zoom inside the frame">
+        <button type="button" aria-label="Zoom out" disabled={(e.pz ?? 1) <= 1} onClick={() => patchEl(e.id, { pz: Math.max(1, Math.round(((e.pz ?? 1) - 0.1) * 10) / 10) })}><Minus size={14} aria-hidden="true" /></button>
+        <span className="csb-free-bar-n">{Math.round((e.pz ?? 1) * 100)}%</span>
+        <button type="button" aria-label="Zoom in" disabled={(e.pz ?? 1) >= 3} onClick={() => patchEl(e.id, { pz: Math.min(3, Math.round(((e.pz ?? 1) + 0.1) * 10) / 10), fit: 'cover' })}><Plus size={14} aria-hidden="true" /></button>
+        <button type="button" onClick={() => patchEl(e.id, { pz: undefined, px: undefined, py: undefined })}>Reset</button>
+      </span>}
+      {crop !== e.id && <><select className="csb-free-select" aria-label="Filter" value={e.look ?? ''} onChange={ev => patchEl(e.id, { look: (ev.target.value || undefined) as FreeEl['look'] })} onKeyDown={ev => ev.stopPropagation()}><option value="">No filter</option><option value="bw">Black and white</option><option value="soft">Soft</option><option value="warm">Warm</option><option value="vivid">Vivid</option></select>
+      <button type="button" aria-pressed={e.fit === 'contain'} onClick={() => patchEl(e.id, { fit: e.fit === 'contain' ? 'cover' : 'contain' })}>Show all</button></>}
       <button type="button" aria-pressed={!e.square} onClick={() => patchEl(e.id, { square: !e.square })}>Rounded</button>
       <button type="button" aria-pressed={!!e.shadow} onClick={() => patchEl(e.id, { shadow: !e.shadow })}>Shadow</button>
       <input className="csb-free-alt" aria-label="Describe this picture for screen readers" placeholder="Describe the picture" defaultValue={e.alt ?? ''} onBlur={ev => { if (ev.target.value !== (e.alt ?? '')) patchEl(e.id, { alt: ev.target.value }); }} onKeyDown={ev => { ev.stopPropagation(); if (ev.key === 'Enter') (ev.target as HTMLInputElement).blur(); }} />
@@ -416,13 +435,13 @@ export function FreeLayer({ section, editorMode, selected, renderVisual, library
     {els.map(e => {
       const on = can && sel === e.id && !more.length; const inSel = can && (sel === e.id || more.includes(e.id));
       const style = { '--x': e.x, '--y': e.y, '--w': e.w, ...(e.h ? { '--h': e.h } : {}), '--fs': e.fs ?? 2, zIndex: on ? 400 : 2 + (e.z ?? 0), ...(e.r ? { rotate: `${e.r}deg` } : {}), ...(e.t === 'shape' ? { '--fill': e.fill === 'accent' ? 'var(--csb-accent)' : /^#[0-9a-f]{3,8}$/i.test(e.fill ?? '') ? e.fill : e.shape === 'line' ? '#44403b' : '#ebe8e4' } : {}) } as React.CSSProperties;
-      return <div key={e.id} className={`csb-free-el is-${e.t} ${e.shape ? `is-${e.shape}` : ''} ${inSel ? 'is-sel' : ''} ${e.t === 'img' && !e.square ? 'is-round' : ''} ${e.shadow ? 'has-shadow' : ''} ${e.outline ? 'is-outline' : ''} ${e.arrow ? `has-arrow-${e.arrow}` : ''} ${e.lock ? 'is-locked' : ''}`} style={style} data-el={e.id} data-tier={e.t === 'text' ? ((e.fs ?? 2) >= 4 ? 'head' : (e.fs ?? 2) >= 3 ? 'sub' : undefined) : undefined} data-top={e.y < 5 ? '' : undefined} data-right={e.x + e.w / 2 > 55 ? '' : undefined}
+      return <div key={e.id} className={`csb-free-el is-${e.t} ${e.shape ? `is-${e.shape}` : ''} ${inSel ? 'is-sel' : ''} ${e.t === 'img' && !e.square ? 'is-round' : ''} ${e.shadow ? 'has-shadow' : ''} ${e.outline ? 'is-outline' : ''} ${e.arrow ? `has-arrow-${e.arrow}` : ''} ${e.lock ? 'is-locked' : ''} ${crop === e.id ? 'is-cropping' : ''}`} style={style} data-el={e.id} data-tier={e.t === 'text' ? ((e.fs ?? 2) >= 4 ? 'head' : (e.fs ?? 2) >= 3 ? 'sub' : undefined) : undefined} data-top={e.y < 5 ? '' : undefined} data-right={e.x + e.w / 2 > 55 ? '' : undefined}
         {...(can ? { tabIndex: 0, role: 'group', 'aria-label': `${e.t === 'text' ? 'Text box' : e.t === 'img' ? 'Picture' : e.t === 'shape' ? 'Shape' : 'Component'}. Drag to move (hold Option to drag a copy), arrow keys to nudge, Delete to remove.`, onPointerDown: (ev: React.PointerEvent) => start(ev, e.id, 'move', e), onFocus: () => { if (!more.length) { setSel(e.id); if (e.g) setMore(saved.els.filter(o => o.g === e.g && o.id !== e.id).map(o => o.id)); } }, onKeyDown: (ev: React.KeyboardEvent) => onKey(ev, e) } : {})}>
         {e.t === 'text' && <EditingContext.Provider value={{ ...outer, edit: can ? (_f, v) => outer.edit?.('options.free', write({ ...saved, els: saved.els.map(o => o.id === e.id ? { ...o, text: v } : o) })) : undefined }}>
           <p className="csb-free-text"><EditableText field={`free.${e.id}`} value={e.text ?? ''} /></p>
         </EditingContext.Provider>}
         {e.t === 'img' && (e.src
-          ? <div className="csb-free-media" data-no-slot=""><Media src={e.src} alt={e.alt ?? ''} draggable={false} style={{ objectFit: e.fit === 'contain' ? 'contain' : 'cover' }} onLoad={can && !e.sized ? ev => { const im = ev.currentTarget; if (im.naturalWidth && im.naturalHeight) patchEl(e.id, { h: round(e.w * im.naturalHeight / im.naturalWidth), sized: true }); } : undefined} /></div>
+          ? <div className="csb-free-media" data-no-slot=""><Media src={e.src} alt={e.alt ?? ''} draggable={false} style={{ objectFit: e.fit === 'contain' ? 'contain' : 'cover', ...(e.px !== undefined || e.py !== undefined ? { objectPosition: `${e.px ?? 50}% ${e.py ?? 50}%` } : {}), ...(e.pz && e.pz > 1 ? { transform: `scale(${e.pz})`, transformOrigin: `${e.px ?? 50}% ${e.py ?? 50}%` } : {}), ...(e.look ? { filter: LOOKS[e.look] } : {}) }} onLoad={can && !e.sized ? ev => { const im = ev.currentTarget; if (im.naturalWidth && im.naturalHeight) patchEl(e.id, { h: round(e.w * im.naturalHeight / im.naturalWidth), sized: true }); } : undefined} /></div>
           : can ? <div className="csb-free-media is-empty" data-image-slot={slot(e.id)}><ImagePlus size={20} aria-hidden="true" /><span>Add a picture or clip</span></div> : null)}
         {e.t === 'shape' && <div className="csb-free-shape" aria-hidden="true" />}
         {e.t === 'comp' && e.sec && <div className="csb-free-comp">
