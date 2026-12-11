@@ -83,6 +83,7 @@ export function StackLayout({ section, stack, own, editorMode, selected, renderV
   const save = (next: StackItem[], extra?: Partial<StackData>) => outer.edit?.('options.stack', JSON.stringify({ ...stack, ...extra, items: next }));
   const [drag, setDrag] = useState<{ id: string; col: number; at: number } | null>(null);
   const [menu, setMenu] = useState<number | null>(null);
+  const [active, setActive] = useState<string | null>(null);   // the block Delete acts on (clicked, or grabbed by its handle)
   const [setFor, setSetFor] = useState<string | null>(null);   // the block whose settings are open
   const [liveW, setLiveW] = useState<number[] | null>(null);    // column widths while a divider is being dragged
   const root = useRef<HTMLDivElement>(null);
@@ -111,13 +112,25 @@ export function StackLayout({ section, stack, own, editorMode, selected, renderV
     let at = blocks.findIndex(b => { const r = b.getBoundingClientRect(); return y < r.top + r.height / 2; }); if (at < 0) at = blocks.length;
     return { col, at };
   };
+  // Option/Alt + drag places a copy of an added block and leaves the original.
+  const copyTo = (id: string, col: number, at: number) => { const it = items.find(i => i.id === id); if (!it?.t) return; const list = [...items]; const before = colItems(col)[at]; const copy: StackItem = { ...structuredClone(it), id: uid(), col, ...(it.sec ? { sec: { ...structuredClone(it.sec), id: uid() } } : {}) }; list.splice(before ? list.indexOf(before) : list.length, 0, copy); save(list); setActive(copy.id); };
   const startDrag = (e: React.PointerEvent, id: string) => {
-    if (!can || e.button !== 0) return; e.preventDefault(); e.stopPropagation();
+    if (!can || e.button !== 0) return; e.preventDefault(); e.stopPropagation(); setActive(id); (document.activeElement as HTMLElement | null)?.blur?.();
+    const copying = e.altKey && !!items.find(i => i.id === id)?.t;
     const onMove = (ev: PointerEvent) => { const w = where(ev.clientX, ev.clientY); if (w) setDrag({ id, ...w }); };
-    const onUp = (ev: PointerEvent) => { window.removeEventListener('pointermove', onMove, true); window.removeEventListener('pointerup', onUp, true); document.documentElement.classList.remove('csb-free-dragging'); const w = where(ev.clientX, ev.clientY); setDrag(null); if (w) { const mine = colItems(w.col).findIndex(i => i.id === id); move(id, w.col, mine >= 0 && mine < w.at ? w.at - 1 : w.at); } };
+    const onUp = (ev: PointerEvent) => { window.removeEventListener('pointermove', onMove, true); window.removeEventListener('pointerup', onUp, true); document.documentElement.classList.remove('csb-free-dragging'); const w = where(ev.clientX, ev.clientY); setDrag(null); if (w && copying) copyTo(id, w.col, w.at); else if (w) { const mine = colItems(w.col).findIndex(i => i.id === id); move(id, w.col, mine >= 0 && mine < w.at ? w.at - 1 : w.at); } };
     document.documentElement.classList.add('csb-free-dragging');
     window.addEventListener('pointermove', onMove, true); window.addEventListener('pointerup', onUp, true);
   };
+  // Delete removes the active block (added blocks only; a section's own heading and visual stay).
+  const delRef = useRef<() => boolean>(() => false); delRef.current = () => { const it = items.find(i => i.id === active); if (!can || !selected || !it?.t) return false; save(items.filter(i => i.id !== it.id)); setActive(null); return true; };
+  useEffect(() => {
+    const onKey = (ev: KeyboardEvent) => { if (ev.key === 'Escape') { setActive(null); return; } if (ev.key !== 'Delete' && ev.key !== 'Backspace') return; const t = ev.target as HTMLElement | null; if (t && (t.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName))) return; if (delRef.current()) { ev.preventDefault(); ev.stopImmediatePropagation(); (window as unknown as { csbDeletedAt?: number }).csbDeletedAt = Date.now(); } };
+    const onDown = (ev: PointerEvent) => { const b = (ev.target as HTMLElement | null)?.closest?.('.csb-sb') as HTMLElement | null; setActive(b && root.current?.contains(b) ? b.dataset.block ?? null : null); };
+    window.addEventListener('keydown', onKey, true); window.addEventListener('pointerdown', onDown, true);
+    return () => { window.removeEventListener('keydown', onKey, true); window.removeEventListener('pointerdown', onDown, true); };
+  }, []);
+  useEffect(() => { if (!selected) setActive(null); }, [selected]);
   const gripKey = (e: React.KeyboardEvent, it: StackItem) => {
     const list = colItems(it.col); const at = list.findIndex(i => i.id === it.id);
     if (e.key === 'ArrowUp' && at > 0) { e.preventDefault(); move(it.id, it.col, at - 1); }
@@ -150,14 +163,14 @@ export function StackLayout({ section, stack, own, editorMode, selected, renderV
     if (!body && !can) return null;
     const patch = (v: Partial<StackItem>) => save(items.map(i => i.id === it.id ? { ...i, ...v } : i));
     const seg = <T extends string>(label: string, value: T, opts: Array<[T, string]>, on: (v: T) => void) => <span className="csb-sb-seg" role="radiogroup" aria-label={label}><em>{label}</em>{opts.map(([v, text]) => <button key={v} type="button" role="radio" aria-checked={value === v} onClick={() => on(v)}>{text}</button>)}</span>;
-    return <div key={it.id} className={`csb-sb is-${it.t ?? it.id} ${drag?.id === it.id ? 'is-dragging' : ''}`} data-block={it.id} data-w={it.t === 'img' ? it.w : undefined} data-align={it.align} data-gap={it.gap}>
+    return <div key={it.id} className={`csb-sb is-${it.t ?? it.id} ${drag?.id === it.id ? 'is-dragging' : ''} ${can && selected && active === it.id ? 'is-active' : ''}`} data-block={it.id} data-w={it.t === 'img' ? it.w : undefined} data-align={it.align} data-gap={it.gap}>
       {can && selected && <button type="button" className="csb-sb-set" aria-label={`Settings for this ${name}`} aria-expanded={setFor === it.id} title="Size, alignment and spacing" onClick={e => { e.stopPropagation(); setSetFor(v => v === it.id ? null : it.id); }}><SlidersHorizontal size={13} aria-hidden="true" /></button>}
       {can && selected && setFor === it.id && <div className="csb-sb-settings" role="group" aria-label={`Settings for this ${name}`} onClick={e => e.stopPropagation()} onPointerDown={e => e.stopPropagation()} onKeyDown={e => { if (e.key === 'Escape') setSetFor(null); }}>
         {it.t === 'img' && seg('Size', it.w ?? 'f', [['s', 'Small'], ['m', 'Medium'], ['f', 'Full']], v => patch({ w: v === 'f' ? undefined : v }))}
         {(it.t === 'img' || it.t === 'text') && seg('Align', it.align ?? 'l', [['l', 'Left'], ['c', 'Center'], ['r', 'Right']], v => patch({ align: v === 'l' ? undefined : v }))}
         {seg('Space above', it.gap ?? 'normal', [['none', 'None'], ['normal', 'Normal'], ['large', 'Large']], v => patch({ gap: v === 'normal' ? undefined : v }))}
       </div>}
-      {can && <button type="button" className="csb-sb-grip" aria-label={`Move the ${name}. Drag it, or use the arrow keys: up and down to reorder, left and right to change column.`} title={`Move the ${name}`} onPointerDown={e => startDrag(e, it.id)} onKeyDown={e => gripKey(e, it)} onClick={e => e.stopPropagation()}><GripVertical size={14} aria-hidden="true" /></button>}
+      {can && <button type="button" className="csb-sb-grip" aria-label={`Move the ${name}. Drag it (hold Option to drag a copy), or use the arrow keys: up and down to reorder, left and right to change column.${it.t ? ' Delete removes it.' : ''}`} title={`Move the ${name}`} onPointerDown={e => startDrag(e, it.id)} onKeyDown={e => gripKey(e, it)} onClick={e => e.stopPropagation()}><GripVertical size={14} aria-hidden="true" /></button>}
       {can && it.t && <button type="button" className="csb-sb-del" aria-label={`Delete this ${name}`} title="Delete" onClick={e => { e.stopPropagation(); save(items.filter(i => i.id !== it.id)); }}><Trash2 size={13} aria-hidden="true" /></button>}
       {body}
     </div>;

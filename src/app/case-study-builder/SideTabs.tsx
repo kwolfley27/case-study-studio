@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { BarChart3, Images, LayoutTemplate, ListTree, Search, SlidersHorizontal, Type, Upload } from 'lucide-react';
-import { templates, type ComponentTemplate } from './library';
+import { templates, type ComponentTemplate , phases, type Phase } from './library';
+import { TemplatePreview } from './ComponentLibrary';
 import { isVideo } from './Media';
 import { FREE_COMPONENTS, FREE_TEXT_SIZES, type FreeAdd } from './FreeLayer';
 import type { BuilderStudy } from './model';
@@ -80,7 +81,10 @@ export function SideTabs({ structure, study, selectedId, onAddTemplate, onUpload
 
   const drag = (payload: Payload) => ({ draggable: true, onDragStart: (e: React.DragEvent) => { dragging = payload; e.dataTransfer.setData(MIME, '1'); e.dataTransfer.effectAllowed = 'copy'; } });
   const q = query.trim().toLowerCase();
-  const found = useMemo(() => templates.filter(t => !q || `${t.name} ${t.description} ${t.tags} ${t.phase}`.toLowerCase().includes(q)), [q]);
+  const [phase, setPhase] = useState<Phase>('All');
+  const found = useMemo(() => templates.filter(t => (phase === 'All' || t.phase === phase || t.alsoIn?.includes(phase)) && (!q || `${t.name} ${t.description} ${t.tags} ${t.phase}`.toLowerCase().includes(q))), [q, phase]);
+  // With no search and no category picked, the cards sit under their phase, as in the old picker.
+  const groups = phase === 'All' && !q ? phases.filter(p => p !== 'All').map(p => ({ phase: p as Phase | null, items: found.filter(t => t.phase === p) })).filter(g => g.items.length) : [{ phase: null as Phase | null, items: found }];
   const templateRow = (t: ComponentTemplate) => <button key={t.id} type="button" className="csb-st-row" {...drag({ type: 'template', template: t })} onClick={() => onAddTemplate(t)} title="Click to add at the end, or drag onto the page">
     <strong>{t.name}</strong><span>{t.description}</span></button>;
   const search = (label: string) => <label className="csb-st-search"><Search size={14} aria-hidden="true" /><span className="csb-visually-hidden">{label}</span><input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder={label} /></label>;
@@ -97,9 +101,14 @@ export function SideTabs({ structure, study, selectedId, onAddTemplate, onUpload
       <div ref={onDesignHost} className="csb-st-design" hidden={tab !== 'design'} data-empty={hasSelection ? undefined : ''} />
 
       {tab === 'templates' && <>
-        <h3>Templates</h3><p className="csb-st-hint">Click to add a section at the end, or drag it onto the page where it should go.</p>
+        <h3>Templates</h3><p className="csb-st-hint">Click a section to add it at the end, or drag it onto the page where it should go.</p>
         {search('Search sections')}
-        <div className="csb-st-list">{found.length ? found.map(templateRow) : <p className="csb-st-hint">Nothing matches “{query}”.</p>}</div>
+        <div className="csb-st-cats" role="group" aria-label="Category">{phases.map(p => <button key={p} type="button" aria-pressed={phase === p} onClick={() => setPhase(p)}>{p === 'Flexible layouts' ? 'Layouts' : p}</button>)}</div>
+        {found.length ? groups.map(g => <section key={g.phase ?? 'all'} className="csb-st-group">
+          {g.phase && <h4>{g.phase === 'Flexible layouts' ? 'Layouts' : g.phase}</h4>}
+          <div className="csb-st-cards">{g.items.map(t => <button key={t.id} type="button" className="csb-st-card" {...drag({ type: 'template', template: t })} onClick={() => onAddTemplate(t)} aria-label={`${t.name}. ${t.description} Click to add at the end, or drag onto the page.`} title={t.description}>
+            <TemplatePreview template={t} study={study} /><strong>{t.name}</strong></button>)}</div>
+        </section>) : <p className="csb-st-hint">Nothing matches “{query}”.</p>}
       </>}
 
       {tab === 'uploads' && <>
