@@ -1,3 +1,4 @@
+import React from 'react';
 import { createContext, useContext, useEffect, useLayoutEffect, useRef } from 'react';
 import { loadFont } from './brand';
 
@@ -24,6 +25,15 @@ export function noOrphan(text: string): string {
   }).join('\n');
 }
 
+/** For readers (not while editing): each line that starts with a bullet becomes its own block with a hanging indent,
+    so wrapped lines sit under the text, not under the bullet. */
+function bulletLines(text: string): React.ReactNode {
+  const lines = text.split('\n');
+  return lines.map((line, i) => line.startsWith('• ')
+    ? <span key={i} className="csb-bullet-line">{line}</span>
+    : <React.Fragment key={i}>{line}{i < lines.length - 1 && !lines[i + 1].startsWith('• ') ? '\n' : ''}</React.Fragment>);
+}
+
 export function EditableText({ value, field, children }: { value: string; field: string; children?: React.ReactNode }) {
   const { edit, styles } = useContext(EditingContext);
   if (edit) installTextBoxFix();
@@ -33,7 +43,7 @@ export function EditableText({ value, field, children }: { value: string; field:
   const css = inlineStyle(style);
   useEffect(() => { if (style?.font) loadFont(style.font); }, [style?.font]);
   useLayoutEffect(() => { if (ref.current && document.activeElement !== ref.current && ref.current.textContent !== value) ref.current.textContent = value; }, [value, !!edit]);
-  if (!edit) { const shown = children ?? noOrphan(value); return style && (style.tone || style.size || style.weight || css) ? <span className="csb-ts" {...tokens} style={css}>{shown}</span> : <>{shown}</>; }
+  if (!edit) { const shown = children ?? (/^• /m.test(value) ? bulletLines(noOrphan(value)) : noOrphan(value)); return style && (style.tone || style.size || style.weight || css) ? <span className="csb-ts" {...tokens} style={css}>{shown}</span> : <>{shown}</>; }
   return <span ref={ref} className="csb-editable-text csb-ts" data-field={field} {...tokens} style={css} contentEditable suppressContentEditableWarning role="textbox" aria-label={`Edit ${field.replace(/items\.\d+\./, 'item ')}`} aria-multiline="true" tabIndex={0}
     onInput={e => edit(field, e.currentTarget.textContent || '')}
     onKeyDown={e => { if (e.key === 'Escape') { e.currentTarget.blur(); } if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); e.currentTarget.blur(); } }}

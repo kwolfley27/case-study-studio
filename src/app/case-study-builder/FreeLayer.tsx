@@ -29,6 +29,8 @@ export type FreeEl = {
   g?: string; lock?: boolean;
   /** Components: their own accent colour. */
   accent?: string;
+  /** On phones free elements stack under the section; this one is left out there. */
+  phone?: 'hide';
   /** Pictures: true once the box has taken the picture's own shape. */
   sized?: boolean;
   x: number; y: number; w: number; h?: number; z?: number;
@@ -87,14 +89,14 @@ function editMini(sec: CaseStudySection, field: string, value: string): CaseStud
 
 /* Which piece of the slide a child of the section is. */
 function partKey(el: Element, seen: Record<string, number>): string | null {
-  if (el.matches('.csb-free, .csb-pics-picker, .csb-stack, .csb-stack-chooser, script, style')) return null;
+  if (el.matches('.csb-free, .csb-item-grips, .csb-pics-picker, .csb-stack, .csb-stack-chooser, script, style')) return null;
   const base = el.matches('.csb-section-intro') || el.querySelector(':scope > .csb-section-intro, :scope > * > .csb-section-intro') ? 'intro' : el.matches('.csb-pics') ? 'pics' : 'visual';
   const n = seen[base] = (seen[base] ?? 0) + 1;
   return n > 1 ? `${base}${n}` : base;
 }
 const PART_NAMES: Record<string, string> = { intro: 'heading', pics: 'pictures', visual: 'main visual' };
 
-type Drag = { /** Option/Alt was held: the drag leaves the original and places a copy. */ copy?: boolean; others?: FreeEl[]; cx?: number; cy?: number; kind: 'move' | 'size' | 'rot'; id: string; handle?: string; sx: number; sy: number; u: number; start: FreeEl | (FreePart & { cw?: number }); moved: boolean };
+type Drag = { /** Option/Alt + drag on a section's own heading or visual: leave it, and drop a copy as a free element. */ partCopy?: boolean; dx?: number; dy?: number; /** Option/Alt was held: the drag leaves the original and places a copy. */ copy?: boolean; others?: FreeEl[]; cx?: number; cy?: number; kind: 'move' | 'size' | 'rot'; id: string; handle?: string; sx: number; sy: number; u: number; start: FreeEl | (FreePart & { cw?: number }); moved: boolean };
 
 export function FreeLayer({ section, editorMode, selected, renderVisual, library }: { section: CaseStudySection; editorMode: boolean; selected: boolean; renderVisual: (s: CaseStudySection) => React.ReactNode; /** Every picture and clip already in the case study, for the Pictures tray. */ library?: () => string[] }) {
   const outer = useContext(EditingContext);
@@ -176,7 +178,7 @@ export function FreeLayer({ section, editorMode, selected, renderVisual, library
     const dx = (ev.clientX - d.sx) / d.u, dy = (ev.clientY - d.sy) / d.u;
     if (!d.moved && Math.hypot(ev.clientX - d.sx, ev.clientY - d.sy) < 4) return;
     if (!d.moved) { d.moved = true; (document.activeElement as HTMLElement | null)?.blur?.(); document.documentElement.classList.add('csb-free-dragging'); }
-    ev.preventDefault();
+    ev.preventDefault(); d.dx = dx; d.dy = dy;
     if (d.id.startsWith('part:')) {
       const key = d.id.slice(5); const s = d.start as FreePart & { cw?: number };
       const p: FreePart = d.kind === 'move' ? { ...s, x: round((s.x ?? 0) + dx), y: round((s.y ?? 0) + dy) } : { ...s, w: round(clamp((s.cw ?? 100) + dx, 20, 140)) };
@@ -205,6 +207,13 @@ export function FreeLayer({ section, editorMode, selected, renderVisual, library
     window.removeEventListener('pointermove', onMove, true); window.removeEventListener('pointerup', onUp, true);
     document.documentElement.classList.remove('csb-free-dragging');
     const d = drag.current; drag.current = null; setGuides({});
+    if (d?.moved && d.partCopy) {   // the part stays; a copy of it lands where it was dropped
+      const key = d.id.slice(5); const p = partsRef.current.find(x => x.key === key); const top = Math.max(0, ...saved.els.map(o => o.z ?? 0)); setDraft(null);
+      const at = p ? { x: round(Math.min(Math.max(0, 100 - p.w), Math.max(0, p.x + (d.dx ?? 0)))), y: round(Math.max(0, p.y + (d.dy ?? 0))), w: round(p.w), z: top + 1 } : null;
+      const el: FreeEl | null = !at ? null : key === 'intro' ? { id: uid(), t: 'text', text: section.title || 'Heading', fs: 4.6, ...at } : key === 'visual' ? { id: uid(), t: 'comp', sec: { ...structuredClone(section), id: uid(), hidden: false, options: Object.fromEntries(Object.entries(section.options ?? {}).filter(([k]) => !['free', 'stack', 'slideFree', 'slideStack', 'slideWords', 'pics'].includes(k))) }, ...at } : null;
+      if (el) { commit({ ...saved, els: [...saved.els, el] }); setSel(el.id); setMore([]); }
+      return;
+    }
     if (d?.moved && draftRef.current) { let first = ''; const done = d.copy ? { ...draftRef.current, els: draftRef.current.els.map(o => { if (!o.id.startsWith('copy-')) return o; const id = uid(); first ||= id; return { ...o, id, ...(o.sec ? { sec: { ...o.sec, id: uid() } } : {}) }; }) } : draftRef.current; commit(done); if (first) { setSel(first); setMore([]); } }
     setDraft(null);
   };
@@ -224,7 +233,7 @@ export function FreeLayer({ section, editorMode, selected, renderVisual, library
     if (!group.length) { setSel(id); setMore(mates); }
     if (me?.lock || (kind === 'move' && [...group, ...mates].some(x => saved.els.find(o => o.id === x)?.lock))) { if (!(ev.target as HTMLElement).isContentEditable) ev.preventDefault(); return; }   // locked: select only, and don't start selecting text underneath
     const box = kind === 'rot' ? (ev.currentTarget as HTMLElement).parentElement?.getBoundingClientRect() : undefined;
-    drag.current = { cx: box ? box.left + box.width / 2 : 0, cy: box ? box.top + box.height / 2 : 0, others: saved.els.filter(o => group.includes(o.id) || mates.includes(o.id)), kind, id, handle, sx: ev.clientX, sy: ev.clientY, u: unit(), start: startAt, moved: false, copy: ev.altKey && kind === 'move' && !id.startsWith('part:') };
+    drag.current = { cx: box ? box.left + box.width / 2 : 0, cy: box ? box.top + box.height / 2 : 0, others: saved.els.filter(o => group.includes(o.id) || mates.includes(o.id)), kind, id, handle, sx: ev.clientX, sy: ev.clientY, u: unit(), start: startAt, moved: false, partCopy: ev.altKey && kind === 'move' && (id === 'part:intro' || id === 'part:visual'), copy: ev.altKey && kind === 'move' && !id.startsWith('part:') };
     window.addEventListener('pointermove', onMove, true); window.addEventListener('pointerup', onUp, true);
   };
 
@@ -416,12 +425,13 @@ export function FreeLayer({ section, editorMode, selected, renderVisual, library
       <label className="csb-free-sw" title="Any colour"><span className="csb-visually-hidden">Any colour</span><input type="color" value={/^#[0-9a-f]{6}$/i.test(e.fill ?? '') ? e.fill : '#ebe8e4'} onChange={ev => patchEl(e.id, { fill: ev.target.value })} /></label>
     </span>}
     {e.t === 'shape' && e.shape !== 'line' && <button type="button" aria-pressed={!!e.outline} onClick={() => patchEl(e.id, { outline: !e.outline || undefined })}>Outline</button>}
-    {e.t === 'shape' && e.shape === 'line' && <span className="csb-free-bar-group" role="radiogroup" aria-label="Arrowheads">{([['', 'Line'], ['end', 'Arrow'], ['both', 'Both ends']] as const).map(([v, l]) => <button key={l} type="button" role="radio" aria-checked={(e.arrow ?? '') === v} aria-pressed={(e.arrow ?? '') === v} onClick={() => patchEl(e.id, { arrow: v || undefined })}>{l}</button>)}</span>}
+    {e.t === 'shape' && e.shape === 'line' && <span className="csb-free-bar-group" role="radiogroup" aria-label="Arrowheads">{([['', 'Line'], ['end', 'Arrow'], ['both', 'Both ends']] as const).map(([v, l]) => <button key={l} type="button" role="radio" aria-checked={(e.arrow ?? '') === v} onClick={() => patchEl(e.id, { arrow: v || undefined })}>{l}</button>)}</span>}
     <i aria-hidden="true" />
     <button ref={posBtn} type="button" aria-expanded={pos} aria-haspopup="dialog" title="Exact position, size and alignment" onClick={() => setPos(v => !v)}><Move size={14} aria-hidden="true" /> Position</button>
     {pos && <div className="csb-free-pos" role="dialog" aria-label="Position and size" style={(r => r ? { position: 'fixed' as const, top: r.bottom + 10, left: Math.max(8, Math.min(window.innerWidth - 330, r.left - 120)) } : undefined)(posBtn.current?.getBoundingClientRect())} onKeyDown={ev => { if (ev.key === 'Escape') setPos(false); }}>
       <div className="csb-free-pos-row">{num('X', e.x, v => patchEl(e.id, { x: round(v) }))}{num('Y', e.y, v => patchEl(e.id, { y: round(v) }))}{num('W', e.w, v => patchEl(e.id, { w: round(Math.max(2, v)) }))}{e.h !== undefined && num('H', e.h, v => patchEl(e.id, { h: round(Math.max(0.2, v)) }))}{num('°', e.r ?? 0, v => patchEl(e.id, { r: Math.round(v) % 360 || undefined }), 1)}</div>
       <div className="csb-free-pos-row">{alignButtons([e.id])}<i aria-hidden="true" /><button type="button" onClick={() => { setLock([e.id], true); setPos(false); }}><Lock size={14} aria-hidden="true" /> Lock</button></div>
+      <div className="csb-free-pos-row"><button type="button" role="switch" aria-checked={e.phone !== 'hide'} onClick={() => patchEl(e.id, { phone: e.phone === 'hide' ? undefined : 'hide' })} title="On phones, free elements stack under the section in reading order">{e.phone === 'hide' ? 'Hidden on phones' : 'Shown on phones'}</button></div>
     </div>}
     <button type="button" aria-label="Turn left 15 degrees" title="Turn left" onClick={() => patchEl(e.id, { r: (((e.r ?? 0) - 15) % 360) || undefined })}><RotateCcw size={14} aria-hidden="true" /></button>
     <button type="button" aria-label="Turn right 15 degrees" title="Turn right" onClick={() => patchEl(e.id, { r: (((e.r ?? 0) + 15) % 360) || undefined })}><RotateCw size={14} aria-hidden="true" /></button>
@@ -438,7 +448,7 @@ export function FreeLayer({ section, editorMode, selected, renderVisual, library
     {els.map(e => {
       const on = can && sel === e.id && !more.length; const inSel = can && (sel === e.id || more.includes(e.id));
       const style = { '--x': e.x, '--y': e.y, '--w': e.w, ...(e.h ? { '--h': e.h } : {}), '--fs': e.fs ?? 2, zIndex: on ? 400 : 2 + (e.z ?? 0), ...(e.r ? { rotate: `${e.r}deg` } : {}), ...(e.t === 'comp' && /^#[0-9a-f]{6}$/i.test(e.accent ?? '') ? { '--csb-accent': e.accent } : {}), ...(e.t === 'shape' ? { '--fill': e.fill === 'accent' ? 'var(--csb-accent)' : /^#[0-9a-f]{3,8}$/i.test(e.fill ?? '') ? e.fill : e.shape === 'line' ? '#44403b' : '#ebe8e4' } : {}) } as React.CSSProperties;
-      return <div key={e.id} className={`csb-free-el is-${e.t} ${e.shape ? `is-${e.shape}` : ''} ${inSel ? 'is-sel' : ''} ${e.t === 'img' && !e.square ? 'is-round' : ''} ${e.shadow ? 'has-shadow' : ''} ${e.outline ? 'is-outline' : ''} ${e.arrow ? `has-arrow-${e.arrow}` : ''} ${e.lock ? 'is-locked' : ''} ${crop === e.id ? 'is-cropping' : ''}`} style={style} data-el={e.id} data-tier={e.t === 'text' ? ((e.fs ?? 2) >= 4 ? 'head' : (e.fs ?? 2) >= 3 ? 'sub' : undefined) : undefined} data-top={e.y < 5 ? '' : undefined} data-right={e.x + e.w / 2 > 55 ? '' : undefined}
+      return <div key={e.id} className={`csb-free-el is-${e.t} ${e.shape ? `is-${e.shape}` : ''} ${inSel ? 'is-sel' : ''} ${e.t === 'img' && !e.square ? 'is-round' : ''} ${e.shadow ? 'has-shadow' : ''} ${e.outline ? 'is-outline' : ''} ${e.arrow ? `has-arrow-${e.arrow}` : ''} ${e.lock ? 'is-locked' : ''} ${crop === e.id ? 'is-cropping' : ''} ${e.phone === 'hide' ? 'is-phone-hidden' : ''}`} style={style} data-el={e.id} data-tier={e.t === 'text' ? ((e.fs ?? 2) >= 4 ? 'head' : (e.fs ?? 2) >= 3 ? 'sub' : undefined) : undefined} data-top={e.y < 5 ? '' : undefined} data-right={e.x + e.w / 2 > 55 ? '' : undefined}
         {...(can ? { tabIndex: 0, role: 'group', 'aria-label': `${e.t === 'text' ? 'Text box' : e.t === 'img' ? 'Picture' : e.t === 'shape' ? 'Shape' : 'Component'}. Drag to move (hold Option to drag a copy), arrow keys to nudge, Delete to remove.`, onPointerDown: (ev: React.PointerEvent) => start(ev, e.id, 'move', e), onFocus: () => { if (!more.length) { setSel(e.id); if (e.g) setMore(saved.els.filter(o => o.g === e.g && o.id !== e.id).map(o => o.id)); } }, onKeyDown: (ev: React.KeyboardEvent) => onKey(ev, e) } : {})}>
         {e.t === 'text' && <EditingContext.Provider value={{ ...outer, edit: can ? (_f, v) => outer.edit?.('options.free', write({ ...saved, els: saved.els.map(o => o.id === e.id ? { ...o, text: v } : o) })) : undefined }}>
           <p className="csb-free-text"><EditableText field={`free.${e.id}`} value={e.text ?? ''} /></p>

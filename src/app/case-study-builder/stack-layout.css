@@ -117,3 +117,5 @@ html body .csb-cols .csb-sb.is-intro .csb-section-intro :is(h2, h2 *) { overflow
 /* A picture in a column cropped to a shape */
 .csb-sb[data-shape] > .csb-sb-media { overflow: hidden; border-radius: 12px } .csb-sb[data-shape] > .csb-sb-media :is(img, video) { display: block; width: 100%; height: 100%; object-fit: cover }
 .csb-sb[data-shape=square] > .csb-sb-media { aspect-ratio: 1 } .csb-sb[data-shape=wide] > .csb-sb-media { aspect-ratio: 16 / 9 } .csb-sb[data-shape=tall] > .csb-sb-media { aspect-ratio: 4 / 5 }
+.csb-sb[data-shape] > .csb-sb-media :is(img, video) { object-position: var(--op, 50% 50%) }
+.csb-sb-media.is-cropping { cursor: grab; outline: 2px solid #0a7d5a; outline-offset: 2px; touch-action: none } .csb-sb-media.is-cropping:active { cursor: grabbing }

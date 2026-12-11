@@ -113,3 +113,4 @@ html.csb-slide-frame :is(.csb-present-hud, .csb-present-progress, .csb-present-b
 #csb-context-bar { left: calc(var(--inset-l, 0px) + var(--under-l, 0px) + 16px); max-width: calc(100vw - var(--inset-l, 0px) - var(--under-l, 0px) - var(--inset-r, 0px) - 32px) }
 .csb-view-canvas .csb-main-toolbar { left: calc(50% + (var(--inset-l, 0px) + var(--under-l, 0px) - var(--inset-r, 0px)) / 2) !important }
 @media (prefers-reduced-motion: reduce) { .csb-view-canvas .csb-preview-viewport > .csb-canvas { transition: none !important } }
+html.csb-pan-ready .csb-view-canvas .csb-preview-viewport, html.csb-pan-ready .csb-view-canvas .csb-preview-viewport * { cursor: grab !important } html.csb-panning .csb-view-canvas .csb-preview-viewport, html.csb-panning .csb-view-canvas .csb-preview-viewport * { cursor: grabbing !important; user-select: none }

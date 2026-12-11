@@ -88,3 +88,5 @@ html.csb-presenting .csb-card-hero-card .csb-frame-picker{display:none}
 .csb-canvas:not(.csb-canvas-editable) .csb-card-hero-card.is-stacked .csb-card-hero-copy{animation:none}
 .csb-canvas:not(.csb-canvas-editable) .csb-card-hero-card.is-stacked .csb-card-hero-copy>*{animation:csb-card-rise .8s cubic-bezier(.16,1,.3,1) .28s both}
 @media (prefers-reduced-motion:reduce){.csb-card-hero-card.is-stacked .csb-card-hero-copy>*{animation:none!important}}
+/* In the editor's phone frame the window is still wide, so size the cover from the frame, not the window */
+.csb-preview-wrap.is-mobile .csb-canvas:not(.csb-canvas-editable) .csb-card-hero{width:calc(100cqw - 16px)}

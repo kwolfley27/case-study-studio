@@ -71,7 +71,7 @@ export function ScreenTrioControls({ section, onChange }: { section: CaseStudySe
   const set = (k: string, v: unknown) => onChange({ options: { ...o, [k]: v } });
   const n = section.items.length;
   const chips = (key: string, label: string, opts: Array<[string, string]>, def: string) => <div className="csb-sb-row"><span className="csb-sb-label">{label}</span>
-    <div className="csb-sb-chips" role="radiogroup" aria-label={label}>{opts.map(([v, l]) => { const on = String(o[key] ?? def) === v; return <button key={v} type="button" role="radio" aria-checked={on} aria-pressed={on} onClick={() => set(key, v)}>{l}</button>; })}</div></div>;
+    <div className="csb-sb-chips" role="radiogroup" aria-label={label}>{opts.map(([v, l]) => { const on = String(o[key] ?? def) === v; return <button key={v} type="button" role="radio" aria-checked={on} onClick={() => set(key, v)}>{l}</button>; })}</div></div>;
   return <div className="csb-tsc">
     <NumberPick label="How many screens" value={n} min={2} max={7} onChange={k => { const items = [...section.items]; while (items.length < k) items.push({ title: '', detail: '', image: '' }); onChange({ items: items.slice(0, k), options: { ...o, focus: Math.min(Number(o.focus ?? Math.floor((k - 1) / 2)), k - 1) } }); }} />
     <NumberPick label="In focus first" value={Number(o.focus ?? Math.floor((n - 1) / 2)) + 1} min={1} max={Math.max(1, n)} onChange={k => set('focus', k - 1)} />
