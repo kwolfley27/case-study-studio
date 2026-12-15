@@ -93,15 +93,19 @@ export async function cloudPurge(id: string) { const me = account(); if (!me) re
 export async function syncLibrary(onProgress?: (text: string) => void) {
   const me = account(); if (!me) return;
   const lib = await import('./studyLibrary');
-  const { data, error } = await supabase().from('studies').select('id, data, updated_at, deleted_at').eq('owner', me.session.user.id);
+  // Only the dates come down first; a case study's full content is downloaded only when the account has a newer copy.
+  // (Downloading every study on every visit used up the project's monthly bandwidth, Dec 2026.)
+  const { data, error } = await supabase().from('studies').select('id, updated_at, deleted_at').eq('owner', me.session.user.id);
   if (error) { setState('offline'); return; }
-  const cloud = new Map((data as Row[]).map(r => [r.id, r]));
+  const cloud = new Map((data as Omit<Row, 'data'>[]).map(r => [r.id, r]));
   const local = await lib.readEverything();
   const localById = new Map(local.map(s => [s.id, s]));
   // Newer in the account: bring it here.
   for (const r of cloud.values()) {
     const mine = localById.get(r.id);
-    if (!mine || Date.parse(r.updated_at) > Date.parse(mine.updatedAt || '0')) await lib.putRaw({ ...r.data, id: r.id, updatedAt: r.updated_at, ...(r.deleted_at ? { deletedAt: r.deleted_at } : {}) });
+    if (mine && Date.parse(r.updated_at) <= Date.parse(mine.updatedAt || '0')) continue;
+    const { data: full } = await supabase().from('studies').select('data').eq('owner', me.session.user.id).eq('id', r.id).maybeSingle();
+    if (full?.data) await lib.putRaw({ ...full.data, id: r.id, updatedAt: r.updated_at, ...(r.deleted_at ? { deletedAt: r.deleted_at } : {}) });
   }
   // Newer here (or never uploaded): send it up.
   // Newer here (or never uploaded): send it up quietly in the background, so the studio opens right away.
