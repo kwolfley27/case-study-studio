@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, Smartphone, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Maximize2, Minimize2, Smartphone, X } from 'lucide-react';
 import { newRemoteCode, openRemote, remoteLink, REMOTE_KEY, slideVisual, slideWords, type RemoteChannel } from './remote-channel';
 import { buildOf, clearBuilds, planBuilds, showBuild, type Plan } from './present-builds';
 import './present-mode.css';
@@ -28,6 +28,8 @@ export function PresentMode({ scroller, onExit }: { scroller: () => HTMLElement 
   const indexRef = useRef(0);
   // Phone notes: a code kept for this browser tab, so the phone stays paired if you leave and present again.
   const [code, setCode] = useState<string | null>(() => { try { return sessionStorage.getItem(REMOTE_KEY); } catch { return null; } });
+  const [full, setFull] = useState(() => !!document.fullscreenElement);
+  const toggleFull = () => { if (document.fullscreenElement) void document.exitFullscreen?.().catch(() => undefined); else void document.documentElement.requestFullscreen?.().catch(() => undefined); };
   const [pairOpen, setPairOpen] = useState(false);
   const [phone, setPhone] = useState(false);
   const [qr, setQr] = useState('');
@@ -124,7 +126,7 @@ export function PresentMode({ scroller, onExit }: { scroller: () => HTMLElement 
     const later = [250, 900, 2000, 4000].map(ms => window.setTimeout(() => { fitHeader(); fitSections(); }, ms));
     const onLoaded = (event: Event) => { const t = event.target as HTMLElement; if (t.tagName === 'IMG' || t.tagName === 'VIDEO') fitSections(); };
     document.addEventListener('load', onLoaded, true); document.addEventListener('loadedmetadata', onLoaded, true);
-    if (!document.documentElement.classList.contains('csb-slide-frame')) void document.documentElement.requestFullscreen?.().catch(() => undefined);
+    // Present mode stays in the window; full screen is a button (or the F key), never automatic.
     const list = slides(); setCount(list.length);
     // The slide on screen gets is-present-on: its content settles in (see present-mode.css), the one you left fades out.
     list.forEach(el => { el.dataset.presentSlide = ''; });
@@ -145,10 +147,11 @@ export function PresentMode({ scroller, onExit }: { scroller: () => HTMLElement 
       else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(event.key)) { event.preventDefault(); event.stopPropagation(); step(-1); }
       else if (event.key === 'Home') { event.preventDefault(); go(0); }
       else if (event.key === 'End') { event.preventDefault(); go(slides().length - 1, 'end'); }
+      else if ((event.key === 'f' || event.key === 'F') && !event.metaKey && !event.ctrlKey && !event.altKey) { event.preventDefault(); toggleFull(); }
       else if (event.key === 'Escape') { if (pairRef.current) setPairOpen(false); else onExit(); }
       wake();
     };
-    const onFullscreen = () => { if (!document.fullscreenElement) onExit(); };
+    const onFullscreen = () => setFull(!!document.fullscreenElement);
     // A click anywhere on the slide moves on, like a keynote clicker. Links, buttons, fields, a video's own
     // controls and the presentation controls keep working as usual, and so does selecting text.
     const onClick = (event: MouseEvent) => {
@@ -221,6 +224,7 @@ export function PresentMode({ scroller, onExit }: { scroller: () => HTMLElement 
       <span className="csb-present-sep" />
       <button type="button" className={`csb-present-phone ${phone ? 'is-paired' : ''}`} aria-expanded={pairOpen} aria-controls="csb-present-pair" onClick={openPair} title={phone ? 'Your phone is showing your notes' : 'See your notes on your phone'}><Smartphone size={14} /> Notes{phone && <i aria-label="phone connected" />}</button>
       <span className="csb-present-sep" />
+      {!document.documentElement.classList.contains('csb-slide-frame') && <button type="button" aria-pressed={full} onClick={toggleFull} title="Full screen (F)">{full ? <Minimize2 size={14} /> : <Maximize2 size={14} />} {full ? 'Leave full screen' : 'Full screen'}</button>}
       <button type="button" onClick={onExit}><X size={14} /> Exit</button>
     </div>
     {pairOpen && code && <div id="csb-present-pair" className="csb-present-pair" role="dialog" aria-label="Notes on your phone">

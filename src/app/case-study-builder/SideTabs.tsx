@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { BarChart3, Images, LayoutTemplate, ListTree, Search, SlidersHorizontal, Type, Upload, X } from 'lucide-react';
+import { BarChart3, FlaskConical, Images, Palette, LayoutTemplate, ListTree, Search, SlidersHorizontal, Type, Upload, X } from 'lucide-react';
 import { templates, type ComponentTemplate , phases, type Phase } from './library';
 import { TemplatePreview } from './ComponentLibrary';
 import { isVideo } from './Media';
@@ -27,9 +27,10 @@ const DATA_KINDS = new Set(['metrics', 'barChart', 'taskSuccess', 'survey', 'abt
 const sectionAt = (x: number, y: number) => (document.elementFromPoint(x, y)?.closest('.csb-preview-viewport [id^="builder-section-"]') ?? null) as HTMLElement | null;
 export const addToSlide = (sectionId: string, add: FreeAdd, at?: { x: number; y: number }) => window.dispatchEvent(new CustomEvent('csb-free-add', { detail: { sectionId, add, at } }));
 
-export function SideTabs({ structure, study, selectedId, onAddTemplate, onUploadFiles, pictures, notify, onDesignHost, hasSelection, collapsed = false, onExpand, onSlotImage, assets = [], onRemoveAsset }: {
+export function SideTabs({ structure, study, selectedId, onAddTemplate, onUploadFiles, pictures, notify, onDesignHost, hasSelection, collapsed = false, onExpand, onOpenResearch, brandOpen = false, onToggleBrand, onSlotImage, assets = [], onRemoveAsset }: {
   /** Pictures kept in the library (uploaded here). They can be removed from it; ones still used on the page stay listed. */ assets?: string[]; onRemoveAsset?: (src: string) => void;
   /** A picture dragged from the panel onto a picture spot fills (or replaces) that spot. */ onSlotImage?: (slot: string, src: string) => void;
+  /** Research and Brand open their own views, so they sit under the tabs as plain buttons. */ onOpenResearch?: () => void; brandOpen?: boolean; onToggleBrand?: () => void;
   /** Shrunk to the rail of tabs: picking a tab opens the panel again on that tab. */ collapsed?: boolean; onExpand?: () => void;
   /** The Design tab's body: the section's (or the page's) settings are drawn into it by the builder. */ onDesignHost: (el: HTMLElement | null) => void; hasSelection: boolean;
   structure: React.ReactNode; study: BuilderStudy; selectedId: string | null;
@@ -95,6 +96,9 @@ export function SideTabs({ structure, study, selectedId, onAddTemplate, onUpload
     <div className="csb-st-rail" role="tablist" aria-label="Editor panels" aria-orientation="vertical"
       onKeyDown={e => { const i = TABS.findIndex(t => t[0] === tab); const d = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0; if (d) { e.preventDefault(); const next = TABS[(i + d + TABS.length) % TABS.length][0]; setTab(next); (e.currentTarget.querySelector(`[data-tab="${next}"]`) as HTMLElement | null)?.focus(); } }}>
       {TABS.map(([id, label, Icon]) => <button key={id} type="button" role="tab" data-tab={id} id={`csb-st-tab-${id}`} aria-selected={!collapsed && tab === id} aria-controls="csb-st-pane" tabIndex={tab === id ? 0 : -1} title={collapsed ? label : undefined} onClick={() => { setTab(id); setQuery(''); if (collapsed) onExpand?.(); }}><Icon size={18} strokeWidth={1.6} aria-hidden="true" /><span>{label}</span></button>)}
+      {(onOpenResearch || onToggleBrand) && <span className="csb-st-rail-sep" aria-hidden="true" />}
+      {onToggleBrand && <button type="button" className="csb-st-rail-act" aria-pressed={brandOpen} onClick={onToggleBrand} title="Fonts, colors and logo"><Palette size={18} strokeWidth={1.6} aria-hidden="true" /><span>Brand</span></button>}
+      {onOpenResearch && <button type="button" className="csb-st-rail-act" onClick={onOpenResearch} title="Run surveys and studies, then add the results"><FlaskConical size={18} strokeWidth={1.6} aria-hidden="true" /><span>Research</span></button>}
     </div>
     <div className="csb-st-pane" id="csb-st-pane" hidden={collapsed} role="tabpanel" aria-labelledby={`csb-st-tab-${tab}`}>
       {tab === 'structure' && structure}

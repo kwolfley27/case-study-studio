@@ -114,3 +114,8 @@ html.csb-slide-frame :is(.csb-present-hud, .csb-present-progress, .csb-present-b
 .csb-view-canvas .csb-main-toolbar { left: calc(50% + (var(--inset-l, 0px) + var(--under-l, 0px) - var(--inset-r, 0px)) / 2) !important }
 @media (prefers-reduced-motion: reduce) { .csb-view-canvas .csb-preview-viewport > .csb-canvas { transition: none !important } }
 html.csb-pan-ready .csb-view-canvas .csb-preview-viewport, html.csb-pan-ready .csb-view-canvas .csb-preview-viewport * { cursor: grab !important } html.csb-panning .csb-view-canvas .csb-preview-viewport, html.csb-panning .csb-view-canvas .csb-preview-viewport * { cursor: grabbing !important; user-select: none }
+/* More air between the side tabs (Dec 15) */
+.csb-st-rail { gap: 12px; padding-top: 16px } .csb-st-rail button { padding: 11px 0 10px; gap: 7px }
+.csb-st.is-collapsed .csb-st-rail { gap: 10px }
+.csb-st-rail-sep { height: 1px; margin: 4px 10px; background: #e0dcd7 }
+.csb-st-rail button.csb-st-rail-act[aria-pressed=true] { background: #fff; color: #000; box-shadow: 0 1px 2px #0000000f, 0 0 0 1px #ebe8e4 }
