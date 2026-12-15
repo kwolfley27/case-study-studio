@@ -781,3 +781,4 @@ body.csb-resizing .csb-panel{transition:none!important}
 .csb-segment button[aria-checked=true]{background:#fff;box-shadow:0 1px 3px #0000001f;font-weight:600}
 .csb-sb-chips button[aria-checked=true],.csb-brand-ctl-row .csb-sb-chips button[aria-checked=true],.csb-tsc-card .csb-sb-chips button[aria-checked=true]{background:#1c1917;color:#fff}
 .csb-field-note{color:#67615a}
+.csb-file-frame{display:flex;align-items:center;gap:8px;min-height:32px;margin-top:10px;font-size:13px;color:#44403b;cursor:pointer}.csb-file-frame input{width:16px;height:16px;accent-color:#0f0e0d}

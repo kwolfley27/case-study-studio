@@ -552,10 +552,6 @@ export default function CaseStudyBuilder({ account }: { account: Account }) {
       <div className="csb-header-actions">
         <span className="csb-hdr-history"><button type="button" className="csb-hdr-btn is-icon" onClick={undo} disabled={!past.current.length} aria-label="Undo" title="Undo (⌘Z)"><Undo2 size={15} strokeWidth={1.7} /></button>
         <button type="button" className="csb-hdr-btn is-icon" onClick={redo} disabled={!future.current.length} aria-label="Redo" title="Redo (⇧⌘Z)"><Redo2 size={15} strokeWidth={1.7} /></button></span>
-        <HeaderMore items={[
-          { label: view === "canvas" ? "Framed layout" : "Full-screen canvas", hint: view === "canvas" ? "Show the page inside a browser window" : "Edit the page edge to edge", onClick: () => setView(view === "canvas" ? "framed" : "canvas") },
-          { label: "Download a copy", hint: "Save this case study as a file", onClick: () => downloadStudy(study) },
-        ]} />
         <button className="csb-primary-button csb-hdr-publish" onClick={() => setShowPublish(true)}><Globe size={14} /> Publish</button>
         <AccountMenu account={account} />
       </div></header>
@@ -582,7 +578,8 @@ export default function CaseStudyBuilder({ account }: { account: Account }) {
             {renderField("Figma design file", study.sources?.figmaUrl || "", figmaUrl => updateStudy({ sources: { ...study.sources, figmaUrl } }), false, "The file your wireframe sections pull frames from.")}
           </div></details>
           <details className="csb-disclosure"><summary>File</summary><div className="csb-disclosure-body"><p className="csb-field-note">Your draft saves automatically in this browser.</p>
-            <div className="csb-inspector-actions"><button className="csb-quiet-button" onClick={() => importRef.current?.click()}><FileUp size={13} /> Import</button><button className="csb-quiet-button" onClick={() => downloadStudy(study)}><FileDown size={13} /> Export</button><button className="csb-quiet-button" onClick={() => { if (window.confirm("Replace your draft with the example case study?")) { setStudy({ ...lucidExample, id: study.id }); setSelectedId(null); setMessage({ text: "Example restored." }); } }}><RotateCcw size={13} /> Reset</button></div></div></details>
+            <div className="csb-inspector-actions"><button className="csb-quiet-button" onClick={() => importRef.current?.click()}><FileUp size={13} /> Import</button><button className="csb-quiet-button" onClick={() => downloadStudy(study)}><FileDown size={13} /> Export</button><button className="csb-quiet-button" onClick={() => { if (window.confirm("Replace your draft with the example case study?")) { setStudy({ ...lucidExample, id: study.id }); setSelectedId(null); setMessage({ text: "Example restored." }); } }}><RotateCcw size={13} /> Reset</button></div>
+            <label className="csb-file-frame"><input type="checkbox" checked={view === "framed"} onChange={e => setView(e.target.checked ? "framed" : "canvas")} /> Show the page inside a browser window</label></div></details>
         </div>
 <input ref={importRef} type="file" accept="application/json,.json" hidden onChange={event => { void importJson(event.target.files?.[0]); event.target.value = ""; }} /></>;
         return <SideTabs onOpenResearch={() => setShowResearch(true)} brandOpen={showBrand} onToggleBrand={() => setShowBrand(open => !open)} assets={(study.assets ?? []).map(a => a.src)} onRemoveAsset={src => setStudy(previous => ({ ...previous, assets: (previous.assets ?? []).filter(a => a.src !== src) }))} onSlotImage={(slot, src) => handleSlotUrl(slot, src, "Picture placed.")} collapsed={leftRail} onExpand={() => setLeftRail(false)} onDesignHost={setInspectorHost} hasSelection={!!selected} structure={structure} study={study} selectedId={selectedId} pictures={studyPictures(study)} notify={text => setMessage({ text })} onAddTemplate={(t, i) => { addSection(t, i); }}
