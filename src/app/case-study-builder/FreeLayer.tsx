@@ -41,14 +41,17 @@ export type FreeEl = {
   sec?: CaseStudySection;
 };
 export type FreePart = { x?: number; y?: number; w?: number };
-export type FreeData = { els: FreeEl[]; parts?: Record<string, FreePart> };
+export type FreeData = { els: FreeEl[]; parts?: Record<string, FreePart>; /** The slide's own parts, top to bottom (intro, pics, visual). */ order?: string[] };
+export const PART_ORDER = ['intro', 'pics', 'visual'] as const;
+/** The section's own parts in the order they stack. */
+export const partOrder = (section: Pick<CaseStudySection, 'options'>): string[] => { const o = (readFree(section).order ?? []).filter(k => (PART_ORDER as readonly string[]).includes(k)); return [...o, ...PART_ORDER.filter(k => !o.includes(k))]; };
 
 export const LOOKS: Record<string, string> = { bw: 'grayscale(1)', soft: 'contrast(.92) brightness(1.05) saturate(.88)', warm: 'sepia(.22) saturate(1.1)', vivid: 'saturate(1.28) contrast(1.06)' };
 export const readFree = (section: Pick<CaseStudySection, 'options'>): FreeData => {
   const raw = section.options?.free; if (typeof raw !== 'string' || !raw) return { els: [] };
-  try { const d = JSON.parse(raw) as FreeData; return { els: Array.isArray(d.els) ? d.els : [], parts: d.parts && typeof d.parts === 'object' ? d.parts : undefined }; } catch { return { els: [] }; }
+  try { const d = JSON.parse(raw) as FreeData; return { els: Array.isArray(d.els) ? d.els : [], parts: d.parts && typeof d.parts === 'object' ? d.parts : undefined, order: Array.isArray(d.order) ? d.order : undefined }; } catch { return { els: [] }; }
 };
-const isEmpty = (d: FreeData) => !d.els.length && !Object.values(d.parts ?? {}).some(p => p.x || p.y || p.w);
+const isEmpty = (d: FreeData) => !d.els.length && !d.order?.length && !Object.values(d.parts ?? {}).some(p => p.x || p.y || p.w);
 const write = (d: FreeData) => isEmpty(d) ? '' : JSON.stringify(d);
 export const hasFree = (section: Pick<CaseStudySection, 'options'>) => typeof section.options?.free === 'string' && !!section.options.free;
 /** Put a picture into a free element (used by the image spots: slot "free:<sectionId>:<elementId>"). */
@@ -96,7 +99,7 @@ function partKey(el: Element, seen: Record<string, number>): string | null {
 }
 const PART_NAMES: Record<string, string> = { intro: 'heading', pics: 'pictures', visual: 'main visual' };
 
-type Drag = { /** Option/Alt + drag on a section's own heading or visual: leave it, and drop a copy as a free element. */ partCopy?: boolean; dx?: number; dy?: number; /** Option/Alt was held: the drag leaves the original and places a copy. */ copy?: boolean; others?: FreeEl[]; cx?: number; cy?: number; kind: 'move' | 'size' | 'rot'; id: string; handle?: string; sx: number; sy: number; u: number; start: FreeEl | (FreePart & { cw?: number }); moved: boolean };
+type Drag = { /** Reordering a part: the order it would land in. */ order?: string[]; /** Option/Alt + drag on a section's own heading or visual: leave it, and drop a copy as a free element. */ partCopy?: boolean; dx?: number; dy?: number; /** Option/Alt was held: the drag leaves the original and places a copy. */ copy?: boolean; others?: FreeEl[]; cx?: number; cy?: number; kind: 'move' | 'size' | 'rot'; id: string; handle?: string; sx: number; sy: number; u: number; start: FreeEl | (FreePart & { cw?: number }); moved: boolean };
 
 export function FreeLayer({ section, editorMode, selected, renderVisual, library }: { section: CaseStudySection; editorMode: boolean; selected: boolean; renderVisual: (s: CaseStudySection) => React.ReactNode; /** Every picture and clip already in the case study, for the Pictures tray. */ library?: () => string[] }) {
   const outer = useContext(EditingContext);
@@ -164,6 +167,10 @@ export function FreeLayer({ section, editorMode, selected, renderVisual, library
   useEffect(() => { if (!selected) { setSel(null); setMore([]); setMenu(false); setTray(false); setTexts(false); } }, [selected]);
 
   /* ── dragging ─────────────────────────────────────────────── */
+  const isBase = (k: string) => (PART_ORDER as readonly string[]).includes(k);
+  const partEls = () => { const inner = layer.current?.parentElement; const seen: Record<string, number> = {}; const out: Record<string, HTMLElement> = {}; for (const el of Array.from(inner?.children ?? []) as HTMLElement[]) { const k = partKey(el, seen); if (k) out[k] = el; } return out; };
+  /** Keyboard: Option + up or down arrow moves a part one place in the stack. */
+  const stepPart = (key: string, by: number) => { const order = partOrder(section).filter(k => partsRef.current.some(p => p.key === k)); const i = order.indexOf(key), j = i + by; if (i < 0 || j < 0 || j >= order.length) return; [order[i], order[j]] = [order[j], order[i]]; commit({ ...saved, order: [...order, ...PART_ORDER.filter(k => !order.includes(k))] }); };
   const unit = () => (layer.current?.parentElement?.getBoundingClientRect().width ?? 920) / 100;
   const snap = (el: FreeEl, others: FreeEl[]): { el: FreeEl; gx?: number; gy?: number } => {
     const T = 0.6; let { x, y } = el; let gx: number | undefined, gy: number | undefined;
@@ -179,6 +186,19 @@ export function FreeLayer({ section, editorMode, selected, renderVisual, library
     if (!d.moved && Math.hypot(ev.clientX - d.sx, ev.clientY - d.sy) < 4) return;
     if (!d.moved) { d.moved = true; (document.activeElement as HTMLElement | null)?.blur?.(); document.documentElement.classList.add('csb-free-dragging'); }
     ev.preventDefault(); d.dx = dx; d.dy = dy;
+    if (d.id.startsWith('part:') && d.kind === 'move' && !d.partCopy && isBase(d.id.slice(5))) {
+      // Parts stack like boxes: the dragged one follows the pointer up or down, the others slide aside to make room.
+      const key = d.id.slice(5); const s = d.start as FreePart;
+      setDraft({ ...saved, parts: { ...(saved.parts ?? {}), [key]: { ...s, x: s.x ?? 0, y: round((s.y ?? 0) + dy) } } });
+      const list = partsRef.current.filter(p => isBase(p.key)).sort((a, b) => a.y - b.y); const me = list.find(p => p.key === key); if (!me) return;
+      const others = list.filter(p => p.key !== key); const c = me.y + me.h / 2 + dy;
+      const at = others.filter(o => o.y + o.h / 2 < c).length; const order = [...others.map(o => o.key)]; order.splice(at, 0, key); d.order = order;
+      const gaps = list.slice(1).map((p, i) => p.y - (list[i].y + list[i].h)); const gap = Math.max(0, gaps.length ? gaps.reduce((a, b) => a + b, 0) / gaps.length : 2);
+      const was = list.map(p => p.key); const els = partEls(); const shift = (me.h + gap) * d.u;
+      for (const o of others) { const el = els[o.key]; if (!el) continue; const before = was.indexOf(o.key) < was.indexOf(key), nowBefore = order.indexOf(o.key) < order.indexOf(key);
+        el.style.transition = 'transform .22s cubic-bezier(.32,.72,0,1)'; el.style.transform = before && !nowBefore ? `translateY(${shift}px)` : !before && nowBefore ? `translateY(${-shift}px)` : ''; }
+      return;
+    }
     if (d.id.startsWith('part:')) {
       const key = d.id.slice(5); const s = d.start as FreePart & { cw?: number };
       const p: FreePart = d.kind === 'move' ? { ...s, x: round((s.x ?? 0) + dx), y: round((s.y ?? 0) + dy) } : { ...s, w: round(clamp((s.cw ?? 100) + dx, 20, 140)) };
@@ -213,6 +233,11 @@ export function FreeLayer({ section, editorMode, selected, renderVisual, library
       const el: FreeEl | null = !at ? null : key === 'intro' ? { id: uid(), t: 'text', text: section.title || 'Heading', fs: 4.6, ...at } : key === 'visual' ? { id: uid(), t: 'comp', sec: { ...structuredClone(section), id: uid(), hidden: false, options: Object.fromEntries(Object.entries(section.options ?? {}).filter(([k]) => !['free', 'stack', 'slideFree', 'slideStack', 'slideWords', 'pics'].includes(k))) }, ...at } : null;
       if (el) { commit({ ...saved, els: [...saved.els, el] }); setSel(el.id); setMore([]); }
       return;
+    }
+    if (d?.moved && d.id.startsWith('part:') && d.kind === 'move' && !d.partCopy && isBase(d.id.slice(5))) {   // drop into the stack: new order, back in line
+      const key = d.id.slice(5); const cur = saved.parts?.[key] ?? {}; const els = partEls();
+      Object.values(els).forEach(el => { el.style.transition = 'none'; el.style.transform = ''; requestAnimationFrame(() => { el.style.transition = ''; }); });
+      setDraft(null); commit({ ...saved, order: d.order ?? partOrder(section), parts: { ...(saved.parts ?? {}), [key]: cur.w ? { w: cur.w } : {} } }); return;
     }
     if (d?.moved && draftRef.current) { let first = ''; const done = d.copy ? { ...draftRef.current, els: draftRef.current.els.map(o => { if (!o.id.startsWith('copy-')) return o; const id = uid(); first ||= id; return { ...o, id, ...(o.sec ? { sec: { ...o.sec, id: uid() } } : {}) }; }) } : draftRef.current; commit(done); if (first) { setSel(first); setMore([]); } }
     setDraft(null);
@@ -470,8 +495,8 @@ export function FreeLayer({ section, editorMode, selected, renderVisual, library
     {can && selected && parts.map(p => {
       const cur = saved.parts?.[p.key] ?? {}; const name = PART_NAMES[p.key.replace(/\d+$/, '')] ?? 'part';
       return <div key={p.key} className={`csb-free-part ${sel === `part:${p.key}` ? 'is-sel' : ''} ${hot === p.key ? 'is-hot' : ''}`} style={{ '--x': p.x, '--y': p.y, '--w': p.w, '--h': p.h } as React.CSSProperties}>
-        <button type="button" className="csb-free-grip" aria-label={`Move the ${name}. Drag, or use the arrow keys.`} title={`Move the ${name}`} onPointerDown={ev => start(ev, `part:${p.key}`, 'move', cur)} onClick={stop}
-          onKeyDown={ev => { const step = ev.shiftKey ? 2 : 0.5; const m: Record<string, [number, number]> = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }; if (m[ev.key]) { ev.preventDefault(); commit({ ...saved, parts: { ...(saved.parts ?? {}), [p.key]: { ...cur, x: round((cur.x ?? 0) + m[ev.key][0]), y: round((cur.y ?? 0) + m[ev.key][1]) } } }); } }}><GripVertical size={14} aria-hidden="true" /></button>
+        <button type="button" className="csb-free-grip" aria-label={`Move the ${name}. Drag up or down to reorder, Option and the arrow keys to move it one place, or the arrow keys to nudge it.`} title={`Move the ${name}`} onPointerDown={ev => start(ev, `part:${p.key}`, 'move', cur)} onClick={stop}
+          onKeyDown={ev => { if (ev.altKey && isBase(p.key) && (ev.key === 'ArrowUp' || ev.key === 'ArrowDown')) { ev.preventDefault(); stepPart(p.key, ev.key === 'ArrowUp' ? -1 : 1); return; } const step = ev.shiftKey ? 2 : 0.5; const m: Record<string, [number, number]> = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }; if (m[ev.key]) { ev.preventDefault(); commit({ ...saved, parts: { ...(saved.parts ?? {}), [p.key]: { ...cur, x: round((cur.x ?? 0) + m[ev.key][0]), y: round((cur.y ?? 0) + m[ev.key][1]) } } }); } }}><GripVertical size={14} aria-hidden="true" /></button>
         <button type="button" className="csb-free-grip is-size" aria-label={`Make the ${name} narrower or wider. Drag, or use the left and right arrow keys.`} title={`Resize the ${name}`} onPointerDown={ev => start(ev, `part:${p.key}`, 'size', { ...cur, cw: cur.w ?? 100 })} onClick={stop}
           onKeyDown={ev => { const d = ev.key === 'ArrowLeft' ? -2 : ev.key === 'ArrowRight' ? 2 : 0; if (d) { ev.preventDefault(); commit({ ...saved, parts: { ...(saved.parts ?? {}), [p.key]: { ...cur, w: clamp((cur.w ?? 100) + d, 20, 140) } } }); } }}><MoveHorizontal size={14} aria-hidden="true" /></button>
       </div>;
