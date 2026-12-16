@@ -19,7 +19,7 @@
 .csb-free-comp { container-type: inline-size; width: 100% }
 
 /* The slide's own parts, moved or resized */
-[data-free-part] { translate: calc(var(--px, 0) * var(--fu, 9.2px)) calc(var(--py, 0) * var(--fu, 9.2px)); position: relative }
+[data-free-part] { translate: calc(var(--px, 0) * var(--fu, 9.2px)) calc(var(--py, 0) * var(--fu, 9.2px)); margin-top: calc(var(--pmy, 0) * var(--fu, 9.2px)); position: relative }
 [data-free-part][data-free-w] { width: var(--pw) !important; max-width: none !important; box-sizing: border-box }
 
 /* Phones: free elements stack under the slide in reading order; parts go back to their place */
@@ -33,7 +33,7 @@
   .csb-free-el.is-phone-hidden { display: none }
   .csb-free-el { rotate: none !important }
   .csb-free-text { font-size: clamp(16px, calc(var(--fs, 2) * var(--fu, 9.2px) * 2.1), 34px) }
-  [data-free-part] { translate: none }
+  [data-free-part] { translate: none; margin-top: 0 }
   [data-free-part][data-free-w] { width: auto !important }
 }
 

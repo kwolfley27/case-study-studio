@@ -782,3 +782,6 @@ body.csb-resizing .csb-panel{transition:none!important}
 .csb-sb-chips button[aria-checked=true],.csb-brand-ctl-row .csb-sb-chips button[aria-checked=true],.csb-tsc-card .csb-sb-chips button[aria-checked=true]{background:#1c1917;color:#fff}
 .csb-field-note{color:#67615a}
 .csb-file-frame{display:flex;align-items:center;gap:8px;min-height:32px;margin-top:10px;font-size:13px;color:#44403b;cursor:pointer}.csb-file-frame input{width:16px;height:16px;accent-color:#0f0e0d}
+
+/* A section's own text box picked with Esc (Delete removes it) */
+.is-picked-box { outline: 2px solid color-mix(in srgb, var(--csb-accent, #6f6961) 55%, transparent); outline-offset: 4px; border-radius: 4px }

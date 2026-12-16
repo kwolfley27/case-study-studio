@@ -186,6 +186,25 @@ export default function CaseStudyBuilder({ account }: { account: Account }) {
   }, [study]);
   const delSection = useRef<() => boolean>(() => false);
   const copyKeys = useRef<(k: string) => boolean>(() => false);
+  // A section's own text box (label, title, paragraph) picked with Esc: Delete takes it off the page. Show chips in Design bring it back.
+  const picked = useRef<{ id: string; field: string } | null>(null);
+  const BOX: Record<string, [string, string]> = { eyebrow: ["hideEyebrow", "label"], title: ["hideTitle", "title"], body: ["hideBody", "paragraph"] };
+  const removeBox = (id: string, field: string) => {
+    const b = BOX[field]; const sec = study.sections.find(x => x.id === id); if (!b || !sec) return;
+    setStudy(previous => ({ ...previous, sections: previous.sections.map(x => x.id === id ? { ...x, options: { ...(x.options ?? {}), [b[0]]: true } } : x) }));
+    setMessage({ text: `Removed the ${b[1]}. Press ⌘Z to bring it back.` });
+  };
+  const boxOf = (t: HTMLElement | null) => { if (!t?.isContentEditable || t.closest(".csb-free, .csb-stack")) return null; const field = t.dataset.field ?? ""; const host = t.closest("[id^=builder-section-]"); if (!BOX[field] || !host || !t.closest(".csb-preview-viewport")) return null; return { id: host.id.replace("builder-section-", ""), field }; };
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return; const t = e.target as HTMLElement | null; const b = boxOf(t); if (!b || !t) return;
+      if (e.key === "Escape") { window.setTimeout(() => { picked.current = b; document.querySelectorAll(".is-picked-box").forEach(n => n.classList.remove("is-picked-box")); (t.closest("p, h1, h2, h3") ?? t).classList.add("is-picked-box"); setMessage({ text: `Press Delete to remove this ${BOX[b.field][1]}.` }); }, 0); return; }
+      if ((e.key === "Backspace" || e.key === "Delete") && !e.repeat && !t.innerText.trim()) { e.preventDefault(); t.blur(); removeBox(b.id, b.field); }
+    };
+    const onDown = () => { if (!picked.current) return; picked.current = null; document.querySelectorAll(".is-picked-box").forEach(n => n.classList.remove("is-picked-box")); };
+    window.addEventListener("keydown", onKey); window.addEventListener("pointerdown", onDown, true);
+    return () => { window.removeEventListener("keydown", onKey); window.removeEventListener("pointerdown", onDown, true); };
+  });
   // The last thing clicked on the page: Cmd/Ctrl+C copies that piece (a title, a paragraph, a photo) rather than its whole section.
   const lastHit = useRef<Element | null>(null);
   const copyPiece = useRef<(t: Element | null) => boolean>(() => false);
@@ -221,6 +240,7 @@ export default function CaseStudyBuilder({ account }: { account: Account }) {
     window.dispatchEvent(new CustomEvent("csb-paste", { detail: { sectionId: sec.id, items: clip.items, from: clip.from } })); return true;
   };
   delSection.current = () => {
+    if (picked.current && view !== "preview" && !presenting) { const p = picked.current; picked.current = null; document.querySelectorAll(".is-picked-box").forEach(n => n.classList.remove("is-picked-box")); removeBox(p.id, p.field); return true; }
     if (view === "preview" || presenting || SLIDE_OF !== null || !selectedId) return false;
     if (selectedId.startsWith("__chapter:")) {   // the big chapter title: hide it; the chapter and its step menu stay
       const id = selectedId.slice(10); const sec = study.sections.find(x => x.id === id); if (!sec) return false;
