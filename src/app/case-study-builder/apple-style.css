@@ -5502,3 +5502,6 @@ html.csb-presenting .csb-live-start{display:none!important}
 .csb-rec-trim-out{white-space:nowrap;font-variant-numeric:tabular-nums;opacity:.85}
 .csb-rec-editbar:has(.csb-rec-trim) > :not(.csb-rec-trim):not(.is-on){display:none}
 .csb-rec-trim-track{min-width:240px}
+
+/* Inside a chapter the side menu names the section, so no label or step number above the title */
+.csb-phase-step .csb-eyebrow{display:none!important}
