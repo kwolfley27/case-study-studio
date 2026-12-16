@@ -5464,3 +5464,8 @@ html.csb-presenting .csb-live-start{display:none!important}
 @container (max-width:560px){.csb-photo-frame.has-mobile>img.csb-photo-mob{display:block}.csb-photo-frame.has-mobile>:not(.csb-photo-mob){display:none}}
 .csb-photo-mob-pick{position:relative;cursor:pointer;padding:6px 12px;border-radius:9999px;background:#f2f2f4;color:#6f6961;font-size:12.5px}
 .csb-photo-mob-pick:focus-within{outline:2px solid currentColor;outline-offset:2px}
+
+/* Chapter title: pickable in the editor so Delete can remove it */
+.csb-canvas-editable .csb-phase-open.is-pickable{cursor:pointer}
+.csb-canvas-editable .csb-phase-open.is-pickable:not(.is-selected):hover{outline:1px dashed #cfcac4;outline-offset:6px;border-radius:4px}
+.csb-canvas-editable .csb-phase-open.is-selected{outline:2px solid color-mix(in srgb,var(--csb-accent,#6f6961) 45%,transparent);outline-offset:6px;border-radius:4px}

@@ -199,6 +199,11 @@ export default function CaseStudyBuilder({ account }: { account: Account }) {
   };
   delSection.current = () => {
     if (view === "preview" || presenting || SLIDE_OF !== null || !selectedId) return false;
+    if (selectedId.startsWith("__chapter:")) {   // the big chapter title: hide it; the chapter and its step menu stay
+      const id = selectedId.slice(10); const sec = study.sections.find(x => x.id === id); if (!sec) return false;
+      setStudy(previous => ({ ...previous, sections: previous.sections.map(x => x.id === id ? { ...x, options: { ...(x.options ?? {}), chapterTitle: "off" } } : x) })); setSelectedId(null);
+      setMessage({ text: `Removed the “${String(sec.options?.group ?? "").replace(/\*/g, "")}” chapter title. Press ⌘Z to bring it back.` }); return true;
+    }
     const sec = study.sections.find(x => x.id === selectedId); if (!sec) return false;
     setStudy(previous => ({ ...previous, sections: previous.sections.filter(x => x.id !== sec.id) })); setSelectedId(null);
     setMessage({ text: `Deleted “${sec.title || "section"}”. Press ⌘Z to bring it back.` }); return true;

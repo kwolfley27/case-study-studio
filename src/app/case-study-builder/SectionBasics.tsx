@@ -69,6 +69,7 @@ export function SectionBasics({ study, section, onChange, onChangeOther }: { stu
       <div className="csb-sb-steps" aria-label="Sections in this chapter">
         {members.map((m, k) => <span key={m.id} className={m.id === section.id ? 'is-me' : ''}><em>{String(k + 1).padStart(2, '0')}</em>{navLabelFor(m)}</span>)}
       </div>
+      {members[0] && <Switch label="Chapter title" hint="The large chapter name above the first section." on={members[0].options?.chapterTitle !== 'off'} onChange={v => onChangeOther(members[0].id, { options: { ...(members[0].options ?? {}), chapterTitle: v ? undefined : 'off' } })} />}
       <div className="csb-sb-actions">
         {below && groupOf(below) !== g && <button type="button" onClick={() => onChangeOther(below.id, { options: { ...(below.options ?? {}), group: g } })}>Add “{navLabelFor(below)}”</button>}
       </div>

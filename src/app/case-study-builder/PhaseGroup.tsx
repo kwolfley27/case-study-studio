@@ -12,7 +12,7 @@ import { navLabelFor, type CaseStudySection } from './model';
 const pad = (n: number) => String(n).padStart(2, '0');
 export const groupTitle = (t: string) => t.split(/(\*[^*]+\*)/g).filter(Boolean).map((p, i) => p.startsWith('*') ? <em key={i}>{p.slice(1, -1)}</em> : <Fragment key={i}>{p}</Fragment>);
 
-export function PhaseGroup({ title, sections, render }: { title: string; sections: CaseStudySection[]; render: (s: CaseStudySection) => ReactNode }) {
+export function PhaseGroup({ title, sections, render, editorMode = false, selected = false, onSelect }: { title: string; sections: CaseStudySection[]; render: (s: CaseStudySection) => ReactNode; editorMode?: boolean; selected?: boolean; onSelect?: () => void }) {
   const steps = useRef<Array<HTMLDivElement | null>>([]);
   const [active, setActive] = useState(0);
   useEffect(() => {
@@ -49,10 +49,10 @@ export function PhaseGroup({ title, sections, render }: { title: string; section
     </aside>
     <div className="csb-phase-body">
       {/* Chapter opener: a clear marker that a new chapter starts, so readers notice the change even without the side menu. */}
-      <motion.header className="csb-phase-open" initial={reduce ? false : { opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .6 }} transition={{ duration: .6, ease: [0.22, 1, 0.36, 1] }}>
+      {sections[0].options?.chapterTitle !== 'off' && <motion.header id={`builder-section-__chapter:${sections[0].id}`} className={`csb-phase-open ${editorMode ? 'is-pickable' : ''} ${selected ? 'is-selected' : ''}`} onClick={editorMode ? e => { if ((e.target as HTMLElement).closest('[contenteditable=true]')) return; e.stopPropagation(); onSelect?.(); } : undefined} initial={reduce ? false : { opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .6 }} transition={{ duration: .6, ease: [0.22, 1, 0.36, 1] }}>
         {num > 0 && <p>Chapter {num}{chapters.length ? ` of ${chapters.length}` : ''}</p>}
         <h2>{groupTitle(title)}</h2>
-      </motion.header>
+      </motion.header>}
       {sections.map((s, k) => <div key={s.id} className="csb-phase-step" style={{ ['--step' as string]: `"${pad(k + 1)} / ${pad(n)}"` }} ref={el => { steps.current[k] = el; }}>{render(s)}</div>)}
     </div>
   </div>;
