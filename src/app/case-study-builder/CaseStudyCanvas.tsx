@@ -319,6 +319,7 @@ function SectionVisual({ section, editorMode, onUploadMedia, onSetPrototype }: {
     case "built": return <BuiltView section={section} editorMode={editorMode} />;
     case "flowRace": return <FlowRace section={section} editorMode={editorMode} />;
     default: {
+      if (section.options?.hideBody === true) return null;   // its paragraph was deleted (Show > Paragraph brings it back)
       // "Pull out the key number": the first number in the text (34%, 1.2x, 3,500…) shown large beside the words, so it lands in a second.
       const stat = section.options?.bigStat ? (section.body || "").match(/[$€£]?\d[\d.,]*\s?(?:%|x|×|k|K|M)?/)?.[0]?.trim() : undefined;
       if (stat) return <Enter className="csb-editorial-statement has-bigstat"><CountUp className="csb-bigstat" text={stat} /><p>{<EditableText field="body" value={section.body} />}</p></Enter>;

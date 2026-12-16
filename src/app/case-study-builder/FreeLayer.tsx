@@ -151,8 +151,8 @@ export function FreeLayer({ section, editorMode, selected, renderVisual, library
     for (const el of Array.from(inner.children) as HTMLElement[]) { const key = partKey(el, seen); if (key) found.push([key, el]); }
     for (const [key, el] of found) {
       const p = data.parts?.[key];
-      if (p && (p.x || p.y || p.w)) { el.dataset.freePart = key; el.style.setProperty('--px', String(p.x ?? 0)); el.style.setProperty('--py', String(p.y ?? 0)); if (p.w) { el.dataset.freeW = ''; el.style.setProperty('--pw', `${p.w}%`); } else { delete el.dataset.freeW; el.style.removeProperty('--pw'); } }
-      else if (el.dataset.freePart) { delete el.dataset.freePart; delete el.dataset.freeW; el.style.removeProperty('--px'); el.style.removeProperty('--py'); el.style.removeProperty('--pw'); }
+      if (p && (p.x || p.y || p.w)) { el.dataset.freePart = key; el.style.setProperty('--px', String(p.x ?? 0)); el.style.setProperty('--py', String(draft ? p.y ?? 0 : 0)); el.style.setProperty('--pmy', String(draft ? 0 : Math.max(0, p.y ?? 0))); if (p.w) { el.dataset.freeW = ''; el.style.setProperty('--pw', `${p.w}%`); } else { delete el.dataset.freeW; el.style.removeProperty('--pw'); } }
+      else if (el.dataset.freePart) { delete el.dataset.freePart; delete el.dataset.freeW; el.style.removeProperty('--px'); el.style.removeProperty('--py'); el.style.removeProperty('--pmy'); el.style.removeProperty('--pw'); }
     }
     if (!can || !selected) { if (parts.length) setParts([]); return; }
     const measure = () => {
@@ -369,7 +369,7 @@ export function FreeLayer({ section, editorMode, selected, renderVisual, library
     const moves: Record<string, [number, number]> = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
     if (moves[ev.key]) { ev.preventDefault(); const ids = picked(e.id); commit({ ...saved, els: saved.els.map(o => ids.includes(o.id) ? { ...o, x: round(o.x + moves[ev.key][0]), y: round(o.y + moves[ev.key][1]) } : o) }); }
     else if (ev.key === 'Delete' || ev.key === 'Backspace') { ev.preventDefault(); remove(e.id); }
-    else if (ev.key === 'Escape') { setSel(null); setMore([]); (ev.currentTarget as HTMLElement).blur(); }
+    else if (ev.key === 'Escape') { if ((ev.target as HTMLElement).isContentEditable) { (ev.target as HTMLElement).blur(); (ev.currentTarget as HTMLElement).focus(); return; } setSel(null); setMore([]); (ev.currentTarget as HTMLElement).blur(); }
     else if ((ev.metaKey || ev.ctrlKey) && ev.key.toLowerCase() === 'd') { ev.preventDefault(); dup(e.id); }
     else if (ev.key === ']') order(e.id, 1); else if (ev.key === '[') order(e.id, -1);
   };

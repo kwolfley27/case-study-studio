@@ -41,7 +41,8 @@ export function SectionBasics({ study, section, onChange, onChangeOther }: { stu
       <div className="csb-sb-chips" role="group" aria-label="Headings to show">
         <button type="button" aria-pressed={!hidden.eyebrow} onClick={() => set({ hideEyebrow: !hidden.eyebrow })}>Label</button>
         <button type="button" aria-pressed={!hidden.title} onClick={() => set({ hideTitle: !hidden.title })}>Title</button>
-        {section.kind !== 'narrative' && <button type="button" aria-pressed={!hidden.body} onClick={() => set({ hideBody: !hidden.body })}>Intro text</button>}
+        {section.kind !== 'narrative' ? <button type="button" aria-pressed={!hidden.body} onClick={() => set({ hideBody: !hidden.body })}>Intro text</button>
+          : <button type="button" aria-pressed={section.options?.hideBody !== true} onClick={() => set({ hideBody: section.options?.hideBody === true ? undefined : true })}>Paragraph</button>}
       </div>
     </div>}
 
