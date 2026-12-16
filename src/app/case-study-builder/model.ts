@@ -31,7 +31,7 @@ export interface CaseStudySection {
   /** Per-section switches, e.g. hideEyebrow, hideTitle, hideBody, portrait. */
   options?: Record<string, string | number | boolean>;
   /** Screen recording settings: video, background, frame, cursor, click moments, crop. */
-  recording?: { src: string; background: "accent" | "sunset" | "ocean" | "aurora" | "paper" | "night" | "image" | "none"; bgImage?: string; frame: "none" | "browser" | "mac" | "laptop" | "phone"; padding: number; radius: number; cursor: "halo" | "arrow" | "dot" | "none"; zoom: number; clicks: Array<{ t: number; x: number; y: number; zoom?: number; hold?: number }>; track?: Array<{ t: number; x: number; y: number }>; analyzed?: boolean; loop?: boolean; controls?: boolean; speed?: number; crop?: { x: number; y: number; w: number; h: number } };
+  recording?: { src: string; /** Trim: play only from trim[0] to trim[1] seconds. */ trim?: [number, number]; background: "accent" | "sunset" | "ocean" | "aurora" | "paper" | "night" | "image" | "none"; bgImage?: string; frame: "none" | "browser" | "mac" | "laptop" | "phone"; padding: number; radius: number; cursor: "halo" | "arrow" | "dot" | "none"; zoom: number; clicks: Array<{ t: number; x: number; y: number; zoom?: number; hold?: number }>; track?: Array<{ t: number; x: number; y: number }>; analyzed?: boolean; loop?: boolean; controls?: boolean; speed?: number; crop?: { x: number; y: number; w: number; h: number } };
   /** Token text styles per field, e.g. { title: { tone: "accent", size: "l" } }. */
   textStyles?: Record<string, import("./EditableText").TextStyle>;
   /** Work timeline phases (bars under the weeks). detail = one note per line. */
