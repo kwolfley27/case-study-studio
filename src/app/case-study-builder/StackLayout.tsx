@@ -265,7 +265,8 @@ export function StackLayout({ section, stack, own, editorMode, selected, renderV
     return <div ref={root} className="csb-stack is-fold">
       {first && block(first)}
       <details className="csb-fold" ref={foldRef} open={editorMode || undefined}>
-        <summary onClick={editorMode ? e => e.preventDefault() : undefined}><EditingContext.Provider value={{ ...outer, edit: can ? (_f, v) => save(items, { label: v }) : undefined }}><EditableText field="stack.label" value={stack.label || 'Show the details'} /></EditingContext.Provider><ChevronDown size={16} aria-hidden="true" /></summary>
+        <summary onClick={editorMode ? e => e.preventDefault() : undefined}><EditingContext.Provider value={{ ...outer, edit: can ? (_f, v) => save(items, { label: v }) : undefined }}><EditableText field="stack.label" value={stack.label || 'Show the details'} /></EditingContext.Provider><ChevronDown size={16} aria-hidden="true" />
+          {can && selected && <button type="button" className="csb-fold-remove" aria-label="Remove this button and show everything" title="Remove this button (everything shows)" onClick={e => { e.preventDefault(); e.stopPropagation(); save(items, { mode: 'grid', n: 1, label: undefined }); }}><Trash2 size={13} aria-hidden="true" /></button>}</summary>
         <div className="csb-cols is-grid"><div className="csb-col">{rest.map(block)}
           {can && selected && <div className="csb-col-add" onClick={e => e.stopPropagation()}><button type="button" onClick={() => addBlock(0, { t: 'text', fs: 2, label: 'Body' })}><Type size={13} aria-hidden="true" /> Text</button><button type="button" onClick={() => addBlock(0, { t: 'img' })}><ImagePlus size={13} aria-hidden="true" /> Picture</button></div>}
         </div></div>
