@@ -21,7 +21,7 @@ import { setPicImage, growPics } from "./InlinePics";
 import { heroFacts, componentDescriptions, componentNames, createSection, isBuilderStudy, lucidExample, labelFromEyebrow, migrateStudy, navLabelFor, type BuilderStudy, type CaseStudySection, type SectionKind } from "./model";
 import { FigmaSourcePicker, MACROAI_URL } from "./FigmaSourcePicker";
 import { ComponentLibrary } from "./ComponentLibrary";
-import { clipboard, forPage } from "./clip";
+import { clipboard, forPage, pieceAt } from "./clip";
 import { LayoutControls } from "./LayoutControls";
 import { JOURNEY_ROWS, rowOn } from "./JourneyMap";
 import { EMPATHY_PRESETS } from "./EmpathyMap";
@@ -186,11 +186,34 @@ export default function CaseStudyBuilder({ account }: { account: Account }) {
   }, [study]);
   const delSection = useRef<() => boolean>(() => false);
   const copyKeys = useRef<(k: string) => boolean>(() => false);
+  // The last thing clicked on the page: Cmd/Ctrl+C copies that piece (a title, a paragraph, a photo) rather than its whole section.
+  const lastHit = useRef<Element | null>(null);
+  const copyPiece = useRef<(t: Element | null) => boolean>(() => false);
+  copyPiece.current = t => {
+    if (view === "preview" || presenting || SLIDE_OF !== null) return false;
+    const item = pieceAt(t); if (!item) return false;
+    clipboard.value = { type: "items", from: (t?.closest("[id^=builder-section-]")?.id ?? "").replace("builder-section-", ""), items: [item] };
+    setMessage({ text: `Copied the ${item.name}. Select any section and press ⌘V to paste it there.` }); return true;
+  };
+  useEffect(() => {
+    const onDown = (e: PointerEvent) => { const t = e.target as Element | null; if (!t?.closest?.(".csb-preview-viewport")) return; lastHit.current = t;
+      // Clicking somewhere else on the page lets go of the text box you were in, so a paste goes to the new spot, not into old words.
+      const a = document.activeElement as HTMLElement | null; if (a?.isContentEditable && !a.contains(t) && !(t as HTMLElement).isContentEditable && !t.closest("[contenteditable=true], .csb-textbar, #csb-context-bar")) a.blur(); };
+    // With the cursor resting in a title or paragraph (no words highlighted), Cmd/Ctrl+C copies the whole box.
+    const onCopy = (e: KeyboardEvent) => {
+      // A copied piece pastes into the section you clicked, even if the click put the cursor in that section's words.
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "v" && !e.shiftKey && !e.altKey && !e.defaultPrevented) { const t = e.target as HTMLElement | null; const clip = clipboard.value; const host = t?.isContentEditable ? t.closest("[id^=builder-section-]") : null;
+        if (host && t?.closest(".csb-preview-viewport") && !t.closest(".csb-free") && clip?.type === "items" && clip.items.some(i => i.name)) { e.preventDefault(); t.blur(); const id = host.id.replace("builder-section-", ""); setSelectedId(id); window.setTimeout(() => window.dispatchEvent(new CustomEvent("csb-paste", { detail: { sectionId: id, items: clip.items, from: clip.from } })), 0); } return; }
+      if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== "c" || e.shiftKey || e.altKey || e.defaultPrevented) return; const t = e.target as HTMLElement | null; if (!t?.isContentEditable || !t.closest(".csb-preview-viewport") || (window.getSelection()?.toString() ?? "").length) return; if (copyPiece.current(t)) e.preventDefault(); };
+    window.addEventListener("pointerdown", onDown, true); window.addEventListener("keydown", onCopy);
+    return () => { window.removeEventListener("pointerdown", onDown, true); window.removeEventListener("keydown", onCopy); };
+  }, []);
   copyKeys.current = k => {
     if (view === "preview" || presenting || SLIDE_OF !== null) return false;
     const sec = study.sections.find(x => x.id === selectedId);
     const insert = (source: typeof study.sections[number], word: string) => { const copy = { ...structuredClone(source), id: crypto.randomUUID() }; setStudy(previous => { const at = previous.sections.findIndex(x => x.id === selectedId); const sections = [...previous.sections]; sections.splice(at < 0 ? sections.length : at + 1, 0, copy); return { ...previous, sections }; }); setSelectedId(copy.id); setMessage({ text: `${word} “${source.title || "section"}”.` }); window.setTimeout(() => document.getElementById(`builder-section-${copy.id}`)?.scrollIntoView({ behavior: "smooth", block: "center" }), 60); };
     if (k === "d") { if (!sec) return false; insert(sec, "Duplicated"); return true; }
+    if (k === "c" && !(window.getSelection()?.toString() ?? "").length && copyPiece.current(lastHit.current)) return true;
     if (k === "c") { if (!sec || (window.getSelection()?.toString() ?? "").length) return false; clipboard.value = { type: "section", section: structuredClone(sec) }; setMessage({ text: `Copied “${sec.title || "section"}”. Paste it with ⌘V.` }); return true; }
     const clip = clipboard.value; if (!clip) return false;
     if (clip.type === "section") { insert(clip.section, "Pasted"); return true; }
