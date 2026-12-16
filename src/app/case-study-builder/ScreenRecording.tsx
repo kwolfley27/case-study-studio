@@ -44,6 +44,24 @@ function cursorAt(t: number, clicks: RecClick[]) {
 /** Playback speeds the − / + buttons step through; any other speed can be typed in Design. */
 const SPEEDS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4, 6, 8, 12, 16];
 const fmtSpeed = (v: number) => `${Math.round(v * 100) / 100}×`;
+/** Trim: two handles on the video's timeline set where it starts and stops. Arrow keys move a handle 0.1 s (Shift 1 s). */
+function TrimBar({ duration, trim, onChange, onSeek }: { duration: number; trim: [number, number]; onChange: (t: [number, number]) => void; onSeek: (t: number) => void }) {
+  const track = useRef<HTMLDivElement>(null); const [live, setLive] = useState<[number, number] | null>(null); const cur = live ?? trim;
+  const r1 = (n: number) => Math.round(n * 10) / 10; const MIN = Math.min(.5, duration / 4);
+  const set = (k: 0 | 1, t: number, base: [number, number]): [number, number] => k === 0 ? [r1(clamp(t, 0, base[1] - MIN)), base[1]] : [base[0], r1(clamp(t, base[0] + MIN, duration))];
+  const drag = (k: 0 | 1) => (e: React.PointerEvent) => { e.preventDefault(); e.stopPropagation(); const box = track.current!.getBoundingClientRect(); let next = cur;
+    const mv = (ev: PointerEvent) => { next = set(k, (ev.clientX - box.left) / box.width * duration, cur); setLive(next); onSeek(next[k]); };
+    const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); setLive(null); onChange(next); };
+    addEventListener('pointermove', mv); addEventListener('pointerup', up); };
+  const key = (k: 0 | 1) => (e: React.KeyboardEvent) => { const d = (e.shiftKey ? 1 : .1) * (e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0); if (!d) return; e.preventDefault(); const next = set(k, cur[k] + d, cur); onSeek(next[k]); onChange(next); };
+  const pct = (t: number) => `${t / duration * 100}%`;
+  return <div className="csb-rec-trim">
+    <div ref={track} className="csb-rec-trim-track"><b style={{ left: 0, width: pct(cur[0]) }} /><b style={{ left: pct(cur[1]), right: 0 }} /><i style={{ left: pct(cur[0]), width: `${(cur[1] - cur[0]) / duration * 100}%` }} />
+      {([0, 1] as const).map(k => <button key={k} type="button" role="slider" className="csb-rec-trim-handle" style={{ left: pct(cur[k]) }} aria-label={k === 0 ? 'Start of the video' : 'End of the video'} aria-valuemin={0} aria-valuemax={r1(duration)} aria-valuenow={cur[k]} aria-valuetext={fmtTime(cur[k])} onPointerDown={drag(k)} onKeyDown={key(k)} />)}
+    </div>
+    <output className="csb-rec-trim-out">Plays {fmtTime(cur[0])}–{fmtTime(cur[1])} · {r1(cur[1] - cur[0])} s</output>
+  </div>;
+}
 export function ScreenRecording({ section, editorMode, onChange }: { section: CaseStudySection; editorMode: boolean; onChange?: (next: Recording) => void }) {
   const rec: Recording = { ...defaultRecording, ...(section.recording ?? {}) };
   const clicks = [...(rec.clicks ?? [])].sort((a, b) => a.t - b.t);
@@ -67,6 +85,8 @@ export function ScreenRecording({ section, editorMode, onChange }: { section: Ca
   const [error, setError] = useState('');
   const [aspect, setAspect] = useState(16 / 10);
   const [cropping, setCropping] = useState(false);
+  const [trimming, setTrimming] = useState(false);
+  const trimmingRef = useRef(false); trimmingRef.current = trimming;
   const [adding, setAdding] = useState(false);
   const [analyzing, setAnalyzing] = useState<number | null>(null);
   const [draft, setDraft] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
@@ -118,6 +138,11 @@ export function ScreenRecording({ section, editorMode, onChange }: { section: Ca
       const hit = list.find(c => t - c.t >= 0 && t - c.t < .6);
       if (cursor.current) { cursor.current.style.left = `${p.x}%`; cursor.current.style.top = `${p.y}%`; cursor.current.style.transform = `scale(${hit && t - hit.t < .18 ? .82 : 1})`; }
       if (ripple.current) { if (hit) { const k = (t - hit.t) / .6; ripple.current.style.left = `${hit.x}%`; ripple.current.style.top = `${hit.y}%`; ripple.current.style.opacity = String(.55 * (1 - k)); ripple.current.style.transform = `translate(-50%,-50%) scale(${.4 + k * 1.8})`; } else ripple.current.style.opacity = '0'; }
+      const tr = recRef.current.trim; const v = video.current;
+      if (!demo && v && tr && !trimmingRef.current && v.readyState > 0) {   // play only the kept part
+        if (v.currentTime > tr[1]) { if (recRef.current.loop === false) { v.pause(); v.currentTime = tr[1]; } else v.currentTime = tr[0]; }
+        else if (v.currentTime < tr[0] - .05) v.currentTime = tr[0];
+      }
       if (!demo && video.current) setTime(video.current.currentTime);
       frame = requestAnimationFrame(tick);
     };
@@ -225,12 +250,13 @@ export function ScreenRecording({ section, editorMode, onChange }: { section: Ca
       <button type="button" aria-label={playing ? 'Pause video' : 'Play video'} onClick={() => { const v = video.current; if (!v) return; if (v.paused) { userPaused.current = false; void v.play().catch(() => undefined); } else { userPaused.current = true; v.pause(); } }}>
         {playing ? <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="3" y="2" width="3" height="10" rx="1" fill="currentColor" /><rect x="8" y="2" width="3" height="10" rx="1" fill="currentColor" /></svg> : <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M4 2.5v9l7.5-4.5z" fill="currentColor" /></svg>}
       </button>
-      <input type="range" min={0} max={duration} step={0.1} value={Math.min(time, duration)} aria-label="Video position" onChange={e => { const v = video.current; if (v) { v.currentTime = Number(e.target.value); setTime(v.currentTime); } }} style={{ ['--p' as string]: `${duration ? Math.min(100, time / duration * 100) : 0}%` }} />
-      <output>{fmtTime(time)} / {fmtTime(duration)}</output>
+      <input type="range" min={rec.trim?.[0] ?? 0} max={rec.trim?.[1] ?? duration} step={0.1} value={Math.min(Math.max(time, rec.trim?.[0] ?? 0), rec.trim?.[1] ?? duration)} aria-label="Video position" onChange={e => { const v = video.current; if (v) { v.currentTime = Number(e.target.value); setTime(v.currentTime); } }} style={{ ['--p' as string]: `${duration ? Math.min(100, Math.max(0, (time - (rec.trim?.[0] ?? 0)) / ((rec.trim?.[1] ?? duration) - (rec.trim?.[0] ?? 0)) * 100)) : 0}%` }} />
+      <output>{fmtTime(Math.max(0, time - (rec.trim?.[0] ?? 0)))} / {fmtTime((rec.trim?.[1] ?? duration) - (rec.trim?.[0] ?? 0))}</output>
     </div>}
     {editorMode && !demo && <div className="csb-rec-editbar" onClick={e => e.stopPropagation()}>
-      <div className="csb-rec-progress" aria-hidden="true"><i style={{ width: `${duration ? Math.min(100, time / duration * 100) : 0}%` }} />{duration > 0 && clicks.map((c, i) => <span key={i} style={{ left: `${c.t / duration * 100}%` }} title={`Zoom moment ${i + 1}`} />)}</div>
-      <span className="csb-rec-hint">{analyzing !== null ? `Finding your clicks… ${Math.round(analyzing * 100)}%` : cropping ? 'Drag an edge in to crop, or draw a box around one part' : adding ? 'Click where the tap happens' : clicks.length ? `${clicks.length} zoom moment${clicks.length > 1 ? 's' : ''} found from your clicks` : rec.analyzed ? 'No clicks found — add a moment yourself' : 'Zoom moments come from your clicks'}</span>
+      {trimming && duration > 0 ? <TrimBar duration={duration} trim={rec.trim ?? [0, duration]} onSeek={t => { const v = video.current; if (v) { v.pause(); v.currentTime = t; } }} onChange={tr => save({ trim: tr[0] <= .05 && tr[1] >= duration - .05 ? undefined : tr })} /> : <div className="csb-rec-progress" aria-hidden="true"><i style={{ width: `${duration ? Math.min(100, time / duration * 100) : 0}%` }} />{duration > 0 && clicks.map((c, i) => <span key={i} style={{ left: `${c.t / duration * 100}%` }} title={`Zoom moment ${i + 1}`} />)}{rec.trim && duration > 0 && <><b className="csb-rec-cut" style={{ left: 0, width: `${rec.trim[0] / duration * 100}%` }} /><b className="csb-rec-cut" style={{ left: `${rec.trim[1] / duration * 100}%`, right: 0 }} /></>}</div>}
+      {!trimming && <span className="csb-rec-hint">{analyzing !== null ? `Finding your clicks… ${Math.round(analyzing * 100)}%` : cropping ? 'Drag an edge in to crop, or draw a box around one part' : adding ? 'Click where the tap happens' : clicks.length ? `${clicks.length} zoom moment${clicks.length > 1 ? 's' : ''} found from your clicks` : rec.analyzed ? 'No clicks found — add a moment yourself' : 'Zoom moments come from your clicks'}</span>}
+      <button type="button" className={`csb-rec-tool ${trimming ? 'is-on' : ''}`} disabled={!duration} onClick={() => { setCropping(false); setAdding(false); setTrimming(t => { if (t) { const v = video.current; if (v) { v.currentTime = rec.trim?.[0] ?? 0; void v.play().catch(() => undefined); } } return !t; }); }}>{trimming ? 'Done' : 'Trim'}</button>
       <button type="button" className="csb-rec-tool" disabled={analyzing !== null} onClick={() => void findClicks()}>{rec.analyzed ? 'Find clicks again' : 'Find my clicks'}</button>
       <button type="button" className={`csb-rec-tool ${adding ? 'is-on' : ''}`} onClick={() => { setCropping(false); setAdding(a => !a); }}>{adding ? 'Cancel' : 'Add a moment'}</button>
       <span className="csb-rec-speed" role="group" aria-label="Playback speed"><button type="button" aria-label="Slower" disabled={(rec.speed ?? 1) <= SPEEDS[0]} onClick={() => save({ speed: [...SPEEDS].reverse().find(v => v < (rec.speed ?? 1) - .001) ?? SPEEDS[0] })}>−</button><output aria-live="polite">{fmtSpeed(rec.speed ?? 1)}</output><button type="button" aria-label="Faster" disabled={(rec.speed ?? 1) >= 16} onClick={() => save({ speed: SPEEDS.find(v => v > (rec.speed ?? 1) + .001) ?? 16 })}>+</button></span>
