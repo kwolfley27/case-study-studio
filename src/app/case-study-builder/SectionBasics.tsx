@@ -43,6 +43,7 @@ export function SectionBasics({ study, section, onChange, onChangeOther }: { stu
         <button type="button" aria-pressed={!hidden.title} onClick={() => set({ hideTitle: !hidden.title })}>Title</button>
         {section.kind !== 'narrative' ? <button type="button" aria-pressed={!hidden.body} onClick={() => set({ hideBody: !hidden.body })}>Intro text</button>
           : <button type="button" aria-pressed={section.options?.hideBody !== true} onClick={() => set({ hideBody: section.options?.hideBody === true ? undefined : true })}>Paragraph</button>}
+        {section.kind !== 'narrative' && <button type="button" aria-pressed={section.options?.hideVisual !== true} onClick={() => set({ hideVisual: section.options?.hideVisual === true ? undefined : true })}>Main visual</button>}
       </div>
     </div>}
 

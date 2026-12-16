@@ -17,7 +17,7 @@ import { createPortal } from "react-dom";
 import { MoreHorizontal, ArrowDown, ArrowUp, ChevronDown, Copy, EyeOff, FlaskConical, ExternalLink, Palette, Presentation, Redo2, Undo2, Eye, FileDown, FileUp, Maximize2, Minimize2, Monitor, PanelLeft, PanelRight, Plus, RefreshCw, RotateCcw, Smartphone, Trash2, X } from "lucide-react";
 import { projectId, publicAnonKey } from "../../utils/supabase/info";
 import { CaseStudyCanvas, studyPictures } from "./CaseStudyCanvas";
-import { setPicImage, growPics } from "./InlinePics";
+import { setPicImage, growPics, readPics, PIC_COUNT } from "./InlinePics";
 import { heroFacts, componentDescriptions, componentNames, createSection, isBuilderStudy, lucidExample, labelFromEyebrow, migrateStudy, navLabelFor, type BuilderStudy, type CaseStudySection, type SectionKind } from "./model";
 import { FigmaSourcePicker, MACROAI_URL } from "./FigmaSourcePicker";
 import { ComponentLibrary } from "./ComponentLibrary";
@@ -215,9 +215,11 @@ export default function CaseStudyBuilder({ account }: { account: Account }) {
     setMessage({ text: `Copied the ${item.name}. Select any section and press ⌘V to paste it there.` }); return true;
   };
   useEffect(() => {
-    const onDown = (e: PointerEvent) => { const t = e.target as Element | null; if (!t?.closest?.(".csb-preview-viewport")) return; lastHit.current = t;
+    const onDown = (e: PointerEvent) => { const t = e.target as Element | null; if (!t?.closest?.(".csb-preview-viewport")) { if (t?.closest?.(".csb-panel, .csb-nav")) lastHit.current = null; return; } lastHit.current = t;
       // Clicking somewhere else on the page lets go of the text box you were in, so a paste goes to the new spot, not into old words.
-      const a = document.activeElement as HTMLElement | null; if (a?.isContentEditable && !a.contains(t) && !(t as HTMLElement).isContentEditable && !t.closest("[contenteditable=true], .csb-textbar, #csb-context-bar")) a.blur(); };
+      const off = () => { const a = document.activeElement as HTMLElement | null; if (a?.isContentEditable && !a.contains(t) && !(t as HTMLElement).isContentEditable && !t.closest("[contenteditable=true], .csb-textbar, #csb-context-bar, h1, h2, h3, h4, p, li, figcaption, blockquote, label")) a.blur(); };
+      off(); window.setTimeout(off, 0);   // also when the browser drops the cursor into nearby text after the click
+    };
     // With the cursor resting in a title or paragraph (no words highlighted), Cmd/Ctrl+C copies the whole box.
     const onCopy = (e: KeyboardEvent) => {
       // A copied piece pastes into the section you clicked, even if the click put the cursor in that section's words.
@@ -227,6 +229,30 @@ export default function CaseStudyBuilder({ account }: { account: Account }) {
     window.addEventListener("pointerdown", onDown, true); window.addEventListener("keydown", onCopy);
     return () => { window.removeEventListener("pointerdown", onDown, true); window.removeEventListener("keydown", onCopy); };
   }, []);
+  /** Remove the piece of a section under t. true: removed; false: nothing to do; null: t is the section itself. */
+  const deletePiece = (t: Element): boolean | null => {
+    const host = t.closest("[id^=builder-section-]"); const inner = t.closest(".csb-section-inner"); if (!host || !inner) return host ? null : false;
+    if (t.closest(".csb-free, .csb-stack, .csb-free-part, button, input, textarea, select, [contenteditable=true]")) return false;   // those handle their own Delete
+    const id = host.id.replace("builder-section-", ""); const sec = study.sections.find(x => x.id === id); if (!sec) return false;
+    const setOpt = (patch: Record<string, unknown>, what: string) => { setStudy(previous => ({ ...previous, sections: previous.sections.map(x => x.id === id ? { ...x, options: Object.fromEntries(Object.entries({ ...(x.options ?? {}), ...patch }).filter(([, v]) => v !== undefined)) as typeof x.options } : x) })); setMessage({ text: `Removed ${what}. Press ⌘Z to bring it back.` }); lastHit.current = null; return true; };
+    const part = (Array.from(inner.children) as Element[]).find(c => c.contains(t)); if (!part) return null;
+    if (part.matches(".csb-pics") || part.querySelector(":scope .csb-steps-stage") || t.closest(".csb-pics")) {
+      const pics = readPics(sec); const fig = t.closest(".csb-pic"); const k = fig ? Number((Array.from(fig.classList).find(c => /^p-\d+$/.test(c)) ?? "").slice(2)) : NaN;
+      if (pics && fig && Number.isFinite(k)) {
+        const items = [...pics.items]; items.splice(k, 1); const n = PIC_COUNT[pics.layout] - 1;
+        const layout = pics.layout === "three" ? "two" : pics.layout === "two" ? "one" : pics.layout === "one" ? null : pics.layout;
+        return setOpt({ pics: layout && n > 0 ? JSON.stringify({ ...pics, layout, items }) : undefined }, "the picture");
+      }
+      return setOpt({ pics: undefined }, "the pictures");
+    }
+    if (part.matches(".csb-section-intro") || part.querySelector(":scope > .csb-section-intro, :scope > * > .csb-section-intro")) {
+      const box = t.closest("p, h1, h2, h3"); const f = box?.querySelector("[data-field]")?.getAttribute("data-field") ?? ""; const opt = { eyebrow: ["hideEyebrow", "the label"], title: ["hideTitle", "the title"], body: ["hideBody", "the intro text"] }[f];
+      return opt ? setOpt({ [opt[0]]: true }, opt[1]) : false;
+    }
+    if (part.matches(".csb-pics-picker, .csb-item-grips, .csb-stack-chooser")) return false;
+    if (sec.kind === "narrative") { const box = t.closest("p"); return box && inner.contains(box) ? setOpt({ hideBody: true }, "the paragraph") : false; }
+    return setOpt({ hideVisual: true }, `the ${componentNames[sec.kind]?.toLowerCase() ?? "main visual"}`);
+  };
   copyKeys.current = k => {
     if (view === "preview" || presenting || SLIDE_OF !== null) return false;
     const sec = study.sections.find(x => x.id === selectedId);
@@ -240,6 +266,9 @@ export default function CaseStudyBuilder({ account }: { account: Account }) {
     window.dispatchEvent(new CustomEvent("csb-paste", { detail: { sectionId: sec.id, items: clip.items, from: clip.from } })); return true;
   };
   delSection.current = () => {
+    // Delete removes what you last clicked on the page: one picture, the pictures, a text box, the main visual.
+    // Only the section's own background (or its row in the Sections list) deletes the whole section.
+    if (view !== "preview" && !presenting && SLIDE_OF === null && lastHit.current?.isConnected && lastHit.current.closest(".csb-preview-viewport")) { const r = deletePiece(lastHit.current); if (r !== null) return r; }
     if (picked.current && view !== "preview" && !presenting) { const p = picked.current; picked.current = null; document.querySelectorAll(".is-picked-box").forEach(n => n.classList.remove("is-picked-box")); removeBox(p.id, p.field); return true; }
     if (view === "preview" || presenting || SLIDE_OF !== null || !selectedId) return false;
     if (selectedId.startsWith("__chapter:")) {   // the big chapter title: hide it; the chapter and its step menu stay
