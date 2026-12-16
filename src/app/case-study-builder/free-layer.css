@@ -138,3 +138,4 @@ html.csb-free-dragging, html.csb-free-dragging * { user-select: none !important;
 .csb-item-target { position: absolute; border-radius: 12px; outline: 2px solid #0a7d5a; pointer-events: none }
 @media (prefers-reduced-motion: reduce) { .csb-item-grip { transition: none } }
 .csb-free-bar button[aria-checked=true] { background: #ffffff2e }
+.csb-free-grip.is-del { left: auto; right: -34px; top: 0; cursor: pointer }

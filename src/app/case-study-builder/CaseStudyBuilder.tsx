@@ -253,6 +253,16 @@ export default function CaseStudyBuilder({ account }: { account: Account }) {
     if (sec.kind === "narrative") { const box = t.closest("p"); return box && inner.contains(box) ? setOpt({ hideBody: true }, "the paragraph") : false; }
     return setOpt({ hideVisual: true }, `the ${componentNames[sec.kind]?.toLowerCase() ?? "main visual"}`);
   };
+  /** Remove one of a section's own parts: its heading block, its pictures or its main visual. */
+  const removePart = useRef<(id: string, key: string) => void>(() => undefined);
+  removePart.current = (id, key) => {
+    const sec = study.sections.find(x => x.id === id); if (!sec) return;
+    const patch: Record<string, unknown> = key === 'intro' ? { hideEyebrow: true, hideTitle: true, hideBody: true } : key === 'pics' ? { pics: undefined } : sec.kind === 'narrative' ? { hideBody: true } : { hideVisual: true };
+    const what = key === 'intro' ? 'the heading' : key === 'pics' ? 'the pictures' : sec.kind === 'narrative' ? 'the paragraph' : `the ${componentNames[sec.kind]?.toLowerCase() ?? 'main visual'}`;
+    setStudy(previous => ({ ...previous, sections: previous.sections.map(x => x.id === id ? { ...x, options: Object.fromEntries(Object.entries({ ...(x.options ?? {}), ...patch }).filter(([, v]) => v !== undefined)) as typeof x.options } : x) }));
+    setMessage({ text: `Removed ${what}. Press ⌘Z to bring it back, or turn it on again in Design > Show.` });
+  };
+  useEffect(() => { const on = (e: Event) => { const d = (e as CustomEvent).detail as { sectionId: string; key: string }; if (d?.sectionId) removePart.current(d.sectionId, d.key.replace(/\d+$/, '')); }; window.addEventListener('csb-remove-part', on); return () => window.removeEventListener('csb-remove-part', on); }, []);
   copyKeys.current = k => {
     if (view === "preview" || presenting || SLIDE_OF !== null) return false;
     const sec = study.sections.find(x => x.id === selectedId);
