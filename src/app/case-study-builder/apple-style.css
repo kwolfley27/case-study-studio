@@ -5469,3 +5469,15 @@ html.csb-presenting .csb-live-start{display:none!important}
 .csb-canvas-editable .csb-phase-open.is-pickable{cursor:pointer}
 .csb-canvas-editable .csb-phase-open.is-pickable:not(.is-selected):hover{outline:1px dashed #cfcac4;outline-offset:6px;border-radius:4px}
 .csb-canvas-editable .csb-phase-open.is-selected{outline:2px solid color-mix(in srgb,var(--csb-accent,#6f6961) 45%,transparent);outline-offset:6px;border-radius:4px}
+
+/* Screen recording crop: a handle on each edge of the kept area */
+.csb-rec-cropbox.is-current{border-style:solid}
+.csb-rec-edge{position:absolute;pointer-events:auto;border:0;padding:0;background:transparent;touch-action:none}
+.csb-rec-edge::after{content:"";position:absolute;background:#fff;border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.35),0 2px 6px rgba(0,0,0,.25)}
+.csb-rec-edge.is-top,.csb-rec-edge.is-bottom{left:0;right:0;height:24px;cursor:ns-resize}
+.csb-rec-edge.is-top{top:-12px}.csb-rec-edge.is-bottom{bottom:-12px}
+.csb-rec-edge.is-left,.csb-rec-edge.is-right{top:0;bottom:0;width:24px;cursor:ew-resize}
+.csb-rec-edge.is-left{left:-12px}.csb-rec-edge.is-right{right:-12px}
+.csb-rec-edge.is-top::after,.csb-rec-edge.is-bottom::after{top:9px;left:calc(50% - 24px);width:48px;height:6px}
+.csb-rec-edge.is-left::after,.csb-rec-edge.is-right::after{left:9px;top:calc(50% - 24px);width:6px;height:48px}
+.csb-rec-edge:focus-visible::after{box-shadow:0 0 0 2px #1c1917}
