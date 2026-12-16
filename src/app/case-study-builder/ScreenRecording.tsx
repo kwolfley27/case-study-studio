@@ -134,6 +134,21 @@ export function ScreenRecording({ section, editorMode, onChange }: { section: Ca
     const up = () => { target.removeEventListener('pointermove', move); target.removeEventListener('pointerup', up); setDraft(null); setCropping(false); if (box.w > 3 && box.h > 3) save({ crop: { x: Math.round(box.x * 10) / 10, y: Math.round(box.y * 10) / 10, w: Math.round(box.w * 10) / 10, h: Math.round(box.h * 10) / 10 } }); };
     target.addEventListener('pointermove', move); target.addEventListener('pointerup', up);
   };
+  // Crop edges: drag a side of the frame in (top, right, bottom, left). Arrow keys move the focused edge 1% (Shift 5%).
+  const shownBox = draft ?? rec.crop ?? { x: 0, y: 0, w: 100, h: 100 };
+  const withEdge = (b: { x: number; y: number; w: number; h: number }, side: number, v: number) => { let l = b.x, t = b.y, r = b.x + b.w, bo = b.y + b.h;
+    if (side === 0) t = clamp(v, 0, bo - 5); if (side === 2) bo = clamp(v, t + 5, 100); if (side === 3) l = clamp(v, 0, r - 5); if (side === 1) r = clamp(v, l + 5, 100);
+    return { x: l, y: t, w: r - l, h: bo - t }; };
+  const keepCrop = (b: { x: number; y: number; w: number; h: number }) => { const r = (n: number) => Math.round(n * 10) / 10; save({ crop: b.w > 99.5 && b.h > 99.5 ? undefined : { x: r(b.x), y: r(b.y), w: r(b.w), h: r(b.h) } }); };
+  const dragEdge = (side: number) => (event: React.PointerEvent) => {
+    event.preventDefault(); event.stopPropagation(); const target = event.currentTarget as HTMLElement; target.setPointerCapture(event.pointerId); let box = shownBox;
+    const move = (e: PointerEvent) => { const p = pct(e); box = withEdge(shownBox, side, side === 0 || side === 2 ? p.y : p.x); setDraft(box); };
+    const up = () => { target.removeEventListener('pointermove', move); target.removeEventListener('pointerup', up); setDraft(null); keepCrop(box); };
+    target.addEventListener('pointermove', move); target.addEventListener('pointerup', up);
+  };
+  const edgeKey = (side: number) => (event: React.KeyboardEvent) => { const d = event.shiftKey ? 5 : 1; const b = shownBox; const cur = [b.y, b.x + b.w, b.y + b.h, b.x][side];
+    const by = side === 0 || side === 2 ? (event.key === 'ArrowDown' ? d : event.key === 'ArrowUp' ? -d : 0) : (event.key === 'ArrowRight' ? d : event.key === 'ArrowLeft' ? -d : 0);
+    if (event.key === 'Escape' || event.key === 'Enter') { event.preventDefault(); setCropping(false); return; } if (!by) return; event.preventDefault(); event.stopPropagation(); keepCrop(withEdge(b, side, cur + by)); };
   const addClick = (event: React.MouseEvent) => {
     if (cropping) { event.stopPropagation(); return; }
     if (!editorMode || demo || !adding || !video.current || !cam.current) return;
@@ -185,8 +200,9 @@ export function ScreenRecording({ section, editorMode, onChange }: { section: Ca
               : <div className="csb-rec-demo" aria-hidden="true"><div className="csb-rec-demo-side"><b /><i /><i /><i /><i /></div><div className="csb-rec-demo-main"><b /><div><i /><i /><i /></div><span /><span /><em /></div></div>}
             {(rec.cursor !== 'none' && !(rec.cursor === 'halo' && demo)) && !reduce && <div ref={cursor} className={`csb-rec-cursor is-${rec.cursor === 'halo' && demo ? 'arrow' : rec.cursor}`} aria-hidden="true">{rec.cursor === 'halo' ? <i className="csb-rec-halo" /> : rec.cursor === 'arrow' ? <svg viewBox="0 0 24 24" width="26" height="26"><path d="M5 2.8 19.4 13.6l-6.5.9 3.8 7.2-2.9 1.5-3.8-7.3-4.9 4.5z" fill="#fff" stroke="#111" strokeWidth="1.4" strokeLinejoin="round" /></svg> : <i />}</div>}
             <span ref={ripple} className="csb-rec-ripple" aria-hidden="true" />
-            {draft && <span className="csb-rec-cropbox" style={{ left: `${draft.x}%`, top: `${draft.y}%`, width: `${draft.w}%`, height: `${draft.h}%` }} />}
-            {cropping && !draft && rec.crop && <span className="csb-rec-cropbox is-current" style={{ left: `${rec.crop.x}%`, top: `${rec.crop.y}%`, width: `${rec.crop.w}%`, height: `${rec.crop.h}%` }} />}
+            {cropping && <span className="csb-rec-cropbox is-current" style={{ left: `${shownBox.x}%`, top: `${shownBox.y}%`, width: `${shownBox.w}%`, height: `${shownBox.h}%` }}>
+              {(['top', 'right', 'bottom', 'left'] as const).map((name, i) => <button key={name} type="button" className={`csb-rec-edge is-${name}`} aria-label={`Crop the ${name} edge. Drag, or use the arrow keys.`} onPointerDown={dragEdge(i)} onKeyDown={edgeKey(i)} onClick={e => e.stopPropagation()} />)}
+            </span>}
           </div>
           {demo && editorMode && <div className="csb-rec-empty" onClick={e => e.stopPropagation()}>
             <strong>Add a screen recording</strong>
@@ -211,10 +227,10 @@ export function ScreenRecording({ section, editorMode, onChange }: { section: Ca
     </div>}
     {editorMode && !demo && <div className="csb-rec-editbar" onClick={e => e.stopPropagation()}>
       <div className="csb-rec-progress" aria-hidden="true"><i style={{ width: `${duration ? Math.min(100, time / duration * 100) : 0}%` }} />{duration > 0 && clicks.map((c, i) => <span key={i} style={{ left: `${c.t / duration * 100}%` }} title={`Zoom moment ${i + 1}`} />)}</div>
-      <span className="csb-rec-hint">{analyzing !== null ? `Finding your clicks… ${Math.round(analyzing * 100)}%` : cropping ? 'Drag a box around the part to show' : adding ? 'Click where the tap happens' : clicks.length ? `${clicks.length} zoom moment${clicks.length > 1 ? 's' : ''} found from your clicks` : rec.analyzed ? 'No clicks found — add a moment yourself' : 'Zoom moments come from your clicks'}</span>
+      <span className="csb-rec-hint">{analyzing !== null ? `Finding your clicks… ${Math.round(analyzing * 100)}%` : cropping ? 'Drag an edge in to crop, or draw a box around one part' : adding ? 'Click where the tap happens' : clicks.length ? `${clicks.length} zoom moment${clicks.length > 1 ? 's' : ''} found from your clicks` : rec.analyzed ? 'No clicks found — add a moment yourself' : 'Zoom moments come from your clicks'}</span>
       <button type="button" className="csb-rec-tool" disabled={analyzing !== null} onClick={() => void findClicks()}>{rec.analyzed ? 'Find clicks again' : 'Find my clicks'}</button>
       <button type="button" className={`csb-rec-tool ${adding ? 'is-on' : ''}`} onClick={() => { setCropping(false); setAdding(a => !a); }}>{adding ? 'Cancel' : 'Add a moment'}</button>
-      <button type="button" className={`csb-rec-tool ${cropping ? 'is-on' : ''}`} onClick={() => { setAdding(false); setCropping(c => !c); }}>{cropping ? 'Cancel' : rec.crop ? 'Re-crop' : 'Crop to a detail'}</button>
+      <button type="button" className={`csb-rec-tool ${cropping ? 'is-on' : ''}`} onClick={() => { setAdding(false); setCropping(c => !c); }}>{cropping ? 'Done' : rec.crop ? 'Re-crop' : 'Crop'}</button>
       {rec.crop && !cropping && <button type="button" className="csb-rec-tool" onClick={() => save({ crop: undefined })}>Show full</button>}
     </div>}
     {editorMode && !demo && <div className="csb-rec-swap">{sourceButtons}{linkMode && <form className="csb-rec-link" onSubmit={e => { e.preventDefault(); if (/^https:\/\/\S+$/i.test(link.trim())) { save({ src: link.trim() }); setLinkMode(false); setLink(''); } }}><input value={link} onChange={e => setLink(e.target.value)} placeholder="https://…/demo.mp4" aria-label="Video link" /><button type="submit">Use link</button></form>}{rec.src.startsWith('idb:') && !upload && <button type="button" className="csb-rec-publish" onClick={() => void publishStored()}>Upload for my published page</button>}{error && <em role="alert">{error}</em>}</div>}
