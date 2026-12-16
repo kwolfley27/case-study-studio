@@ -2256,8 +2256,6 @@ button.csb-fx-cell:hover .csb-fx-mark{transform:scale(1.25)}
 html.csb-presenting .csb-doc-main .csb-phase-step>.csb-story-section{min-height:calc(100vh / var(--present-zoom,1));scroll-snap-align:start;display:flex;flex-direction:column;justify-content:center}
 
 .csb-phase-step::before{content:none!important}
-.csb-phase-step .csb-eyebrow{display:none!important}
-.csb-phase-step .csb-section-intro>div::before{content:var(--step);display:block;margin-bottom:14px;font:500 15px/1 Inter,-apple-system,system-ui,sans-serif;color:var(--t-muted,#6f6961);font-variant-numeric:tabular-nums;text-align:left}
 .csb-phase-nav button{max-width:100%;justify-content:flex-start;text-align:left}
 .csb-phase-nav button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .csb-canvas .csb-phase-step .csb-section-intro>div::before{text-align:left!important;width:100%}
