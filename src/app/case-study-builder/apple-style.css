@@ -5481,3 +5481,13 @@ html.csb-presenting .csb-live-start{display:none!important}
 .csb-rec-edge.is-top::after,.csb-rec-edge.is-bottom::after{top:9px;left:calc(50% - 24px);width:48px;height:6px}
 .csb-rec-edge.is-left::after,.csb-rec-edge.is-right::after{left:9px;top:calc(50% - 24px);width:6px;height:48px}
 .csb-rec-edge:focus-visible::after{box-shadow:0 0 0 2px #1c1917}
+
+/* Screen recording: speed stepper in the edit bar, and the typed speed in Design */
+.csb-rec-speed{display:inline-flex;align-items:center;gap:2px;padding:2px;border-radius:999px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
+.csb-rec-speed button{min-width:28px;min-height:28px;border:0;border-radius:999px;background:none;color:inherit;font:inherit;cursor:pointer}
+.csb-rec-speed button:hover:not(:disabled){background:rgba(255,255,255,.12)}
+.csb-rec-speed button:disabled{opacity:.4;cursor:default}
+.csb-rec-speed button:focus-visible{outline:2px solid #fff;outline-offset:1px}
+.csb-rec-speed output{min-width:40px;text-align:center;font-variant-numeric:tabular-nums}
+.csb-rec-speed-any span{display:inline-flex;align-items:center;gap:6px}
+.csb-rec-speed-any input{width:72px}

@@ -130,7 +130,9 @@ export function RecordingControls({ section, onChange }: { section: CaseStudySec
     {segment("Cursor", rec.cursor, [["halo", "Highlight"], ["arrow", "Arrow"], ["dot", "Dot"], ["none", "None"]], v => set({ cursor: v }))}
     <p className="csb-field-note">{rec.cursor === "halo" ? "Highlight puts a soft halo on your real cursor." : rec.cursor === "none" ? "No cursor effects." : "Draws a cursor that glides between clicks. Use this for videos that don’t show a cursor."}</p>
     <div className="csb-layout-control"><div className="csb-layout-label"><span>Zoom on clicks</span><output>{rec.zoom.toFixed(1)}×</output></div><input type="range" min={1} max={3} step={.1} value={rec.zoom} onChange={e => set({ zoom: Number(e.target.value) })} aria-label="Zoom on clicks" /></div>
-    {segment("Speed", rec.speed ?? 1, [[0.5, "0.5×"], [0.75, "0.75×"], [1, "1×"], [1.5, "1.5×"], [2, "2×"]], v => set({ speed: v }))}
+    {segment("Speed", rec.speed ?? 1, [[0.5, "0.5×"], [1, "1×"], [1.5, "1.5×"], [2, "2×"], [4, "4×"], [8, "8×"]], v => set({ speed: v }))}
+    <div className="csb-field csb-rec-speed-any"><label htmlFor="csb-rec-speed">Any speed</label><span><input id="csb-rec-speed" type="number" inputMode="decimal" min={0.25} max={16} step={0.25} value={rec.speed ?? 1} onChange={e => { const v = Number(e.target.value); if (Number.isFinite(v) && v > 0) set({ speed: Math.min(16, Math.max(0.25, v)) }); }} />×</span></div>
+    <p className="csb-field-note">Up to 16×, the fastest a browser will play a video.</p>
     {rec.crop && <p className="csb-field-note">Cropped to a detail ({Math.round(rec.crop.w)}% × {Math.round(rec.crop.h)}% of the screen). <button type="button" className="csb-link-button" onClick={() => set({ crop: undefined })}>Show full screen</button></p>}
 
     <div className="csb-inspector-divider" /><p className="csb-panel-kicker">Click moments · {clicks.length}</p>

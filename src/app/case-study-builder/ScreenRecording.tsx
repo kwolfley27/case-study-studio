@@ -41,6 +41,9 @@ function cursorAt(t: number, clicks: RecClick[]) {
   return prev;
 }
 
+/** Playback speeds the − / + buttons step through; any other speed can be typed in Design. */
+const SPEEDS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4, 6, 8, 12, 16];
+const fmtSpeed = (v: number) => `${Math.round(v * 100) / 100}×`;
 export function ScreenRecording({ section, editorMode, onChange }: { section: CaseStudySection; editorMode: boolean; onChange?: (next: Recording) => void }) {
   const rec: Recording = { ...defaultRecording, ...(section.recording ?? {}) };
   const clicks = [...(rec.clicks ?? [])].sort((a, b) => a.t - b.t);
@@ -230,6 +233,7 @@ export function ScreenRecording({ section, editorMode, onChange }: { section: Ca
       <span className="csb-rec-hint">{analyzing !== null ? `Finding your clicks… ${Math.round(analyzing * 100)}%` : cropping ? 'Drag an edge in to crop, or draw a box around one part' : adding ? 'Click where the tap happens' : clicks.length ? `${clicks.length} zoom moment${clicks.length > 1 ? 's' : ''} found from your clicks` : rec.analyzed ? 'No clicks found — add a moment yourself' : 'Zoom moments come from your clicks'}</span>
       <button type="button" className="csb-rec-tool" disabled={analyzing !== null} onClick={() => void findClicks()}>{rec.analyzed ? 'Find clicks again' : 'Find my clicks'}</button>
       <button type="button" className={`csb-rec-tool ${adding ? 'is-on' : ''}`} onClick={() => { setCropping(false); setAdding(a => !a); }}>{adding ? 'Cancel' : 'Add a moment'}</button>
+      <span className="csb-rec-speed" role="group" aria-label="Playback speed"><button type="button" aria-label="Slower" disabled={(rec.speed ?? 1) <= SPEEDS[0]} onClick={() => save({ speed: [...SPEEDS].reverse().find(v => v < (rec.speed ?? 1) - .001) ?? SPEEDS[0] })}>−</button><output aria-live="polite">{fmtSpeed(rec.speed ?? 1)}</output><button type="button" aria-label="Faster" disabled={(rec.speed ?? 1) >= 16} onClick={() => save({ speed: SPEEDS.find(v => v > (rec.speed ?? 1) + .001) ?? 16 })}>+</button></span>
       <button type="button" className={`csb-rec-tool ${cropping ? 'is-on' : ''}`} onClick={() => { setAdding(false); setCropping(c => !c); }}>{cropping ? 'Done' : rec.crop ? 'Re-crop' : 'Crop'}</button>
       {rec.crop && !cropping && <button type="button" className="csb-rec-tool" onClick={() => save({ crop: undefined })}>Show full</button>}
     </div>}
