@@ -454,7 +454,7 @@ export function CaseStudyCanvas({ editZoom = null, hideNav = false, layoutTarget
         const g = String(visible[k].options?.group ?? '').trim();
         if (!g) { out.push(renderOne(visible[k])); continue; }
         const run = [visible[k]]; while (k + 1 < visible.length && String(visible[k + 1].options?.group ?? '').trim() === g) run.push(visible[++k]);
-        out.push(<PhaseGroup key={`phase-${run[0].id}`} title={g} sections={run} render={renderOne} />);
+        out.push(<PhaseGroup key={`phase-${run[0].id}`} title={g} sections={run} render={renderOne} editorMode={editorMode} selected={selectedSectionId === `__chapter:${run[0].id}`} onSelect={() => onSelectSection?.(`__chapter:${run[0].id}`)} />);
       }
       return out;
     })()}
