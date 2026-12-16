@@ -320,6 +320,8 @@ export function FreeLayer({ section, editorMode, selected, renderVisual, library
     if (!can || inColumns.current) return; const top = Math.max(0, ...saved.els.map(o => o.z ?? 0)); const below = Math.max(0, ...saved.els.map(o => o.y + (o.h ?? 6))) + 2;
     const made = items.map((it, n): FreeEl | null => {
       if (it.el) { const e = structuredClone(it.el) as unknown as FreeEl; return { ...e, id: uid(), ...(from === section.id ? { x: round(Math.min(e.x + 2, 100 - e.w)), y: round(e.y + 2) } : {}), z: top + 1 + n, ...(e.sec ? { sec: { ...e.sec, id: uid() } } : {}) }; }
+      // A piece copied from a section's own content lands under this section's content, on its left edge, at the size it had.
+      if (it.name && (it.t === 'text' || it.t === 'img')) { const w = it.w ?? 44; const p = place(w, it.h ?? 0); return it.t === 'text' ? { id: uid(), t: 'text', x: 0, y: round(p.y + n * 8), w, text: it.text ?? '', fs: it.fs ?? 2, z: top + 1 + n } : { id: uid(), t: 'img', x: 0, y: round(p.y + n * 8), w, h: it.h ?? 24, src: it.src, alt: it.alt, sized: true, z: top + 1 + n }; }
       if (it.t === 'text') return { id: uid(), t: 'text', x: 4, y: below + n * 6, w: 44, text: it.text ?? '', fs: it.fs ?? 2, z: top + 1 + n };
       if (it.t === 'img') return { id: uid(), t: 'img', x: 4, y: below + n * 6, w: 36, h: 24, src: it.src, alt: it.alt, z: top + 1 + n };
       if (it.t === 'comp' && it.sec) return { id: uid(), t: 'comp', x: 4, y: below + n * 6, w: 60, sec: { ...structuredClone(it.sec), id: uid() }, z: top + 1 + n };
