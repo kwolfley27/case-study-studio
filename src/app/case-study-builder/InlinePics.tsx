@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom';
 import { useContext, useEffect, useState } from 'react';
 import { EditingContext, EditableText } from './EditableText';
 import { FramedMedia } from './FramedMedia';
@@ -38,11 +39,14 @@ export function InlinePics({ section, editorMode, selected }: { section: CaseStu
   const pics = readPics(section);
   const [at, setAt] = useState(0);
   const setLayout = (layout: PicsLayout | null) => outer.edit?.('options.pics', picsWithLayout(section, layout));
-  const picker = editorMode && selected && <div className="csb-pics-picker" role="group" aria-label="Pictures in this section" onClick={e => e.stopPropagation()}>
+  // The layout switch sits in the top toolbar (like Canva's), so it never covers the words or pictures.
+  const host = typeof document !== 'undefined' ? document.getElementById('csb-context-bar') : null;
+  const pickerEl = editorMode && selected && <div className="csb-pics-picker" role="group" aria-label="Pictures in this section" onClick={e => e.stopPropagation()}>
     <span>Pictures</span>
     {([[null, 'None'], ['one', '1'], ['two', '2'], ['three', '3'], ['bento', 'Bento'], ['steps', 'Steps']] as const).map(([v, l]) =>
       <button key={l} type="button" aria-pressed={(pics?.layout ?? null) === v} onClick={() => setLayout(v)}>{l}</button>)}
   </div>;
+  const picker = pickerEl && host ? createPortal(pickerEl, host) : pickerEl;
   if (!pics) return picker || null;
   const count = PIC_COUNT[pics.layout];
   const slots = Array.from({ length: count }, (_, k) => pics.items[k] ?? {});
