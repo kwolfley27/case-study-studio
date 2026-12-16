@@ -1,4 +1,6 @@
+import { readPics } from './InlinePics';
 import { useContext, useEffect, useRef, useState } from 'react';
+import { Fragment } from 'react';
 import { ChevronDown, Columns2, Columns3, GalleryHorizontal, GripVertical, ImagePlus, PanelLeft, PanelRight, Plus, RectangleVertical, SlidersHorizontal, Square, Trash2, Type } from 'lucide-react';
 import { EditableText, EditingContext } from './EditableText';
 import { Media } from './Media';
@@ -131,7 +133,7 @@ export function StackLayout({ section, stack, own, editorMode, selected, renderV
     window.addEventListener('pointermove', onMove, true); window.addEventListener('pointerup', onUp, true);
   };
   // Delete removes the active block (added blocks only; a section's own heading and visual stay).
-  const delRef = useRef<() => boolean>(() => false); delRef.current = () => { const it = items.find(i => i.id === active); if (!can || !selected || !it?.t) return false; save(items.filter(i => i.id !== it.id)); setActive(null); return true; };
+  const delRef = useRef<() => boolean>(() => false); delRef.current = () => { const it = items.find(i => i.id === active); if (!can || !selected || !it) return false; if (it.t) save(items.filter(i => i.id !== it.id)); else window.dispatchEvent(new CustomEvent('csb-remove-part', { detail: { sectionId: section.id, key: it.id } })); setActive(null); return true; };
   const keysRef = useRef<(ev: KeyboardEvent) => boolean>(() => false);
   keysRef.current = ev => {
     if (!can || !selected || !forPage(ev)) return false; const mod = ev.metaKey || ev.ctrlKey; const k = ev.key.toLowerCase();
@@ -188,7 +190,8 @@ export function StackLayout({ section, stack, own, editorMode, selected, renderV
             const up = () => { window.removeEventListener('pointermove', mv, true); window.removeEventListener('pointerup', up, true); if (px !== x0 || py !== y0) live.current.save(live.current.items.map(i => i.id === it.id ? { ...i, px, py } : i)); };
             window.addEventListener('pointermove', mv, true); window.addEventListener('pointerup', up, true); } : undefined}><Media src={it.src} alt={it.alt ?? ''} /></div> : can ? <div className="csb-sb-media is-empty" data-image-slot={`stack:${section.id}:${it.id}`}><ImagePlus size={20} aria-hidden="true" /><span>Add a picture or clip</span></div> : null)
       : it.sec ? <div className="csb-sb-comp"><EditingContext.Provider value={{ edit: can ? (f, v) => save(items.map(i => i.id === it.id && i.sec ? { ...i, sec: editMini(i.sec, f, v) } : i)) : undefined, styles: it.sec.textStyles }}>{renderVisual(it.sec)}</EditingContext.Provider></div> : null;
-    if (!body && !can) return null;
+    if (!body && (!can || !it.t)) return null;   // a section's own part that was deleted takes no space
+    if (it.id === 'pics' && !readPics(section)) return <Fragment key={it.id}>{body}</Fragment>;   // no pictures: only the layout switch (it lives in the toolbar), no empty block
     const patch = (v: Partial<StackItem>) => save(items.map(i => i.id === it.id ? { ...i, ...v } : i));
     const seg = <T extends string>(label: string, value: T, opts: Array<[T, string]>, on: (v: T) => void) => <span className="csb-sb-seg" role="radiogroup" aria-label={label}><em>{label}</em>{opts.map(([v, text]) => <button key={v} type="button" role="radio" aria-checked={value === v} onClick={() => on(v)}>{text}</button>)}</span>;
     return <div key={it.id} className={`csb-sb is-${it.t ?? it.id} ${drag?.id === it.id ? 'is-dragging' : ''} ${can && selected && active === it.id ? 'is-active' : ''}`} data-block={it.id} data-w={it.t === 'img' ? it.w : undefined} data-align={it.align} data-gap={it.gap} data-look={it.t === 'img' ? it.look : undefined} data-scale={it.t === 'comp' ? it.scale : undefined} data-shape={it.t === 'img' ? it.shape : undefined} style={it.t === 'comp' && /^#[0-9a-f]{6}$/i.test(it.accent ?? '') ? { ['--csb-accent' as string]: it.accent } : undefined}>
@@ -205,7 +208,7 @@ export function StackLayout({ section, stack, own, editorMode, selected, renderV
         {seg('Space above', it.gap ?? 'normal', [['none', 'None'], ['normal', 'Normal'], ['large', 'Large']], v => patch({ gap: v === 'normal' ? undefined : v }))}
       </div>}
       {can && <button type="button" className="csb-sb-grip" aria-label={`Move the ${name}. Drag it (hold Option to drag a copy), or use the arrow keys: up and down to reorder, left and right to change column.${it.t ? ' Delete removes it.' : ''}`} title={`Move the ${name}`} onPointerDown={e => startDrag(e, it.id)} onKeyDown={e => gripKey(e, it)} onClick={e => e.stopPropagation()}><GripVertical size={14} aria-hidden="true" /></button>}
-      {can && it.t && <button type="button" className="csb-sb-del" aria-label={`Delete this ${name}`} title="Delete" onClick={e => { e.stopPropagation(); save(items.filter(i => i.id !== it.id)); }}><Trash2 size={13} aria-hidden="true" /></button>}
+      {can && <button type="button" className={`csb-sb-del ${it.t ? '' : 'is-own'}`} aria-label={`Delete this ${name}`} title="Delete" onClick={e => { e.stopPropagation(); if (it.t) save(items.filter(i => i.id !== it.id)); else window.dispatchEvent(new CustomEvent('csb-remove-part', { detail: { sectionId: section.id, key: it.id } })); }}><Trash2 size={13} aria-hidden="true" /></button>}
       {body}
     </div>;
   };
