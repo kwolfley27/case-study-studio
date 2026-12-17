@@ -121,6 +121,20 @@ function downloadStudy(study: BuilderStudy) {
 const SLIDE_OF = typeof location !== "undefined" ? new URLSearchParams(location.search).get("slide") : null;
 const SLIDE_CHANNEL = "csb-slide-beside";
 
+/** A moved section belongs to the chapter it lands in, not the one it left: the chapter title stays with its other sections.
+ *  It joins the chapter of the section just above it (none at the top, or under sections with no chapter).
+ *  If it opened its old chapter, the "title off" choice passes to that chapter's new first section. */
+const joinChapterAt = (sections: CaseStudySection[], at: number, before: CaseStudySection): CaseStudySection[] => {
+  const g = (x?: CaseStudySection) => String(x?.options?.group ?? '').trim();
+  const out = [...sections]; const me = out[at]; const was = g(before); const now = at > 0 ? g(out[at - 1]) : '';
+  if (was === now) return out;
+  const opts: Record<string, unknown> = { ...(me.options ?? {}) }; const titleOff = opts.chapterTitle;
+  if (now) opts.group = now; else delete opts.group; delete opts.chapterTitle;
+  out[at] = { ...me, options: opts as typeof me.options };
+  if (was && titleOff !== undefined) { const k = out.findIndex(x => g(x) === was); if (k >= 0 && out[k].options?.chapterTitle === undefined) out[k] = { ...out[k], options: { ...(out[k].options ?? {}), chapterTitle: titleOff } as typeof me.options }; }
+  return out;
+};
+
 export default function CaseStudyBuilder({ account }: { account: Account }) {
   const owner = account.role === 'owner';
   const [study, setStudy] = useState<BuilderStudy>(readLocalStudy);
@@ -574,8 +588,8 @@ export default function CaseStudyBuilder({ account }: { account: Account }) {
     const index = sections.findIndex(section => section.id === id);
     const next = index + direction;
     if (next < 0 || next >= sections.length) return previous;
-    [sections[index], sections[next]] = [sections[next], sections[index]];
-    return { ...previous, sections };
+    const moved = sections[index]; [sections[index], sections[next]] = [sections[next], sections[index]];
+    return { ...previous, sections: joinChapterAt(sections, next, moved) };
   });
   const addSection = (template: ComponentTemplate, index?: number) => {
     const base = sectionFromTemplate(template);
@@ -702,7 +716,7 @@ export default function CaseStudyBuilder({ account }: { account: Account }) {
       <aside className="csb-panel csb-panel-left" aria-label="Sections and connections">{!leftRail && <PanelResizer side="left" width={panelW.left} onWidth={panelW.setLeft} />}<button className="csb-panel-hide" onClick={() => setLeftRail(r => !r)} aria-label={leftRail ? "Expand the side panel" : "Shrink the side panel to its tabs"} title={leftRail ? "Expand" : "Shrink to tabs"}><PanelLeft size={15} /></button><div className="csb-panel-scroll">{(() => { const structure = <>
         <SectionNavigator study={study} selectedId={selectedId} onAdd={() => { setAddedComponentName(null); setShowAdd(true); }}
           onSelect={id => { setSelectedId(id); if (id) document.getElementById(`builder-section-${id}`)?.scrollIntoView({ behavior: "smooth", block: "center" }); }}
-          onMove={(from, to) => setStudy(previous => { if (to < 0 || to >= previous.sections.length) return previous; const sections = [...previous.sections]; const [moved] = sections.splice(from, 1); sections.splice(to, 0, moved); return { ...previous, sections }; })}
+          onMove={(from, to) => setStudy(previous => { if (to < 0 || to >= previous.sections.length) return previous; const sections = [...previous.sections]; const [moved] = sections.splice(from, 1); sections.splice(to, 0, moved); return { ...previous, sections: joinChapterAt(sections, to, moved) }; })}
           onHide={id => setStudy(previous => ({ ...previous, sections: previous.sections.map(item => item.id === id ? { ...item, hidden: !item.hidden } : item) }))}
           onCopyTo={(from, to) => setStudy(previous => { const source = previous.sections[from]; if (!source) return previous; const sections = [...previous.sections]; sections.splice(Math.max(0, Math.min(sections.length, to + (from < to ? 1 : 0))), 0, { ...structuredClone(source), id: crypto.randomUUID() }); return { ...previous, sections }; })}
           onDuplicate={id => { const section = study.sections.find(item => item.id === id); if (!section) return; const copy = { ...structuredClone(section), id: crypto.randomUUID() }; setStudy(previous => { const at = previous.sections.findIndex(item => item.id === id); const sections = [...previous.sections]; sections.splice(at + 1, 0, copy); return { ...previous, sections }; }); setSelectedId(copy.id); }}

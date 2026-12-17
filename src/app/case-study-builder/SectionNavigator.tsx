@@ -53,8 +53,10 @@ export function SectionNavigator({ study, selectedId, onSelect, onMove, onCopyTo
       </li>
       {view.map(i => { const section = study.sections[i]; const at = view.indexOf(i);
         // A chapter's big title gets its own row, above the chapter's first section.
-        const g = String(section.options?.group ?? '').trim(); const prevG = at > 0 ? String(study.sections[view[at - 1]].options?.group ?? '').trim() : '';
-        const chapterRow = g && g !== prevG && !(drag && !drag.copy) ? <li key={`ch-${section.id}`} draggable onDragStart={e => { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', 'chapter'); const ids = runOf(i).map(k => study.sections[k].id); setCh({ ids, over: study.sections.filter(x => !ids.includes(x.id)).findIndex(x => x.id === study.sections[i - 1 < 0 ? 0 : i].id) < 0 ? i : i }); }}
+        // While a section is being moved, it counts as part of the chapter above where it would land (as it will once dropped), so chapter titles stay put.
+        const gOf = (pos: number): string => { const k = view[pos]; if (k === undefined) return ''; if (drag && !drag.copy && k === drag.from) return pos > 0 ? gOf(pos - 1) : ''; return String(study.sections[k].options?.group ?? '').trim(); };
+        const g = gOf(at); const prevG = at > 0 ? gOf(at - 1) : '';
+        const chapterRow = g && g !== prevG ? <li key={`ch-${section.id}`} draggable onDragStart={e => { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', 'chapter'); const ids = runOf(i).map(k => study.sections[k].id); setCh({ ids, over: study.sections.filter(x => !ids.includes(x.id)).findIndex(x => x.id === study.sections[i - 1 < 0 ? 0 : i].id) < 0 ? i : i }); }}
           onDragEnd={() => setCh(null)} onDragOver={e => { e.preventDefault(); }} onDrop={e => { e.preventDefault(); e.stopPropagation(); chDrop(); }} className={`csb-nav-row is-chapter ${ch?.ids[0] === section.id ? 'is-dragging' : ''} ${selectedId === `__chapter:${section.id}` ? 'is-on' : ''} ${section.options?.chapterTitle === 'off' ? 'is-hidden' : ''}`}>
           <button type="button" className="csb-nav-select" onClick={() => { onSelect(`__chapter:${section.id}`); document.getElementById(`builder-section-__chapter:${section.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}>
             <span className="csb-nav-icon"><BookOpen size={15} strokeWidth={1.6} /></span>
