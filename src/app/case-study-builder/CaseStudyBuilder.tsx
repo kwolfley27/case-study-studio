@@ -262,6 +262,10 @@ export default function CaseStudyBuilder({ account }: { account: Account }) {
     setStudy(previous => ({ ...previous, sections: previous.sections.map(x => x.id === id ? { ...x, options: Object.fromEntries(Object.entries({ ...(x.options ?? {}), ...patch }).filter(([, v]) => v !== undefined)) as typeof x.options } : x) }));
     setMessage({ text: `Removed ${what}. Press ⌘Z to bring it back, or turn it on again in Design > Show.` });
   };
+  // Renaming a chapter from its title on the page renames it for every section in it.
+  useEffect(() => { const on = (e: Event) => { const d = (e as CustomEvent).detail as { ids: string[]; name: string }; if (!d?.ids?.length || !d.name) return;
+    setStudy(previous => ({ ...previous, sections: previous.sections.map(x => d.ids.includes(x.id) ? { ...x, options: { ...(x.options ?? {}), group: d.name } } : x) })); };
+    window.addEventListener('csb-rename-chapter', on); return () => window.removeEventListener('csb-rename-chapter', on); }, []);
   useEffect(() => { const on = (e: Event) => { const d = (e as CustomEvent).detail as { sectionId: string; key: string }; if (d?.sectionId) removePart.current(d.sectionId, d.key.replace(/\d+$/, '')); }; window.addEventListener('csb-remove-part', on); return () => window.removeEventListener('csb-remove-part', on); }, []);
   copyKeys.current = k => {
     if (view === "preview" || presenting || SLIDE_OF !== null) return false;
