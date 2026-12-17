@@ -1,7 +1,7 @@
 import { readPics } from './InlinePics';
 import { useContext, useEffect, useRef, useState } from 'react';
 import { Fragment } from 'react';
-import { ChevronDown, Columns2, Columns3, GalleryHorizontal, GripVertical, ImagePlus, PanelLeft, PanelRight, Plus, RectangleVertical, SlidersHorizontal, Square, Trash2, Type } from 'lucide-react';
+import { ChevronDown, Columns2, Columns3, GalleryHorizontal, GripVertical, ImagePlus, PanelLeft, PanelRight, Plus, RectangleVertical, SlidersHorizontal, Square, Trash2, Type, Copy } from 'lucide-react';
 import { EditableText, EditingContext } from './EditableText';
 import { Media } from './Media';
 import { FREE_COMPONENTS, type FreeAdd } from './FreeLayer';
@@ -121,6 +121,10 @@ export function StackLayout({ section, stack, own, editorMode, selected, renderV
     let at = blocks.findIndex(b => { const r = b.getBoundingClientRect(); return y < r.top + r.height / 2; }); if (at < 0) at = blocks.length;
     return { col, at };
   };
+  /** A copy of a block as an added block: a section's own heading becomes a text block, its visual a component. */
+  const copyOf = (it: StackItem, col: number): StackItem | null => it.id === 'intro' ? { id: uid(), col, t: 'text', text: section.title || 'Heading', size: 'head' }
+    : it.id === 'visual' ? { id: uid(), col, t: 'comp', sec: { ...structuredClone(section), id: uid(), hidden: false, options: Object.fromEntries(Object.entries(section.options ?? {}).filter(([k]) => !['free', 'stack', 'slideFree', 'slideStack', 'slideWords', 'pics', 'hideVisual'].includes(k))) } }
+    : it.t ? { ...structuredClone(it), id: uid(), col, span: undefined, ...(it.sec ? { sec: { ...structuredClone(it.sec), id: uid() } } : {}) } : null;
   // Option/Alt + drag places a copy of an added block and leaves the original.
   const copyTo = (id: string, col: number, at: number) => { const it = items.find(i => i.id === id); if (!it || (!it.t && id !== 'intro' && id !== 'visual')) return; const list = [...items]; const before = colItems(col)[at];
     // a section's own heading copies as a text block; its own visual copies as a component
@@ -128,8 +132,13 @@ export function StackLayout({ section, stack, own, editorMode, selected, renderV
   const startDrag = (e: React.PointerEvent, id: string) => {
     if (!can || e.button !== 0) return; e.preventDefault(); e.stopPropagation(); setActive(id); (document.activeElement as HTMLElement | null)?.blur?.();
     const copying = e.altKey && (!!items.find(i => i.id === id)?.t || id === 'intro' || id === 'visual');
-    const onMove = (ev: PointerEvent) => { const w = where(ev.clientX, ev.clientY); if (w) setDrag({ id, ...w }); };
-    const onUp = (ev: PointerEvent) => { window.removeEventListener('pointermove', onMove, true); window.removeEventListener('pointerup', onUp, true); document.documentElement.classList.remove('csb-free-dragging'); const w = where(ev.clientX, ev.clientY); setDrag(null); if (w && copying) copyTo(id, w.col, w.at); else if (w) { const mine = colItems(w.col).findIndex(i => i.id === id); move(id, w.col, mine >= 0 && mine < w.at ? w.at - 1 : w.at); } };
+    const mySection = root.current?.closest('[id^=builder-section-]');
+    const other = (ev: PointerEvent) => { const hit = document.elementFromPoint(ev.clientX, ev.clientY)?.closest('.csb-view-canvas [id^=builder-section-]'); return hit && hit !== mySection ? hit : null; };
+    const mark = (el: Element | null) => { document.querySelectorAll('.csb-drop-into').forEach(n => n !== el && n.classList.remove('csb-drop-into')); el?.classList.add('csb-drop-into'); };
+    const onMove = (ev: PointerEvent) => { const o = other(ev); mark(o); if (o) { setDrag(null); return; } const w = where(ev.clientX, ev.clientY); if (w) setDrag({ id, ...w }); };
+    const onUp = (ev: PointerEvent) => { window.removeEventListener('pointermove', onMove, true); window.removeEventListener('pointerup', onUp, true); document.documentElement.classList.remove('csb-free-dragging'); mark(null);
+      const o = other(ev); if (o) { const it = items.find(i => i.id === id); const block = it && copyOf(it, 0); setDrag(null); if (block) window.dispatchEvent(new CustomEvent('csb-move-block', { detail: { from: section.id, to: o.id.replace('builder-section-', ''), block, removeId: it?.t && !copying ? it.id : undefined } })); return; }
+      const w = where(ev.clientX, ev.clientY); setDrag(null); if (w && copying) copyTo(id, w.col, w.at); else if (w) { const mine = colItems(w.col).findIndex(i => i.id === id); move(id, w.col, mine >= 0 && mine < w.at ? w.at - 1 : w.at); } };
     document.documentElement.classList.add('csb-free-dragging');
     window.addEventListener('pointermove', onMove, true); window.addEventListener('pointerup', onUp, true);
   };
@@ -210,6 +219,7 @@ export function StackLayout({ section, stack, own, editorMode, selected, renderV
         {seg('Space above', it.gap ?? 'normal', [['none', 'None'], ['normal', 'Normal'], ['large', 'Large']], v => patch({ gap: v === 'normal' ? undefined : v }))}
       </div>}
       {can && <button type="button" className="csb-sb-grip" aria-label={`Move the ${name}. Drag it (hold Option to drag a copy), or use the arrow keys: up and down to reorder, left and right to change column.${it.t ? ' Delete removes it.' : ''}`} title={`Move the ${name}`} onPointerDown={e => startDrag(e, it.id)} onKeyDown={e => gripKey(e, it)} onClick={e => e.stopPropagation()}><GripVertical size={14} aria-hidden="true" /></button>}
+      {can && (it.t || it.id === 'intro' || it.id === 'visual') && <button type="button" className={`csb-sb-dup ${it.t ? '' : 'is-own'}`} aria-label={`Duplicate this ${name}`} title="Duplicate (then drag it anywhere, even into another section)" onClick={e => { e.stopPropagation(); const at = colItems(it.col).findIndex(i => i.id === it.id); copyTo(it.id, it.col, at + 1); }}><Copy size={13} aria-hidden="true" /></button>}
       {can && <button type="button" className={`csb-sb-del ${it.t ? '' : 'is-own'}`} aria-label={`Delete this ${name}`} title="Delete" onClick={e => { e.stopPropagation(); if (it.t) save(items.filter(i => i.id !== it.id)); else window.dispatchEvent(new CustomEvent('csb-remove-part', { detail: { sectionId: section.id, key: it.id } })); }}><Trash2 size={13} aria-hidden="true" /></button>}
       {body}
     </div>;

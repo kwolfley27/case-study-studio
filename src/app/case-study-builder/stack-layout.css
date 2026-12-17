@@ -133,3 +133,12 @@ html body .csb-cols .csb-sb.is-intro .csb-section-intro :is(h2, h2 *) { overflow
 .csb-stack-wide { display: flex; flex-direction: column; gap: clamp(20px, 2.4vw, 32px); margin-top: clamp(24px, 3vw, 40px) }
 .csb-stack-wide > .csb-sb { position: relative }
 .csb-stack-wide.is-top { margin: 0 0 clamp(24px, 3vw, 40px) }
+
+/* Duplicate sits under the delete button; dragging a block over another section outlines that section */
+.csb-sb-dup { position: absolute; right: -34px; top: 60px; display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 8px; background: #1c1917; color: #f5f3f1; cursor: pointer; opacity: 0; transition: opacity .16s ease; zoom: calc(1 / var(--edit-zoom, 1)); z-index: 4 }
+.csb-sb-dup.is-own { top: 60px }
+.csb-sb-dup::before { content: ''; position: absolute; inset: -6px -10px }
+.csb-story-section.is-selected .csb-sb:hover > .csb-sb-dup, .csb-sb.is-active > .csb-sb-dup, .csb-sb-dup:focus-visible { opacity: 1 }
+.csb-sb-dup:focus-visible { outline: 2px solid #0a7d5a; outline-offset: 2px }
+.csb-story-section.csb-drop-into { outline: 3px solid #0a7d5a; outline-offset: -3px }
+@media (prefers-reduced-motion: reduce) { .csb-sb-dup { transition: none } }

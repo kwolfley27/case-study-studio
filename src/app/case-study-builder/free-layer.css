@@ -139,3 +139,4 @@ html.csb-free-dragging, html.csb-free-dragging * { user-select: none !important;
 @media (prefers-reduced-motion: reduce) { .csb-item-grip { transition: none } }
 .csb-free-bar button[aria-checked=true] { background: #ffffff2e }
 .csb-free-grip.is-del { left: auto; right: -34px; top: 0; cursor: pointer }
+.csb-free-grip.is-dup { left: auto; right: -34px; top: 30px; cursor: pointer }

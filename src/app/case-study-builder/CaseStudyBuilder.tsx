@@ -263,23 +263,34 @@ export default function CaseStudyBuilder({ account }: { account: Account }) {
     setMessage({ text: `Removed ${what}. Press ⌘Z to bring it back, or turn it on again in Design > Show.` });
   };
   /** Put pieces in a section's flow as stack blocks (making the section a one-column stack if it isn't one), optionally taking a free element out of the free layer. */
-  const toFlowRef = useRef<(id: string, list: ClipItem[], freeId?: string) => void>(() => undefined);
-  toFlowRef.current = (id, list, freeId) => {
+  const toFlowRef = useRef<(id: string, list: ClipItem[], freeId?: string, blocks?: StackItem[]) => void>(() => undefined);
+  toFlowRef.current = (id, list, freeId, blocks) => {
     const uid = () => crypto.randomUUID().slice(0, 8);
     setStudy(previous => ({ ...previous, sections: previous.sections.map(x => {
       if (x.id !== id) return x;
       const stack = readStack(x) ?? { n: 1, mode: 'grid' as const, items: partOrder(x).map(k => ({ id: k, col: 0 })) };
-      const made: StackItem[] = list.map((c): StackItem | null => c.t === 'text' ? { id: uid(), col: 0, t: 'text', text: c.text ?? '', size: sizeOf(c.fs ?? 2) } : c.t === 'img' && c.src ? { id: uid(), col: 0, t: 'img', src: c.src, alt: c.alt } : null).filter((v): v is StackItem => !!v);
+      const made: StackItem[] = blocks ? blocks.map(b => ({ ...b, col: 0, span: undefined })) : list.map((c): StackItem | null => c.t === 'text' ? { id: uid(), col: 0, t: 'text', text: c.text ?? '', size: sizeOf(c.fs ?? 2) } : c.t === 'img' && c.src ? { id: uid(), col: 0, t: 'img', src: c.src, alt: c.alt } : null).filter((v): v is StackItem => !!v);
       const opts: Record<string, unknown> = { ...(x.options ?? {}), stack: JSON.stringify({ ...stack, items: [...stack.items, ...made] }) };
       if (freeId) { const f = readFree(x); opts.free = JSON.stringify({ ...f, els: f.els.filter(el => el.id !== freeId) }); }
       return { ...x, options: opts as typeof x.options };
     }) }));
-    setMessage({ text: freeId ? "Snapped it into the page. Drag its handle to move it up or down." : "Pasted in line. Drag its handle to move it up or down." });
+    if (!blocks) setMessage({ text: freeId ? "Snapped it into the page. Drag its handle to move it up or down." : "Pasted in line. Drag its handle to move it up or down." });
   };
   const toFlow = (id: string, list: ClipItem[]) => toFlowRef.current(id, list);
   useEffect(() => { const on = (e: Event) => { const d = (e as CustomEvent).detail as { sectionId: string; elId: string }; const sec = studyRef.current.sections.find(x => x.id === d?.sectionId); const el = sec && readFree(sec).els.find(x => x.id === d.elId); if (!sec || !el) return;
     toFlowRef.current(sec.id, [{ t: el.t, text: el.text, fs: el.fs, src: el.src, alt: el.alt }], el.id); };
     window.addEventListener('csb-free-to-flow', on); return () => window.removeEventListener('csb-free-to-flow', on); }, []);
+  // A block dragged out of one section into another: it lands at the end of the other section (a copy, or moved).
+  useEffect(() => { const on = (e: Event) => { const d = (e as CustomEvent).detail as { from: string; to: string; block: StackItem; removeId?: string }; if (!d?.to || !d.block) return;
+    if (d.removeId) setStudy(previous => ({ ...previous, sections: previous.sections.map(x => { if (x.id !== d.from) return x; const st = readStack(x); return st ? { ...x, options: { ...(x.options ?? {}), stack: JSON.stringify({ ...st, items: st.items.filter(i => i.id !== d.removeId) }) } } : x; }) }));
+    toFlowRef.current(d.to, [], undefined, [d.block]); setSelectedId(d.to); setMessage({ text: d.removeId ? "Moved it into that section. ⌘Z puts it back." : "Copied it into that section. ⌘Z undoes it." }); };
+    window.addEventListener('csb-move-block', on); return () => window.removeEventListener('csb-move-block', on); }, []);
+  // Duplicate a section's own heading or visual where there are no columns: the copy becomes a block under it.
+  useEffect(() => { const on = (e: Event) => { const d = (e as CustomEvent).detail as { sectionId: string; key: string }; const x = studyRef.current.sections.find(s => s.id === d?.sectionId); if (!x) return;
+    const uid = () => crypto.randomUUID().slice(0, 8);
+    const block: StackItem = d.key === 'intro' ? { id: uid(), col: 0, t: 'text', text: x.title || 'Heading', size: 'head' } : { id: uid(), col: 0, t: 'comp', sec: { ...structuredClone(x), id: uid(), hidden: false, options: Object.fromEntries(Object.entries(x.options ?? {}).filter(([k]) => !['free', 'stack', 'slideFree', 'slideStack', 'slideWords', 'pics', 'hideVisual'].includes(k))) as typeof x.options } };
+    toFlowRef.current(x.id, [], undefined, [block]); setMessage({ text: "Duplicated. Drag the copy by its handle to move it, even into another section." }); };
+    window.addEventListener('csb-dup-part', on); return () => window.removeEventListener('csb-dup-part', on); }, []);
   // Delete section, asked for from inside the page (the removed-visual note).
   useEffect(() => { const on = (e: Event) => { const id = (e as CustomEvent).detail?.id as string; if (!id) return;
     setStudy(previous => ({ ...previous, sections: previous.sections.filter(x => x.id !== id) })); setSelectedId(null); setMessage({ text: "Deleted the section. Press ⌘Z to bring it back." }); };
