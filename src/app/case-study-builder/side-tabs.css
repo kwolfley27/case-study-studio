@@ -133,3 +133,11 @@ html.csb-pan-ready .csb-view-canvas .csb-preview-viewport, html.csb-pan-ready .c
 .csb-st-kinds button[aria-selected=true] { color: #000 }
 .csb-st-kinds button[aria-selected=true]::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: -1px; height: 2px; border-radius: 2px; background: #000 }
 .csb-st-kinds button:focus-visible { outline: 2px solid #1c1917; outline-offset: -2px; border-radius: 6px }
+
+/* Uploads: video tiles show a frame, a play mark and the length; an upload in progress gets its own tile */
+.csb-st-vid { position: relative; display: block } .csb-st-vid video { display: block; width: 100%; background: #ebe8e4 }
+.csb-st-vid-len { position: absolute; left: 6px; bottom: 6px; padding: 2px 7px; border-radius: 9999px; background: #1c1917cc; color: #fff; font: 500 11px/16px Inter, -apple-system, sans-serif; pointer-events: none }
+.csb-st-vid-bad { position: absolute; inset: 0; display: grid; place-items: center; padding: 8px; color: #44403b; font: 400 11.5px/1.35 Inter, -apple-system, sans-serif; text-align: center }
+.csb-st-pending { display: grid !important; place-items: center; aspect-ratio: 4 / 3; border-radius: 10px; background: #f5f3f1; color: #44403b; font: 500 12px/1 Inter, -apple-system, sans-serif; animation: csb-st-pulse 1.4s ease-in-out infinite }
+@keyframes csb-st-pulse { 50% { background: #ebe8e4 } }
+@media (prefers-reduced-motion: reduce) { .csb-st-pending { animation: none } }
