@@ -785,3 +785,8 @@ body.csb-resizing .csb-panel{transition:none!important}
 
 /* A section's own text box picked with Esc (Delete removes it) */
 .is-picked-box { outline: 2px solid color-mix(in srgb, var(--csb-accent, #6f6961) 55%, transparent); outline-offset: 4px; border-radius: 4px }
+
+/* Editor only: where a section's main visual was removed */
+.csb-removed-visual { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 24px 0 0; padding: 12px 16px; border: 1px dashed #d6d1ca; border-radius: 12px; font-size: 14px; color: #67615a }
+.csb-removed-visual button { min-height: 28px; padding: 0 12px; border: 0; border-radius: 999px; background: #1c1917; color: #fff; font: inherit; cursor: pointer }
+.csb-removed-visual button:focus-visible { outline: 2px solid #0a7d5a; outline-offset: 2px }
