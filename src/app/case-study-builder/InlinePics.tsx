@@ -1,5 +1,5 @@
 import { createPortal } from 'react-dom';
-import { useContext, useEffect, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import { EditingContext, EditableText } from './EditableText';
 import { FramedMedia } from './FramedMedia';
 import { isVideo } from './Media';
@@ -128,23 +128,29 @@ function StepsStage({ section, list, at, setAt, editorMode, edit }: {
 }) {
   const n = list.length;
   const i = Math.min(at, n - 1); const cur = list[i];
-  const go = (d: number) => setAt((i + d + n) % n);
+  // Switching: the old picture slides out the way you're going while the new one slides in from the other side.
+  const dirRef = useRef(1); const prevRef = useRef(i);
+  const [leaving, setLeaving] = useState<{ k: number; p: Pic; dir: number } | null>(null); const [moved, setMoved] = useState(false);
+  useEffect(() => { if (prevRef.current === i) return; const old = list[prevRef.current]; prevRef.current = i; setMoved(true);
+    if (old) setLeaving({ k: old.k, p: old.p, dir: dirRef.current }); const t = window.setTimeout(() => setLeaving(null), 340); return () => window.clearTimeout(t); }, [i]);
+  const go = (d: number) => { dirRef.current = d > 0 ? 1 : -1; setAt((i + d + n) % n); };
   const side = !!readPics(section)?.side, title = readPics(section)?.title;
   const ratio = useTallestRatio(list.map(x => x.p.image).filter(Boolean) as string[]);
   const progress = <div className="csb-steps-progress" role="tablist" aria-label="Pictures">
-    {list.map((x, j) => <button key={x.k} type="button" role="tab" aria-selected={j === i} aria-label={`Picture ${j + 1}${x.p.caption ? `: ${x.p.caption}` : ''}`} className={j === i ? 'is-on' : j < i ? 'is-past' : ''} onClick={() => setAt(j)}><i /></button>)}
+    {list.map((x, j) => <button key={x.k} type="button" role="tab" aria-selected={j === i} aria-label={`Picture ${j + 1}${x.p.caption ? `: ${x.p.caption}` : ''}`} className={j === i ? 'is-on' : j < i ? 'is-past' : ''} onClick={() => { dirRef.current = j > i ? 1 : -1; setAt(j); }}><i /></button>)}
     <output>{i + 1} / {n}</output>
   </div>;
   const words = (p: Pic, k: number, live: boolean) => <>
     {(editorMode || p.caption?.trim()) && <p className="csb-steps-title">{live ? <EditableText field={`pic.${k}.caption`} value={p.caption || ''} /> : p.caption}</p>}
     {(editorMode || p.note?.trim()) && <p className="csb-steps-note">{live ? <EditableText field={`pic.${k}.note`} value={p.note || ''} /> : p.note}</p>}
   </>;
-  return <div className={`csb-pics is-steps ${readPics(section)?.side ? 'is-side' : ''}`} data-size={readPics(section)?.size} role="group" aria-roledescription="carousel" aria-label="Step through the pictures"
+  return <div style={{ ['--dir' as string]: String(dirRef.current) }} className={`csb-pics is-steps ${readPics(section)?.side ? 'is-side' : ''} ${moved ? 'is-moved' : ''}`} data-size={readPics(section)?.size} role="group" aria-roledescription="carousel" aria-label="Step through the pictures"
     onKeyDown={e => { if ((e.target as HTMLElement).closest('.csb-editable-text')) return; if (e.key === 'ArrowRight') { e.preventDefault(); go(1); } if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); } }}>
     <figure className="csb-pic">
       <div className={`csb-pic-frame csb-steps-stage ${cur.p.image ? '' : 'is-empty'}`} style={ratio ? { aspectRatio: String(ratio) } : undefined}
         data-image-slot={editorMode ? picSlot(section.id, cur.k) : undefined}
         onClick={e => { if (editorMode || n < 2 || (e.target as HTMLElement).closest('button')) return; go(1); }}>
+        {leaving?.p.image && leaving.k !== cur.k && <div key={`out-${leaving.k}`} className="csb-steps-shot is-leaving" aria-hidden="true"><FramedMedia src={leaving.p.image} alt="" fit={leaving.p.fit} /></div>}
         {cur.p.image
           ? <div key={cur.k} className="csb-steps-shot"><FramedMedia src={cur.p.image} alt={cur.p.caption || ''} fit={cur.p.fit} onFit={editorMode && edit ? v => edit(`pic.${cur.k}.fit`, v) : undefined} /></div>
           : <span>Add a picture</span>}
