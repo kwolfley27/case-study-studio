@@ -148,3 +148,12 @@
   .csb-pics.is-steps.is-moved .csb-steps-copy.is-on{animation:csb-step-fade .16s linear both}
 }
 @keyframes csb-step-fade{from{opacity:0}to{opacity:1}}
+
+/* Editor only: add or delete a step */
+.csb-steps-edit{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px}
+.csb-steps-edit button{min-height:32px;padding:0 14px;border:1px dashed #cfc9c1;border-radius:999px;background:transparent;font:500 13px/1 Inter,system-ui,sans-serif;color:#44403b;cursor:pointer}
+.csb-steps-edit button:hover:not(:disabled){border-style:solid;background:#f5f3f1}
+.csb-steps-edit button:disabled{opacity:.45;cursor:default}
+.csb-steps-edit button:focus-visible{outline:2px solid #1c1917;outline-offset:2px}
+.csb-steps-edit span{font-size:13px;color:#67615a}
+.csb-variant-dark .csb-steps-edit button{color:#f5f3f1;border-color:#ffffff55}.csb-variant-dark .csb-steps-edit span{color:#ffffffb3}

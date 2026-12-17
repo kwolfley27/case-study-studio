@@ -12,9 +12,9 @@ import './inline-pics.css';
   it without changing the case study format). Empty spots only show while editing.
 */
 export type PicsLayout = 'one' | 'two' | 'three' | 'bento' | 'steps';
-type Pic = { image?: string; caption?: string; note?: string; fit?: string };
+type Pic = { image?: string; caption?: string; note?: string; fit?: string; /** A step added in the editor that has no picture yet. */ blank?: boolean };
 type Pics = { layout: PicsLayout; items: Pic[]; /** How wide the pictures sit: full (default), medium or small. */ size?: 'm' | 's'; /** Steps: the words sit on the left of the picture instead of under it. */ side?: boolean; /** Steps with words beside: a title at the top of the words column. */ title?: string };
-export const PIC_COUNT: Record<PicsLayout, number> = { one: 1, two: 2, three: 3, bento: 5, steps: 6 };
+export const PIC_COUNT: Record<PicsLayout, number> = { one: 1, two: 2, three: 3, bento: 5, steps: 12 };
 export const readPics = (section: Pick<CaseStudySection, 'options'>): Pics | null => {
   const raw = section.options?.pics; if (typeof raw !== 'string' || !raw) return null;
   try { const p = JSON.parse(raw) as Pics; return p && PIC_COUNT[p.layout] ? { layout: p.layout, items: Array.isArray(p.items) ? p.items : [], ...(p.size === 'm' || p.size === 's' ? { size: p.size } : {}), ...(p.side ? { side: true } : {}), ...(typeof p.title === 'string' && p.title ? { title: p.title } : {}) } : null; } catch { return null; }
@@ -69,11 +69,19 @@ export function InlinePics({ section, editorMode, selected }: { section: CaseStu
     // Nothing moves while stepping: the stage takes the shape of the tallest picture (every picture fits inside it),
     // and the words below keep the height of the longest step. While editing, the spots after the last picture
     // stay so more can be added.
-    const list = editorMode ? shown.filter(({ p }, i) => p.image || i <= shown.findIndex(x => !x.p.image)) : shown;
+    // While editing, the steps are the ones you made (a picture, words, or added with Add a step); there's no spare empty one.
+    const made = pics.items.map((p, k) => ({ p: p ?? {}, k })).filter(({ p }) => p.image || p.caption?.trim() || p.note?.trim() || p.blank);
+    const list = editorMode ? (made.length ? made : [{ p: {} as Pic, k: 0 }]) : shown;
+    const setItems = (items: Pic[]) => outer.edit?.('options.pics', JSON.stringify({ ...pics, items }));
     return <>
       {picker}
       <EditingContext.Provider value={{ ...outer, edit }}>
         <StepsStage section={section} list={list} at={at} setAt={setAt} editorMode={editorMode} edit={edit} />
+        {editorMode && outer.edit && <div className="csb-steps-edit" onClick={e => e.stopPropagation()}>
+          <button type="button" disabled={made.length >= PIC_COUNT.steps} onClick={() => { const items = [...pics.items.slice(0, (made.at(-1)?.k ?? -1) + 1), { blank: true }]; setItems(items); setAt(made.length); }}>+ Add a step</button>
+          {made.length > 1 && <button type="button" onClick={() => { const cur = list[Math.min(at, list.length - 1)]; if (!cur) return; setItems(pics.items.filter((_, k) => k !== cur.k)); setAt(Math.max(0, Math.min(at, list.length - 2))); }}>Delete this step</button>}
+          <span>{made.length} of {PIC_COUNT.steps} steps</span>
+        </div>}
       </EditingContext.Provider>
     </>;
   }
