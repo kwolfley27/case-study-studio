@@ -13,11 +13,11 @@ import './inline-pics.css';
 */
 export type PicsLayout = 'one' | 'two' | 'three' | 'bento' | 'steps';
 type Pic = { image?: string; caption?: string; note?: string; fit?: string };
-type Pics = { layout: PicsLayout; items: Pic[]; /** How wide the pictures sit: full (default), medium or small. */ size?: 'm' | 's' };
+type Pics = { layout: PicsLayout; items: Pic[]; /** How wide the pictures sit: full (default), medium or small. */ size?: 'm' | 's'; /** Steps: the words sit on the left of the picture instead of under it. */ side?: boolean };
 export const PIC_COUNT: Record<PicsLayout, number> = { one: 1, two: 2, three: 3, bento: 5, steps: 6 };
 export const readPics = (section: Pick<CaseStudySection, 'options'>): Pics | null => {
   const raw = section.options?.pics; if (typeof raw !== 'string' || !raw) return null;
-  try { const p = JSON.parse(raw) as Pics; return p && PIC_COUNT[p.layout] ? { layout: p.layout, items: Array.isArray(p.items) ? p.items : [], ...(p.size === 'm' || p.size === 's' ? { size: p.size } : {}) } : null; } catch { return null; }
+  try { const p = JSON.parse(raw) as Pics; return p && PIC_COUNT[p.layout] ? { layout: p.layout, items: Array.isArray(p.items) ? p.items : [], ...(p.size === 'm' || p.size === 's' ? { size: p.size } : {}), ...(p.side ? { side: true } : {}) } : null; } catch { return null; }
 };
 /** The new options.pics value after changing the layout (pictures already added are kept, in order). */
 export const picsWithLayout = (section: Pick<CaseStudySection, 'options'>, layout: PicsLayout | null) => {
@@ -45,6 +45,8 @@ export function InlinePics({ section, editorMode, selected }: { section: CaseStu
     <span>Pictures</span>
     {([[null, 'None'], ['one', '1'], ['two', '2'], ['three', '3'], ['bento', 'Bento'], ['steps', 'Steps']] as const).map(([v, l]) =>
       <button key={l} type="button" aria-pressed={(pics?.layout ?? null) === v} onClick={() => setLayout(v)}>{l}</button>)}
+    {pics?.layout === 'steps' && <><i className="csb-pics-picker-sep" aria-hidden="true" /><span>Words</span>
+      {([[false, 'Below'], [true, 'Left']] as const).map(([v, l]) => <button key={l} type="button" aria-pressed={!!pics.side === v} onClick={() => outer.edit?.('options.pics', JSON.stringify({ ...pics, side: v || undefined }))}>{l}</button>)}</>}
     {pics && <><i className="csb-pics-picker-sep" aria-hidden="true" /><span>Size</span>
       {([[undefined, 'Full'], ['m', 'Medium'], ['s', 'Small']] as const).map(([v, l]) => <button key={l} type="button" aria-pressed={(pics.size ?? undefined) === v} onClick={() => outer.edit?.('options.pics', JSON.stringify({ ...pics, size: v }))}>{l}</button>)}</>}
   </div>;
@@ -131,7 +133,7 @@ function StepsStage({ section, list, at, setAt, editorMode, edit }: {
     {(editorMode || p.caption?.trim()) && <p className="csb-steps-title">{live ? <EditableText field={`pic.${k}.caption`} value={p.caption || ''} /> : p.caption}</p>}
     {(editorMode || p.note?.trim()) && <p className="csb-steps-note">{live ? <EditableText field={`pic.${k}.note`} value={p.note || ''} /> : p.note}</p>}
   </>;
-  return <div className="csb-pics is-steps" data-size={readPics(section)?.size} role="group" aria-roledescription="carousel" aria-label="Step through the pictures"
+  return <div className={`csb-pics is-steps ${readPics(section)?.side ? 'is-side' : ''}`} data-size={readPics(section)?.size} role="group" aria-roledescription="carousel" aria-label="Step through the pictures"
     onKeyDown={e => { if ((e.target as HTMLElement).closest('.csb-editable-text')) return; if (e.key === 'ArrowRight') { e.preventDefault(); go(1); } if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); } }}>
     <figure className="csb-pic">
       <div className={`csb-pic-frame csb-steps-stage ${cur.p.image ? '' : 'is-empty'}`} style={ratio ? { aspectRatio: String(ratio) } : undefined}
