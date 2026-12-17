@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { FlaskConical, Minus, Plus, RefreshCw } from 'lucide-react';
 import { CountUp, easeOut, useExpressive, useReducedMotion } from './MotionKit';
-import { EditableText } from './EditableText';
+import { EditableText, EditingContext } from './EditableText';
 import type { CaseStudySection } from './model';
 import { aggregateTasks, call, readDrafts, type Session, type Study, type TaskResult } from './research/research';
 
@@ -15,7 +15,7 @@ const R = 46, C = 2 * Math.PI * R;
 const pct = (v?: string) => Math.max(0, Math.min(100, Number(String(v ?? '').replace(/[^\d.]/g, '')) || 0));
 
 export function TaskSuccess({ section }: { section: CaseStudySection }) {
-  const reduce = useReducedMotion(); const expressive = useExpressive();
+  const reduce = useReducedMotion(); const expressive = useExpressive(); const editing = !!useContext(EditingContext).edit;
   const n = section.items.length;
   // options.of: show people as a count ("4 of 5") in the ring instead of a percentage, for small samples
   const of = Math.max(0, Math.round(Number(section.options?.of) || 0));
@@ -40,6 +40,10 @@ export function TaskSuccess({ section }: { section: CaseStudySection }) {
       </motion.figure>;
     })}
     {section.items.some(it => pct(it.assist) > 0) && <p className="csb-tsr-key"><i className="is-ok" /> On their own <i className="is-help" /> With help</p>}
+    {editing && <button type="button" className="csb-tsr-edit" data-no-slot onClick={() => {   // the click also selects this section, as any click on it does
+      window.dispatchEvent(new CustomEvent('csb-side-tab', { detail: { tab: 'design' } }));
+      window.setTimeout(() => { const f = document.querySelector<HTMLElement>('.csb-tsr-of input, .csb-tsr-row input[type="number"]'); if (!f) return; let box = f.parentElement; while (box && !(box.scrollHeight > box.clientHeight && /auto|scroll/.test(getComputedStyle(box).overflowY))) box = box.parentElement;   // scroll only the side panel, not the page
+      if (box) box.scrollTo({ top: box.scrollTop + f.getBoundingClientRect().top - box.getBoundingClientRect().top - box.clientHeight / 3, behavior: reduce ? 'auto' : 'smooth' }); f.focus({ preventScroll: true }); }, 250); }}>Edit numbers</button>}
   </div>;
 }
 
