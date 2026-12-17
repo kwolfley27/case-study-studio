@@ -131,6 +131,10 @@ function StepsStage({ section, list, at, setAt, editorMode, edit }: {
   const go = (d: number) => setAt((i + d + n) % n);
   const side = !!readPics(section)?.side, title = readPics(section)?.title;
   const ratio = useTallestRatio(list.map(x => x.p.image).filter(Boolean) as string[]);
+  const progress = <div className="csb-steps-progress" role="tablist" aria-label="Pictures">
+    {list.map((x, j) => <button key={x.k} type="button" role="tab" aria-selected={j === i} aria-label={`Picture ${j + 1}${x.p.caption ? `: ${x.p.caption}` : ''}`} className={j === i ? 'is-on' : j < i ? 'is-past' : ''} onClick={() => setAt(j)}><i /></button>)}
+    <output>{i + 1} / {n}</output>
+  </div>;
   const words = (p: Pic, k: number, live: boolean) => <>
     {(editorMode || p.caption?.trim()) && <p className="csb-steps-title">{live ? <EditableText field={`pic.${k}.caption`} value={p.caption || ''} /> : p.caption}</p>}
     {(editorMode || p.note?.trim()) && <p className="csb-steps-note">{live ? <EditableText field={`pic.${k}.note`} value={p.note || ''} /> : p.note}</p>}
@@ -149,20 +153,18 @@ function StepsStage({ section, list, at, setAt, editorMode, edit }: {
           <button type="button" data-no-slot className="csb-steps-arrow is-next" aria-label="Next picture" onClick={e => { e.stopPropagation(); go(1); }}><Arrow dir="next" /></button>
         </>}
       </div>
+      {n > 1 && side && <div className="csb-steps-under">{progress}</div>}
       <figcaption className="csb-steps-bar">
         {side && (editorMode || title) && <h3 className="csb-steps-heading">{editorMode && edit ? <EditableText field="pics.title" value={title || ''} /> : title}</h3>}
         {/* Every step's words sit in the same cell; only the current one shows, so the block keeps the height of the longest. */}
         <div className="csb-steps-words">
           {list.map(({ p, k }, j) => <div key={k} className={`csb-steps-copy ${j === i ? 'is-on' : ''}`} aria-hidden={j !== i} aria-live={j === i ? 'polite' : undefined}>{words(p, k, j === i)}</div>)}
         </div>
-        {n > 1 && <div className="csb-steps-progress" role="tablist" aria-label="Pictures">
-          {list.map((x, j) => <button key={x.k} type="button" role="tab" aria-selected={j === i} aria-label={`Picture ${j + 1}${x.p.caption ? `: ${x.p.caption}` : ''}`} className={j === i ? 'is-on' : j < i ? 'is-past' : ''} onClick={() => setAt(j)}><i /></button>)}
-          <output>{i + 1} / {n}</output>
-          {side && <span className="csb-steps-nav">
-            <button type="button" aria-label="Previous picture" onClick={() => go(-1)}><Arrow dir="prev" /></button>
-            <button type="button" aria-label="Next picture" onClick={() => go(1)}><Arrow dir="next" /></button>
-          </span>}
-        </div>}
+        {n > 1 && !side && progress}
+        {n > 1 && side && <span className="csb-steps-nav">
+          <button type="button" aria-label="Previous picture" onClick={() => go(-1)}><Arrow dir="prev" /></button>
+          <button type="button" aria-label="Next picture" onClick={() => go(1)}><Arrow dir="next" /></button>
+        </span>}
       </figcaption>
     </figure>
   </div>;

@@ -119,3 +119,13 @@
 .csb-steps-progress .csb-steps-nav button{width:36px;height:36px;padding:0;border-radius:999px;flex:none}
 .csb-steps-progress .csb-steps-nav button svg{width:16px;height:16px}
 .csb-pics.is-steps.is-side .csb-steps-progress output{display:none}
+
+/* Words beside the picture: the progress sits under the picture, the arrows under the words */
+.csb-pics.is-steps.is-side .csb-pic{grid-template-areas:"bar stage" "bar under";grid-template-rows:auto auto;row-gap:14px}
+.csb-pics.is-steps.is-side .csb-steps-stage{grid-area:stage}
+.csb-pics.is-steps.is-side .csb-steps-bar{grid-area:bar}
+.csb-pics.is-steps.is-side .csb-steps-under{grid-area:under;display:flex;justify-content:center}
+.csb-pics.is-steps.is-side .csb-steps-under .csb-steps-progress{margin:0;padding:0}
+.csb-pics.is-steps.is-side .csb-steps-nav{order:2;margin:4px 0 0;padding:0}
+@container (max-width:640px){.csb-pics.is-steps.is-side .csb-pic{grid-template-areas:"stage" "under" "bar"}}
+@media (max-width:620px){.csb-pics.is-steps.is-side .csb-pic{grid-template-areas:"stage" "under" "bar"}}
