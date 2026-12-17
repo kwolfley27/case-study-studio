@@ -50,7 +50,7 @@ export function taskItems(results: TaskResult[]) {
 
 /* Right panel: the numbers, plus a live connection to a usability test from Research. */
 export function TaskSuccessControls({ section, onChange, onOpenResearch }: { section: CaseStudySection; onChange: (patch: Partial<CaseStudySection>) => void; onOpenResearch: () => void }) {
-  const items = section.items;
+  const items = section.items; const of = Math.max(0, Math.round(Number(section.options?.of) || 0));
   const setItem = (i: number, patch: Partial<CaseStudySection['items'][number]>) => onChange({ items: items.map((it, k) => k === i ? { ...it, ...patch } : it) });
   return <div className="csb-connection-section">
     <p className="csb-panel-kicker">Rings</p>
@@ -59,11 +59,19 @@ export function TaskSuccessControls({ section, onChange, onOpenResearch }: { sec
       <div className="csb-segment" role="group" aria-label="Ring weight">{([['', 'Thin'], ['bold', 'Bold']] as const).map(([v, l]) => <button key={l} type="button" aria-pressed={(section.options?.weight ?? '') === v} onClick={() => onChange({ options: { ...(section.options ?? {}), weight: v } })}>{l}</button>)}</div>
     </div>
     <p className="csb-panel-kicker">Flows</p>
+    {/* With a number of people set, each flow is typed as people ("1 of 5"), not percentages. */}
+    <label className="csb-tsr-of">Number of people tested <input type="number" min={0} max={99} value={of || ''} placeholder="—" onChange={e => { const n = Math.max(0, Math.min(99, Math.round(Number(e.target.value) || 0))); const opts: Record<string, unknown> = { ...(section.options ?? {}) }; if (n) opts.of = n; else delete opts.of; onChange({ options: opts as typeof section.options }); }} aria-describedby="csb-tsr-of-note" /></label>
+    <p id="csb-tsr-of-note" className="csb-field-note">{of ? `Type how many of the ${of} people did each one. Leave it empty to use percentages.` : 'Set this to type results as people (like 4 of 5) instead of percentages.'}</p>
     <div className="csb-tsr-rows">
       {items.map((it, i) => <div key={i} className="csb-tsr-row">
         <input value={it.title} aria-label={`Flow ${i + 1} name`} onChange={e => setItem(i, { title: e.target.value })} />
+        {of ? <>
+        <label title="Finished on their own"><input type="number" min={0} max={of} value={Math.round(pct(it.value) / 100 * of)} onChange={e => setItem(i, { value: String(Math.round(Math.max(0, Math.min(of, Number(e.target.value) || 0)) / of * 100)) })} aria-label={`${it.title}: people who finished on their own, out of ${of}`} /> alone</label>
+        <label title="Finished with help"><input type="number" min={0} max={of} value={Math.round(pct(it.assist) / 100 * of)} onChange={e => setItem(i, { assist: String(Math.round(Math.max(0, Math.min(of, Number(e.target.value) || 0)) / of * 100)) })} aria-label={`${it.title}: people who finished with help, out of ${of}`} /> with help</label>
+        </> : <>
         <label><input type="number" min={0} max={100} value={pct(it.value)} onChange={e => setItem(i, { value: e.target.value })} aria-label="Completed on their own (%)" />%</label>
         <label title="Completed with help (%)"><input type="number" min={0} max={100} value={pct(it.assist)} onChange={e => setItem(i, { assist: e.target.value })} aria-label="Completed with help (%)" />% help</label>
+        </>}
         <button type="button" className="csb-icon-button" aria-label={`Remove ${it.title}`} onClick={() => onChange({ items: items.filter((_, k) => k !== i) })}><Minus size={13} /></button>
       </div>)}
       <button type="button" className="csb-quiet-button" onClick={() => onChange({ items: [...items, { title: 'New flow', value: '80', assist: '0', detail: '4 of 5 on their own' }] })}><Plus size={13} /> Add flow</button>
