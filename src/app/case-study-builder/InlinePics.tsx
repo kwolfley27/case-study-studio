@@ -13,11 +13,11 @@ import './inline-pics.css';
 */
 export type PicsLayout = 'one' | 'two' | 'three' | 'bento' | 'steps';
 type Pic = { image?: string; caption?: string; note?: string; fit?: string };
-type Pics = { layout: PicsLayout; items: Pic[]; /** How wide the pictures sit: full (default), medium or small. */ size?: 'm' | 's'; /** Steps: the words sit on the left of the picture instead of under it. */ side?: boolean };
+type Pics = { layout: PicsLayout; items: Pic[]; /** How wide the pictures sit: full (default), medium or small. */ size?: 'm' | 's'; /** Steps: the words sit on the left of the picture instead of under it. */ side?: boolean; /** Steps with words beside: a title at the top of the words column. */ title?: string };
 export const PIC_COUNT: Record<PicsLayout, number> = { one: 1, two: 2, three: 3, bento: 5, steps: 6 };
 export const readPics = (section: Pick<CaseStudySection, 'options'>): Pics | null => {
   const raw = section.options?.pics; if (typeof raw !== 'string' || !raw) return null;
-  try { const p = JSON.parse(raw) as Pics; return p && PIC_COUNT[p.layout] ? { layout: p.layout, items: Array.isArray(p.items) ? p.items : [], ...(p.size === 'm' || p.size === 's' ? { size: p.size } : {}), ...(p.side ? { side: true } : {}) } : null; } catch { return null; }
+  try { const p = JSON.parse(raw) as Pics; return p && PIC_COUNT[p.layout] ? { layout: p.layout, items: Array.isArray(p.items) ? p.items : [], ...(p.size === 'm' || p.size === 's' ? { size: p.size } : {}), ...(p.side ? { side: true } : {}), ...(typeof p.title === 'string' && p.title ? { title: p.title } : {}) } : null; } catch { return null; }
 };
 /** The new options.pics value after changing the layout (pictures already added are kept, in order). */
 export const picsWithLayout = (section: Pick<CaseStudySection, 'options'>, layout: PicsLayout | null) => {
@@ -58,6 +58,7 @@ export function InlinePics({ section, editorMode, selected }: { section: CaseStu
   if (!shown.length) return picker || null;
   // Captions are edited in place; the change is written back into options.pics.
   const edit = outer.edit ? (field: string, value: string) => {
+    if (field === 'pics.title') { outer.edit!('options.pics', JSON.stringify({ ...pics, title: value.trim() || undefined })); return; }
     const m = field.match(/^pic\.(\d+)\.(caption|note|fit)$/); if (!m) return;
     const items = [...pics.items]; const k = Number(m[1]); while (items.length <= k) items.push({});
     items[k] = { ...items[k], [m[2]]: value || undefined };
@@ -128,6 +129,7 @@ function StepsStage({ section, list, at, setAt, editorMode, edit }: {
   const n = list.length;
   const i = Math.min(at, n - 1); const cur = list[i];
   const go = (d: number) => setAt((i + d + n) % n);
+  const side = !!readPics(section)?.side, title = readPics(section)?.title;
   const ratio = useTallestRatio(list.map(x => x.p.image).filter(Boolean) as string[]);
   const words = (p: Pic, k: number, live: boolean) => <>
     {(editorMode || p.caption?.trim()) && <p className="csb-steps-title">{live ? <EditableText field={`pic.${k}.caption`} value={p.caption || ''} /> : p.caption}</p>}
@@ -148,6 +150,7 @@ function StepsStage({ section, list, at, setAt, editorMode, edit }: {
         </>}
       </div>
       <figcaption className="csb-steps-bar">
+        {side && (editorMode || title) && <h3 className="csb-steps-heading">{editorMode && edit ? <EditableText field="pics.title" value={title || ''} /> : title}</h3>}
         {/* Every step's words sit in the same cell; only the current one shows, so the block keeps the height of the longest. */}
         <div className="csb-steps-words">
           {list.map(({ p, k }, j) => <div key={k} className={`csb-steps-copy ${j === i ? 'is-on' : ''}`} aria-hidden={j !== i} aria-live={j === i ? 'polite' : undefined}>{words(p, k, j === i)}</div>)}
@@ -155,6 +158,10 @@ function StepsStage({ section, list, at, setAt, editorMode, edit }: {
         {n > 1 && <div className="csb-steps-progress" role="tablist" aria-label="Pictures">
           {list.map((x, j) => <button key={x.k} type="button" role="tab" aria-selected={j === i} aria-label={`Picture ${j + 1}${x.p.caption ? `: ${x.p.caption}` : ''}`} className={j === i ? 'is-on' : j < i ? 'is-past' : ''} onClick={() => setAt(j)}><i /></button>)}
           <output>{i + 1} / {n}</output>
+          {side && <span className="csb-steps-nav">
+            <button type="button" aria-label="Previous picture" onClick={() => go(-1)}><Arrow dir="prev" /></button>
+            <button type="button" aria-label="Next picture" onClick={() => go(1)}><Arrow dir="next" /></button>
+          </span>}
         </div>}
       </figcaption>
     </figure>

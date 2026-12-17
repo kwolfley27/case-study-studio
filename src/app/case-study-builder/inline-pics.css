@@ -87,9 +87,26 @@
 
 /* Steps with the words on the left: each step's title and note sit beside its picture and change with it */
 .csb-pics.is-steps.is-side .csb-pic{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:clamp(24px,3vw,48px);align-items:start}
-.csb-pics.is-steps.is-side .csb-steps-bar{order:-1;flex-direction:column-reverse;justify-content:flex-start;gap:16px;padding-top:4px}
+.csb-pics.is-steps.is-side .csb-steps-bar{order:-1;flex-direction:column;justify-content:flex-start;gap:18px;padding-top:4px}
+.csb-pics.is-steps.is-side .csb-steps-heading{order:0}.csb-pics.is-steps.is-side .csb-steps-progress{order:1}.csb-pics.is-steps.is-side .csb-steps-words{order:2}
 .csb-pics.is-steps.is-side .csb-steps-title{font-size:clamp(17px,1.4vw,19px);line-height:1.4;font-weight:500}
 .csb-pics.is-steps.is-side .csb-steps-note{font-size:16px;margin-top:8px}
 .csb-pics.is-steps.is-side .csb-steps-progress{padding-top:0}
 @container (max-width:640px){.csb-pics.is-steps.is-side .csb-pic{grid-template-columns:1fr}.csb-pics.is-steps.is-side .csb-steps-bar{order:0;flex-direction:column}}
 @media (max-width:620px){.csb-pics.is-steps.is-side .csb-pic{grid-template-columns:1fr}.csb-pics.is-steps.is-side .csb-steps-bar{order:0;flex-direction:column}}
+
+/* Arrows on the picture: dark so they show on light screenshots */
+.csb-steps-arrow{background:rgba(28,25,23,.86);color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.csb-steps-arrow:hover{background:#1c1917}
+.csb-steps-arrow:focus-visible{outline-color:#1c1917}
+/* Words beside the picture: a title for the steps, and Previous / Next by the counter */
+.csb-steps-heading{margin:0;font-weight:300;font-size:clamp(26px,2.4vw,34px);line-height:1.15;letter-spacing:-.02em;color:var(--t-ink,#000)}
+.csb-steps-heading .csb-editable-text:empty:before{content:'A title for these steps';color:#a59f97}
+.csb-steps-nav{display:inline-flex;gap:8px;margin-left:12px}
+.csb-steps-nav button{width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:999px;background:#1c1917;color:#fff;cursor:pointer;transition:transform .16s cubic-bezier(.32,.72,0,1),background .15s}
+.csb-steps-nav button:hover{background:#000;transform:scale(1.05)}
+.csb-steps-nav button:focus-visible{outline:2px solid #1c1917;outline-offset:2px}
+.csb-variant-dark .csb-steps-nav button,.csb-variant-dark .csb-steps-arrow{background:#fdfcfc;color:#1c1917}
+.csb-variant-dark .csb-steps-heading{color:#fdfcfc}
+.csb-pics.is-steps.is-side .csb-steps-progress{flex-wrap:wrap;row-gap:10px}
+@media (prefers-reduced-motion:reduce){.csb-steps-nav button{transition:none}}
