@@ -45,9 +45,48 @@ export function EditableText({ value, field, children }: { value: string; field:
   useLayoutEffect(() => { if (ref.current && document.activeElement !== ref.current && ref.current.textContent !== value) ref.current.textContent = value; }, [value, !!edit]);
   if (!edit) { const shown = children ?? (/^• /m.test(value) ? bulletLines(noOrphan(value)) : noOrphan(value)); return style && (style.tone || style.size || style.weight || css) ? <span className="csb-ts" {...tokens} style={css}>{shown}</span> : <>{shown}</>; }
   return <span ref={ref} className="csb-editable-text csb-ts" data-field={field} {...tokens} style={css} contentEditable suppressContentEditableWarning role="textbox" aria-label={`Edit ${field.replace(/items\.\d+\./, 'item ')}`} aria-multiline="true" tabIndex={0}
-    onInput={e => edit(field, e.currentTarget.textContent || '')}
-    onKeyDown={e => { if (e.key === 'Escape') { e.currentTarget.blur(); } if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); e.currentTarget.blur(); } }}
+    onInput={e => { const el = e.currentTarget; autoBullet(el); edit(field, saved(el)); }}
+    onKeyDown={e => { const el = e.currentTarget;
+      if (e.key === 'Escape') { el.blur(); return; }
+      if (e.key !== 'Enter' || e.nativeEvent.isComposing) return;
+      e.preventDefault();
+      // Headings, labels and short fields: Enter means done. Paragraphs: Enter starts a new line (⌘ Enter or Esc to finish).
+      if (e.metaKey || e.ctrlKey || singleLine(el, field)) { el.blur(); return; }
+      newLine(el); edit(field, saved(el)); }}
     onPaste={e => { e.preventDefault(); const text = e.clipboardData.getData('text/plain'); const selection = window.getSelection(); if (!selection?.rangeCount) return; const range = selection.getRangeAt(0); range.deleteContents(); const node = document.createTextNode(text); range.insertNode(node); range.setStartAfter(node); range.collapse(true); selection.removeAllRanges(); selection.addRange(range); edit(field, e.currentTarget.textContent || ''); }} />;
+}
+
+
+/* ── Lines and bullets while editing ─────────────────────────
+   Paragraph-like fields take Enter as a new line. A line that starts with "- " or "* " becomes a bullet ("• "),
+   Enter on a bullet line starts the next bullet, and Enter on an empty bullet ends the list. */
+const singleLine = (el: HTMLElement, field: string) => /(^|\.)(title|eyebrow|label|name|value|kicker|tag)$/i.test(field) || /^(title|client|eyebrow)$/.test(field)
+  || !!el.closest('h1, h2, h3, h4, h5, h6, .csb-eyebrow, summary, button, label, th, [data-size="head"], [data-size="display"], [data-size="subhead"], [data-size="caption"]');
+const caretOffset = (el: HTMLElement): [number, number] | null => {
+  const sel = getSelection(); if (!sel?.rangeCount) return null; const r = sel.getRangeAt(0); if (!el.contains(r.startContainer)) return null;
+  const pre = document.createRange(); pre.selectNodeContents(el); pre.setEnd(r.startContainer, r.startOffset); const a = pre.toString().length;
+  pre.setEnd(r.endContainer, r.endOffset); return [a, pre.toString().length];
+};
+const putText = (el: HTMLElement, text: string, at: number) => {
+  el.textContent = text; const node = el.firstChild; const sel = getSelection(); if (!sel) return;
+  const r = document.createRange(); if (node) r.setStart(node, Math.min(at, text.length)); else r.setStart(el, 0); r.collapse(true); sel.removeAllRanges(); sel.addRange(r);
+};
+function newLine(el: HTMLElement) {
+  const text = el.textContent || ''; const c = caretOffset(el) ?? [text.length, text.length]; const [a, b] = c;
+  const lineStart = text.lastIndexOf('\n', a - 1) + 1; const line = text.slice(lineStart, a);
+  if (line === '• ' && a === b) { const next = text.slice(0, lineStart) + text.slice(a); putText(el, next, lineStart); return; }   // empty bullet: end the list
+  const add = line.startsWith('• ') ? '\n• ' : '\n';
+  // A line break at the very end needs a second one to show; it is trimmed when saved by readers' rendering.
+  const tail = text.slice(b); const next = text.slice(0, a) + add + tail;
+  putText(el, next + (tail === '' && add === '\n' ? '\n' : ''), a + add.length);
+}
+/** What gets saved: the text without the extra line break that only makes a new last line visible. */
+const saved = (el: HTMLElement) => (el.textContent || '').replace(/\n$/, '');
+function autoBullet(el: HTMLElement): boolean {
+  const text = el.textContent || ''; const c = caretOffset(el); if (!c || c[0] !== c[1]) return false; const a = c[0];
+  const lineStart = text.lastIndexOf('\n', a - 1) + 1;
+  if (a - lineStart !== 2 || !/^[-*] $/.test(text.slice(lineStart, a))) return false;
+  putText(el, text.slice(0, lineStart) + '• ' + text.slice(a), a); return true;
 }
 
 /*
