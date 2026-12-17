@@ -79,3 +79,8 @@
   .csb-steps-bar{flex-direction:column;gap:12px}
   .csb-steps-arrow{width:40px;height:40px;margin-top:-20px}.csb-steps-arrow.is-prev{left:10px}.csb-steps-arrow.is-next{right:10px}
 }
+
+/* Pictures size: Medium and Small keep the pictures narrower, on the text's left edge */
+.csb-pics[data-size=m]{max-width:min(100%,720px)}
+.csb-pics[data-size=s]{max-width:min(100%,460px)}
+.csb-pics-picker-sep{width:1px;height:16px;margin:0 4px;background:#e7e5e4}
