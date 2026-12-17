@@ -189,12 +189,14 @@ export default function CaseStudyBuilder({ account }: { account: Account }) {
   // A section's own text box (label, title, paragraph) picked with Esc: Delete takes it off the page. Show chips in Design bring it back.
   const picked = useRef<{ id: string; field: string } | null>(null);
   const BOX: Record<string, [string, string]> = { eyebrow: ["hideEyebrow", "label"], title: ["hideTitle", "title"], body: ["hideBody", "paragraph"] };
+  const removeBoxRef = useRef<(id: string, field: string) => void>(() => undefined);
   const removeBox = (id: string, field: string) => {
     const b = BOX[field]; const sec = study.sections.find(x => x.id === id); if (!b || !sec) return;
     setStudy(previous => ({ ...previous, sections: previous.sections.map(x => x.id === id ? { ...x, options: { ...(x.options ?? {}), [b[0]]: true } } : x) }));
     setMessage({ text: `Removed the ${b[1]}. Press ⌘Z to bring it back.` });
-  };
-  const boxOf = (t: HTMLElement | null) => { if (!t?.isContentEditable || t.closest(".csb-free, .csb-stack")) return null; const field = t.dataset.field ?? ""; const host = t.closest("[id^=builder-section-]"); if (!BOX[field] || !host || !t.closest(".csb-preview-viewport")) return null; return { id: host.id.replace("builder-section-", ""), field }; };
+  };  removeBoxRef.current = removeBox;
+
+  const boxOf = (t: HTMLElement | null) => { if (!t?.isContentEditable || t.closest(".csb-free, .csb-sb.is-text, .csb-sb.is-comp")) return null; const field = t.dataset.field ?? ""; const host = t.closest("[id^=builder-section-]"); if (!BOX[field] || !host || !t.closest(".csb-preview-viewport")) return null; return { id: host.id.replace("builder-section-", ""), field }; };
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return; const t = e.target as HTMLElement | null; const b = boxOf(t); if (!b || !t) return;
@@ -263,22 +265,24 @@ export default function CaseStudyBuilder({ account }: { account: Account }) {
     setMessage({ text: `Removed ${what}. Press ⌘Z to bring it back, or turn it on again in Design > Show.` });
   };
   /** Put pieces in a section's flow as stack blocks (making the section a one-column stack if it isn't one), optionally taking a free element out of the free layer. */
-  const toFlowRef = useRef<(id: string, list: ClipItem[], freeId?: string, blocks?: StackItem[]) => void>(() => undefined);
-  toFlowRef.current = (id, list, freeId, blocks) => {
+  const toFlowRef = useRef<(id: string, list: ClipItem[], freeId?: string, blocks?: StackItem[], near?: { key: string; after: boolean }) => void>(() => undefined);
+  toFlowRef.current = (id, list, freeId, blocks, near) => {
     const uid = () => crypto.randomUUID().slice(0, 8);
     setStudy(previous => ({ ...previous, sections: previous.sections.map(x => {
       if (x.id !== id) return x;
       const stack = readStack(x) ?? { n: 1, mode: 'grid' as const, items: partOrder(x).map(k => ({ id: k, col: 0 })) };
       const made: StackItem[] = blocks ? blocks.map(b => ({ ...b, col: 0, span: undefined })) : list.map((c): StackItem | null => c.t === 'text' ? { id: uid(), col: 0, t: 'text', text: c.text ?? '', size: sizeOf(c.fs ?? 2) } : c.t === 'img' && c.src ? { id: uid(), col: 0, t: 'img', src: c.src, alt: c.alt } : null).filter((v): v is StackItem => !!v);
-      const opts: Record<string, unknown> = { ...(x.options ?? {}), stack: JSON.stringify({ ...stack, items: [...stack.items, ...made] }) };
+      const items = [...stack.items]; const at = near ? items.findIndex(i => i.id === near.key) : -1;
+      if (at >= 0) { const col = items[at].col; items.splice(near!.after ? at + 1 : at, 0, ...made.map(m => ({ ...m, col }))); } else items.push(...made);
+      const opts: Record<string, unknown> = { ...(x.options ?? {}), stack: JSON.stringify({ ...stack, items }) };
       if (freeId) { const f = readFree(x); opts.free = JSON.stringify({ ...f, els: f.els.filter(el => el.id !== freeId) }); }
       return { ...x, options: opts as typeof x.options };
     }) }));
     if (!blocks) setMessage({ text: freeId ? "Snapped it into the page. Drag its handle to move it up or down." : "Pasted in line. Drag its handle to move it up or down." });
   };
   const toFlow = (id: string, list: ClipItem[]) => toFlowRef.current(id, list);
-  useEffect(() => { const on = (e: Event) => { const d = (e as CustomEvent).detail as { sectionId: string; elId: string }; const sec = studyRef.current.sections.find(x => x.id === d?.sectionId); const el = sec && readFree(sec).els.find(x => x.id === d.elId); if (!sec || !el) return;
-    toFlowRef.current(sec.id, [{ t: el.t, text: el.text, fs: el.fs, src: el.src, alt: el.alt }], el.id); };
+  useEffect(() => { const on = (e: Event) => { const d = (e as CustomEvent).detail as { sectionId: string; elId: string; near?: { key: string; after: boolean } }; const sec = studyRef.current.sections.find(x => x.id === d?.sectionId); const el = sec && readFree(sec).els.find(x => x.id === d.elId); if (!sec || !el) return;
+    toFlowRef.current(sec.id, [{ t: el.t, text: el.text, fs: el.fs, src: el.src, alt: el.alt }], el.id, undefined, d.near); };
     window.addEventListener('csb-free-to-flow', on); return () => window.removeEventListener('csb-free-to-flow', on); }, []);
   // A block dragged out of one section into another: it lands at the end of the other section (a copy, or moved).
   useEffect(() => { const on = (e: Event) => { const d = (e as CustomEvent).detail as { from: string; to: string; block: StackItem; removeId?: string }; if (!d?.to || !d.block) return;
@@ -295,6 +299,9 @@ export default function CaseStudyBuilder({ account }: { account: Account }) {
   useEffect(() => { const on = (e: Event) => { const id = (e as CustomEvent).detail?.id as string; if (!id) return;
     setStudy(previous => ({ ...previous, sections: previous.sections.filter(x => x.id !== id) })); setSelectedId(null); setMessage({ text: "Deleted the section. Press ⌘Z to bring it back." }); };
     window.addEventListener('csb-delete-section', on); return () => window.removeEventListener('csb-delete-section', on); }, []);
+  // Delete on one line of a heading block (label, title or intro text) removes just that line.
+  useEffect(() => { const on = (e: Event) => { const d = (e as CustomEvent).detail as { sectionId: string; field: string }; if (d?.sectionId) removeBoxRef.current(d.sectionId, d.field); };
+    window.addEventListener('csb-hide-box', on); return () => window.removeEventListener('csb-hide-box', on); }, []);
   // Renaming a chapter from its title on the page renames it for every section in it.
   useEffect(() => { const on = (e: Event) => { const d = (e as CustomEvent).detail as { ids: string[]; name: string }; if (!d?.ids?.length || !d.name) return;
     setStudy(previous => ({ ...previous, sections: previous.sections.map(x => d.ids.includes(x.id) ? { ...x, options: { ...(x.options ?? {}), group: d.name } } : x) })); };
@@ -316,8 +323,8 @@ export default function CaseStudyBuilder({ account }: { account: Account }) {
   delSection.current = () => {
     // Delete removes what you last clicked on the page: one picture, the pictures, a text box, the main visual.
     // Only the section's own background (or its row in the Sections list) deletes the whole section.
-    if (view !== "preview" && !presenting && SLIDE_OF === null && lastHit.current?.isConnected && lastHit.current.closest(".csb-preview-viewport")) { const r = deletePiece(lastHit.current); if (r !== null) return r; }
     if (picked.current && view !== "preview" && !presenting) { const p = picked.current; picked.current = null; document.querySelectorAll(".is-picked-box").forEach(n => n.classList.remove("is-picked-box")); removeBox(p.id, p.field); return true; }
+    if (view !== "preview" && !presenting && SLIDE_OF === null && lastHit.current?.isConnected && lastHit.current.closest(".csb-preview-viewport")) { const r = deletePiece(lastHit.current); if (r !== null) return r; }
     if (view === "preview" || presenting || SLIDE_OF !== null || !selectedId) return false;
     if (selectedId.startsWith("__chapter:")) {   // the big chapter title: hide it; the chapter and its step menu stay
       const id = selectedId.slice(10); const sec = study.sections.find(x => x.id === id); if (!sec) return false;

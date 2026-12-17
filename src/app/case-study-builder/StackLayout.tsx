@@ -143,7 +143,9 @@ export function StackLayout({ section, stack, own, editorMode, selected, renderV
     window.addEventListener('pointermove', onMove, true); window.addEventListener('pointerup', onUp, true);
   };
   // Delete removes the active block (added blocks only; a section's own heading and visual stay).
-  const delRef = useRef<() => boolean>(() => false); delRef.current = () => { const it = items.find(i => i.id === active); if (!can || !selected || !it) return false; if (it.t) save(items.filter(i => i.id !== it.id)); else window.dispatchEvent(new CustomEvent('csb-remove-part', { detail: { sectionId: section.id, key: it.id } })); setActive(null); return true; };
+  const delRef = useRef<() => boolean>(() => false); delRef.current = () => { const it = items.find(i => i.id === active); if (!can || !selected || !it) return false;
+    if (it.id === 'intro') { const f = (lastHit.current?.closest('p, h1, h2, h3')?.querySelector('[data-field]') as HTMLElement | null)?.dataset.field; if (f === 'eyebrow' || f === 'title' || f === 'body') { window.dispatchEvent(new CustomEvent('csb-hide-box', { detail: { sectionId: section.id, field: f } })); setActive(null); return true; } } if (it.t) save(items.filter(i => i.id !== it.id)); else window.dispatchEvent(new CustomEvent('csb-remove-part', { detail: { sectionId: section.id, key: it.id } })); setActive(null); return true; };
+  const lastHit = useRef<Element | null>(null);
   const keysRef = useRef<(ev: KeyboardEvent) => boolean>(() => false);
   keysRef.current = ev => {
     if (!can || !selected || !forPage(ev)) return false; const mod = ev.metaKey || ev.ctrlKey; const k = ev.key.toLowerCase();
@@ -161,7 +163,7 @@ export function StackLayout({ section, stack, own, editorMode, selected, renderV
   };
   useEffect(() => {
     const onKey = (ev: KeyboardEvent) => { if (ev.key === 'Escape') { setActive(null); return; } if (keysRef.current(ev)) { ev.preventDefault(); ev.stopImmediatePropagation(); } };
-    const onDown = (ev: PointerEvent) => { const b = (ev.target as HTMLElement | null)?.closest?.('.csb-sb') as HTMLElement | null; setActive(b && root.current?.contains(b) ? b.dataset.block ?? null : null); };
+    const onDown = (ev: PointerEvent) => { lastHit.current = ev.target as Element | null; const b = (ev.target as HTMLElement | null)?.closest?.('.csb-sb') as HTMLElement | null; setActive(b && root.current?.contains(b) ? b.dataset.block ?? null : null); };
     const onPaste = (e: Event) => { const d = (e as CustomEvent).detail as { sectionId: string; items: ClipItem[] }; if (d?.sectionId === section.id) pasteRef.current(d.items); };
     window.addEventListener('keydown', onKey, true); window.addEventListener('pointerdown', onDown, true); window.addEventListener('csb-paste', onPaste);
     return () => { window.removeEventListener('keydown', onKey, true); window.removeEventListener('pointerdown', onDown, true); window.removeEventListener('csb-paste', onPaste); };

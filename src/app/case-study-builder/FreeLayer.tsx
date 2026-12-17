@@ -99,7 +99,7 @@ function partKey(el: Element, seen: Record<string, number>): string | null {
 }
 const PART_NAMES: Record<string, string> = { intro: 'heading', pics: 'pictures', visual: 'main visual' };
 
-type Drag = { /** Reordering a part: the order it would land in. */ order?: string[]; /** Option/Alt + drag on a section's own heading or visual: leave it, and drop a copy as a free element. */ partCopy?: boolean; dx?: number; dy?: number; /** Option/Alt was held: the drag leaves the original and places a copy. */ copy?: boolean; others?: FreeEl[]; cx?: number; cy?: number; kind: 'move' | 'size' | 'rot'; id: string; handle?: string; sx: number; sy: number; u: number; start: FreeEl | (FreePart & { cw?: number }); moved: boolean };
+type Drag = { /** Last pointer position (screen), for dropping onto the section's blocks. */ lx?: number; ly?: number; /** Reordering a part: the order it would land in. */ order?: string[]; /** Option/Alt + drag on a section's own heading or visual: leave it, and drop a copy as a free element. */ partCopy?: boolean; dx?: number; dy?: number; /** Option/Alt was held: the drag leaves the original and places a copy. */ copy?: boolean; others?: FreeEl[]; cx?: number; cy?: number; kind: 'move' | 'size' | 'rot'; id: string; handle?: string; sx: number; sy: number; u: number; start: FreeEl | (FreePart & { cw?: number }); moved: boolean };
 
 export function FreeLayer({ section, editorMode, selected, renderVisual, library }: { section: CaseStudySection; editorMode: boolean; selected: boolean; renderVisual: (s: CaseStudySection) => React.ReactNode; /** Every picture and clip already in the case study, for the Pictures tray. */ library?: () => string[] }) {
   const outer = useContext(EditingContext);
@@ -185,7 +185,7 @@ export function FreeLayer({ section, editorMode, selected, renderVisual, library
     const dx = (ev.clientX - d.sx) / d.u, dy = (ev.clientY - d.sy) / d.u;
     if (!d.moved && Math.hypot(ev.clientX - d.sx, ev.clientY - d.sy) < 4) return;
     if (!d.moved) { d.moved = true; (document.activeElement as HTMLElement | null)?.blur?.(); document.documentElement.classList.add('csb-free-dragging'); }
-    ev.preventDefault(); d.dx = dx; d.dy = dy;
+    ev.preventDefault(); d.dx = dx; d.dy = dy; d.lx = ev.clientX; d.ly = ev.clientY;
     if (d.id.startsWith('part:') && d.kind === 'move' && !d.partCopy && isBase(d.id.slice(5))) {
       // Parts stack like boxes: the dragged one follows the pointer up or down, the others slide aside to make room.
       const key = d.id.slice(5); const s = d.start as FreePart;
@@ -238,6 +238,17 @@ export function FreeLayer({ section, editorMode, selected, renderVisual, library
       const key = d.id.slice(5); const cur = saved.parts?.[key] ?? {}; const els = partEls();
       Object.values(els).forEach(el => { el.style.transition = 'none'; el.style.transform = ''; requestAnimationFrame(() => { el.style.transition = ''; }); });
       setDraft(null); commit({ ...saved, order: d.order ?? partOrder(section), parts: { ...(saved.parts ?? {}), [key]: cur.w ? { w: cur.w } : {} } }); return;
+    }
+    // A single text box or picture dropped onto the section's own heading, pictures or visual snaps in line next to it.
+    if (d?.moved && draftRef.current && !d.copy && !d.others?.length && !d.id.startsWith('part:')) {
+      const el = draftRef.current.els.find(o => o.id === d.id);
+      if (el && (el.t === 'text' || el.t === 'img')) { const cy = el.y + (el.h ?? 4) / 2, cx = el.x + el.w / 2;
+        const hit = partsRef.current.find(p => isBase(p.key) && cx >= p.x && cx <= p.x + p.w && cy >= p.y && cy <= p.y + p.h);
+        if (hit) { setDraft(null); window.dispatchEvent(new CustomEvent('csb-free-to-flow', { detail: { sectionId: section.id, elId: el.id, near: { key: hit.key, after: cy > hit.y + hit.h / 2 } } })); return; }
+        // in a column layout: dropped onto one of its blocks
+        const blocks = Array.from(layer.current?.parentElement?.querySelectorAll<HTMLElement>('.csb-stack .csb-sb[data-block]') ?? []);
+        const b = d.lx !== undefined ? blocks.find(n => { const r = n.getBoundingClientRect(); return d.lx! >= r.left && d.lx! <= r.right && d.ly! >= r.top && d.ly! <= r.bottom; }) : undefined;
+        if (b) { const r = b.getBoundingClientRect(); setDraft(null); window.dispatchEvent(new CustomEvent('csb-free-to-flow', { detail: { sectionId: section.id, elId: el.id, near: { key: b.dataset.block, after: d.ly! > r.top + r.height / 2 } } })); return; } }
     }
     if (d?.moved && draftRef.current) { let first = ''; const done = d.copy ? { ...draftRef.current, els: draftRef.current.els.map(o => { if (!o.id.startsWith('copy-')) return o; const id = uid(); first ||= id; return { ...o, id, ...(o.sec ? { sec: { ...o.sec, id: uid() } } : {}) }; }) } : draftRef.current; commit(done); if (first) { setSel(first); setMore([]); } }
     setDraft(null);
