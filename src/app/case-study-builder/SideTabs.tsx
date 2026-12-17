@@ -27,14 +27,14 @@ const DATA_KINDS = new Set(['metrics', 'barChart', 'taskSuccess', 'survey', 'abt
 const sectionAt = (x: number, y: number) => (document.elementFromPoint(x, y)?.closest('.csb-preview-viewport [id^="builder-section-"]') ?? null) as HTMLElement | null;
 export const addToSlide = (sectionId: string, add: FreeAdd, at?: { x: number; y: number }) => window.dispatchEvent(new CustomEvent('csb-free-add', { detail: { sectionId, add, at } }));
 
-export function SideTabs({ structure, study, selectedId, onAddTemplate, onUploadFiles, pictures, notify, onDesignHost, hasSelection, collapsed = false, onExpand, onOpenResearch, brandOpen = false, onToggleBrand, onSlotImage, assets = [], onRemoveAsset }: {
+export function SideTabs({ uploading = false, structure, study, selectedId, onAddTemplate, onUploadFiles, pictures, notify, onDesignHost, hasSelection, collapsed = false, onExpand, onOpenResearch, brandOpen = false, onToggleBrand, onSlotImage, assets = [], onRemoveAsset }: {
   /** Pictures kept in the library (uploaded here). They can be removed from it; ones still used on the page stay listed. */ assets?: string[]; onRemoveAsset?: (src: string) => void;
   /** A picture dragged from the panel onto a picture spot fills (or replaces) that spot. */ onSlotImage?: (slot: string, src: string) => void;
   /** Research and Brand open their own views, so they sit under the tabs as plain buttons. */ onOpenResearch?: () => void; brandOpen?: boolean; onToggleBrand?: () => void;
   /** Shrunk to the rail of tabs: picking a tab opens the panel again on that tab. */ collapsed?: boolean; onExpand?: () => void;
   /** The Design tab's body: the section's (or the page's) settings are drawn into it by the builder. */ onDesignHost: (el: HTMLElement | null) => void; hasSelection: boolean;
   structure: React.ReactNode; study: BuilderStudy; selectedId: string | null;
-  onAddTemplate: (template: ComponentTemplate, index?: number) => void; onUploadFiles: (files: File[]) => void; pictures: string[]; notify: (text: string) => void;
+  onAddTemplate: (template: ComponentTemplate, index?: number) => void; onUploadFiles: (files: File[]) => void; /** A file picked here is still being read or sent. */ uploading?: boolean; pictures: string[]; notify: (text: string) => void;
 }) {
   const [tab, setTab] = useState<TabId>(() => { try { return (localStorage.getItem('csb-side-tab') as TabId) || 'structure'; } catch { return 'structure'; } });
   useEffect(() => { try { localStorage.setItem('csb-side-tab', tab); } catch { /* storage off */ } }, [tab]);
@@ -127,15 +127,15 @@ export function SideTabs({ structure, study, selectedId, onAddTemplate, onUpload
           onDrop={e => { if (!e.dataTransfer.files.length) return; e.preventDefault(); setOver(false); onUploadFiles(Array.from(e.dataTransfer.files)); }}>
           <Upload size={18} aria-hidden="true" /><span>Drop pictures or clips here</span>
           <button type="button" className="csb-st-primary" onClick={() => fileRef.current?.click()}>Upload files</button>
-          <input ref={fileRef} type="file" accept="image/*,video/*" multiple hidden onChange={e => { onUploadFiles(Array.from(e.target.files ?? [])); e.target.value = ''; }} />
+          <input ref={fileRef} type="file" accept="image/*,video/*" multiple hidden onChange={e => { const files = Array.from(e.target.files ?? []); if (files.some(f => f.type.startsWith('video/'))) setKind('videos'); onUploadFiles(files); e.target.value = ''; }} />
         </div>
         <p className="csb-st-hint">{pictures.length ? 'Everything in this case study. Drag one onto a picture spot to fill or replace it, or anywhere else on a section to add it. Clicking adds it to the selected section.' : 'Pictures you add to this case study show up here, ready to reuse.'}</p>
         {pictures.length > 0 && <div className="csb-st-kinds" role="tablist" aria-label="Show">
           {([['photos', 'Photos', photos.length], ['videos', 'Videos', clips.length]] as const).map(([v, l, n]) => <button key={v} type="button" role="tab" aria-selected={kind === v} onClick={() => setKind(v)}>{l} <span>{n}</span></button>)}
         </div>}
         {pictures.length > 0 && !(kind === 'videos' ? clips : photos).length && <p className="csb-st-hint">{kind === 'videos' ? 'No videos in this case study yet.' : 'No photos in this case study yet.'}</p>}
-        <div className="csb-st-grid" role="list">{(kind === 'videos' ? clips : photos).slice(0, 90).map((src, k) => <div key={k} role="listitem" className="csb-st-pic"><button type="button" aria-label={`Picture ${k + 1}: add to the slide`} {...drag({ type: 'el', add: { t: 'img', src } })} onClick={() => clickAdd({ t: 'img', src })}>
-          {isVideo(src) ? <video src={src} muted playsInline preload="metadata" /> : <img src={src} alt="" loading="lazy" draggable={false} />}</button>
+        <div className="csb-st-grid" role="list">{uploading && <div role="listitem" className="csb-st-pic csb-st-pending" aria-live="polite"><span>Uploading…</span></div>}{(kind === 'videos' ? clips : photos).slice(0, 90).map((src, k) => <div key={k} role="listitem" className="csb-st-pic"><button type="button" aria-label={`Picture ${k + 1}: add to the slide`} {...drag({ type: 'el', add: { t: 'img', src } })} onClick={() => clickAdd({ t: 'img', src })}>
+          {isVideo(src) ? <VideoThumb src={src} /> : <img src={src} alt="" loading="lazy" draggable={false} />}</button>
           {assets.includes(src) && onRemoveAsset && <button type="button" className="csb-st-pic-x" aria-label={`Remove picture ${k + 1} from the library`} title="Remove from the library" onClick={() => { onRemoveAsset(src); notify('Removed from the library. If it is still used on the page, it stays listed.'); }}><X size={12} aria-hidden="true" /></button>}</div>)}</div>
       </>}
 
@@ -154,4 +154,14 @@ export function SideTabs({ structure, study, selectedId, onAddTemplate, onUpload
       </>}
     </div>
   </div>;
+}
+
+/** A video in the library: shows its first frame (browsers paint nothing for preload="metadata" until asked to seek), a play mark and its length. */
+function VideoThumb({ src }: { src: string }) {
+  const [len, setLen] = useState<string | null>(null); const [bad, setBad] = useState(false);
+  return <span className="csb-st-vid">
+    <video src={src} muted playsInline preload="metadata" onLoadedMetadata={e => { const v = e.currentTarget; const d = v.duration; if (Number.isFinite(d)) setLen(`${Math.floor(d / 60)}:${String(Math.round(d % 60)).padStart(2, '0')}`); try { v.currentTime = Math.min(0.1, (d || 1) / 2); } catch { /* not seekable yet */ } }} onError={() => setBad(true)} />
+    {bad && <span className="csb-st-vid-bad">Can't preview this video here</span>}
+    <span className="csb-st-vid-len" aria-hidden="true">▶{len ? ` ${len}` : ''}</span>
+  </span>;
 }
