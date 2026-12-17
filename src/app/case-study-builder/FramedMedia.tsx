@@ -21,7 +21,7 @@ const cropped = (f: Framing) => f.c.some(v => v > 0);
 const writeFit = (f: Framing) => `${f.mode} ${Math.round(f.zoom)} ${Math.round(f.x)} ${Math.round(f.y)}${cropped(f) ? ' ' + f.c.map(v => Math.round(v * 10) / 10).join(' ') : ''}`;
 export const isDefaultFit = (fit?: string) => { const f = readFit(fit); return f.mode === 'fill' && f.zoom === 100 && f.x === 50 && f.y === 50 && !cropped(f); };
 
-export function FramedMedia({ src, alt, fit, onFit, natural }: { src: string; alt: string; fit?: string; onFit?: (fit: string) => void; natural?: boolean }) {
+export function FramedMedia({ src, alt, fit, onFit, natural, eager }: { src: string; alt: string; fit?: string; onFit?: (fit: string) => void; natural?: boolean; /** Load right away (steppers keep every picture ready). */ eager?: boolean }) {
   const f = readFit(fit);
   const wrap = useRef<HTMLDivElement>(null);
   // As-uploaded pictures keep their own shape: remember it so a sized picture keeps the same box.
@@ -76,7 +76,7 @@ export function FramedMedia({ src, alt, fit, onFit, natural }: { src: string; al
   // While cropping, clicking the picture does not open its menu.
   useEffect(() => { const img = wrap.current?.querySelector('img, video'); if (!img) return; if (cropping) img.setAttribute('data-no-slot', ''); else img.removeAttribute('data-no-slot'); }, [cropping]);
   return <div ref={wrap} className={`csb-fm ${onFit ? 'is-editable' : ''} ${natural && (styled || cut) ? 'is-boxed' : ''} ${natural ? 'is-natural' : ''} ${cropping ? 'is-cropping' : ''}`} style={ratio ? { ['--fm-ratio' as string]: String(cut ? ratio * cutW / cutH : ratio) } : undefined} onPointerDown={cropping ? e => e.stopPropagation() : onPointerDown} onClick={cropping ? e => e.stopPropagation() : undefined}>
-    <Media src={src} alt={alt} loading="lazy" style={style} draggable={false} onLoad={e => { const i = e.currentTarget as HTMLImageElement; if (i.naturalWidth && i.naturalHeight) setRatio(i.naturalWidth / i.naturalHeight); }} />
+    <Media src={src} alt={alt} loading={eager ? "eager" : "lazy"} style={style} draggable={false} onLoad={e => { const i = e.currentTarget as HTMLImageElement; if (i.naturalWidth && i.naturalHeight) setRatio(i.naturalWidth / i.naturalHeight); }} />
     {onFit && <div className="csb-fm-bar" data-no-slot role="group" aria-label="Size the picture in its frame" tabIndex={-1} onKeyDown={key} onClick={e => e.stopPropagation()}>
       <button type="button" aria-pressed={f.mode === 'fill'} onClick={() => set({ mode: 'fill' })}>Fill</button>
       <button type="button" aria-pressed={f.mode === 'fit'} onClick={() => set({ mode: 'fit', zoom: 100 })}>Fit</button>
