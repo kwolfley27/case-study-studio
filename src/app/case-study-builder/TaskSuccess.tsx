@@ -4,6 +4,7 @@ import { FlaskConical, Minus, Plus, RefreshCw } from 'lucide-react';
 import { CountUp, easeOut, useExpressive, useReducedMotion } from './MotionKit';
 import { EditableText, EditingContext } from './EditableText';
 import type { CaseStudySection } from './model';
+import { readStack } from './StackLayout';
 import { aggregateTasks, call, readDrafts, type Session, type Study, type TaskResult } from './research/research';
 
 /*
@@ -40,7 +41,10 @@ export function TaskSuccess({ section }: { section: CaseStudySection }) {
       </motion.figure>;
     })}
     {section.items.some(it => pct(it.assist) > 0) && <p className="csb-tsr-key"><i className="is-ok" /> On their own <i className="is-help" /> With help</p>}
-    {editing && <button type="button" className="csb-tsr-edit" data-no-slot onClick={() => {   // the click also selects this section, as any click on it does
+    {editing && <button type="button" className="csb-tsr-edit" data-no-slot onClick={e => {   // the click also selects this section, as any click on it does
+      // Rings added as a block have their own numbers: tell the Design panel which rings these are, so it edits these and not the section's own.
+      const block = e.currentTarget.closest<HTMLElement>('.csb-sb.is-comp')?.dataset.block ?? null;
+      window.dispatchEvent(new CustomEvent('csb-tsr-target', { detail: { block } }));
       window.dispatchEvent(new CustomEvent('csb-side-tab', { detail: { tab: 'design' } }));
       window.setTimeout(() => { const f = document.querySelector<HTMLElement>('.csb-tsr-of input, .csb-tsr-row input[type="number"]'); if (!f) return; let box = f.parentElement; while (box && !(box.scrollHeight > box.clientHeight && /auto|scroll/.test(getComputedStyle(box).overflowY))) box = box.parentElement;   // scroll only the side panel, not the page
       if (box) box.scrollTo({ top: box.scrollTop + f.getBoundingClientRect().top - box.getBoundingClientRect().top - box.clientHeight / 3, behavior: reduce ? 'auto' : 'smooth' }); f.focus({ preventScroll: true }); }, 250); }}>Edit numbers</button>}
@@ -121,4 +125,28 @@ function UsabilityPicker({ section, onChange, onOpenResearch }: { section: CaseS
     {src?.studyId && <p className="csb-field-note">Connected to “{src.studyTitle}” · {src.sessions} sessions · updated {new Date(src.updatedAt).toLocaleString()}</p>}
     {note && <p className={`csb-field-note ${note.error ? 'is-error' : ''}`} role="status">{note.text}</p>}
   </div>;
+}
+
+/*
+  The Design panel's rings: a section can show its own rings (its main visual) and rings added as blocks, each with
+  their own numbers. The panel always edits rings that are on the page: the ones whose Edit numbers was clicked, or
+  else the section's own, or, when those are removed, the first added ones. With more than one, a switch picks which.
+*/
+export function RingsPanel({ section, onChange, onOpenResearch }: { section: CaseStudySection; onChange: (patch: Partial<CaseStudySection>) => void; onOpenResearch: () => void }) {
+  const stack = readStack(section);
+  const blocks = (stack?.items ?? []).filter(it => it.t === 'comp' && it.sec?.kind === 'taskSuccess');
+  const ownShown = section.kind === 'taskSuccess' && section.options?.hideVisual !== true;
+  const targets: Array<{ key: string; label: string }> = [...(ownShown ? [{ key: 'own', label: 'Section rings' }] : []), ...blocks.map((b, i) => ({ key: b.id, label: blocks.length > 1 || ownShown ? `Added rings ${i + 1}` : 'Rings on the page' }))];
+  const [pick, setPick] = useState<string | null>(null);
+  useEffect(() => { const on = (e: Event) => { const b = (e as CustomEvent<{ block: string | null }>).detail?.block; setPick(b && b !== 'visual' ? b : 'own'); }; window.addEventListener('csb-tsr-target', on); return () => window.removeEventListener('csb-tsr-target', on); }, []);
+  useEffect(() => { setPick(null); }, [section.id]);
+  if (!targets.length) return null;
+  const key = targets.some(t => t.key === pick) ? pick! : targets[0].key;
+  const block = blocks.find(b => b.id === key);
+  const editBlock = (patch: Partial<CaseStudySection>) => { if (!stack || !block) return; onChange({ options: { ...(section.options ?? {}), stack: JSON.stringify({ ...stack, items: stack.items.map(it => it.id === block.id && it.sec ? { ...it, sec: { ...it.sec, ...patch } } : it) }) } }); };
+  return <>
+    <div className="csb-inspector-divider" />
+    {targets.length > 1 && <div className="csb-segment" role="group" aria-label="Which rings to edit" style={{ marginBottom: 14 }}>{targets.map(t => <button key={t.key} type="button" aria-pressed={t.key === key} onClick={() => setPick(t.key)}>{t.label}</button>)}</div>}
+    {block ? <TaskSuccessControls section={block.sec!} onChange={editBlock} onOpenResearch={onOpenResearch} /> : <TaskSuccessControls section={section} onChange={onChange} onOpenResearch={onOpenResearch} />}
+  </>;
 }
