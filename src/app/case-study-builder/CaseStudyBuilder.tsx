@@ -38,7 +38,7 @@ import { ImageSlotLayer, compressIntoDraft } from "./ImageSlots";
 import { AiDraftCard } from "./AiDraft";
 import { PrototypeControls } from "./PrototypeEmbed";
 import { ABTestControls } from "./ABTest";
-import { TaskSuccessControls } from "./TaskSuccess";
+import { RingsPanel } from "./TaskSuccess";
 import { RoadmapControls } from "./Roadmap";
 import { FlowCompareControls } from "./FlowCompare";
 import { setFreeImage, readFree, partOrder } from "./FreeLayer";
@@ -791,7 +791,7 @@ export default function CaseStudyBuilder({ account }: { account: Account }) {
         {selected.kind === "featureCompare" && <><div className="csb-inspector-divider" /><FeatureCompareControls section={selected} onChange={featureCompare => updateSection({ featureCompare })} /></>}
         {selected.kind === "positioning" && <><div className="csb-inspector-divider" /><PositioningControls section={selected} onChange={positioning => updateSection({ positioning })} /></>}
         {selected.kind === "roadmap" && <><div className="csb-inspector-divider" /><RoadmapControls section={selected} onChange={roadmap => updateSection({ roadmap })} /></>}
-        {selected.kind === "taskSuccess" && <><div className="csb-inspector-divider" /><TaskSuccessControls section={selected} onChange={updateSection} onOpenResearch={() => setShowResearch(true)} /></>}
+        <RingsPanel section={selected} onChange={updateSection} onOpenResearch={() => setShowResearch(true)} />
         {selected.kind === "abtest" && <ABTestControls section={selected} onChange={abtest => updateSection({ abtest })} />}
         {selected.kind === "prototype" && <PrototypeControls section={selected} onChange={prototype => updateSection({ prototype })} />}
         {selected.kind === "competitors" && <><div className="csb-inspector-divider" /><p className="csb-panel-kicker">Chart data</p><p className="csb-field-note">Scores 0–5 for each criterion, in chart order. Rename the criteria on the page.</p>{selected.items.map((item, index) => <div className="csb-field" key={index}><label htmlFor={`csb-score-${index}`}>{item.title}</label><div className="csb-score-row">{Array.from({ length: 6 }, (_, k) => { const values = (item.value || "0,0,0,0,0,0").split(",").map(v => Number(v) || 0); return <input key={k} id={k === 0 ? `csb-score-${index}` : undefined} aria-label={`${item.title} criterion ${k + 1}`} type="number" min={0} max={5} step={0.5} value={values[k] ?? 0} onChange={event => { const next = Array.from({ length: 6 }, (_, n) => n === k ? Math.min(5, Math.max(0, Number(event.target.value) || 0)) : values[n] ?? 0); updateItem(index, { value: next.join(",") }); }} />; })}</div></div>)}</>}
