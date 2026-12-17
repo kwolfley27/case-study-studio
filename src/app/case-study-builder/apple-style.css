@@ -5525,3 +5525,10 @@ html.csb-presenting .csb-live-start{display:none!important}
 
 /* A clip from Uploads dragged over a recording's frame */
 .csb-rec-viewport.csb-slot-drop{outline:3px solid #0a7d5a;outline-offset:-3px}
+/* Zoom and cursor on/off switch in the video's edit bar */
+.csb-rec-tool.csb-rec-motion { display: inline-flex; align-items: center; gap: 7px }
+.csb-rec-motion i { position: relative; width: 24px; height: 14px; border-radius: 9999px; background: #ffffff40; transition: background .16s ease }
+.csb-rec-motion i::after { content: ''; position: absolute; top: 2px; left: 2px; width: 10px; height: 10px; border-radius: 50%; background: #fff; transition: transform .16s cubic-bezier(.32,.72,0,1) }
+.csb-rec-motion.is-on i { background: var(--csb-accent, #0a7d5a) } .csb-rec-motion.is-on i::after { transform: translateX(10px) }
+@media (prefers-reduced-motion: reduce) { .csb-rec-motion i, .csb-rec-motion i::after { transition: none } }
+.csb-rec-tool.csb-rec-motion.is-on { background: none; border-color: #ffffff33 }
