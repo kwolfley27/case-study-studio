@@ -47,7 +47,7 @@ export function setStackImage(section: CaseStudySection, id: string, url: string
   return { ...section, options };
 }
 const uid = () => crypto.randomUUID().slice(0, 8);
-const sizeOf = (fs: number): StackItem['size'] => fs >= 7 ? 'display' : fs >= 4 ? 'head' : fs >= 3 ? 'sub' : fs < 2 ? 'cap' : 'body';
+export const sizeOf = (fs: number): StackItem['size'] => fs >= 7 ? 'display' : fs >= 4 ? 'head' : fs >= 3 ? 'sub' : fs < 2 ? 'cap' : 'body';
 
 function editMini(sec: CaseStudySection, field: string, value: string): CaseStudySection {
   if (field.startsWith('options.')) return { ...sec, options: { ...(sec.options ?? {}), [field.slice(8)]: value } };
