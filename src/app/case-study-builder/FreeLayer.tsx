@@ -424,6 +424,7 @@ export function FreeLayer({ section, editorMode, selected, renderVisual, library
   const bar = (e: FreeEl) => e.lock ? <div className="csb-free-bar" role="toolbar" aria-label="Arrange" onPointerDown={stop} onClick={stop}>
     <span className="csb-free-bar-n">Locked</span><button type="button" onClick={() => setLock([e.id], false)}><LockOpen size={14} aria-hidden="true" /> Unlock</button>
   </div> : <div className="csb-free-bar" role="toolbar" aria-label="Arrange" onPointerDown={stop} onClick={stop}>
+    {(e.t === 'text' || e.t === 'img') && <button type="button" title="Put it in line with the section's other parts, with a drag handle to reorder it" onClick={() => { setSel(null); window.dispatchEvent(new CustomEvent('csb-free-to-flow', { detail: { sectionId: section.id, elId: e.id } })); }}>Snap into the page</button>}
     {e.t === 'text' && <span className="csb-free-bar-group" role="group" aria-label="Text size">{TEXT_SIZES.map(([label, fs]) => <button key={label} type="button" aria-pressed={(e.fs ?? 2) === fs} onClick={() => patchEl(e.id, { fs })}>{label}</button>)}</span>}
     {e.t === 'img' && <>
       <button type="button" data-image-slot={slot(e.id)} aria-label="Choose a picture or clip"><ImagePlus size={14} aria-hidden="true" /> {e.src ? 'Replace' : 'Choose'}</button>

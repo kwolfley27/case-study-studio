@@ -21,7 +21,7 @@ import { setPicImage, growPics, readPics, PIC_COUNT } from "./InlinePics";
 import { heroFacts, componentDescriptions, componentNames, createSection, isBuilderStudy, lucidExample, labelFromEyebrow, migrateStudy, navLabelFor, type BuilderStudy, type CaseStudySection, type SectionKind } from "./model";
 import { FigmaSourcePicker, MACROAI_URL } from "./FigmaSourcePicker";
 import { ComponentLibrary } from "./ComponentLibrary";
-import { clipboard, forPage, pieceAt } from "./clip";
+import { clipboard, forPage, pieceAt, type ClipItem } from "./clip";
 import { LayoutControls } from "./LayoutControls";
 import { JOURNEY_ROWS, rowOn } from "./JourneyMap";
 import { EMPATHY_PRESETS } from "./EmpathyMap";
@@ -40,9 +40,9 @@ import { ABTestControls } from "./ABTest";
 import { TaskSuccessControls } from "./TaskSuccess";
 import { RoadmapControls } from "./Roadmap";
 import { FlowCompareControls } from "./FlowCompare";
-import { setFreeImage } from "./FreeLayer";
+import { setFreeImage, readFree, partOrder } from "./FreeLayer";
 import { SideTabs } from "./SideTabs";
-import { setStackImage } from "./StackLayout";
+import { setStackImage, readStack, sizeOf, type StackItem } from "./StackLayout";
 import { FlowDiffControls, UserFlowControls } from "./UserFlow";
 import { JTBDControls } from "./JobsToBeDone";
 import { ScrollSiteControls } from "./ScrollSite";
@@ -224,7 +224,7 @@ export default function CaseStudyBuilder({ account }: { account: Account }) {
     const onCopy = (e: KeyboardEvent) => {
       // A copied piece pastes into the section you clicked, even if the click put the cursor in that section's words.
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "v" && !e.shiftKey && !e.altKey && !e.defaultPrevented) { const t = e.target as HTMLElement | null; const clip = clipboard.value; const host = t?.isContentEditable ? t.closest("[id^=builder-section-]") : null;
-        if (host && t?.closest(".csb-preview-viewport") && !t.closest(".csb-free") && clip?.type === "items" && clip.items.some(i => i.name)) { e.preventDefault(); t.blur(); const id = host.id.replace("builder-section-", ""); setSelectedId(id); window.setTimeout(() => window.dispatchEvent(new CustomEvent("csb-paste", { detail: { sectionId: id, items: clip.items, from: clip.from } })), 0); } return; }
+        if (host && t?.closest(".csb-preview-viewport") && !t.closest(".csb-free") && clip?.type === "items" && clip.items.some(i => i.name)) { e.preventDefault(); t.blur(); const id = host.id.replace("builder-section-", ""); setSelectedId(id); const target = study.sections.find(x => x.id === id); if (target && !readStack(target)) toFlow(id, clip.items); else window.setTimeout(() => window.dispatchEvent(new CustomEvent("csb-paste", { detail: { sectionId: id, items: clip.items, from: clip.from } })), 0); } return; }
       if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== "c" || e.shiftKey || e.altKey || e.defaultPrevented) return; const t = e.target as HTMLElement | null; if (!t?.isContentEditable || !t.closest(".csb-preview-viewport") || (window.getSelection()?.toString() ?? "").length) return; if (copyPiece.current(t)) e.preventDefault(); };
     window.addEventListener("pointerdown", onDown, true); window.addEventListener("keydown", onCopy);
     return () => { window.removeEventListener("pointerdown", onDown, true); window.removeEventListener("keydown", onCopy); };
@@ -262,6 +262,24 @@ export default function CaseStudyBuilder({ account }: { account: Account }) {
     setStudy(previous => ({ ...previous, sections: previous.sections.map(x => x.id === id ? { ...x, options: Object.fromEntries(Object.entries({ ...(x.options ?? {}), ...patch }).filter(([, v]) => v !== undefined)) as typeof x.options } : x) }));
     setMessage({ text: `Removed ${what}. Press ⌘Z to bring it back, or turn it on again in Design > Show.` });
   };
+  /** Put pieces in a section's flow as stack blocks (making the section a one-column stack if it isn't one), optionally taking a free element out of the free layer. */
+  const toFlowRef = useRef<(id: string, list: ClipItem[], freeId?: string) => void>(() => undefined);
+  toFlowRef.current = (id, list, freeId) => {
+    const uid = () => crypto.randomUUID().slice(0, 8);
+    setStudy(previous => ({ ...previous, sections: previous.sections.map(x => {
+      if (x.id !== id) return x;
+      const stack = readStack(x) ?? { n: 1, mode: 'grid' as const, items: partOrder(x).map(k => ({ id: k, col: 0 })) };
+      const made: StackItem[] = list.map((c): StackItem | null => c.t === 'text' ? { id: uid(), col: 0, t: 'text', text: c.text ?? '', size: sizeOf(c.fs ?? 2) } : c.t === 'img' && c.src ? { id: uid(), col: 0, t: 'img', src: c.src, alt: c.alt } : null).filter((v): v is StackItem => !!v);
+      const opts: Record<string, unknown> = { ...(x.options ?? {}), stack: JSON.stringify({ ...stack, items: [...stack.items, ...made] }) };
+      if (freeId) { const f = readFree(x); opts.free = JSON.stringify({ ...f, els: f.els.filter(el => el.id !== freeId) }); }
+      return { ...x, options: opts as typeof x.options };
+    }) }));
+    setMessage({ text: freeId ? "Snapped it into the page. Drag its handle to move it up or down." : "Pasted in line. Drag its handle to move it up or down." });
+  };
+  const toFlow = (id: string, list: ClipItem[]) => toFlowRef.current(id, list);
+  useEffect(() => { const on = (e: Event) => { const d = (e as CustomEvent).detail as { sectionId: string; elId: string }; const sec = studyRef.current.sections.find(x => x.id === d?.sectionId); const el = sec && readFree(sec).els.find(x => x.id === d.elId); if (!sec || !el) return;
+    toFlowRef.current(sec.id, [{ t: el.t, text: el.text, fs: el.fs, src: el.src, alt: el.alt }], el.id); };
+    window.addEventListener('csb-free-to-flow', on); return () => window.removeEventListener('csb-free-to-flow', on); }, []);
   // Delete section, asked for from inside the page (the removed-visual note).
   useEffect(() => { const on = (e: Event) => { const id = (e as CustomEvent).detail?.id as string; if (!id) return;
     setStudy(previous => ({ ...previous, sections: previous.sections.filter(x => x.id !== id) })); setSelectedId(null); setMessage({ text: "Deleted the section. Press ⌘Z to bring it back." }); };
@@ -281,6 +299,7 @@ export default function CaseStudyBuilder({ account }: { account: Account }) {
     const clip = clipboard.value; if (!clip) return false;
     if (clip.type === "section") { insert(clip.section, "Pasted"); return true; }
     if (!sec) { setMessage({ text: "Select a section to paste into." }); return true; }
+    if (clip.items.some(i => i.name) && !readStack(sec)) { toFlow(sec.id, clip.items); return true; }   // a copied title, paragraph or photo goes in line, not floating
     window.dispatchEvent(new CustomEvent("csb-paste", { detail: { sectionId: sec.id, items: clip.items, from: clip.from } })); return true;
   };
   delSection.current = () => {
