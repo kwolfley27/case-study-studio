@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { playable } from './Media';
 import { Check, Copy, Sparkles } from 'lucide-react';
 import type { BuilderStudy } from './model';
 
@@ -29,7 +30,7 @@ export function AssetsPanel({ study, onBuild }: { study: BuilderStudy; onBuild?:
       <div className="csb-assets-grid">
         {shown.map(a => <figure key={a.src} title={a.from}>
           {a.kind === 'video'
-            ? <video src={a.src} muted playsInline preload="metadata" draggable onDragStart={e => { e.dataTransfer.setData('text/uri-list', a.src); e.dataTransfer.setData('text/plain', a.src); }} />
+            ? <video src={playable(a.src)} muted playsInline preload="metadata" draggable onDragStart={e => { e.dataTransfer.setData('text/uri-list', a.src); e.dataTransfer.setData('text/plain', a.src); }} />
             : <img src={a.src} alt={a.from} loading="lazy" draggable onDragStart={e => { e.dataTransfer.setData('text/uri-list', a.src); e.dataTransfer.setData('text/plain', a.src); }} />}
           <figcaption>{a.from.replace(/^[^:]+:\s*/, '')}</figcaption>
           {onBuild && a.kind === 'image' && <button type="button" className="csb-assets-build" onClick={() => onBuild(a.src)} title="AI lays this picture out as an editable section, in your colours and type"><Sparkles size={12} />Build a section like this</button>}

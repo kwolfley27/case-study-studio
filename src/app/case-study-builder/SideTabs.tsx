@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { BarChart3, FlaskConical, Images, Palette, LayoutTemplate, ListTree, Search, SlidersHorizontal, Type, Upload, X } from 'lucide-react';
 import { templates, type ComponentTemplate , phases, type Phase } from './library';
 import { TemplatePreview } from './ComponentLibrary';
-import { isVideo } from './Media';
+import { isVideo, playable } from './Media';
 import { FREE_COMPONENTS, FREE_TEXT_SIZES, type FreeAdd } from './FreeLayer';
 import type { BuilderStudy } from './model';
 import './side-tabs.css';
@@ -160,7 +160,7 @@ export function SideTabs({ uploading = false, structure, study, selectedId, onAd
 function VideoThumb({ src }: { src: string }) {
   const [len, setLen] = useState<string | null>(null); const [bad, setBad] = useState(false);
   return <span className="csb-st-vid">
-    <video src={src} muted playsInline preload="metadata" onLoadedMetadata={e => { const v = e.currentTarget; const d = v.duration; if (Number.isFinite(d)) setLen(`${Math.floor(d / 60)}:${String(Math.round(d % 60)).padStart(2, '0')}`); try { v.currentTime = Math.min(0.1, (d || 1) / 2); } catch { /* not seekable yet */ } }} onError={() => setBad(true)} />
+    <video src={playable(src)} muted playsInline preload="metadata" onLoadedMetadata={e => { const v = e.currentTarget; const d = v.duration; if (Number.isFinite(d)) setLen(`${Math.floor(d / 60)}:${String(Math.round(d % 60)).padStart(2, '0')}`); try { v.currentTime = Math.min(0.1, (d || 1) / 2); } catch { /* not seekable yet */ } }} onError={() => setBad(true)} />
     {bad && <span className="csb-st-vid-bad">Can't preview this video here</span>}
     <span className="csb-st-vid-len" aria-hidden="true">▶{len ? ` ${len}` : ''}</span>
   </span>;

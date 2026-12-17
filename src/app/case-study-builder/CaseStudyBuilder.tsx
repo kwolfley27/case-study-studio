@@ -1,4 +1,5 @@
 import { BuiltControls, buildFromPicture, editBuilt, setBuiltImage } from './Built';
+import { playable } from './Media';
 import { AssetsPanel } from "./AssetsPanel";
 import { AccountMenu } from "./AccountMenu";
 import { SET_PASSWORD_HASH, type Account } from "./auth";
@@ -631,7 +632,7 @@ export default function CaseStudyBuilder({ account }: { account: Account }) {
       // Videos (a sketch timelapse, a screen recording) are kept as they are, so they play smoothly.
       if (file.size > 40_000_000) { setMessage({ text: "That video is over 40 MB. Trim it or export it smaller (720p MP4 works well), then try again.", error: true }); return; }
       setUploadingKey(key); setMessage(null);
-      try { const url = await new Promise<string>((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result)); r.onerror = () => rej(new Error("Couldn't read that video.")); r.readAsDataURL(file); }); onSuccess(url); setMessage({ text: `${file.name} added.` }); }
+      try { const url = await new Promise<string>((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result)); r.onerror = () => rej(new Error("Couldn't read that video.")); r.readAsDataURL(file); }); onSuccess(playable(url)); setMessage({ text: `${file.name} added.` }); }
       catch (error) { setMessage({ text: error instanceof Error ? error.message : "Video upload failed.", error: true }); }
       finally { setUploadingKey(null); }
       return;

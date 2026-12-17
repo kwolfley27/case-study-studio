@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { ChevronLeft, ChevronRight, ImagePlus, Trash2, X } from 'lucide-react';
 import { EditableText } from './EditableText';
-import { Media, isVideo } from './Media';
+import { Media, isVideo, playable } from './Media';
 import { useReducedMotion } from './MotionKit';
 import { compressIntoDraft } from './ImageSlots';
 import { NumberPick } from './LayoutControls';
@@ -111,7 +111,7 @@ export function GifBoardControls({ section, onChange }: { section: CaseStudySect
     <label className="csb-sb-switch"><span><b>Captions</b><small>A short line under each GIF, and a credit (a name or a link).</small></span><input type="checkbox" role="switch" checked={o.captions !== false} onChange={e => set('captions', e.target.checked)} /><i aria-hidden="true" /></label>
     {items.length > 0 && <div className="csb-sb-row"><span className="csb-sb-label">GIFs</span>
       <div className="csb-gb-thumbs">{items.map((it, i) => <div key={i} className="csb-gb-thumb">
-        {it.image ? (isVideo(it.image) ? <video src={it.image} muted /> : <img src={it.image} alt="" />) : <span />}
+        {it.image ? (isVideo(it.image) ? <video src={playable(it.image)} muted /> : <img src={it.image} alt="" />) : <span />}
         <button type="button" aria-label={`Remove GIF ${i + 1}`} onClick={() => onChange({ items: items.filter((_, k) => k !== i) })}><Trash2 size={12} /></button>
       </div>)}</div></div>}
     <p className="csb-field-note">Click a GIF on the page to replace it, and click its caption to write one. Visitors can click any GIF to see it large.</p>
