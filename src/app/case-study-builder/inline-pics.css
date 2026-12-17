@@ -118,3 +118,4 @@
 .csb-steps-nav button{width:36px;height:36px}
 .csb-steps-progress .csb-steps-nav button{width:36px;height:36px;padding:0;border-radius:999px;flex:none}
 .csb-steps-progress .csb-steps-nav button svg{width:16px;height:16px}
+.csb-pics.is-steps.is-side .csb-steps-progress output{display:none}
