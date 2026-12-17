@@ -38,6 +38,8 @@ export function SideTabs({ uploading = false, structure, study, selectedId, onAd
 }) {
   const [tab, setTab] = useState<TabId>(() => { try { return (localStorage.getItem('csb-side-tab') as TabId) || 'structure'; } catch { return 'structure'; } });
   useEffect(() => { try { localStorage.setItem('csb-side-tab', tab); } catch { /* storage off */ } }, [tab]);
+  // Other parts of the editor can open a tab (for example "Edit numbers" on a chart opens Design).
+  useEffect(() => { const on = (e: Event) => { const t = (e as CustomEvent).detail?.tab as TabId | undefined; if (t) { setTab(t); if (collapsed) onExpand?.(); } }; window.addEventListener('csb-side-tab', on); return () => window.removeEventListener('csb-side-tab', on); });
   const [query, setQuery] = useState('');
   // Picking a section while looking at the structure opens its settings, as the right panel used to.
   const lastSel = useRef(selectedId);
