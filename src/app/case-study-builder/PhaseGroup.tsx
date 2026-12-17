@@ -2,6 +2,7 @@ import { jumpToChapter } from './ChapterMap';
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import { motion } from 'motion/react';
 import { navLabelFor, type CaseStudySection } from './model';
+import { EditableText, EditingContext } from './EditableText';
 
 /*
   Phase group: consecutive sections that share options.group become one phase.
@@ -51,7 +52,7 @@ export function PhaseGroup({ title, sections, render, editorMode = false, select
       {/* Chapter opener: a clear marker that a new chapter starts, so readers notice the change even without the side menu. */}
       {sections[0].options?.chapterTitle !== 'off' && <motion.header id={`builder-section-__chapter:${sections[0].id}`} className={`csb-phase-open ${editorMode ? 'is-pickable' : ''} ${selected ? 'is-selected' : ''}`} onClick={editorMode ? e => { if ((e.target as HTMLElement).closest('[contenteditable=true]')) return; e.stopPropagation(); onSelect?.(); } : undefined} initial={reduce ? false : { opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .6 }} transition={{ duration: .6, ease: [0.22, 1, 0.36, 1] }}>
         {num > 0 && <p>Chapter {num}{chapters.length ? ` of ${chapters.length}` : ''}</p>}
-        <h2>{groupTitle(title)}</h2>
+        <h2>{editorMode ? <EditingContext.Provider value={{ edit: (_f, v) => { const name = v.trim(); if (name && name !== title) window.dispatchEvent(new CustomEvent('csb-rename-chapter', { detail: { ids: sections.map(s => s.id), name } })); } }}><EditableText field="chapter" value={title} /></EditingContext.Provider> : groupTitle(title)}</h2>
       </motion.header>}
       {sections.map((s, k) => <div key={s.id} className="csb-phase-step" style={{ ['--step' as string]: `"${pad(k + 1)} / ${pad(n)}"` }} ref={el => { steps.current[k] = el; }}>{render(s)}</div>)}
     </div>
