@@ -302,6 +302,14 @@ export default function CaseStudyBuilder({ account }: { account: Account }) {
   // Delete on one line of a heading block (label, title or intro text) removes just that line.
   useEffect(() => { const on = (e: Event) => { const d = (e as CustomEvent).detail as { sectionId: string; field: string }; if (d?.sectionId) removeBoxRef.current(d.sectionId, d.field); };
     window.addEventListener('csb-hide-box', on); return () => window.removeEventListener('csb-hide-box', on); }, []);
+  // Chapters from the Sections panel: move a chapter (its sections together), remove one (sections stay), or start one at a section.
+  useEffect(() => { const on = (e: Event) => { const d = (e as CustomEvent).detail as { op: string; ids?: string[]; before?: string | null; id?: string };
+    if (d.op === 'move' && d.ids?.length) { setStudy(previous => { const block = previous.sections.filter(x => d.ids!.includes(x.id)); const rest = previous.sections.filter(x => !d.ids!.includes(x.id)); const at = d.before ? rest.findIndex(x => x.id === d.before) : rest.length; rest.splice(at < 0 ? rest.length : at, 0, ...block); return { ...previous, sections: rest }; }); setMessage({ text: "Moved the chapter. Press ⌘Z to put it back." }); }
+    if (d.op === 'remove' && d.ids?.length) { setStudy(previous => ({ ...previous, sections: previous.sections.map(x => d.ids!.includes(x.id) ? { ...x, options: Object.fromEntries(Object.entries(x.options ?? {}).filter(([k]) => k !== 'group' && k !== 'chapterTitle')) as typeof x.options } : x) })); setMessage({ text: "Removed the chapter. Its sections are still here. Press ⌘Z to bring it back." }); }
+    if (d.op === 'start' && d.id) { setStudy(previous => { const list = previous.sections; const at = list.findIndex(x => x.id === d.id); if (at < 0) return previous; const g = String(list[at].options?.group ?? '').trim(); const ids = new Set<string>(); for (let k = at; k < list.length && String(list[k].options?.group ?? '').trim() === g; k++) ids.add(list[k].id);
+        return { ...previous, sections: list.map(x => ids.has(x.id) ? { ...x, options: { ...(x.options ?? {}), group: 'New chapter', chapterTitle: undefined } as typeof x.options } : x) }; });
+      setMessage({ text: "Started a chapter called “New chapter”. Click its title on the page to rename it." }); } };
+    window.addEventListener('csb-chapter-op', on); return () => window.removeEventListener('csb-chapter-op', on); }, []);
   // Renaming a chapter from its title on the page renames it for every section in it.
   useEffect(() => { const on = (e: Event) => { const d = (e as CustomEvent).detail as { ids: string[]; name: string }; if (!d?.ids?.length || !d.name) return;
     setStudy(previous => ({ ...previous, sections: previous.sections.map(x => d.ids.includes(x.id) ? { ...x, options: { ...(x.options ?? {}), group: d.name } } : x) })); };

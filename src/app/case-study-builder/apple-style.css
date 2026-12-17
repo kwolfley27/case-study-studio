@@ -5511,3 +5511,14 @@ html.csb-presenting .csb-live-start{display:none!important}
 .csb-rec-editbar .csb-rec-progress{flex:1 1 120px}
 .csb-rec-editbar .csb-rec-hint{flex:1 1 160px;min-width:0}
 .csb-rec-editbar .csb-rec-hint{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Sections panel: a chapter's title as its own row */
+.csb-nav-row.is-chapter{margin-top:10px}
+.csb-nav-row.is-chapter:first-child{margin-top:0}
+.csb-nav-row.is-chapter strong{font-weight:600}
+.csb-nav-row.is-chapter.is-hidden strong{color:#8a837b}
+.csb-nav-chapter-del{width:28px;height:28px;margin-right:6px;display:grid;place-items:center;border:0;border-radius:8px;background:none;color:#67615a;cursor:pointer;opacity:0;transition:opacity .15s}
+.csb-nav-row.is-chapter:hover .csb-nav-chapter-del,.csb-nav-chapter-del:focus-visible{opacity:1}
+.csb-nav-chapter-del:hover{background:rgba(0,0,0,.06);color:#1c1917}
+.csb-nav-chapter-del:focus-visible{outline:2px solid #1c1917;outline-offset:1px}
+.csb-nav-row.is-chapter{cursor:grab}
