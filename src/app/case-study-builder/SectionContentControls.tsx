@@ -127,6 +127,8 @@ export function RecordingControls({ section, onChange }: { section: CaseStudySec
     <div className="csb-layout-control"><div className="csb-layout-label"><span>Corner radius</span><output>{rec.radius}px</output></div><input type="range" min={0} max={32} value={rec.radius} onChange={e => set({ radius: Number(e.target.value) })} aria-label="Corner radius" /></div>
 
     <div className="csb-inspector-divider" /><p className="csb-panel-kicker">Motion</p>
+    {segment("Zoom and cursor", rec.motion === false ? "off" : "on", [["on", "On"], ["off", "Off"]], v => set({ motion: v === "off" ? false : undefined }))}
+    {rec.motion === false ? <p className="csb-field-note">The video plays as recorded: no zooming in on clicks and no cursor effects. Your click moments are kept for when you turn it back on.</p> : <>
     {segment("Cursor", rec.cursor, [["halo", "Highlight"], ["arrow", "Arrow"], ["dot", "Dot"], ["none", "None"]], v => set({ cursor: v }))}
     <p className="csb-field-note">{rec.cursor === "halo" ? "Highlight puts a soft halo on your real cursor." : rec.cursor === "none" ? "No cursor effects." : "Draws a cursor that glides between clicks. Use this for videos that don’t show a cursor."}</p>
     <div className="csb-layout-control"><div className="csb-layout-label"><span>Zoom on clicks</span><output>{rec.zoom.toFixed(1)}×</output></div><input type="range" min={1} max={3} step={.1} value={rec.zoom} onChange={e => set({ zoom: Number(e.target.value) })} aria-label="Zoom on clicks" /></div>
@@ -143,7 +145,7 @@ export function RecordingControls({ section, onChange }: { section: CaseStudySec
         <select aria-label={`Click ${i + 1} zoom`} value={c.zoom ?? ""} onChange={e => set({ clicks: clicks.map((k, j) => j === i ? { ...k, zoom: e.target.value ? Number(e.target.value) : undefined } : k) })}><option value="">Zoom: default</option><option value="1">No zoom</option><option value="1.5">1.5×</option><option value="2">2×</option><option value="2.5">2.5×</option><option value="3">3×</option></select>
         <button type="button" aria-label={`Remove click ${i + 1} at ${fmtTime(c.t)}`} onClick={() => set({ clicks: clicks.filter((_, j) => j !== i) })}><X size={13} /></button>
       </li>)}</ol>}
-    {clicks.length > 0 && <button type="button" className="csb-quiet-button" onClick={() => set({ clicks: [] })}>Clear all moments</button>}
+    {clicks.length > 0 && <button type="button" className="csb-quiet-button" onClick={() => set({ clicks: [] })}>Clear all moments</button>}</>}
   </div>;
 }
 
