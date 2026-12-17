@@ -262,6 +262,10 @@ export default function CaseStudyBuilder({ account }: { account: Account }) {
     setStudy(previous => ({ ...previous, sections: previous.sections.map(x => x.id === id ? { ...x, options: Object.fromEntries(Object.entries({ ...(x.options ?? {}), ...patch }).filter(([, v]) => v !== undefined)) as typeof x.options } : x) }));
     setMessage({ text: `Removed ${what}. Press ⌘Z to bring it back, or turn it on again in Design > Show.` });
   };
+  // Delete section, asked for from inside the page (the removed-visual note).
+  useEffect(() => { const on = (e: Event) => { const id = (e as CustomEvent).detail?.id as string; if (!id) return;
+    setStudy(previous => ({ ...previous, sections: previous.sections.filter(x => x.id !== id) })); setSelectedId(null); setMessage({ text: "Deleted the section. Press ⌘Z to bring it back." }); };
+    window.addEventListener('csb-delete-section', on); return () => window.removeEventListener('csb-delete-section', on); }, []);
   // Renaming a chapter from its title on the page renames it for every section in it.
   useEffect(() => { const on = (e: Event) => { const d = (e as CustomEvent).detail as { ids: string[]; name: string }; if (!d?.ids?.length || !d.name) return;
     setStudy(previous => ({ ...previous, sections: previous.sections.map(x => d.ids.includes(x.id) ? { ...x, options: { ...(x.options ?? {}), group: d.name } } : x) })); };
