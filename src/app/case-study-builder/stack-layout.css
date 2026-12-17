@@ -128,3 +128,7 @@ html body .csb-cols .csb-sb.is-intro .csb-section-intro :is(h2, h2 *) { overflow
 .csb-fold-remove { position: absolute; right: -34px; top: calc(50% - 13px); display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 8px; background: #fff; color: #1c1917; box-shadow: 0 0 0 1px rgba(0,0,0,.12), 0 2px 6px rgba(0,0,0,.18); cursor: pointer }
 .csb-fold-remove::before { content: ''; position: absolute; inset: -6px }
 .csb-fold-remove:focus-visible { outline: 2px solid #0a7d5a; outline-offset: 2px }
+
+/* Blocks set to Across all columns sit full width under the columns */
+.csb-stack-wide { display: flex; flex-direction: column; gap: clamp(20px, 2.4vw, 32px); margin-top: clamp(24px, 3vw, 40px) }
+.csb-stack-wide > .csb-sb { position: relative }

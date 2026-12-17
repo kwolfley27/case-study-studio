@@ -24,7 +24,7 @@ import './stack-layout.css';
     items  the blocks, in order: { id, col } for the section's own pieces (id intro | pics | visual), or
            { id, col, t: 'text' | 'img' | 'comp', … } for added ones
 */
-export type StackItem = { id: string; col: number; t?: 'text' | 'img' | 'comp'; text?: string; size?: 'cap' | 'body' | 'sub' | 'head' | 'display'; src?: string; alt?: string; sec?: CaseStudySection;
+export type StackItem = { id: string; col: number; /** Sits full width under the columns instead of in one. */ span?: boolean; t?: 'text' | 'img' | 'comp'; text?: string; size?: 'cap' | 'body' | 'sub' | 'head' | 'display'; src?: string; alt?: string; sec?: CaseStudySection;
   /** Block settings. w: picture width in its column (small, medium; full when unset). align: where a picture or text sits. gap: space above (none, large; normal when unset). */
   w?: 's' | 'm'; align?: 'c' | 'r'; gap?: 'none' | 'large'; look?: 'bw' | 'soft' | 'warm' | 'vivid';
   /** row: sits beside the block above it instead of under it. scale and accent: a component's size and its accent colour. */
@@ -105,12 +105,13 @@ export function StackLayout({ section, stack, own, editorMode, selected, renderV
     return () => mo.disconnect();
   }, [stack.mode, editorMode]);
   const live = useRef({ items, save }); live.current = { items, save };
-  const colItems = (c: number, list = items) => list.filter(i => i.col === c);
+  const spans = (i: StackItem) => !!i.span && stack.n > 1 && (stack.mode ?? 'grid') === 'grid';
+  const colItems = (c: number, list = items) => list.filter(i => i.col === c && !spans(i));
 
   const move = (id: string, col: number, at: number) => {
     const it = items.find(i => i.id === id); if (!it) return; const rest = items.filter(i => i.id !== id);
     const before = colItems(col, rest)[at]; const idx = before ? rest.indexOf(before) : rest.length;
-    rest.splice(idx, 0, { ...it, col }); save(rest);
+    rest.splice(idx, 0, { ...it, col, span: undefined }); save(rest);
   };
   const where = (x: number, y: number) => {
     const cols = Array.from(root.current?.querySelectorAll<HTMLElement>(':scope .csb-col') ?? []); if (!cols.length) return null;
@@ -205,6 +206,7 @@ export function StackLayout({ section, stack, own, editorMode, selected, renderV
         {it.t === 'comp' && seg('Size', it.scale ?? 'n', [['s', 'Small'], ['n', 'Normal'], ['l', 'Large']], v => patch({ scale: v === 'n' ? undefined : v }))}
         {it.t === 'comp' && <label className="csb-sb-seg"><em>Accent</em><input type="color" aria-label="Accent colour for this component" value={/^#[0-9a-f]{6}$/i.test(it.accent ?? '') ? it.accent : '#0a7d5a'} onChange={ev => patch({ accent: ev.target.value })} />{it.accent && <button type="button" onClick={() => patch({ accent: undefined })}>Reset</button>}</label>}
         {colItems(it.col)[0]?.id !== it.id && seg('Place', it.row ? 'beside' : 'under', [['under', 'Under'], ['beside', 'Beside the one above']], v => patch({ row: v === 'beside' || undefined }))}
+        {stack.n > 1 && (stack.mode ?? 'grid') === 'grid' && seg('Width', it.span ? 'all' : 'col', [['col', 'In its column'], ['all', 'Across all columns']], v => patch({ span: v === 'all' || undefined }))}
         {seg('Space above', it.gap ?? 'normal', [['none', 'None'], ['normal', 'Normal'], ['large', 'Large']], v => patch({ gap: v === 'normal' ? undefined : v }))}
       </div>}
       {can && <button type="button" className="csb-sb-grip" aria-label={`Move the ${name}. Drag it (hold Option to drag a copy), or use the arrow keys: up and down to reorder, left and right to change column.${it.t ? ' Delete removes it.' : ''}`} title={`Move the ${name}`} onPointerDown={e => startDrag(e, it.id)} onKeyDown={e => gripKey(e, it)} onClick={e => e.stopPropagation()}><GripVertical size={14} aria-hidden="true" /></button>}
@@ -273,8 +275,10 @@ export function StackLayout({ section, stack, own, editorMode, selected, renderV
       </details>
     </div>;
   }
+  const wide = items.filter(spans);
   return <div ref={root} className="csb-stack">
     {grid(cols)}
+    {wide.length > 0 && <div className="csb-stack-wide">{wide.map(block)}</div>}
     {can && selected && stack.mode === 'scroll' && <div className="csb-stack-cards" onClick={e => e.stopPropagation()}>
       <button type="button" disabled={stack.n <= 2} onClick={() => save(items.map(i => ({ ...i, col: Math.min(i.col, stack.n - 2) })), { n: stack.n - 1 })}>Remove a card</button>
       <button type="button" disabled={stack.n >= 6} onClick={() => save(items, { n: stack.n + 1 })}>Add a card</button>
