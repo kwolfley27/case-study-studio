@@ -43,6 +43,8 @@ export function SideTabs({ structure, study, selectedId, onAddTemplate, onUpload
   const lastSel = useRef(selectedId);
   useEffect(() => { if (selectedId && selectedId !== lastSel.current && tab === 'structure' && document.activeElement?.closest('.csb-preview-viewport')) setTab('design'); lastSel.current = selectedId; }, [selectedId]);
   const [over, setOver] = useState(false);
+  const [kind, setKind] = useState<'photos' | 'videos'>('photos');
+  const photos = useMemo(() => pictures.filter(src => !isVideo(src)), [pictures]); const clips = useMemo(() => pictures.filter(src => isVideo(src)), [pictures]);
   const fileRef = useRef<HTMLInputElement>(null);
   const live = useRef({ study, onAddTemplate, onSlotImage }); live.current = { study, onAddTemplate, onSlotImage };
 
@@ -119,7 +121,7 @@ export function SideTabs({ structure, study, selectedId, onAddTemplate, onUpload
         </section>) : <p className="csb-st-hint">Nothing matches “{query}”.</p>}
       </>}
 
-      {tab === 'uploads' && <>
+      {tab === 'uploads' && <>{/* photos and videos as two tabs */}
         <h3>Uploads</h3>
         <div className={`csb-st-drop ${over ? 'is-over' : ''}`} onDragOver={e => { if (e.dataTransfer.types.includes('Files')) { e.preventDefault(); setOver(true); } }} onDragLeave={() => setOver(false)}
           onDrop={e => { if (!e.dataTransfer.files.length) return; e.preventDefault(); setOver(false); onUploadFiles(Array.from(e.dataTransfer.files)); }}>
@@ -128,7 +130,11 @@ export function SideTabs({ structure, study, selectedId, onAddTemplate, onUpload
           <input ref={fileRef} type="file" accept="image/*,video/*" multiple hidden onChange={e => { onUploadFiles(Array.from(e.target.files ?? [])); e.target.value = ''; }} />
         </div>
         <p className="csb-st-hint">{pictures.length ? 'Everything in this case study. Drag one onto a picture spot to fill or replace it, or anywhere else on a section to add it. Clicking adds it to the selected section.' : 'Pictures you add to this case study show up here, ready to reuse.'}</p>
-        <div className="csb-st-grid" role="list">{pictures.slice(0, 90).map((src, k) => <div key={k} role="listitem" className="csb-st-pic"><button type="button" aria-label={`Picture ${k + 1}: add to the slide`} {...drag({ type: 'el', add: { t: 'img', src } })} onClick={() => clickAdd({ t: 'img', src })}>
+        {pictures.length > 0 && <div className="csb-st-kinds" role="tablist" aria-label="Show">
+          {([['photos', 'Photos', photos.length], ['videos', 'Videos', clips.length]] as const).map(([v, l, n]) => <button key={v} type="button" role="tab" aria-selected={kind === v} onClick={() => setKind(v)}>{l} <span>{n}</span></button>)}
+        </div>}
+        {pictures.length > 0 && !(kind === 'videos' ? clips : photos).length && <p className="csb-st-hint">{kind === 'videos' ? 'No videos in this case study yet.' : 'No photos in this case study yet.'}</p>}
+        <div className="csb-st-grid" role="list">{(kind === 'videos' ? clips : photos).slice(0, 90).map((src, k) => <div key={k} role="listitem" className="csb-st-pic"><button type="button" aria-label={`Picture ${k + 1}: add to the slide`} {...drag({ type: 'el', add: { t: 'img', src } })} onClick={() => clickAdd({ t: 'img', src })}>
           {isVideo(src) ? <video src={src} muted playsInline preload="metadata" /> : <img src={src} alt="" loading="lazy" draggable={false} />}</button>
           {assets.includes(src) && onRemoveAsset && <button type="button" className="csb-st-pic-x" aria-label={`Remove picture ${k + 1} from the library`} title="Remove from the library" onClick={() => { onRemoveAsset(src); notify('Removed from the library. If it is still used on the page, it stays listed.'); }}><X size={12} aria-hidden="true" /></button>}</div>)}</div>
       </>}
