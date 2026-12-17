@@ -5505,3 +5505,9 @@ html.csb-presenting .csb-live-start{display:none!important}
 
 /* Inside a chapter the side menu names the section, so no label or step number above the title */
 .csb-phase-step .csb-eyebrow{display:none!important}
+
+/* Recording edit bar: wraps onto a second line instead of pushing buttons out of view; Remove video sits at the end */
+.csb-rec-editbar{flex-wrap:wrap;row-gap:8px}
+.csb-rec-editbar .csb-rec-progress{flex:1 1 120px}
+.csb-rec-editbar .csb-rec-hint{flex:1 1 160px;min-width:0}
+.csb-rec-editbar .csb-rec-hint{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
