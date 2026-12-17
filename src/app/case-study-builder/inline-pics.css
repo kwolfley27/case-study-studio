@@ -88,7 +88,7 @@
 /* Steps with the words on the left: each step's title and note sit beside its picture and change with it */
 .csb-pics.is-steps.is-side .csb-pic{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:clamp(24px,3vw,48px);align-items:start}
 .csb-pics.is-steps.is-side .csb-steps-bar{order:-1;flex-direction:column;justify-content:flex-start;gap:18px;padding-top:4px}
-.csb-pics.is-steps.is-side .csb-steps-heading{order:0}.csb-pics.is-steps.is-side .csb-steps-progress{order:1}.csb-pics.is-steps.is-side .csb-steps-words{order:2}
+.csb-pics.is-steps.is-side .csb-steps-heading{order:0}.csb-pics.is-steps.is-side .csb-steps-words{order:1}.csb-pics.is-steps.is-side .csb-steps-progress{order:2}
 .csb-pics.is-steps.is-side .csb-steps-title{font-size:clamp(17px,1.4vw,19px);line-height:1.4;font-weight:500}
 .csb-pics.is-steps.is-side .csb-steps-note{font-size:16px;margin-top:8px}
 .csb-pics.is-steps.is-side .csb-steps-progress{padding-top:0}
@@ -108,5 +108,13 @@
 .csb-steps-nav button:focus-visible{outline:2px solid #1c1917;outline-offset:2px}
 .csb-variant-dark .csb-steps-nav button,.csb-variant-dark .csb-steps-arrow{background:#fdfcfc;color:#1c1917}
 .csb-variant-dark .csb-steps-heading{color:#fdfcfc}
-.csb-pics.is-steps.is-side .csb-steps-progress{flex-wrap:wrap;row-gap:10px}
+.csb-pics.is-steps.is-side .csb-steps-progress{flex-wrap:nowrap;margin-top:8px}
 @media (prefers-reduced-motion:reduce){.csb-steps-nav button{transition:none}}
+
+/* Words beside the picture: one set of arrows, in the words column with the counter (not on the picture) */
+.csb-pics.is-steps.is-side .csb-steps-arrow{display:none}
+.csb-pics.is-steps.is-side .csb-steps-progress>button{width:22px}
+.csb-steps-nav{margin-left:auto;padding-left:12px}
+.csb-steps-nav button{width:36px;height:36px}
+.csb-steps-progress .csb-steps-nav button{width:36px;height:36px;padding:0;border-radius:999px;flex:none}
+.csb-steps-progress .csb-steps-nav button svg{width:16px;height:16px}
