@@ -1,5 +1,5 @@
 /* Free layout (see FreeLayer.tsx). 1 unit (--fu) = 1% of the section's content width. */
-.csb-section-inner.has-free { position: relative; min-height: calc(var(--free-h, 0) * var(--fu, 9.2px)) }
+.csb-section-inner.has-free { position: relative; display: flow-root; /* a part's top margin stays inside, so free boxes keep their place */ min-height: calc(var(--free-h, 0) * var(--fu, 9.2px)) }
 .csb-free { position: absolute; inset: 0; pointer-events: none; z-index: 3 }
 .csb-free-el { position: absolute; left: calc(var(--x) * var(--fu, 9.2px)); top: calc(var(--y) * var(--fu, 9.2px)); width: calc(var(--w) * var(--fu, 9.2px)); pointer-events: auto; box-sizing: border-box }
 .csb-free-el.is-img, .csb-free-el.is-shape { height: calc(var(--h, 20) * var(--fu, 9.2px)) }
