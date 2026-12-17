@@ -150,10 +150,10 @@ function StepsStage({ section, list, at, setAt, editorMode, edit }: {
       <div className={`csb-pic-frame csb-steps-stage ${cur.p.image ? '' : 'is-empty'}`} style={ratio ? { aspectRatio: String(ratio) } : undefined}
         data-image-slot={editorMode ? picSlot(section.id, cur.k) : undefined}
         onClick={e => { if (editorMode || n < 2 || (e.target as HTMLElement).closest('button')) return; go(1); }}>
-        {leaving?.p.image && leaving.k !== cur.k && <div key={`out-${leaving.k}`} className="csb-steps-shot is-leaving" aria-hidden="true"><FramedMedia src={leaving.p.image} alt="" fit={leaving.p.fit} /></div>}
-        {cur.p.image
-          ? <div key={cur.k} className="csb-steps-shot"><FramedMedia src={cur.p.image} alt={cur.p.caption || ''} fit={cur.p.fit} onFit={editorMode && edit ? v => edit(`pic.${cur.k}.fit`, v) : undefined} /></div>
-          : <span>Add a picture</span>}
+        {/* Every step's picture stays mounted and loaded; stepping only changes which one shows, so nothing loads mid-switch. */}
+        {list.map(({ p, k }) => p.image && <div key={k} className={`csb-steps-shot ${k === cur.k ? 'is-on' : leaving?.k === k ? 'is-leaving' : 'is-off'}`} aria-hidden={k !== cur.k}>
+          <FramedMedia eager src={p.image} alt={k === cur.k ? p.caption || '' : ''} fit={p.fit} onFit={k === cur.k && editorMode && edit ? v => edit(`pic.${k}.fit`, v) : undefined} /></div>)}
+        {!cur.p.image && <span>Add a picture</span>}
         {n > 1 && <>
           <button type="button" data-no-slot className="csb-steps-arrow is-prev" aria-label="Previous picture" onClick={e => { e.stopPropagation(); go(-1); }}><Arrow dir="prev" /></button>
           <button type="button" data-no-slot className="csb-steps-arrow is-next" aria-label="Next picture" onClick={e => { e.stopPropagation(); go(1); }}><Arrow dir="next" /></button>
