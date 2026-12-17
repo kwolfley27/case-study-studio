@@ -132,3 +132,4 @@ html body .csb-cols .csb-sb.is-intro .csb-section-intro :is(h2, h2 *) { overflow
 /* Blocks set to Across all columns sit full width under the columns */
 .csb-stack-wide { display: flex; flex-direction: column; gap: clamp(20px, 2.4vw, 32px); margin-top: clamp(24px, 3vw, 40px) }
 .csb-stack-wide > .csb-sb { position: relative }
+.csb-stack-wide.is-top { margin: 0 0 clamp(24px, 3vw, 40px) }
