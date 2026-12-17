@@ -60,7 +60,9 @@ export function SideTabs({ structure, study, selectedId, onAddTemplate, onUpload
     const markSlot = (el: HTMLElement | null) => { if (slotOn && slotOn !== el) slotOn.classList.remove('csb-slot-drop'); slotOn = el; el?.classList.add('csb-slot-drop'); };
     const hover = (sectionId: string, x = 0, y = 0) => window.dispatchEvent(new CustomEvent('csb-drop-hover', { detail: { sectionId, x, y } }));
     // A picture over an existing picture spot goes into that spot instead of becoming a new element.
-    const slotAt = (e: DragEvent) => { if (dragging?.type !== 'el' || dragging.add.t !== 'img' || !dragging.add.src) return null; const t = e.target as HTMLElement | null; const el = t?.closest?.('[data-image-slot]') as HTMLElement | null; return el && el.closest('.csb-preview-viewport') && !t!.closest('.csb-editable-text, .csb-annot-pin, [data-no-slot], a, input, textarea, select') ? el : null; };
+    const slotAt = (e: DragEvent) => { if (dragging?.type !== 'el' || dragging.add.t !== 'img' || !dragging.add.src) return null; const t = e.target as HTMLElement | null;
+      // a clip over a screen recording's frame goes into that recording
+      const rec = t?.closest?.('[data-video-drop]') as HTMLElement | null; if (rec && isVideo(dragging.add.src)) return rec; const el = t?.closest?.('[data-image-slot]') as HTMLElement | null; return el && el.closest('.csb-preview-viewport') && !t!.closest('.csb-editable-text, .csb-annot-pin, [data-no-slot], a, input, textarea, select') ? el : null; };
     const onOver = (e: DragEvent) => {
       if (!ours(e)) return; const sec = sectionAt(e.clientX, e.clientY); if (!sec) { mark(null); markSlot(null); hover(''); return; }
       e.preventDefault(); e.dataTransfer!.dropEffect = 'copy';
@@ -71,6 +73,7 @@ export function SideTabs({ structure, study, selectedId, onAddTemplate, onUpload
     const onDrop = (e: DragEvent) => {
       if (!ours(e)) return; const sec = sectionAt(e.clientX, e.clientY); const slot = slotAt(e); const p = dragging; dragging = null; mark(null); markSlot(null); hover(''); if (!sec || !p) return;
       e.preventDefault(); e.stopPropagation();
+      if (slot?.dataset.videoDrop && p.type === 'el' && p.add.src) { window.dispatchEvent(new CustomEvent('csb-rec-src', { detail: { sectionId: slot.dataset.videoDrop, src: p.add.src } })); return; }
       if (slot && p.type === 'el' && p.add.t === 'img' && p.add.src) { live.current.onSlotImage?.(slot.dataset.imageSlot!, p.add.src); return; }
       const id = sec.id.replace('builder-section-', '');
       if (p.type === 'template') { const r = sec.getBoundingClientRect(); const i = live.current.study.sections.findIndex(s => s.id === id); live.current.onAddTemplate(p.template, i < 0 ? undefined : i + (e.clientY > r.top + r.height / 2 ? 1 : 0)); }

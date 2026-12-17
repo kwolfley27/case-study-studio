@@ -209,6 +209,9 @@ export function ScreenRecording({ section, editorMode, onChange }: { section: Ca
   const publishStored = async () => { if (!rec.src.startsWith('idb:')) return; const url = await mediaUrl(rec.src); if (!url) return; void publish(await (await fetch(url)).blob()); };
   const record = async () => { setError(''); try { stopRef.current = await recordScreen(blob => { stopRef.current = null; if (blob.size < 30_000) { setError('That recording came out empty. Choose a window or screen to share, keep it shared while you record, then press Stop.'); return; } void useBlob(blob); }, on => setBusy(on ? 'recording' : '')); } catch (e) { if (e instanceof Error && e.name !== 'NotAllowedError') setError(e.message); } };
 
+  // A clip dragged from the Uploads panel onto the frame becomes this recording.
+  useEffect(() => { if (!editorMode) return; const on = (e: Event) => { const d = (e as CustomEvent).detail as { sectionId: string; src: string }; if (d?.sectionId !== section.id || !d.src) return; save({ src: d.src, clicks: [], track: [], analyzed: false, crop: undefined, trim: undefined }); void findClicks(d.src); };
+    window.addEventListener('csb-rec-src', on); return () => window.removeEventListener('csb-rec-src', on); });
   const bgStyle = rec.background === 'image' && rec.bgImage ? { backgroundImage: `url(${rec.bgImage})` } : undefined;
   const sourceButtons = <div className="csb-rec-sources" onClick={e => e.stopPropagation()}>
     <button type="button" onClick={() => fileRef.current?.click()} disabled={!!busy}><Upload size={14} /> Upload video</button>
@@ -222,7 +225,7 @@ export function ScreenRecording({ section, editorMode, onChange }: { section: Ca
       <div className="csb-rec-device">
         {(rec.frame === 'browser' || rec.frame === 'mac') && <div className="csb-rec-bar" aria-hidden="true"><i /><i /><i />{rec.frame === 'browser' && <span>{(section.items[0]?.title || 'yourproduct.com').slice(0, 40)}</span>}</div>}
         {rec.frame === 'phone' && <span className="csb-rec-island" aria-hidden="true" />}
-        <div className={`csb-rec-viewport ${editorMode && !demo && adding ? 'is-markable' : ''} ${cropping ? 'is-cropping' : ''}`} style={{ aspectRatio: String(viewAspect) }} onClick={addClick} onPointerDown={startCrop}>
+        <div data-video-drop={editorMode ? section.id : undefined} className={`csb-rec-viewport ${editorMode && !demo && adding ? 'is-markable' : ''} ${cropping ? 'is-cropping' : ''}`} style={{ aspectRatio: String(viewAspect) }} onClick={addClick} onPointerDown={startCrop}>
           <div ref={cam} className="csb-rec-cam" style={{ aspectRatio: String(demo ? 16 / 10 : aspect) }}>
             {url ? <video ref={video} src={url} muted playsInline loop autoPlay preload="auto" disablePictureInPicture onDurationChange={e => { const d = e.currentTarget.duration; if (Number.isFinite(d) && d > 0) setDuration(d); }} onLoadedMetadata={e => { const v = e.currentTarget; if (!Number.isFinite(v.duration)) { const reset = () => { v.removeEventListener('timeupdate', reset); v.currentTime = 0; void v.play().catch(() => undefined); }; v.addEventListener('timeupdate', reset); v.currentTime = 1e101; } else setDuration(v.duration || 0); if (e.currentTarget.videoWidth) setAspect(e.currentTarget.videoWidth / e.currentTarget.videoHeight); e.currentTarget.playbackRate = rec.speed ?? 1; }} onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} aria-label={section.title} />
               : <div className="csb-rec-demo" aria-hidden="true"><div className="csb-rec-demo-side"><b /><i /><i /><i /><i /></div><div className="csb-rec-demo-main"><b /><div><i /><i /><i /></div><span /><span /><em /></div></div>}
