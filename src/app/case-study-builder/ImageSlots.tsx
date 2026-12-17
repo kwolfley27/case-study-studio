@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { playable } from './Media';
 import { ClipboardPaste, ImagePlus, Link2, Trash2, X } from 'lucide-react';
 
 /*
@@ -81,7 +82,7 @@ export async function compressIntoDraft(blob: Blob, budget = DRAFT_IMAGE_BUDGET,
   }
   throw new Error('That image is too large to store in the draft.');
 }
-const blobToDataUrl = (blob: Blob) => new Promise<string>((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(String(reader.result)); reader.onerror = () => reject(new Error('Could not read the image.')); reader.readAsDataURL(blob); });
+const blobToDataUrl = (blob: Blob) => new Promise<string>((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(playable(String(reader.result))); reader.onerror = () => reject(new Error('Could not read the image.')); reader.readAsDataURL(blob); });
 
 type Menu = { slot: string; x: number; y: number; hasImage: boolean; mode: 'menu' | 'link' };
 
