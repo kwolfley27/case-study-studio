@@ -5539,3 +5539,27 @@ html.csb-presenting .csb-live-start{display:none!important}
 /* Task success: in the editor, a button under the rings opens their numbers in the side panel */
 .csb-tsr-edit { grid-column: 1 / -1; justify-self: center; min-height: 32px; margin-top: 6px; padding: 0 14px; border: 1px solid #d6d3d1; border-radius: 9999px; background: #fff; color: #1c1917; font: 500 12.5px/1 Inter, -apple-system, sans-serif; cursor: pointer }
 .csb-tsr-edit:hover { border-color: #a8a29e } .csb-tsr-edit:focus-visible { outline: 2px solid #000; outline-offset: 2px }
+
+/* Read more layer (Dec 18): tucked sections open in place under a pill at the end of the section above. */
+.csb-more-bar{max-width:1200px;margin:clamp(28px,4cqw,48px) auto 0;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.csb-canvas button.csb-more-btn,button.csb-more-btn{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 18px 0 20px;border:0;border-radius:999px;background:#ebe8e4;color:#000;font:inherit;font-size:15px;font-weight:450;letter-spacing:-.005em;cursor:pointer;transition:transform .11s cubic-bezier(.32,.72,0,1),background-color .16s}
+.csb-canvas button.csb-more-btn:hover{background:#e0dbd5}
+.csb-more-btn:active{transform:scale(.97)}
+.csb-more-btn:focus-visible{outline:2px solid var(--csb-accent,#000);outline-offset:3px}
+.csb-more-btn svg{transition:transform .26s cubic-bezier(.32,.72,0,1)}
+.csb-more-btn[aria-expanded="true"] svg{transform:rotate(180deg)}
+.csb-more-note{font-size:13px;color:#67615a}
+.csb-variant-dark .csb-more-note{color:#b8b2ab}
+.csb-more-wrap{display:grid;grid-template-rows:0fr;transition:grid-template-rows .44s cubic-bezier(.2,.8,.2,1)}
+.csb-more-wrap.is-open{grid-template-rows:1fr}
+.csb-more-body{min-height:0;overflow:hidden}
+.csb-more-wrap.is-open .csb-more-body{overflow:visible}
+.csb-more-body>.csb-story-section{opacity:0;transform:translateY(8px);transition:opacity .2s,transform .32s cubic-bezier(.32,.72,0,1)}
+.csb-more-wrap.is-open .csb-more-body>.csb-story-section{opacity:1;transform:none}
+.csb-more-body>.csb-story-section:first-child{border-top:1px solid #ebe8e4}
+.csb-more-end{display:flex;justify-content:center;padding:28px 24px 40px;background:var(--t-paper,#fff)}
+.csb-sb-hint{font-size:12px;color:#67615a;line-height:1.4}
+@media (prefers-reduced-motion:reduce){.csb-more-wrap,.csb-more-btn,.csb-more-btn svg,.csb-more-body>.csb-story-section{transition:none}}
+html.csb-presenting .csb-more-bar,html.csb-presenting .csb-more-end{display:none}
+.csb-nav-row.is-tucked{padding-left:18px;position:relative}
+.csb-nav-row.is-tucked::before{content:"";position:absolute;left:10px;top:8px;bottom:8px;width:1px;background:#d6d1cb}

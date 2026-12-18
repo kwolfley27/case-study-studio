@@ -29,6 +29,7 @@ import { ScrollSite } from "./ScrollSite";
 import { TaskMatrix, EffortBars } from './EvidenceCharts';
 import { BarChart } from "./BarChart";
 import { EndMore } from "./EndMore";
+import { MoreGroup, isTucked } from './MoreLayer';
 import { PhaseGroup } from "./PhaseGroup";
 import { QuotesView } from "./Quotes";
 import { Insights } from "./Insights";
@@ -335,7 +336,7 @@ function SectionVisual({ section, editorMode, onUploadMedia, onSetPrototype }: {
    highlights the one being read, jumps on click. Labels are editable in place. */
 function SideNav({ study, editorMode, onEditSection, onBack }: { study: BuilderStudy; editorMode: boolean; onEditSection?: (id: string, field: string, value: string) => void; onBack?: () => void }) {
   const ref = useRef<HTMLElement>(null);
-  const items = study.sections.filter(section => !section.hideFromNav && !section.hidden);
+  const items = study.sections.filter(section => !section.hideFromNav && !section.hidden && !isTucked(section));
   const [active, setActive] = useState<string | null>(null);
   const [revealed, setRevealed] = useState(false);
   useEffect(() => {
@@ -449,16 +450,20 @@ export function CaseStudyCanvas({ editZoom = null, hideNav = false, layoutTarget
     </header></EditingContext.Provider>}
     {(() => {
       // Sections sharing options.group form one phase with a pinned step menu.
-      const renderOne = (saved: CaseStudySection) => { const index = study.sections.indexOf(saved); const section = layoutTarget === "slide" ? forSlide(saved) : saved; return <EditingContext.Provider key={section.id} value={{edit:editorMode?(field,value)=>layoutTarget === "slide" && (SLIDE_WORDS as readonly string[]).includes(field) ? onEditSection?.(section.id,"options.slideWords",JSON.stringify({ ...slideWords(saved), [field]: value })) : onEditSection?.(section.id,layoutTarget === "slide" ? slideField(field) : field,value):undefined,styles:section.textStyles}}><section id={`builder-section-${section.id}`} data-devices={(section.options?.devices === "framed" || section.options?.devices === "frameless" ? String(section.options.devices) : study.deviceStyle) === "frameless" ? "frameless" : undefined} data-grad-sec={section.options?.gradient === "off" || section.options?.gradient === "on" ? String(section.options.gradient) : undefined} data-hidden-label={section.hidden ? "Hidden from the page" : undefined} className={`csb-story-section ${section.hidden ? "is-hidden-section" : ""} ${section.options?.slideFocus === "on" ? "csb-slide-focus" : ""} csb-kind-${section.kind} csb-variant-${section.variant} ${section.kind === "fullMedia" ? "csb-full-media-section" : ""} ${section.kind === "photo" ? `csb-photo-${editorMode || section.items.some(i => i.image) ? photoLayoutOf(section) : "empty"}` : ""} ${selectedSectionId === section.id ? "is-selected" : ""}`} onClick={editorMode ? () => onSelectSection?.(section.id) : undefined}>
+      const renderOne = (saved: CaseStudySection, tail?: React.ReactNode) => { const index = study.sections.indexOf(saved); const section = layoutTarget === "slide" ? forSlide(saved) : saved; return <EditingContext.Provider key={section.id} value={{edit:editorMode?(field,value)=>layoutTarget === "slide" && (SLIDE_WORDS as readonly string[]).includes(field) ? onEditSection?.(section.id,"options.slideWords",JSON.stringify({ ...slideWords(saved), [field]: value })) : onEditSection?.(section.id,layoutTarget === "slide" ? slideField(field) : field,value):undefined,styles:section.textStyles}}><section id={`builder-section-${section.id}`} data-devices={(section.options?.devices === "framed" || section.options?.devices === "frameless" ? String(section.options.devices) : study.deviceStyle) === "frameless" ? "frameless" : undefined} data-grad-sec={section.options?.gradient === "off" || section.options?.gradient === "on" ? String(section.options.gradient) : undefined} data-hidden-label={section.hidden ? "Hidden from the page" : undefined} className={`csb-story-section ${section.hidden ? "is-hidden-section" : ""} ${section.options?.slideFocus === "on" ? "csb-slide-focus" : ""} csb-kind-${section.kind} csb-variant-${section.variant} ${section.kind === "fullMedia" ? "csb-full-media-section" : ""} ${section.kind === "photo" ? `csb-photo-${editorMode || section.items.some(i => i.image) ? photoLayoutOf(section) : "empty"}` : ""} ${selectedSectionId === section.id ? "is-selected" : ""}`} onClick={editorMode ? () => onSelectSection?.(section.id) : undefined}>
       {section.kind === "coverHero" ? <CoverHero section={section} editorMode={editorMode} onUploadMedia={onUploadMedia} /> : <div className="csb-section-inner">{(() => { const own = { intro: <Enter><SectionIntro section={section} index={index} /></Enter>, pics: <InlinePics section={section} editorMode={editorMode} selected={selectedSectionId === section.id} />, visual: section.options?.hideVisual === true ? (editorMode && section.options?.hideVisualNote !== 'off' ? <p className="csb-removed-visual">The main {(componentNames[section.kind] ?? 'visual').toLowerCase()} is removed. <button type="button" onClick={e => { e.stopPropagation(); onEditSection?.(section.id, 'options.hideVisual', ''); }}>Bring it back</button><button type="button" className="is-quiet" onClick={e => { e.stopPropagation(); onEditSection?.(section.id, 'options.hideVisualNote', 'off'); }}>Hide note</button><button type="button" className="is-quiet" onClick={e => { e.stopPropagation(); window.dispatchEvent(new CustomEvent('csb-delete-section', { detail: { id: section.id } })); }}>Delete section</button></p> : null) : <SectionVisual section={section} editorMode={editorMode} onUploadMedia={onUploadMedia} onSetPrototype={onSetPrototype} /> }; const stack = readStack(section); return stack ? <StackLayout section={section} stack={stack} own={own} editorMode={editorMode} selected={selectedSectionId === section.id} renderVisual={mini => <SectionVisual section={mini} editorMode={editorMode} />} /> : <>{partOrder(section).map(k => <Fragment key={k}>{own[k as keyof typeof own]}</Fragment>)}</>; })()}{editorMode && selectedSectionId === section.id && <StackChooser section={section} />}{editorMode && <ItemGrips section={section} selected={selectedSectionId === section.id} />}{(editorMode || hasFree(section)) && <FreeLayer section={section} editorMode={editorMode} selected={selectedSectionId === section.id} renderVisual={mini => <SectionVisual section={mini} editorMode={editorMode} />} library={() => studyPictures(study)} />}</div>}
-    </section></EditingContext.Provider>; };
+    {tail}</section></EditingContext.Provider>; };
       const visible = study.sections.filter((sec, i) => !(sec.hidden && !editorMode) && !(noHero && i === 0 && sec.kind === "coverHero"));
+      // Sections tucked under the one above (options.more) open in place behind its Read more button.
+      const kidsOf = new Map<string, CaseStudySection[]>();
+      const tops = visible.filter((sec, i) => { if (i > 0 && isTucked(sec)) { let p = i - 1; while (p > 0 && (isTucked(visible[p]) || (visible[p].hidden && !sec.hidden))) p--; const list = kidsOf.get(visible[p].id) ?? []; list.push(sec); kidsOf.set(visible[p].id, list); return false; } return true; });
+      const renderTop = (sec: CaseStudySection) => { const kids = kidsOf.get(sec.id); return kids ? <MoreGroup key={`more-${sec.id}`} parent={sec} kids={kids} render={renderOne} editorMode={editorMode} /> : renderOne(sec); };
       const out: React.ReactNode[] = [];
-      for (let k = 0; k < visible.length; k++) {
-        const g = String(visible[k].options?.group ?? '').trim();
-        if (!g) { out.push(renderOne(visible[k])); continue; }
-        const run = [visible[k]]; while (k + 1 < visible.length && String(visible[k + 1].options?.group ?? '').trim() === g) run.push(visible[++k]);
-        out.push(<PhaseGroup key={`phase-${run[0].id}`} title={g} sections={run} render={renderOne} editorMode={editorMode} selected={selectedSectionId === `__chapter:${run[0].id}`} onSelect={() => onSelectSection?.(`__chapter:${run[0].id}`)} />);
+      for (let k = 0; k < tops.length; k++) {
+        const g = String(tops[k].options?.group ?? '').trim();
+        if (!g) { out.push(renderTop(tops[k])); continue; }
+        const run = [tops[k]]; while (k + 1 < tops.length && String(tops[k + 1].options?.group ?? '').trim() === g) run.push(tops[++k]);
+        out.push(<PhaseGroup key={`phase-${run[0].id}`} title={g} sections={run} render={renderTop} editorMode={editorMode} selected={selectedSectionId === `__chapter:${run[0].id}`} onSelect={() => onSelectSection?.(`__chapter:${run[0].id}`)} />);
       }
       return out;
     })()}

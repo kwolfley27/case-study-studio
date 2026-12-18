@@ -1,3 +1,4 @@
+import { isTucked } from './MoreLayer';
 import { motion, useReducedMotion } from 'motion/react';
 import { Fragment, useEffect, useRef, useState, type ComponentType } from 'react';
 import { Image as ImageIcon, Table2, Palette, Clapperboard, Tablet, Layers, GalleryVerticalEnd, Laptop, GitCompare, Grid2x2, ListChecks, AlignLeft, ArrowLeftRight, BarChart3, Brain, CalendarRange, CircleCheck, Columns2, Columns3, Component, Copy, Crosshair, Eye, EyeOff, FlaskConical, Frame, GalleryHorizontal, GitBranch, Hash, Image, Images, Info, LayoutTemplate, ListOrdered, MessagesSquare, MoreHorizontal, MousePointerClick, MoveDown, MoveUp, Plus, Quote, Route, Rows3, ScanSearch, Smartphone, StickyNote, Target, Trash2, Type, Lightbulb, Flag, History, UserRound, Users, Video, Workflow, Sparkles, BookOpen } from 'lucide-react';
@@ -76,7 +77,7 @@ export function SectionNavigator({ study, selectedId, onSelect, onMove, onCopyTo
             const mine = view.indexOf(drag.from); const next = upper && at < mine ? at : !upper && at > mine ? at : drag.over; if (next !== drag.over) setDrag({ ...drag, over: next }); }}
           onDragEnd={() => setDrag(null)}
           onDrop={e => { e.preventDefault(); e.stopPropagation(); if (ch) { chDrop(); return; } finish(e.altKey); }}
-          className={`csb-nav-row ${selectedId === section.id ? 'is-on' : ''} ${section.hidden ? 'is-hidden' : ''} ${menuFor === section.id ? 'has-menu' : ''} ${drag?.from === i ? 'is-dragging' : ''} ${dropBefore ? 'drop-before' : ''} ${dropAfter ? 'drop-after' : ''}`}>
+          className={`csb-nav-row ${selectedId === section.id ? 'is-on' : ''} ${section.hidden ? 'is-hidden' : ''} ${isTucked(section) ? 'is-tucked' : ''} ${menuFor === section.id ? 'has-menu' : ''} ${drag?.from === i ? 'is-dragging' : ''} ${dropBefore ? 'drop-before' : ''} ${dropAfter ? 'drop-after' : ''}`}>
           <button type="button" className="csb-nav-select" title={section.title} onClick={() => onSelect(section.id)}>
             <span className="csb-nav-icon"><Icon size={15} strokeWidth={1.6} /></span>
             <span className="csb-nav-text"><strong>{name}</strong>{showType && <small>{type}</small>}</span>
