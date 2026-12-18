@@ -90,3 +90,6 @@ html.csb-presenting .csb-card-hero-card .csb-frame-picker{display:none}
 @media (prefers-reduced-motion:reduce){.csb-card-hero-card.is-stacked .csb-card-hero-copy>*{animation:none!important}}
 /* In the editor's phone frame the window is still wide, so size the cover from the frame, not the window */
 .csb-preview-wrap.is-mobile .csb-canvas:not(.csb-canvas-editable) .csb-card-hero{width:calc(100cqw - 16px)}
+
+/* Opened by a card on the website (land=1): the site flies the device into place itself, so nothing grows in here. */
+html.csb-landing .csb-card-hero-card,html.csb-landing .csb-card-hero-copy,html.csb-landing .csb-card-hero-work,html.csb-landing .csb-card-hero-facts{animation:none!important}

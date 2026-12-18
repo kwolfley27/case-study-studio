@@ -58,7 +58,11 @@ export default function PublishedCaseStudy({ slug, embed = false }: { slug: stri
   // if something above it still moved it, and never once the reader has started scrolling.
   useEffect(() => {
     if (!study) return;
-    const ready = () => { if (window.parent !== window) window.parent.postMessage({ type: "csb-ready" }, "*"); };
+    // Opened by a homepage card on katelynwolfley.design (land=1): the site flies its own copy of the hero device into
+    // place, so the card hero skips its grow-in, and the site is told where the card and the device sit (Dec 18).
+    const box = (el: Element | null) => { const r = el?.getBoundingClientRect(); return r ? { x: r.left, y: r.top, w: r.width, h: r.height } : null; };
+    const ready = () => { if (window.parent === window) return; window.parent.postMessage({ type: "csb-ready" }, "*");
+      window.parent.postMessage({ type: "csb-hero", card: box(document.querySelector(".csb-card-hero-card")), device: box(document.querySelector(".csb-card-hero-device .csb-hx-desktop")) }, "*"); };
     const id = location.hash.match(/[?&]s=([a-zA-Z0-9-]+)/)?.[1];
     if (!id) { requestAnimationFrame(() => requestAnimationFrame(ready)); return; }
     let stopped = false, cancelled = false;
