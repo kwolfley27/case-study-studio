@@ -52,7 +52,9 @@ revoke all on public.learning_sessions from anon;
 grant select, insert, update, delete on public.learning_sessions to authenticated;
 
 -- What the public Learning page reads: only posts turned on for the site, newest first.
-create or replace function public.learning_feed()
+-- Dropped first: 006 replaces it with more columns, and a later run of this file must not clash with that.
+drop function if exists public.learning_feed();
+create function public.learning_feed()
 returns table (id uuid, url text, kind text, title text, source text, thumb_url text, topic text, learned_on date,
                learned text, thoughts text, practice text, practice_image text, practice_caption text, minutes bigint)
 language sql stable security definer set search_path = public as $$
