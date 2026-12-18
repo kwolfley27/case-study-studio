@@ -5573,3 +5573,9 @@ html.csb-presenting .csb-more-bar,html.csb-presenting .csb-more-end{display:none
    simply fills its column, and free-placed text keeps the size it was given. */
 .csb-canvas .csb-story-section :is(p.csb-section-body, p.csb-editorial-statement, p.csb-sb-text, .csb-section-intro > p, .csb-rec-caption, .csb-narrative-body p, .csb-text-block p):not(.csb-free *){max-width:min(100%,38em)!important;margin-inline:0!important;text-align:left}
 .csb-canvas .csb-doc-main .csb-editorial-statement:not(.csb-free *){max-width:min(100%,38em)!important}
+/* iMac polish (Dec 18): 2 a lighter, tighter shadow and a soft contact shadow under the foot, so it stands on the card
+   instead of floating over a grey smudge; 6 a smoother stand without the light band, and a thinner foot in the stand's colour. */
+.csb-hx-desktop.is-imac .csb-hx-monitor{box-shadow:0 0 0 1px #d9d9dc,0 2px 2px -1px #0000000d,0 34px 50px -34px #00000026!important}
+.csb-hx-desktop.is-imac .csb-hx-stand{background:linear-gradient(180deg,var(--imac-shade) 0,var(--imac-deep) 10%,var(--imac) 45%,var(--imac-deep) 100%)!important}
+.csb-hx-desktop.is-imac .csb-hx-foot{position:relative;height:clamp(3px,.4vw,5px)!important;background:var(--imac-deep)!important;box-shadow:none!important}
+.csb-hx-desktop.is-imac .csb-hx-foot::after{content:"";position:absolute;left:-12%;right:-12%;top:100%;height:clamp(8px,1vw,14px);border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.2),rgba(0,0,0,0));transform:translateY(-35%)}
