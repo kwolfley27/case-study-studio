@@ -5566,3 +5566,10 @@ html.csb-presenting .csb-more-bar,html.csb-presenting .csb-more-end{display:none
 
 /* Dark sections: the accent itself reads fine on dark, so text uses it directly. */
 .csb-variant-dark{--csb-accent-ink:var(--csb-accent)}
+
+/* One reading width for running text (Dec 18). Paragraphs had four different widths (680, 760, 800 and full column),
+   so line lengths jumped from section to section. Every paragraph of running text now shares one measure, about
+   75 characters (38em, so it scales with the text size), on the same left edge as its heading. Text in narrow columns
+   simply fills its column, and free-placed text keeps the size it was given. */
+.csb-canvas .csb-story-section :is(p.csb-section-body, p.csb-editorial-statement, p.csb-sb-text, .csb-section-intro > p, .csb-rec-caption, .csb-narrative-body p, .csb-text-block p):not(.csb-free *){max-width:min(100%,38em)!important;margin-inline:0!important;text-align:left}
+.csb-canvas .csb-doc-main .csb-editorial-statement:not(.csb-free *){max-width:min(100%,38em)!important}
