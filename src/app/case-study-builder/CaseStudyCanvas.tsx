@@ -26,6 +26,7 @@ import { InterviewQuestions } from "./InterviewQuestions";
 import { StudyMeta } from "./StudyMeta";
 import { JobsToBeDone } from "./JobsToBeDone";
 import { ScrollSite } from "./ScrollSite";
+import { TaskMatrix, EffortBars } from './EvidenceCharts';
 import { BarChart } from "./BarChart";
 import { EndMore } from "./EndMore";
 import { PhaseGroup } from "./PhaseGroup";
@@ -297,6 +298,8 @@ function SectionVisual({ section, editorMode, onUploadMedia, onSetPrototype }: {
     case "roadmap": return <Roadmap section={section} editorMode={editorMode} />;
     case "chapterMap": return <ChapterMap section={section} />;
     case "taskSuccess": return <TaskSuccess section={section} />;
+    case "taskMatrix": return <TaskMatrix section={section} />;
+    case "effortBars": return <EffortBars section={section} />;
     case "abtest": return <ABTest section={section} editorMode={editorMode} />;
     case "rows": return section.options?.table ? <StoryTable section={section} editorMode={editorMode} /> : <ResearchVisual section={{ ...section, kind: "problem" }} />;
     case "methods": case "columns": case "competitors": case "gap": return <ResearchVisual section={section} />;

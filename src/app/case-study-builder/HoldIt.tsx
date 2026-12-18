@@ -13,7 +13,7 @@ import { StudyMeta } from './StudyMeta';
 */
 export type HoldSession = { stale: boolean; presenter: boolean; task: TaskState | null; ending: boolean };
 export type HoldControl = { finish: () => void; leave: () => void };
-const RESULT_KINDS = /csb-kind-(metrics|taskSuccess|abtest|barChart|findings|insights|comparison)\b/;
+const RESULT_KINDS = /csb-kind-(metrics|taskSuccess|taskMatrix|effortBars|abtest|barChart|findings|insights|comparison)\b/;
 
 export function HoldIt({ sectionId, stage, root, onPick, onLive, held, onScroll, onSession, control, base, after }: {
   sectionId: string; stage: string; root: React.RefObject<HTMLElement | null>; onPick?: (stage: 'a' | 'b') => void; onLive?: (live: boolean) => void; held?: boolean;
