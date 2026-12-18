@@ -96,3 +96,13 @@ html.csb-landing .csb-card-hero-card,html.csb-landing .csb-card-hero-copy,html.c
 
 /* Tan (Dec 18): a very light warm tan, matching the Cricut header on katelynwolfley.design. Text colours come from Stone. */
 .csb-card-hero-card.is-tan{background:radial-gradient(70% 90% at 50% 0%,rgba(255,255,255,.6) 0%,rgba(255,255,255,0) 70%),linear-gradient(180deg,#f6f2ec 0%,#ede6db 100%)}
+
+/* Project details inside the card (Dec 18): under the work, spread across the card's full width on one hairline row,
+   so the case study begins right after the card. */
+.csb-card-hero-card .csb-card-hero-facts{grid-column:1/-1;justify-self:stretch;width:100%;box-sizing:border-box;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:clamp(16px,2.4cqw,32px);padding:clamp(8px,1.6cqw,20px) 0 0;text-align:left;position:relative;z-index:1}
+.csb-card-hero-card .csb-card-hero-facts>div{border-top-color:rgba(0,0,0,.1)}
+.csb-card-hero-card:not(.is-stone) .csb-card-hero-facts>div{border-top-color:rgba(255,255,255,.16)}
+.csb-card-hero-card:not(.is-stone) .csb-card-hero-facts dt{color:rgba(244,241,236,.66)}
+.csb-card-hero-card:not(.is-stone) .csb-card-hero-facts dd{color:#f4f1ec}
+.csb-card-hero-card.is-stone .csb-card-hero-facts dt{color:#67615a}
+.csb-card-hero-card.is-stacked .csb-card-hero-facts{max-width:none}

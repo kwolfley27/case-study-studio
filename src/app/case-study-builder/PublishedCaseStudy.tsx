@@ -4,7 +4,7 @@ import { CaseStudyCanvas } from "./CaseStudyCanvas";
 import { PresentMode } from "./PresentMode";
 import { LiveScroll, type LiveSession } from "./LiveScroll";
 import { useFeedback } from "./LiveComments";
-import type { BuilderStudy } from "./model";
+import { heroFacts, type BuilderStudy } from "./model";
 import { publishedJsonUrl } from "./Publish";
 import "./case-study-builder.css";
 import "./apple-style.css";
@@ -25,7 +25,18 @@ export default function PublishedCaseStudy({ slug, embed = false }: { slug: stri
   // scroll). This page leaves that much room at the top, leaves out its own hero, and tells the site how far it has scrolled.
   // nav=<hex>: the site picks the colour of the side menu's current-section line (each project's own accent).
   const [navAccent] = useState(() => { const v = location.hash.match(/[?&]nav=([0-9a-fA-F]{6})\b/)?.[1]; return embed && v ? `#${v}` : ""; });
-  const [head] = useState(() => { const v = Number(location.hash.match(/[?&]head=(\d{1,4})\b/)?.[1]); return embed && v > 0 ? Math.min(v, 2400) : 0; });
+  const [head, setHead] = useState(() => { const v = Number(location.hash.match(/[?&]head=(\d{1,4})\b/)?.[1]); return embed && v > 0 ? Math.min(v, 2400) : 0; });
+  // The site can put the project details inside its card header (Dec 18): it then sends its new height ("csb-head"),
+  // and this page drops its own row of details.
+  const [factsAbove, setFactsAbove] = useState(false);
+  useEffect(() => {
+    if (!embed || !head) return;
+    const SITES = /^(https:\/\/(www\.)?katelynwolfley\.design|http:\/\/localhost(:\d+)?|http:\/\/127\.0\.0\.1(:\d+)?)$/;
+    const on = (e: MessageEvent) => { const d = e.data as { type?: string; px?: number; facts?: boolean };
+      if (d?.type !== "csb-head" || !SITES.test(e.origin) || e.source !== window.parent) return;
+      const px = Number(d.px); if (px > 0 && px <= 2400) setHead(Math.round(px)); if (d.facts) setFactsAbove(true); };
+    window.addEventListener("message", on); return () => window.removeEventListener("message", on);
+  }, [embed, !!head]);
   useEffect(() => {
     if (!head) return;
     let frame = 0;
@@ -62,7 +73,8 @@ export default function PublishedCaseStudy({ slug, embed = false }: { slug: stri
     // place, so the card hero skips its grow-in, and the site is told where the card and the device sit (Dec 18).
     const box = (el: Element | null) => { const r = el?.getBoundingClientRect(); return r ? { x: r.left, y: r.top, w: r.width, h: r.height } : null; };
     const ready = () => { if (window.parent === window) return; window.parent.postMessage({ type: "csb-ready" }, "*");
-      window.parent.postMessage({ type: "csb-hero", card: box(document.querySelector(".csb-card-hero-card")), device: box(document.querySelector(".csb-card-hero-device .csb-hx-desktop")) }, "*"); };
+      window.parent.postMessage({ type: "csb-hero", card: box(document.querySelector(".csb-card-hero-card")), device: box(document.querySelector(".csb-card-hero-device .csb-hx-desktop")) }, "*");
+      window.parent.postMessage({ type: "csb-facts", facts: heroFacts(study).filter(f => f.value.trim() && f.label.trim()).map(f => ({ label: f.label, value: f.value })) }, "*"); };
     const id = location.hash.match(/[?&]s=([a-zA-Z0-9-]+)/)?.[1];
     // A hidden page (the website measuring where the hero lands) gets no animation frames, so a timer backs the frames up.
     if (!id) { let sent = false; const once = () => { if (sent) return; sent = true; if (document.fonts) document.fonts.ready.then(ready, ready); else ready(); }; requestAnimationFrame(() => requestAnimationFrame(once)); const t = setTimeout(once, 120); return () => clearTimeout(t); }
@@ -113,7 +125,7 @@ export default function PublishedCaseStudy({ slug, embed = false }: { slug: stri
   // While it loads, the page stays quietly blank (it only takes a moment); only a real problem shows a message.
   if (!study && !error) return <main className="csb-app" style={{ minHeight: "100vh" }} aria-busy="true" />;
   if (!study) return <main className="csb-app" style={{ minHeight: "100vh", display: "grid", placeItems: "center", padding: 24 }}><div style={{ maxWidth: 480, textAlign: "center" }}><a href="https://katelynwolfley.design" style={{ color: "#497e72", fontSize: 13 }}>← Back to portfolio</a><h1 style={{ fontSize: 28, letterSpacing: "-.04em", margin: "26px 0 10px" }}>{error ? "Case study unavailable" : "Loading case study…"}</h1>{error && <p style={{ color: "#6d7672", lineHeight: 1.55 }}>{error}</p>}</div></main>;
-  return <main className="csb-app csb-published"><a href="#story" className="csb-skip" onClick={e => { e.preventDefault(); const sec = document.querySelector<HTMLElement>('[id^="builder-section-"]'); const h = sec?.querySelector<HTMLElement>("h2") ?? sec; if (!h) return; h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); sec?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>Skip to the story</a>{!embed && <div className="csb-portfolio-link" style={{ position: "fixed", zIndex: 20, top: 20, left: 20 }}><a href="https://katelynwolfley.design" className="csb-quiet-button" style={{ textDecoration: "none" }}>← Portfolio</a></div>}{!head && <div className="csb-topright"><LiveScroll slug={slug} enabled={!embed} onSession={setLive} extra={feedback.buttons} />{feedback.standalone}{!presenting && <button type="button" className="csb-quiet-button csb-present-open" onClick={() => setPresenting(true)}>Present</button>}</div>}{embed && !head && <button type="button" className="csb-quiet-button csb-embed-back" onClick={backToSite}>← All work</button>}{!head && <ReadingProgress />}{feedback.layer}{navAccent && <style>{`.csb-side-nav a::before{background:${navAccent}!important}`}</style>}<CaseStudyCanvas layoutTarget={presenting ? "slide" : "page"} study={study} onBack={embed ? backToSite : undefined} heroless={head > 0} headSpace={head} />{presenting && <PresentMode scroller={() => document.scrollingElement as HTMLElement} onExit={() => setPresenting(false)} />}</main>;
+  return <main className="csb-app csb-published"><a href="#story" className="csb-skip" onClick={e => { e.preventDefault(); const sec = document.querySelector<HTMLElement>('[id^="builder-section-"]'); const h = sec?.querySelector<HTMLElement>("h2") ?? sec; if (!h) return; h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); sec?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>Skip to the story</a>{!embed && <div className="csb-portfolio-link" style={{ position: "fixed", zIndex: 20, top: 20, left: 20 }}><a href="https://katelynwolfley.design" className="csb-quiet-button" style={{ textDecoration: "none" }}>← Portfolio</a></div>}{!head && <div className="csb-topright"><LiveScroll slug={slug} enabled={!embed} onSession={setLive} extra={feedback.buttons} />{feedback.standalone}{!presenting && <button type="button" className="csb-quiet-button csb-present-open" onClick={() => setPresenting(true)}>Present</button>}</div>}{embed && !head && <button type="button" className="csb-quiet-button csb-embed-back" onClick={backToSite}>← All work</button>}{!head && <ReadingProgress />}{feedback.layer}{navAccent && <style>{`.csb-side-nav a::before{background:${navAccent}!important}`}</style>}<CaseStudyCanvas layoutTarget={presenting ? "slide" : "page"} study={study} onBack={embed ? backToSite : undefined} heroless={head > 0} headSpace={head} factsAbove={factsAbove} />{presenting && <PresentMode scroller={() => document.scrollingElement as HTMLElement} onExit={() => setPresenting(false)} />}</main>;
 }
 
 /* A thin line along the top that fills as you read. Shown on phones and small windows, where there's no side menu. */
