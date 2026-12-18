@@ -57,7 +57,7 @@ export function ProjectSettings({ study, update, pickBgImage, onPickGradient }: 
       {hero.style === 'card' && <>
         <p className="csb-ps-label">Card colour</p>
         <div className="csb-ps-swatches" role="radiogroup" aria-label="Card colour">
-          {([['dark', 'Dark', '#1c1916'], ['stone', 'Stone', '#ebe8e4'], ['tan', 'Tan', '#f1ebe2']] as const).map(([v, l, c]) =>
+          {([['dark', 'Dark', '#1c1916'], ['stone', 'Stone', '#ebe8e4'], ['tan', 'Tan', '#f1ebe2'], ['gray', 'Light gray', '#efefef']] as const).map(([v, l, c]) =>
             <button key={v} type="button" role="radio" aria-checked={(hero.cardTone ?? 'dark') === v} className="csb-ps-swatch" style={{ ['--sw' as string]: c }} title={l} aria-label={l} onClick={() => setHero({ cardTone: v })}><i /></button>)}
         </div>
         <p className="csb-ps-label">Layout</p>
