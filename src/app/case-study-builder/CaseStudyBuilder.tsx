@@ -71,6 +71,7 @@ import { HomeGallery } from "./HomeGallery";
 import { SectionNavigator } from "./SectionNavigator";
 import { ProjectSettings } from "./ProjectSettings";
 const SiteVersions = lazy(() => import("./SiteVersions").then(m => ({ default: m.SiteVersions })));
+const Learning = lazy(() => import("./Learning").then(m => ({ default: m.Learning })));
 const ResearchWorkspace = lazy(() => import("./research/ResearchWorkspace").then(m => ({ default: m.ResearchWorkspace })));
 import { freshCopy, newId, saveStudy } from "./studyLibrary";
 import "./case-study-builder.css";
@@ -84,12 +85,13 @@ const NOTION_PROJECT_URL = "https://www.notion.so/";
 // When the open study was too big for the quick local copy, only its id is kept; read that pointer
 // once, before anything writes to storage, so the full study is reopened from IndexedDB.
 /* Addresses, so a link opens the exact thing:
-   #/home · #/study/<id> · #/research · #/research/<survey id>[/share|/results] · #/site (site versions) */
-type Route = { kind: 'home' } | { kind: 'site' } | { kind: 'study'; id: string } | { kind: 'research'; id?: string; tab?: string };
+   #/home · #/study/<id> · #/research · #/research/<survey id>[/share|/results] · #/site (site versions) · #/learning */
+type Route = { kind: 'home' } | { kind: 'site' } | { kind: 'learning' } | { kind: 'study'; id: string } | { kind: 'research'; id?: string; tab?: string };
 function parseRoute(): Route | null {
   const h = location.hash;
   if (/^#\/home\/?$/.test(h)) return { kind: 'home' };
   if (/^#\/site\/?$/.test(h)) return { kind: 'site' };
+  if (/^#\/learning\/?$/.test(h)) return { kind: 'learning' };
   let m = /^#\/study\/([\w-]+)/.exec(h); if (m) return { kind: 'study', id: m[1] };
   m = /^#\/research(?:\/([\w-]+))?(?:\/(build|share|results))?\/?$/.exec(h); if (m) return { kind: 'research', id: m[1], tab: m[2] };
   return null;
@@ -144,6 +146,7 @@ export default function CaseStudyBuilder({ account }: { account: Account }) {
   const [showHome, setShowHome] = useState(initialRoute?.kind === 'home');
   const [menuFor, setMenuFor] = useState<string | null>(null);
   const [showSite, setShowSite] = useState(initialRoute?.kind === 'site');
+  const [showLearning, setShowLearning] = useState(initialRoute?.kind === 'learning');
   const [showResearch, setShowResearch] = useState<boolean | string>(initialRoute?.kind === 'research' ? initialRoute.id ?? true : false);
   const [researchSel, setResearchSel] = useState<{ id: string | null; tab: string }>({ id: initialRoute?.kind === 'research' ? initialRoute.id ?? null : null, tab: initialRoute?.kind === 'research' ? initialRoute.tab ?? 'build' : 'build' });
   const [researchKey, setResearchKey] = useState(0); // remount Research when Back/Forward changes the survey
@@ -547,7 +550,7 @@ export default function CaseStudyBuilder({ account }: { account: Account }) {
   }, []);
   const [routeTick, setRouteTick] = useState(0);
   // Keep the address bar in step with what's open (Back and Forward work too).
-  const address = showSite && owner ? '#/site' : showResearch ? `#/research${researchSel.id ? `/${researchSel.id}${researchSel.tab !== 'build' ? `/${researchSel.tab}` : ''}` : ''}` : showHome ? '#/home' : `#/study/${study.id}`;
+  const address = showLearning && owner ? '#/learning' : showSite && owner ? '#/site' : showResearch ? `#/research${researchSel.id ? `/${researchSel.id}${researchSel.tab !== 'build' ? `/${researchSel.tab}` : ''}` : ''}` : showHome ? '#/home' : `#/study/${study.id}`;
   const firstAddress = useRef(true);
   useEffect(() => {
     if (routeLoading.current || location.hash === SET_PASSWORD_HASH) return;
@@ -558,8 +561,9 @@ export default function CaseStudyBuilder({ account }: { account: Account }) {
   useEffect(() => {
     const go = () => {
       const r = parseRoute(); if (!r) return;
-      if (r.kind === 'site') { setShowResearch(false); setShowSite(true); return; }
-      setShowSite(false);
+      if (r.kind === 'site') { setShowResearch(false); setShowLearning(false); setShowSite(true); return; }
+      if (r.kind === 'learning') { setShowResearch(false); setShowSite(false); setShowLearning(true); return; }
+      setShowSite(false); setShowLearning(false);
       if (r.kind === 'home') { setShowResearch(false); setShowHome(true); return; }
       if (r.kind === 'research') { setShowHome(false); setResearchSel({ id: r.id ?? null, tab: r.tab ?? 'build' }); setShowResearch(r.id ?? true); setResearchKey(k => k + 1); return; }
       setShowResearch(false); setShowHome(false);
@@ -694,9 +698,10 @@ export default function CaseStudyBuilder({ account }: { account: Account }) {
   };
 
   const openStudy = (next: BuilderStudy) => { void saveStudy(study).catch(() => undefined); setStudy(migrateStudy(next)); setSelectedId(null); setShowHome(false); setMessage(null); window.scrollTo(0, 0); };
+  if (showLearning && owner) return <Suspense fallback={null}><Learning onExit={() => { setShowLearning(false); setShowHome(true); }} /></Suspense>;
   if (showSite && owner) return <Suspense fallback={null}><SiteVersions onExit={() => { setShowSite(false); setShowHome(true); }} /></Suspense>;
   if (showResearch) return <Suspense fallback={null}><ResearchWorkspace key={researchKey} project={{ id: study.id, title: study.title }} initialId={typeof showResearch === "string" ? showResearch : undefined} initialTab={researchSel.tab} onRoute={(id, tab) => setResearchSel(s => s.id === id && s.tab === tab ? s : { id, tab })} onExit={() => setShowResearch(false)} onAddSections={(sections, note) => { setStudy(previous => ({ ...previous, sections: [...previous.sections, ...sections] })); setSelectedId(sections[sections.length - 1]?.id ?? null); setShowResearch(false); setMessage({ text: `${note} It’s at the end of your case study.` }); }} /></Suspense>;
-  if (showHome) return <HomeGallery owner={owner} onOpenSite={owner ? () => { setShowHome(false); setShowSite(true); } : undefined} onOpenResearch={id => { setShowHome(false); setShowResearch(id ?? true); }} current={study} onOpen={openStudy} onNew={async () => { const fresh = freshCopy(lucidExample, "Untitled case study"); await saveStudy(fresh).catch(() => undefined); openStudy(fresh); }} />;
+  if (showHome) return <HomeGallery owner={owner} onOpenSite={owner ? () => { setShowHome(false); setShowSite(true); } : undefined} onOpenLearning={owner ? () => { setShowHome(false); setShowLearning(true); } : undefined} onOpenResearch={id => { setShowHome(false); setShowResearch(id ?? true); }} current={study} onOpen={openStudy} onNew={async () => { const fresh = freshCopy(lucidExample, "Untitled case study"); await saveStudy(fresh).catch(() => undefined); openStudy(fresh); }} />;
 
   return <div className={`csb-app csb-view-${view} ${leftOpen ? "" : "hide-left"} ${rightOpen && !inspectorHost && !leftOpen ? "" : "hide-right"} ${leftOpen ? "has-side-tabs" : ""} ${leftOpen && leftRail ? "left-rail-tabs" : ""}`} style={{ ["--csb-left-w" as string]: `${leftRail ? 60 : Math.max(panelW.left, 400)}px`, ["--csb-right-w" as string]: `${panelW.right}px`, /* The side panel floats over the page: the page is laid out beside the slim rail, and --under-l is how far the open panel reaches past it. */ ["--inset-l" as string]: leftOpen ? "92px" : "0px", ["--under-l" as string]: leftOpen && !leftRail && view !== "preview" ? `${Math.max(panelW.left, 400) - 60}px` : "0px", ["--inset-r" as string]: slidePane && view !== "preview" ? `calc(min(${slideW}px, 60vw) + 32px)` : rightOpen && !leftOpen ? `${panelW.right + 32}px` : "0px" }}>
     <header className="csb-studio-header"><button type="button" className="csb-wordmark csb-wordmark-home" onClick={() => { void saveStudy(study).finally(() => setShowHome(true)); }} title="Home: all your case studies"><span className="csb-wordmark-icon">✳</span>Case Study Studio</button><span className="csb-header-separator" /><span className="csb-header-project" title={study.title}>{study.title}</span><div className="csb-hdr-modes" role="group" aria-label="Mode">
