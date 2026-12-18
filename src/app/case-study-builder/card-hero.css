@@ -106,3 +106,4 @@ html.csb-landing .csb-card-hero-card,html.csb-landing .csb-card-hero-copy,html.c
 .csb-card-hero-card:not(.is-stone) .csb-card-hero-facts dd{color:#f4f1ec}
 .csb-card-hero-card.is-stone .csb-card-hero-facts dt{color:#67615a}
 .csb-card-hero-card.is-stacked .csb-card-hero-facts{max-width:none}
+.csb-card-hero-card.is-gray{background:radial-gradient(70% 90% at 50% 0%,rgba(255,255,255,.7) 0%,rgba(255,255,255,0) 70%),linear-gradient(180deg,#f6f6f6 0%,#ececec 100%)}
