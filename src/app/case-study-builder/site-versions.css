@@ -77,3 +77,8 @@
   .sv-row span{text-align:left;grid-column:1/-1}
 }
 @media (prefers-reduced-motion:reduce){.sv *{transition:none!important}}
+/* Case studies opened, per link (Dec 18) */
+.sv-opens { margin-top: 18px; padding-top: 14px; border-top: 1px solid #ebe8e4; }
+.sv-opens ul { list-style: none; margin: 8px 0 0; padding: 0; }
+.sv-opens li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid #f0ede9; font-size: 13.5px; }
+.sv-opens li span:first-child { color: #1c1917; }

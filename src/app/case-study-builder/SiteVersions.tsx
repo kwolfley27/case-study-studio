@@ -26,6 +26,8 @@ const validSlug = (s: string) => /^[a-z0-9][a-z0-9-]{1,39}$/.test(s);
 const blank = (): Version => ({ slug: '', company: '', hello: '', work_order: [], hidden: [], resume_url: null, resume_name: null });
 const linkOf = (slug: string) => `${SITE}/for/${slug}`;
 const when = (iso?: string | null) => iso ? new Date(iso).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
+/** Names for case studies whose counted id is a Studio link rather than a homepage card. */
+const STUDY_NAMES: Record<string, string> = { 'untitled-case-study': 'Cricut concept', 'cricut-talk-version-2077': 'Cricut concept (talk version)', phyllo: 'Phyllo', attendease: 'AttendEase', lucid: 'Lucid', 'lucid-solving-the-wrong-problem': 'Lucid: solving the wrong problem', 'lucid-license-chip-clarity': 'Lucid: license chip', 'apple-camera': 'Apple camera concept', reviive: 'Reviive' };
 const opened = (v: Version) => v.first_opened_at ? `First opened ${when(v.first_opened_at)}${v.opens && v.opens > 1 ? ` · ${v.opens} opens` : ''}` : 'Not opened yet';
 
 export function SiteVersions({ onExit }: { onExit: () => void }) {
@@ -49,6 +51,19 @@ export function SiteVersions({ onExit }: { onExit: () => void }) {
     if (next) { setSel(next.slug); setDraft({ ...blank(), ...next, hello: next.hello ?? '' }); setSlugTouched(true); }
   };
   useEffect(() => { void load(); }, []);
+  // Which case studies people clicked into, per link (Dec 18). Counted on the site, nothing about the person.
+  const [opensBy, setOpensBy] = useState<Record<string, { study: string; opens: number; last: string }[]>>({});
+  useEffect(() => { void supabase().rpc('case_opens_summary').then(({ data }) => {
+    const by: Record<string, { study: string; opens: number; last: string }[]> = {};
+    for (const r of (data ?? []) as { version: string | null; study: string; opens: number; last_opened: string }[]) (by[r.version ?? ''] ??= []).push({ study: r.study, opens: Number(r.opens), last: r.last_opened });
+    setOpensBy(by);
+  }); }, []);
+  const studyName = (id: string) => ordered.find(i => i.id === id)?.title ?? STUDY_NAMES[id] ?? id.replace(/^(cs|pj)-/, '').replace(/-/g, ' ').replace(/^./, c => c.toUpperCase());
+  const Opens = ({ of, label }: { of: string; label: string }) => { const rows = opensBy[of] ?? []; return <div className="sv-opens">
+    <span className="sv-label">{label}</span>
+    {rows.length ? <ul>{rows.map(r => <li key={r.study}><span>{studyName(r.study)}</span><span className="sv-muted">{r.opens} {r.opens === 1 ? 'open' : 'opens'} · last {when(r.last)}</span></li>)}</ul>
+      : <p className="sv-muted">No case studies opened yet.</p>}
+  </div>; };
 
   const saved = list?.find(v => v.slug === sel) ?? null;
   const dirty = useMemo(() => !saved || JSON.stringify(pickFields(saved)) !== JSON.stringify(pickFields(draft)), [saved, draft]);
@@ -171,6 +186,8 @@ export function SiteVersions({ onExit }: { onExit: () => void }) {
         </div>
         {saved && <p className="sv-muted">{opened(saved)}{saved.last_opened_at && saved.opens && saved.opens > 1 ? `, last ${when(saved.last_opened_at)}` : ''}. Your own previews and Open don’t count.</p>}
         {note && <p className={`sv-note${note.error ? ' is-error' : ''}`} role={note.error ? 'alert' : 'status'}>{note.text}</p>}
+        {saved && <Opens of={saved.slug} label="Case studies opened from this link" />}
+        <Opens of="" label="Case studies opened from your usual homepage" />
       </div>
     </section>
 
