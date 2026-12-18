@@ -429,7 +429,7 @@ export function CaseStudyCanvas({ editZoom = null, hideNav = false, layoutTarget
   useHoverFocus(articleRef, !editorMode && !bare);
   useReadingFocus(articleRef, !editorMode && !bare && study.focusMode !== false);
   usePageScale(articleRef, editorMode, editZoom);
-  return <StudyMeta.Provider value={{ slug: study.slug, published: !!(study as { publishedAt?: string }).publishedAt || !editorMode, title: study.title }}><MotionPrefs.Provider value={{ force: forceMotion, level: study.motion ?? "expressive" }}><article ref={articleRef} data-devices-page={study.deviceStyle === "frameless" ? "frameless" : undefined} className={`csb-motion-${study.motion ?? "expressive"} csb-canvas csb-theme-${study.theme ?? "editorial"} ${editorMode ? "csb-canvas-editable" : ""} ${showNav ? "has-side-nav" : ""}`} data-brand={study.brand ? "" : undefined} data-grad={study.accentGradient && study.accent2 ? "" : undefined} data-nograd={study.accentGradient && study.gradientOff?.length ? study.gradientOff.join(" ") : undefined} style={{ ...brandStyleVars(study.brand), "--csb-accent": study.accent, "--csb-accent-2": study.accent2 || study.accent, ...(study.accentGradient && study.accent2 ? { "--csb-accent-fill": `linear-gradient(120deg, ${study.accent}, ${study.accent2})`, "--csb-accent-grad-v": `linear-gradient(to top, ${study.accent}, ${study.accent2})` } : {}) } as React.CSSProperties}>
+  return <StudyMeta.Provider value={{ slug: study.slug, published: !!(study as { publishedAt?: string }).publishedAt || !editorMode, title: study.title }}><MotionPrefs.Provider value={{ force: forceMotion, level: study.motion ?? "expressive" }}><article ref={articleRef} data-devices-page={study.deviceStyle === "frameless" ? "frameless" : undefined} className={`csb-motion-${study.motion ?? "expressive"} csb-canvas csb-theme-${study.theme ?? "editorial"} ${editorMode ? "csb-canvas-editable" : ""} ${showNav ? "has-side-nav" : ""}`} data-brand={study.brand ? "" : undefined} data-grad={study.accentGradient && study.accent2 ? "" : undefined} data-nograd={study.accentGradient && study.gradientOff?.length ? study.gradientOff.join(" ") : undefined} style={{ ...brandStyleVars(study.brand), "--csb-accent": study.accent, "--csb-accent-ink": accentInk(study.accent), "--csb-accent-2": study.accent2 || study.accent, ...(study.accentGradient && study.accent2 ? { "--csb-accent-fill": `linear-gradient(120deg, ${study.accent}, ${study.accent2})`, "--csb-accent-grad-v": `linear-gradient(to top, ${study.accent}, ${study.accent2})` } : {}) } as React.CSSProperties}>
     {study.accentGradient && study.accent2 && <svg className="csb-grad-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs><linearGradient id="csb-accent-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style={{ stopColor: "var(--csb-accent)" }} /><stop offset="1" style={{ stopColor: "var(--csb-accent-2)" }} /></linearGradient></defs></svg>}
     {headSpace > 0 && <div className="csb-embed-head" style={{ height: headSpace }} aria-hidden="true" />}
     {showNav && <SideNav study={study} editorMode={editorMode} onEditSection={onEditSection} onBack={onBack} />}
@@ -561,4 +561,15 @@ export function studyPictures(study: BuilderStudy): string[] {
     readFree(s).els.forEach(e => add(e.src)); (readStack(s)?.items ?? []).forEach(i => add(i.src));
   }
   return [...out];
+}
+
+/* A bright accent (like Cricut's #00c08b) stays as it is for shapes and fills; text in the accent uses a darker
+   shade of the same hue so it still reads at 4.5:1 on the light page (Dec 18). Dark sections use the accent itself. */
+function accentInk(hex?: string) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex?.trim() ?? ''); if (!m) return undefined;
+  let [r, g, b] = [0, 2, 4].map(i => parseInt(m[1].slice(i, i + 2), 16));
+  const lum = (r: number, g: number, b: number) => { const f = (c: number) => { c /= 255; return c <= .03928 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4; }; return .2126 * f(r) + .7152 * f(g) + .0722 * f(b); };
+  const paper = lum(253, 252, 252);
+  for (let k = 0; k < 40 && (paper + .05) / (lum(r, g, b) + .05) < 4.6; k++) { r *= .95; g *= .95; b *= .95; }
+  return '#' + [r, g, b].map(c => Math.round(c).toString(16).padStart(2, '0')).join('');
 }
