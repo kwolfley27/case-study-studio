@@ -13,7 +13,7 @@ import './present-builds.css';
   (scroller = the window).
 */
 
-const SLIDES = '.csb-canvas > .csb-hx, .csb-doc-main > .csb-reveal-header, .csb-doc-main > .csb-hero, .csb-doc-main > div > .csb-card-hero, .csb-doc-main > .csb-story-section, .csb-doc-main .csb-phase-body > .csb-phase-open, .csb-doc-main .csb-phase-step > .csb-story-section, .csb-doc-main .csb-sc-story > .csb-sc-steps > .csb-sc-step, .csb-doc-main > .csb-canvas-end';
+const SLIDES = '.csb-canvas > .csb-hx, .csb-doc-main > .csb-reveal-header, .csb-doc-main > .csb-hero, .csb-doc-main > div > .csb-card-hero, .csb-doc-main > .csb-story-section, .csb-doc-main .csb-phase-body > .csb-phase-open, .csb-doc-main .csb-phase-step > .csb-story-section, .csb-doc-main .csb-more-body > .csb-story-section, .csb-doc-main .csb-sc-story > .csb-sc-steps > .csb-sc-step, .csb-doc-main > .csb-canvas-end';
 
 export function PresentMode({ scroller, onExit }: { scroller: () => HTMLElement | null; onExit: () => void }) {
   const [index, setIndex] = useState(0);

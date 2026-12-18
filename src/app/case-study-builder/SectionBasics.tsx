@@ -1,3 +1,4 @@
+import { isTucked, moreLabelOf } from './MoreLayer';
 import { introHidden, navLabelFor, type BuilderStudy, type CaseStudySection } from './model';
 
 /*
@@ -64,6 +65,9 @@ export function SectionBasics({ study, section, onChange, onChangeOther }: { stu
     </div>}
 
     <Switch label="Focus the slide on the visual" hint="In Present mode only. Off, the slide shows the same words and pictures as the page. On, paragraphs and extra stills step off the slide so the main picture or video is as large as possible." on={o.slideFocus === 'on'} onChange={v => set({ slideFocus: v ? 'on' : undefined })} />
+
+    {idx > 0 && section.kind !== 'coverHero' && <Switch label="Tuck under Read more" hint="Hides this section behind a Read more button at the end of the section above, so the page shows the short version. Readers open it in place. It stays open while you edit and present." on={isTucked(section)} onChange={v => set({ more: v ? 'in' : undefined })} />}
+    {isTucked(section) && (() => { let p = idx - 1; while (p > 0 && (isTucked(study.sections[p]) || study.sections[p].hidden)) p--; const parent = study.sections[p]; return parent && <label className="csb-sb-chapter"><span className="csb-sb-label">Button on “{navLabelFor(parent)}”</span><input value={String(parent.options?.moreLabel ?? '')} placeholder="Read more" aria-label="Button label" onChange={e => onChangeOther(parent.id, { options: { ...(parent.options ?? {}), moreLabel: e.target.value } })} /><small className="csb-sb-hint">Say what's inside, like “How I found the problem”. Shows “{moreLabelOf(parent)}” now.</small></label>; })()}
 
     <Switch label="Part of a chapter" hint="Groups this with the sections next to it under one name. A small step menu stays pinned beside them while someone reads." on={!!g} onChange={v => v ? startChapter() : set({ group: '' })} />
     {g && <div className="csb-sb-chapter">
