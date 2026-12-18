@@ -64,7 +64,8 @@ export default function PublishedCaseStudy({ slug, embed = false }: { slug: stri
     const ready = () => { if (window.parent === window) return; window.parent.postMessage({ type: "csb-ready" }, "*");
       window.parent.postMessage({ type: "csb-hero", card: box(document.querySelector(".csb-card-hero-card")), device: box(document.querySelector(".csb-card-hero-device .csb-hx-desktop")) }, "*"); };
     const id = location.hash.match(/[?&]s=([a-zA-Z0-9-]+)/)?.[1];
-    if (!id) { requestAnimationFrame(() => requestAnimationFrame(ready)); return; }
+    // A hidden page (the website measuring where the hero lands) gets no animation frames, so a timer backs the frames up.
+    if (!id) { let sent = false; const once = () => { if (sent) return; sent = true; if (document.fonts) document.fonts.ready.then(ready, ready); else ready(); }; requestAnimationFrame(() => requestAnimationFrame(once)); const t = setTimeout(once, 120); return () => clearTimeout(t); }
     let stopped = false, cancelled = false;
     const stop = () => { stopped = true; };
     const opts: AddEventListenerOptions = { passive: true, once: true };
