@@ -36,8 +36,11 @@ function Card({ study, current, onOpen, actions, note }: { study: BuilderStudy; 
   </article>;
 }
 
-export function HomeGallery({ current, onOpen, onNew, onOpenResearch, onOpenSite, owner = false }: { current: BuilderStudy; onOpen: (study: BuilderStudy) => void; onNew: () => void; onOpenResearch?: (id?: string) => void; onOpenSite?: () => void; owner?: boolean }) {
+export function HomeGallery({ current, onOpen, onNew, onOpenResearch, onOpenSite, onOpenLearning, owner = false }: { current: BuilderStudy; onOpen: (study: BuilderStudy) => void; onNew: () => void; onOpenResearch?: (id?: string) => void; onOpenSite?: () => void; onOpenLearning?: () => void; owner?: boolean }) {
   const [siteVersions, setSiteVersions] = useState<Array<{ slug: string; company: string; first_opened_at: string | null }>>([]);
+  const [learning, setLearning] = useState<{ posts: number; minutes: number } | null>(null);
+  useEffect(() => { if (onOpenLearning) void Promise.all([supabase().from('learning_posts').select('id', { count: 'exact', head: true }), supabase().from('learning_sessions').select('minutes').gte('started_at', weekStart())])
+    .then(([p, s]) => { if (!p.error && !s.error) setLearning({ posts: p.count ?? 0, minutes: (s.data ?? []).reduce((n: number, r: { minutes: number }) => n + r.minutes, 0) }); }, () => undefined); }, []);
   useEffect(() => { if (onOpenSite) void supabase().from('site_versions').select('slug, company, first_opened_at').order('updated_at', { ascending: false }).then(({ data }) => setSiteVersions(data ?? []), () => undefined); }, []);
   // Bring the case studies from katelynwolfley.design in as drafts (owner only, once each).
   const [importing, setImporting] = useState('');
@@ -96,6 +99,16 @@ export function HomeGallery({ current, onOpen, onNew, onOpenResearch, onOpenSite
         <button type="button" onClick={async () => { await restoreStudy(t.id); refresh(); }}>Restore</button>
         <button type="button" className="is-quiet" onClick={async () => { if (window.confirm(`Delete “${t.title}” for good?`)) { await purgeStudy(t.id); refresh(); } }}>Delete now</button></div>)}</div>
     </section>}
+    {onOpenLearning && <section className="csb-home-section">
+      <div className="csb-home-title"><h2>Learning</h2><p>Posts about what you watch and read, and a timer for the time you spend on each topic.</p></div>
+      <div className="csb-home-research">
+        <button type="button" className="csb-home-study is-new" onClick={onOpenLearning}><Plus size={16} /><strong>{learning?.posts ? 'Open learning' : 'Start your learning log'}</strong></button>
+        {learning && (learning.posts > 0 || learning.minutes > 0) && <button type="button" className="csb-home-study" onClick={onOpenLearning}>
+          <strong>{learning.minutes >= 60 ? `${Math.floor(learning.minutes / 60)} h ${learning.minutes % 60 ? `${learning.minutes % 60} min` : ''}`.trim() : `${learning.minutes} min`} this week</strong>
+          <small>{learning.posts} {learning.posts === 1 ? 'post' : 'posts'}</small>
+        </button>}
+      </div>
+    </section>}
     {onOpenSite && <section className="csb-home-section">
       <div className="csb-home-title"><h2>Site versions</h2><p>Your homepage tailored for one company, with its own link: the order of your work, a hello line and the resume to send.</p></div>
       <div className="csb-home-research">
@@ -125,3 +138,6 @@ export function HomeGallery({ current, onOpen, onNew, onOpenResearch, onOpenSite
     </section>}
   </main>;
 }
+
+/** Monday 00:00 this week, as an ISO time. */
+function weekStart() { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.toISOString(); }
