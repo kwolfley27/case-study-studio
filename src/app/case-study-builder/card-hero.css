@@ -93,3 +93,6 @@ html.csb-presenting .csb-card-hero-card .csb-frame-picker{display:none}
 
 /* Opened by a card on the website (land=1): the site flies the device into place itself, so nothing grows in here. */
 html.csb-landing .csb-card-hero-card,html.csb-landing .csb-card-hero-copy,html.csb-landing .csb-card-hero-work,html.csb-landing .csb-card-hero-facts{animation:none!important}
+
+/* Tan (Dec 18): a very light warm tan, matching the Cricut header on katelynwolfley.design. Text colours come from Stone. */
+.csb-card-hero-card.is-tan{background:radial-gradient(70% 90% at 50% 0%,rgba(255,255,255,.6) 0%,rgba(255,255,255,0) 70%),linear-gradient(180deg,#f6f2ec 0%,#ede6db 100%)}

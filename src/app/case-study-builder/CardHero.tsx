@@ -46,7 +46,7 @@ export function CardHero({ study, editorMode, showFacts }: { study: BuilderStudy
   const titleScale = useTransform(rise, [0, 1], [1, .97]);
   const titleBlur = useTransform(rise, [0, 1], ['blur(0px)', 'blur(5px)']);
   return <header className="csb-card-hero">
-    <div className={`csb-card-hero-card${noWork ? ' no-work' : ''}${study.hero?.cardTone === 'stone' ? ' is-stone' : ''}${study.hero?.cardLayout === 'stacked' ? ' is-stacked' : ''}${study.hero?.slideTilt === 'straight' ? ' is-straight' : ''}`}>
+    <div className={`csb-card-hero-card${noWork ? ' no-work' : ''}${study.hero?.cardTone === 'stone' || study.hero?.cardTone === 'tan' ? ' is-stone' : ''}${study.hero?.cardTone === 'tan' ? ' is-tan' : ''}${study.hero?.cardLayout === 'stacked' ? ' is-stacked' : ''}${study.hero?.slideTilt === 'straight' ? ' is-straight' : ''}`}>
       <motion.div ref={copyRef} className="csb-card-hero-copy" style={fade ? { opacity: titleOpacity, scale: titleScale, filter: titleBlur } : undefined}>
         {(editorMode || study.client?.trim()) && <p className="csb-card-hero-label"><EditableText field="client" value={study.client} /></p>}
         <h1><EditableText field="title" value={study.title} /></h1>
