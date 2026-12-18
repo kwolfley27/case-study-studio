@@ -61,9 +61,9 @@ export function CardHero({ study, editorMode, showFacts }: { study: BuilderStudy
             : editorMode ? <div className="csb-card-hero-art is-empty" data-image-slot="hero"><span>Click to add the work</span></div> : null}
         {study.heroSpot?.on && <HeroSpot spot={study.heroSpot} />}
       </div>}
+      {showFacts && facts.length > 0 && <dl className="csb-card-hero-facts">
+        {facts.map((f, i) => <div key={i} className={!f.value.trim() ? 'is-empty' : ''}><dt><EditableText field={`facts.${i}.label`} value={f.label} /></dt><dd><EditableText field={`facts.${i}.value`} value={f.value} /></dd></div>)}
+      </dl>}
     </div>
-    {showFacts && facts.length > 0 && <dl className="csb-card-hero-facts">
-      {facts.map((f, i) => <div key={i} className={!f.value.trim() ? 'is-empty' : ''}><dt><EditableText field={`facts.${i}.label`} value={f.label} /></dt><dd><EditableText field={`facts.${i}.value`} value={f.value} /></dd></div>)}
-    </dl>}
   </header>;
 }
