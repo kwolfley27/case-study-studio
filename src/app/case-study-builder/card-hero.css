@@ -117,3 +117,6 @@ html.csb-landing .csb-card-hero-card,html.csb-landing .csb-card-hero-copy,html.c
 .csb-card-hero-card.is-gray{background:radial-gradient(70% 90% at 50% 0%,rgba(255,255,255,.7) 0%,rgba(255,255,255,0) 70%),linear-gradient(180deg,#f4f4f4 0%,#e6e6e6 100%)}
 .csb-card-hero-card.is-gray .csb-card-hero-facts dt,.csb-card-hero-card.is-gray .csb-card-hero-label,.csb-card-hero-card.is-gray .csb-card-hero-summary{color:#5e5e5e}
 .csb-card-hero-card.is-gray .csb-card-hero-facts>div{border-top-color:rgba(0,0,0,.12)}
+/* Details always on one row (Dec 21): equal columns however many there are, so the row under a narrower device never wraps
+   into two. Phones keep two by two. */
+@media (min-width:701px){.csb-card-hero-card .csb-card-hero-facts{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}}
