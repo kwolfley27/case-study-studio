@@ -157,3 +157,12 @@
 .csb-steps-edit button:focus-visible{outline:2px solid #1c1917;outline-offset:2px}
 .csb-steps-edit span{font-size:13px;color:#67615a}
 .csb-variant-dark .csb-steps-edit button{color:#f5f3f1;border-color:#ffffff55}.csb-variant-dark .csb-steps-edit span{color:#ffffffb3}
+
+/* Quieter step arrows (Dec 21): the solid black circles were the darkest thing on the page. Now white pills with a
+   hairline (beside the words) or a whisper shadow (on top of a picture), ink icons, and a taupe hover. */
+.csb-steps-nav button{background:#fff;color:#1c1917;box-shadow:inset 0 0 0 1px #e3dfda}
+.csb-steps-nav button:hover{background:#f5f3f1;transform:scale(1.04)}
+.csb-steps-arrow{background:rgba(253,252,252,.94);color:#1c1917;box-shadow:0 0 0 1px rgba(0,0,0,.06),0 4px 14px rgba(0,0,0,.12)}
+.csb-steps-arrow:hover{background:#fff}
+.csb-variant-dark .csb-steps-nav button{background:rgba(255,255,255,.08);color:#fdfcfc;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+.csb-variant-dark .csb-steps-nav button:hover{background:rgba(255,255,255,.16)}
