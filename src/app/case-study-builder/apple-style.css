@@ -515,9 +515,9 @@
    cards. The accent colour is kept for visuals (charts, timeline,
    pointers) instead of labels. */
 .csb-canvas.csb-theme-editorial{
-  --t-paper:#fdfcfc;--t-surface:#f5f3f1;--t-stone:#ebe8e4;--t-line:#e6e2dd;--t-line2:#ebe8e4;
-  --t-ink:#0f0e0d;--t-graphite:#44403b;--t-body:#67615a;--t-muted:#6f6961;--t-dim:#a59f97;--t-night:#161411;
-  --csb-white:#fdfcfc;--csb-gray:#f5f3f1;--csb-black:#161411;--csb-text:#0f0e0d;--csb-secondary:#67615a;--csb-rule:#e6e2dd;--csb-ink:#0f0e0d;--csb-muted:#67615a;--csb-line:#ebe8e4;
+  --t-paper:#faf8f5;--t-surface:#f5f3f1;--t-stone:#ebe8e4;--t-line:#e6e2dd;--t-line2:#ebe8e4;
+  --t-ink:#1c1917;--t-read:#44403b;--t-graphite:#44403b;--t-body:#67615a;--t-muted:#6f6961;--t-dim:#a59f97;--t-night:#161411;
+  --csb-white:#faf8f5;--csb-gray:#f5f3f1;--csb-black:#161411;--csb-text:#1c1917;--csb-secondary:#67615a;--csb-rule:#e6e2dd;--csb-ink:#0f0e0d;--csb-muted:#67615a;--csb-line:#ebe8e4;
   --ed-display:"Inter",ui-sans-serif,system-ui,sans-serif;--ed-mono:"Inter",ui-sans-serif,system-ui,sans-serif;
   background:var(--t-paper);color:var(--t-ink);font-family:var(--brand-body,var(--ed-display));letter-spacing:0;
   -webkit-font-smoothing:antialiased;
@@ -2892,7 +2892,7 @@ html.csb-holding{overflow:hidden}
    Light: body #67615a and muted #6f6961 pass 4.5:1 on paper and taupe; on stone, muted steps darker.
    Dark sections keep the light ash, which reads well on near-black. */
 .csb-theme-editorial :is(.csb-variant-tinted,.csb-iso.is-stone,.csb-trio.is-stone,.csb-fd){--t-muted:#67615a}
-.csb-canvas .csb-variant-dark,.csb-canvas .is-dark,.csb-ss.is-held{--t-muted:#a59f97;--t-body:#c9c4bd}
+.csb-canvas .csb-variant-dark,.csb-canvas .is-dark,.csb-ss.is-held{--t-muted:#a59f97;--t-body:#c9c4bd;--t-read:#e4e0da}
 
 .csb-variant-dark .csb-research-evidence,.csb-theme-editorial .csb-variant-dark .csb-research-evidence{color:var(--t-muted,#a59f97)!important}
 .csb-wt-chip small{opacity:.9}
