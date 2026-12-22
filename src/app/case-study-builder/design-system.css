@@ -374,4 +374,8 @@
 
   /* The end card bleeds like the header card. */
   html:not(.csb-presenting) .csb-canvas.has-side-nav:not(.csb-canvas-editable) .csb-doc-main>.csb-canvas-end{margin-left:calc(12px - var(--g-x))!important}
+  /* Chapter openers start on the text edge (they had their own 35px inset), and side-by-side pictures split on the
+     column gutter so each picture spans whole columns. */
+  html:not(.csb-presenting) .csb-canvas.has-side-nav:not(.csb-canvas-editable) .csb-doc-main .csb-phase-open{padding-left:0!important;padding-right:0!important;margin-left:0!important}
+  html:not(.csb-presenting) .csb-canvas.has-side-nav:not(.csb-canvas-editable) .csb-story-section :is(.csb-pair-grid,.csb-pics.is-two,.csb-pics.is-three,.csb-pics.is-bento){column-gap:var(--g-g)!important}
 }
