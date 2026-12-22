@@ -194,3 +194,7 @@
 .csb-canvas:not(.csb-canvas-editable) .csb-story-section :is(.csb-pair-grid,.csb-pics:not(.is-steps),.csb-rec,.csb-section-inner>.csb-photo:not(.csb-photo-n1)){--csb-wide:max(100%,min(900px,calc(100vw - 560px)));width:var(--csb-wide);max-width:none;margin-left:0}
 /* (Dec 21: the wide pictures line up with the text's left edge and run past it on the right.) */
 /* (The before / after row title stays in the reading column: only its picture grid goes wide.) */
+/* Accent backdrop (Dec 21): the picture floats on the same light accent wash as the recordings, with room around it,
+   rounded corners and a soft shadow, so a cropped dialog reads as a window over the app rather than part of the page. */
+.csb-pics.has-stage .csb-pic-frame{padding:clamp(20px,6%,64px);border-radius:clamp(16px,2cqw,24px);background:radial-gradient(90% 80% at 0% 0%,color-mix(in srgb,var(--csb-accent) 14%,#fff) 0%,transparent 70%),linear-gradient(135deg,color-mix(in srgb,var(--csb-accent) 22%,#fff) 0%,color-mix(in srgb,var(--csb-accent) 40%,#fff) 100%);box-shadow:none}
+.csb-pics.has-stage .csb-pic-frame > *{border-radius:clamp(8px,1.2cqw,14px);overflow:hidden;box-shadow:0 1px 2px #0000000f,0 18px 40px -18px #00000040}
