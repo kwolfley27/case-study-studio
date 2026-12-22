@@ -11,13 +11,13 @@ import './inline-pics.css';
   or a bento grid of five. Stored on the section as options.pics (a small JSON string, so every section kind can have
   it without changing the case study format). Empty spots only show while editing.
 */
-export type PicsLayout = 'one' | 'two' | 'three' | 'bento' | 'steps';
+export type PicsLayout = 'one' | 'two' | 'three' | 'bento' | 'steps' | 'pairs';
 type Pic = { image?: string; caption?: string; note?: string; fit?: string; /** A step added in the editor that has no picture yet. */ blank?: boolean };
-type Pics = { layout: PicsLayout; items: Pic[]; /** How wide the pictures sit: full (default), medium or small. */ size?: 'm' | 's'; /** Steps: the words sit on the left of the picture instead of under it. */ side?: boolean; /** Steps with words beside: a title at the top of the words column. */ title?: string };
-export const PIC_COUNT: Record<PicsLayout, number> = { one: 1, two: 2, three: 3, bento: 5, steps: 12 };
+type Pics = { layout: PicsLayout; items: Pic[]; /** How wide the pictures sit: full (default), medium or small. */ size?: 'm' | 's'; /** Steps: the words sit on the left of the picture instead of under it. */ side?: boolean; /** Steps with words beside: a title at the top of the words column. */ title?: string; /** Before / after: the labels over the two columns. */ a?: string; b?: string };
+export const PIC_COUNT: Record<PicsLayout, number> = { one: 1, two: 2, three: 3, bento: 5, steps: 12, pairs: 16 };
 export const readPics = (section: Pick<CaseStudySection, 'options'>): Pics | null => {
   const raw = section.options?.pics; if (typeof raw !== 'string' || !raw) return null;
-  try { const p = JSON.parse(raw) as Pics; return p && PIC_COUNT[p.layout] ? { layout: p.layout, items: Array.isArray(p.items) ? p.items : [], ...(p.size === 'm' || p.size === 's' ? { size: p.size } : {}), ...(p.side ? { side: true } : {}), ...(typeof p.title === 'string' && p.title ? { title: p.title } : {}) } : null; } catch { return null; }
+  try { const p = JSON.parse(raw) as Pics; return p && PIC_COUNT[p.layout] ? { layout: p.layout, items: Array.isArray(p.items) ? p.items : [], ...(p.size === 'm' || p.size === 's' ? { size: p.size } : {}), ...(p.side ? { side: true } : {}), ...(typeof p.title === 'string' && p.title ? { title: p.title } : {}), ...(typeof p.a === 'string' && p.a ? { a: p.a } : {}), ...(typeof p.b === 'string' && p.b ? { b: p.b } : {}) } : null; } catch { return null; }
 };
 /** The new options.pics value after changing the layout (pictures already added are kept, in order). */
 export const picsWithLayout = (section: Pick<CaseStudySection, 'options'>, layout: PicsLayout | null) => {
@@ -43,7 +43,7 @@ export function InlinePics({ section, editorMode, selected }: { section: CaseStu
   const host = typeof document !== 'undefined' ? document.getElementById('csb-context-bar') : null;
   const pickerEl = editorMode && selected && <div className="csb-pics-picker" role="group" aria-label="Pictures in this section" onClick={e => e.stopPropagation()}>
     <span>Pictures</span>
-    {([[null, 'None'], ['one', '1'], ['two', '2'], ['three', '3'], ['bento', 'Bento'], ['steps', 'Steps']] as const).map(([v, l]) =>
+    {([[null, 'None'], ['one', '1'], ['two', '2'], ['three', '3'], ['bento', 'Bento'], ['steps', 'Steps'], ['pairs', 'Before / after']] as const).map(([v, l]) =>
       <button key={l} type="button" aria-pressed={(pics?.layout ?? null) === v} onClick={() => setLayout(v)}>{l}</button>)}
     {pics?.layout === 'steps' && <><i className="csb-pics-picker-sep" aria-hidden="true" /><span>Words</span>
       {([[false, 'Below'], [true, 'Left']] as const).map(([v, l]) => <button key={l} type="button" aria-pressed={!!pics.side === v} onClick={() => outer.edit?.('options.pics', JSON.stringify({ ...pics, side: v || undefined }))}>{l}</button>)}</>}
@@ -59,11 +59,38 @@ export function InlinePics({ section, editorMode, selected }: { section: CaseStu
   // Captions are edited in place; the change is written back into options.pics.
   const edit = outer.edit ? (field: string, value: string) => {
     if (field === 'pics.title') { outer.edit!('options.pics', JSON.stringify({ ...pics, title: value.trim() || undefined })); return; }
+    if (field === 'pics.a' || field === 'pics.b') { outer.edit!('options.pics', JSON.stringify({ ...pics, [field.slice(5)]: value.trim() || undefined })); return; }
     const m = field.match(/^pic\.(\d+)\.(caption|note|fit)$/); if (!m) return;
     const items = [...pics.items]; const k = Number(m[1]); while (items.length <= k) items.push({});
     items[k] = { ...items[k], [m[2]]: value || undefined };
     outer.edit!('options.pics', JSON.stringify({ ...pics, items }));
   } : undefined;
+  if (pics.layout === 'pairs') {
+    // Before / after (Dec 21): one row per point. Its title (the first picture's caption), then the two pictures side by
+    // side under the two column labels. Pictures k = 2r (before) and 2r + 1 (after). While editing, one empty row stays
+    // at the end to add another.
+    const rows = Array.from({ length: PIC_COUNT.pairs / 2 }, (_, r) => ({ r, b: pics.items[2 * r] ?? {}, a: pics.items[2 * r + 1] ?? {} }));
+    const filled = rows.filter(({ a, b }) => a.image || b.image || b.caption?.trim());
+    const list = editorMode ? [...filled, ...rows.filter(x => !filled.includes(x)).slice(0, 1)] : filled.filter(({ a, b }) => a.image || b.image);
+    const la = pics.a || 'Before', lb = pics.b || 'After';
+    const frame = (p: Pic, k: number) => <div className={`csb-pic-frame ${p.image ? '' : 'is-empty'}`} data-image-slot={editorMode ? picSlot(section.id, k) : undefined}>
+      {p.image ? <FramedMedia src={p.image} alt={p.caption || ''} fit={p.fit} natural onFit={editorMode && edit ? v => edit(`pic.${k}.fit`, v) : undefined} /> : <span>Add a picture</span>}
+    </div>;
+    return <>
+      {picker}
+      <EditingContext.Provider value={{ ...outer, edit }}>
+        <div className="csb-pairs" data-size={pics.size}>
+          {list.map(({ r, a, b }) => <section key={r} className="csb-pair">
+            {(editorMode || b.caption?.trim()) && <h3 className="csb-pair-title"><EditableText field={`pic.${2 * r}.caption`} value={b.caption || ''} /></h3>}
+            <div className="csb-pair-grid">
+              <figure className="csb-pic is-before"><figcaption className="csb-pair-label">{editorMode && edit ? <EditableText field="pics.a" value={la} /> : la}</figcaption>{frame(b, 2 * r)}</figure>
+              <figure className="csb-pic is-after"><figcaption className="csb-pair-label">{editorMode && edit ? <EditableText field="pics.b" value={lb} /> : lb}</figcaption>{frame(a, 2 * r + 1)}</figure>
+            </div>
+          </section>)}
+        </div>
+      </EditingContext.Provider>
+    </>;
+  }
   if (pics.layout === 'steps') {
     // One large picture at a time, with its title and a note on what is happening, and arrows to step through.
     // Nothing moves while stepping: the stage takes the shape of the tallest picture (every picture fits inside it),
