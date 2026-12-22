@@ -60,9 +60,12 @@ async function readAll(): Promise<Trashed[]> {
     req.onerror = () => reject(req.error);
   });
 }
+/** Safety copies (made before big edits) stay saved but out of the library list: their id or title starts with "__",
+ *  or their title starts with "(backup)" or "Backup:". */
+export const isBackup = (s: { id: string; title?: string }) => s.id.startsWith('__') || /^(__|\(backup\)|backup:)/i.test((s.title || '').trim());
 export async function listStudies(): Promise<SavedStudy[]> {
   const all = await readAll();
-  return all.filter(s => !s.deletedAt && !s.id.startsWith('__')).sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
+  return all.filter(s => !s.deletedAt && !isBackup(s)).sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
 }
 export async function listTrash(): Promise<Trashed[]> {
   const all = await readAll(); const cutoff = Date.now() - 30 * 864e5;
