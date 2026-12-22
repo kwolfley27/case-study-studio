@@ -5602,3 +5602,9 @@ html.csb-presenting .csb-more-bar,html.csb-presenting .csb-more-end{display:none
 .csb-hx-desktop.is-imac .csb-hx-foot{background:linear-gradient(180deg,var(--imac-lite) 0,var(--imac) 60%,var(--imac-deep) 100%)!important}
 .csb-hx-desktop.is-imac .csb-hx-foot::after{background:radial-gradient(closest-side,#0000001a,#0000)!important}
 .csb-hx-desktop.is-imac .csb-hx-monitor::before{width:clamp(4px,.85%,9px)!important;top:.8%!important}
+/* Side menu, bigger (Dec 21): chapters 15px on laptops growing to 17px on big screens, sections a step smaller,
+   numbers to match, and a wider column so names wrap less. Was 13px everywhere. */
+.csb-canvas.has-side-nav{grid-template-columns:clamp(232px,15vw,300px) minmax(0,1fr)}
+.csb-canvas .csb-side-nav a{font-size:clamp(15px,.2vw + 12.2px,17px)!important;line-height:1.35}
+.csb-canvas .csb-side-nav .csb-side-sub a{font-size:clamp(14px,.18vw + 11.4px,16px)!important;padding-top:7px;padding-bottom:7px}
+.csb-canvas .csb-side-num{font-size:clamp(13px,.15vw + 10.8px,15px)}
