@@ -198,3 +198,8 @@
    rounded corners and a soft shadow, so a cropped dialog reads as a window over the app rather than part of the page. */
 .csb-pics.has-stage .csb-pic-frame{padding:clamp(20px,6%,64px);border-radius:clamp(16px,2cqw,24px);background:radial-gradient(90% 80% at 0% 0%,color-mix(in srgb,var(--csb-accent) 14%,#fff) 0%,transparent 70%),linear-gradient(135deg,color-mix(in srgb,var(--csb-accent) 22%,#fff) 0%,color-mix(in srgb,var(--csb-accent) 40%,#fff) 100%);box-shadow:none}
 .csb-pics.has-stage .csb-pic-frame > *{border-radius:clamp(8px,1.2cqw,14px);overflow:hidden;box-shadow:0 1px 2px #0000000f,0 18px 40px -18px #00000040}
+/* Softer backdrop (Dec 21): the wash behind recordings and backdrop pictures now comes from the real iMac pastel of the
+   study (Cricut: Apple's sage green #bcdac9) blended into the page colour, instead of the bright accent itself. Calm and
+   matched to the header iMac. */
+.csb-canvas{--wash-a:color-mix(in oklab,var(--imac-real,#bcdac9) 40%,var(--t-paper,#faf8f5));--wash-b:color-mix(in oklab,var(--imac-real,#bcdac9) 78%,var(--t-paper,#faf8f5))}
+.csb-pics.has-stage .csb-pic-frame,.csb-rec-bg-accent .csb-rec-stage,i.csb-rec-bg-accent{background:linear-gradient(135deg,var(--wash-a) 0%,var(--wash-b) 100%)!important}
