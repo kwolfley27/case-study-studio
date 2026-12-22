@@ -353,7 +353,7 @@
 }
 /* Swiss grid (Dec 21). Published pages sit on one 12-column grid: 1680px at most, centered, with outer margins of 20
    to 64px and gutters of 16 to 32px. Side menu: columns 1 and 2 (it stays pinned beside the page). Text: columns 4 to 9 (six columns, about 70
-   characters). Pictures, recordings and before / after rows: columns 4 to 11 (eight columns). The header card bleeds
+   characters); headings may run to column 11. Pictures, recordings and before / after rows: columns 4 to 11 (eight columns). The header card bleeds
    to the window edges, but its title, device and facts span the centered eight columns (3 to 10), and the four facts
    take two columns each. Under 1241px, where the side menu hides, the page keeps its centered single column. */
 .csb-canvas:not(.csb-canvas-editable){--g-m:clamp(20px,4vw,64px);--g-g:clamp(16px,1.6vw,32px);--g-w:min(100vw,1680px);--g-off:calc((100vw - var(--g-w)) / 2);--g-c:calc((var(--g-w) - 2 * var(--g-m) - 11 * var(--g-g)) / 12);--g-text:calc(6 * var(--g-c) + 5 * var(--g-g));--g-media:calc(8 * var(--g-c) + 7 * var(--g-g));--g-x:calc(var(--g-off) + var(--g-m) + 3 * var(--g-c) + 3 * var(--g-g))}
@@ -362,11 +362,14 @@
   html:not(.csb-presenting) .csb-canvas.has-side-nav:not(.csb-canvas-editable) .csb-doc-main{box-sizing:border-box!important;width:auto!important;max-width:none!important;margin:0!important;padding-left:var(--g-x)!important;padding-right:calc(var(--g-off) + var(--g-m) + var(--g-c) + var(--g-g))!important}
   html:not(.csb-presenting) .csb-canvas.has-side-nav:not(.csb-canvas-editable) .csb-doc-main .csb-story-section{padding-left:0!important;padding-right:0!important}
   html:not(.csb-presenting) .csb-canvas.has-side-nav:not(.csb-canvas-editable) .csb-doc-main .csb-section-inner{max-width:var(--g-media)!important;margin-left:0!important;margin-right:auto!important}
-  html:not(.csb-presenting) .csb-canvas.has-side-nav:not(.csb-canvas-editable) .csb-story-section :is(p.csb-section-body,p.csb-editorial-statement,p.csb-sb-text,.csb-section-intro,.csb-section-intro > p,.csb-rec-caption,.csb-narrative-body p,.csb-text-block p,.csb-editorial-statement):not(.csb-free *){max-width:min(100%,var(--g-text))!important}
+  html:not(.csb-presenting) .csb-canvas.has-side-nav:not(.csb-canvas-editable) .csb-story-section :is(p.csb-section-body,p.csb-editorial-statement,p.csb-sb-text:is([data-size=body],:not([data-size])),.csb-section-intro > p,.csb-rec-caption,.csb-narrative-body p,.csb-text-block p,.csb-editorial-statement):not(.csb-free *){max-width:min(100%,var(--g-text))!important}
   html:not(.csb-presenting) .csb-canvas.has-side-nav:not(.csb-canvas-editable) .csb-story-section :is(.csb-pair-grid,.csb-pics:not(.is-steps),.csb-rec,.csb-section-inner>.csb-photo:not(.csb-photo-n1)){--csb-wide:var(--g-media)!important;width:var(--g-media)!important;max-width:100%!important;margin-left:0!important}
   /* Header card: bleeds to the window, content on the centered eight columns. */
   html:not(.csb-presenting) .csb-canvas.has-side-nav:not(.csb-canvas-editable) .csb-card-hero{left:0!important;translate:calc(12px - var(--g-x)) 0!important}
   html:not(.csb-presenting) .csb-canvas:not(.csb-canvas-editable) .csb-card-hero-card.is-stacked{--ch-work:min(100%,var(--g-media))!important}
   html:not(.csb-presenting) .csb-canvas:not(.csb-canvas-editable) .csb-card-hero-card.is-stacked .csb-card-hero-copy{max-width:min(100%,var(--g-media))!important}
   html:not(.csb-presenting) .csb-canvas:not(.csb-canvas-editable) .csb-card-hero-card.is-stacked .csb-card-hero-facts{column-gap:var(--g-g)!important}
+  /* Headings run the eight media columns, so sentence headings wrap less; paragraphs stay on six. */
+  html:not(.csb-presenting) .csb-canvas.has-side-nav:not(.csb-canvas-editable) .csb-story-section :is(.csb-section-intro,.csb-section-intro h2,p.csb-sb-text:is([data-size=head],[data-size=sub],[data-size=display]),.csb-pair-title,.csb-steps-heading):not(.csb-free *){max-width:min(100%,var(--g-media))!important}
+
 }
