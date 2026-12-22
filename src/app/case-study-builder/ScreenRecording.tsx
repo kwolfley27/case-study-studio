@@ -276,6 +276,6 @@ export function ScreenRecording({ section, editorMode, onChange }: { section: Ca
         : <><span className="csb-rec-upload-bar"><i style={{ width: `${Math.round(upload.progress * 100)}%` }} /></span><span>{upload.note ?? `Uploading for your published page… ${Math.round(upload.progress * 100)}%`}</span>{upload.note && upload.progress < 1 && <button type="button" onClick={() => setUpload(null)}>Dismiss</button>}</>}
     </div>}
     {busy === 'recording' && <div className="csb-rec-recording" role="status"><span /> Recording… <button type="button" onClick={() => stopRef.current?.()}><Square size={12} fill="currentColor" /> Stop</button></div>}
-    {(editorMode || section.items[0]?.detail) && <p className="csb-rec-caption"><EditableText field="items.0.detail" value={section.items[0]?.detail || ''} /></p>}
+    {(editorMode || (section.items[0]?.detail && !section.items[0].detail.startsWith('Add a caption, like:'))) && <p className="csb-rec-caption"><EditableText field="items.0.detail" value={section.items[0]?.detail || ''} /></p>}
   </div>;
 }
