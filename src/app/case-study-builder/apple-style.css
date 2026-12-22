@@ -5593,3 +5593,12 @@ html.csb-presenting .csb-more-bar,html.csb-presenting .csb-more-end{display:none
 /* Accent backdrop behind recordings (Dec 21): a clean, light wash of the accent itself (for Cricut, a fresh mint of
    #00c08b) instead of the accent mixed with black, which read as a muddy green. */
 .csb-rec-bg-accent .csb-rec-stage,i.csb-rec-bg-accent{background:radial-gradient(90% 80% at 0% 0%,color-mix(in srgb,var(--csb-accent) 14%,#fff) 0%,transparent 70%),linear-gradient(135deg,color-mix(in srgb,var(--csb-accent) 22%,#fff) 0%,color-mix(in srgb,var(--csb-accent) 40%,#fff) 100%)}
+/* iMac, cleaner (Dec 21): shading from the iMac's own colour (same hue, lower lightness) instead of mixing in a dark
+   grey-green, which looked muddy; no side shadows on the stand; a light, soft shadow under the monitor and a faint
+   contact shadow under the foot, like Apple's product shots. Stand stops are taken from the photo. */
+.csb-hx-desktop.is-imac{--imac-shade:oklch(from var(--imac) calc(l - .1) calc(c + .006) h);--imac-deep:oklch(from var(--imac) calc(l - .05) calc(c + .004) h);--imac-lite:oklch(from var(--imac) calc(l + .025) c h);--imac-lip:oklch(from var(--imac) calc(l - .16) calc(c + .01) h)}
+.csb-hx-desktop.is-imac .csb-hx-monitor{box-shadow:0 0 0 1px #dcdde0,inset 0 1px 0 #ffffffb3,0 28px 50px -32px #0000001f!important}
+.csb-hx-desktop.is-imac .csb-hx-stand{background:linear-gradient(180deg,var(--imac-shade) 0,var(--imac-deep) 14%,var(--imac) 50%,var(--imac-lite) 88%,var(--imac) 93%,var(--imac-lip) 96%,var(--imac-lip) 100%)!important;box-shadow:none!important}
+.csb-hx-desktop.is-imac .csb-hx-foot{background:linear-gradient(180deg,var(--imac-lite) 0,var(--imac) 60%,var(--imac-deep) 100%)!important}
+.csb-hx-desktop.is-imac .csb-hx-foot::after{background:radial-gradient(closest-side,#0000001a,#0000)!important}
+.csb-hx-desktop.is-imac .csb-hx-monitor::before{width:clamp(4px,.85%,9px)!important;top:.8%!important}
