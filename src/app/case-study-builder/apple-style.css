@@ -5608,3 +5608,12 @@ html.csb-presenting .csb-more-bar,html.csb-presenting .csb-more-end{display:none
 .csb-canvas .csb-side-nav a{font-size:clamp(15px,.2vw + 12.2px,17px)!important;line-height:1.35}
 .csb-canvas .csb-side-nav .csb-side-sub a{font-size:clamp(14px,.18vw + 11.4px,16px)!important;padding-top:7px;padding-bottom:7px}
 .csb-canvas .csb-side-num{font-size:clamp(13px,.15vw + 10.8px,15px)}
+/* Light ending (Dec 21): the end card matches the header card instead of a near-black block. Light gray, full width with
+   the 12px window margin, 28px top corners and square bottom where it meets the window, ink title, graphite meta. */
+.csb-canvas .csb-doc-main>.csb-canvas-end{background:linear-gradient(180deg,#f4f4f4 0%,#e6e6e6 100%)!important;color:var(--t-ink,#1c1917)!important;width:calc(100vw - 24px)!important;margin-left:calc(50% - 50vw + 12px)!important;border-radius:28px 28px 0 0!important}
+.csb-canvas .csb-doc-main>.csb-canvas-end .csb-end-thanks{color:var(--t-ink,#1c1917)!important}
+.csb-canvas .csb-doc-main>.csb-canvas-end .csb-end-meta,.csb-canvas .csb-doc-main>.csb-canvas-end>span:last-child{color:#5e5e5e!important}
+.csb-canvas .csb-doc-main>.csb-canvas-end .csb-end-line{background:rgba(0,0,0,.14)!important;border-color:rgba(0,0,0,.14)!important}
+.csb-canvas .csb-doc-main>.csb-canvas-end .csb-more-label.csb-more-label.csb-more-label,.csb-canvas .csb-doc-main>.csb-canvas-end .csb-more-text small{color:#5e5e5e!important}
+.csb-canvas .csb-doc-main>.csb-canvas-end .csb-more-text strong{color:var(--t-ink,#1c1917)!important}
+@media (max-width:700px){.csb-canvas .csb-doc-main>.csb-canvas-end{width:calc(100vw - 16px)!important;margin-left:calc(50% - 50vw + 8px)!important;border-radius:20px 20px 0 0!important}}
