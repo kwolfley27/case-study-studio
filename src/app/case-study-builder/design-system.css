@@ -372,4 +372,6 @@
   /* Headings run the eight media columns, so sentence headings wrap less; paragraphs stay on six. */
   html:not(.csb-presenting) .csb-canvas.has-side-nav:not(.csb-canvas-editable) .csb-story-section :is(.csb-section-intro,.csb-section-intro h2,p.csb-sb-text:is([data-size=head],[data-size=sub],[data-size=display]),.csb-pair-title,.csb-steps-heading):not(.csb-free *){max-width:min(100%,var(--g-media))!important}
 
+  /* The end card bleeds like the header card. */
+  html:not(.csb-presenting) .csb-canvas.has-side-nav:not(.csb-canvas-editable) .csb-doc-main>.csb-canvas-end{margin-left:calc(12px - var(--g-x))!important}
 }
