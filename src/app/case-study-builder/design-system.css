@@ -379,3 +379,33 @@
   html:not(.csb-presenting) .csb-canvas.has-side-nav:not(.csb-canvas-editable) .csb-doc-main .csb-phase-open{padding-left:0!important;padding-right:0!important;margin-left:0!important}
   html:not(.csb-presenting) .csb-canvas.has-side-nav:not(.csb-canvas-editable) .csb-story-section :is(.csb-pair-grid,.csb-pics.is-two,.csb-pics.is-three,.csb-pics.is-bento){column-gap:var(--g-g)!important}
 }
+
+/* Vertical grid (Dec 21): an 8px unit for everything stacked down the page, so spacing reads as a steady rhythm.
+   Line heights round to 4px; heading to its paragraph 16px; paragraph to a picture 32px; caption 16px under its
+   picture; repeated rows 48px apart; sections 64px of padding top and bottom (48px on phones), so 128px apart;
+   chapter openers add 64px above, with no rule line. */
+.csb-canvas:not(.csb-canvas-editable){--u:8px}
+@layer csb-system{
+.csb-canvas:not(.csb-canvas-editable) .csb-doc-main :is(.csb-section-body,.csb-editorial-statement p,p.csb-sb-text[data-size=body],p.csb-sb-text:not([data-size]),.csb-steps-note,.csb-narrative-body p,.csb-text-block p){line-height:round(nearest,calc(var(--ts-body) * 1.65),4px)!important}
+.csb-canvas:not(.csb-canvas-editable) .csb-doc-main .csb-story-section .csb-section-intro h2{line-height:round(nearest,calc(var(--ts-title) * 1.25),4px)!important}
+.csb-canvas:not(.csb-canvas-editable) .csb-doc-main p.csb-sb-text[data-size=head]{line-height:round(nearest,calc(var(--ts-head) * 1.12),4px)!important}
+.csb-canvas:not(.csb-canvas-editable) .csb-doc-main :is(.csb-pair-title,.csb-steps-title){line-height:round(nearest,calc(var(--ts-sub) * 1.35),4px)!important}
+.csb-canvas:not(.csb-canvas-editable) .csb-doc-main :is(figcaption,.csb-rec-caption,.csb-pair-label){line-height:round(nearest,calc(var(--ts-caption) * 1.5),4px)!important}
+}
+.csb-canvas:not(.csb-canvas-editable) .csb-doc-main>.csb-story-section,.csb-canvas:not(.csb-canvas-editable) .csb-doc-main .csb-phase-body>.csb-story-section,.csb-canvas:not(.csb-canvas-editable) .csb-doc-main .csb-more-body>.csb-story-section{padding-top:64px!important;padding-bottom:64px!important}
+@media (max-width:700px){.csb-canvas:not(.csb-canvas-editable) .csb-doc-main>.csb-story-section,.csb-canvas:not(.csb-canvas-editable) .csb-doc-main .csb-phase-body>.csb-story-section,.csb-canvas:not(.csb-canvas-editable) .csb-doc-main .csb-more-body>.csb-story-section{padding-top:48px!important;padding-bottom:48px!important}}
+.csb-canvas:not(.csb-canvas-editable) .csb-doc-main .csb-section-inner>:has(>.csb-section-intro):has(+ :is(.csb-editorial-statement,.csb-section-body)) .csb-section-intro{margin-bottom:16px!important}
+.csb-canvas:not(.csb-canvas-editable) .csb-doc-main .csb-section-inner>:is(.csb-editorial-statement,.csb-section-body)+:not(.csb-free){margin-top:32px!important}
+.csb-canvas:not(.csb-canvas-editable) .csb-doc-main .csb-col{row-gap:16px!important}
+.csb-canvas:not(.csb-canvas-editable) .csb-doc-main .csb-col>.csb-sb.is-pics,.csb-canvas:not(.csb-canvas-editable) .csb-doc-main .csb-col>.csb-sb.is-text+.csb-sb:not(.is-text){margin-top:16px!important}
+.csb-canvas:not(.csb-canvas-editable) .csb-doc-main :is(.csb-pic figcaption,.csb-rec-caption){margin-top:16px!important}
+.csb-canvas:not(.csb-canvas-editable) .csb-doc-main .csb-pairs{row-gap:48px!important;margin-top:32px!important}
+.csb-canvas:not(.csb-canvas-editable) .csb-doc-main .csb-pair{row-gap:16px!important}
+.csb-canvas:not(.csb-canvas-editable) .csb-doc-main .csb-pair .csb-pic{row-gap:8px!important}
+.csb-canvas:not(.csb-canvas-editable) .csb-doc-main .csb-phase-open{margin:64px 0 0!important;padding-top:64px!important;padding-bottom:0!important;border-top:0!important}
+.csb-canvas:not(.csb-canvas-editable) .csb-doc-main .csb-phase-open::before{display:none!important}
+.csb-canvas .csb-doc-main .csb-phase-open{border-top:0}.csb-canvas .csb-doc-main .csb-phase-open::before{display:none}
+/* Cards on the 8px unit (Dec 21): task results cards get the same space below the total row as above the title, 40px on
+   laptops (32px on phones), with 48px at the sides. */
+.csb-canvas:not(.csb-canvas-editable) .csb-ev-card{padding:40px 48px 48px!important}
+@media (max-width:700px){.csb-canvas:not(.csb-canvas-editable) .csb-ev-card{padding:32px 24px 40px!important}}
