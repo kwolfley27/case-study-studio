@@ -203,3 +203,7 @@
    matched to the header iMac. */
 .csb-canvas{--wash-a:color-mix(in oklab,var(--imac-real,#bcdac9) 40%,var(--t-paper,#faf8f5));--wash-b:color-mix(in oklab,var(--imac-real,#bcdac9) 78%,var(--t-paper,#faf8f5))}
 .csb-pics.has-stage .csb-pic-frame,.csb-rec-bg-accent .csb-rec-stage,i.csb-rec-bg-accent{background:linear-gradient(135deg,var(--wash-a) 0%,var(--wash-b) 100%)!important}
+/* Clean shadows on the sage backdrop (Dec 21): a grey shadow on green reads muddy, so windows on a backdrop cast a short,
+   soft shadow tinted with the backdrop's own colour, darkened in the same hue, plus a hairline edge. */
+.csb-canvas{--wash-shade:oklch(from var(--wash-b) calc(l - .32) calc(c + .02) h / .22)}
+:is(.csb-rec-bg-accent .csb-rec-stage .csb-rec-device,.csb-pics.has-stage .csb-pic-frame > *){box-shadow:0 0 0 1px oklch(from var(--wash-b) calc(l - .25) c h / .18),0 2px 4px -1px var(--wash-shade),0 18px 36px -20px var(--wash-shade)!important}
