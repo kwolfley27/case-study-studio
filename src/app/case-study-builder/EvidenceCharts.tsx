@@ -67,7 +67,7 @@ const secs = (t: string) => { const [m, s] = t.split(':').map(Number); return (m
 
 function Finish({ ok }: { ok: boolean }) {
   return <svg className={`csb-ev-finish ${ok ? 'is-done' : 'is-fail'}`} viewBox="0 0 20 20" role="img" aria-label={ok ? 'Finished' : "Didn't finish"}>
-    <circle cx="10" cy="10" r={ok ? 9 : 8.25} />{ok ? <path d="M6 10.4l2.6 2.6L14 7.4" /> : <path d="M7 7l6 6M13 7l-6 6" />}
+    <circle cx="10" cy="10" r={ok ? 9 : 8.25} />{ok ? <path d="M6 10.4l2.6 2.6L14 7.4" /> : <path d="M7.75 7.75l4.5 4.5M12.25 7.75l-4.5 4.5" />}
   </svg>;
 }
 
