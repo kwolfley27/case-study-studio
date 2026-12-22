@@ -188,7 +188,8 @@
 @container (max-width:560px){.csb-pair-grid{grid-template-columns:1fr}}
 
 /* Wide pictures (Dec 21): on the published page, picture blocks and the pictures of before / after rows grow past the reading column,
-   centered on it, up to 1400px, while staying clear of the side menu (280px each side). Text keeps its reading width.
+   centered on it, up to 900px (one width for pictures, recordings and before / after rows, so the page has one rhythm and
+   1600px screenshots stay sharp on retina screens), while staying clear of the side menu (280px each side). Text keeps its reading width.
    Narrow windows fall back to the column width. */
-.csb-canvas:not(.csb-canvas-editable) .csb-story-section :is(.csb-pair-grid,.csb-pics:not(.is-steps)){--csb-wide:max(100%,min(1400px,calc(100vw - 560px)));width:var(--csb-wide);max-width:none;margin-left:calc((100% - var(--csb-wide)) / 2)}
+.csb-canvas:not(.csb-canvas-editable) .csb-story-section :is(.csb-pair-grid,.csb-pics:not(.is-steps),.csb-rec){--csb-wide:max(100%,min(900px,calc(100vw - 560px)));width:var(--csb-wide);max-width:none;margin-left:calc((100% - var(--csb-wide)) / 2)}
 /* (The before / after row title stays in the reading column: only its picture grid goes wide.) */
