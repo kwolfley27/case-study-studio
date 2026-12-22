@@ -142,3 +142,12 @@ html:not(.csb-presenting) .csb-canvas:not(.csb-canvas-editable) .csb-card-hero-c
   html:not(.csb-presenting) .csb-canvas:not(.csb-canvas-editable) .csb-card-hero-card{padding-top:84px}
 }
 html:not(.csb-presenting) .csb-preview-wrap.is-mobile .csb-canvas:not(.csb-canvas-editable) .csb-card-hero{margin-top:-12px}
+
+/* Bigger on big screens (Dec 21), closer to the Lucid cover: the device grows past 880px on wide windows (up to 1200px
+   at about 62% of the window), the facts row follows it, and the title runs larger (up to 84px) with room for two lines. */
+html:not(.csb-presenting) .csb-canvas:not(.csb-canvas-editable) .csb-card-hero-card.is-stacked{--ch-work:min(100%,max(880px,min(1200px,62vw)))}
+html:not(.csb-presenting) .csb-canvas:not(.csb-canvas-editable) .csb-card-hero-card.is-stacked .csb-card-hero-work{max-width:var(--ch-work)}
+html:not(.csb-presenting) .csb-canvas:not(.csb-canvas-editable) .csb-card-hero-card.is-stacked .csb-card-hero-facts{width:var(--ch-work)}
+html:not(.csb-presenting) .csb-canvas:not(.csb-canvas-editable) .csb-card-hero-card.is-stacked .csb-card-hero-copy{max-width:min(100%,1120px)}
+html:not(.csb-presenting) .csb-canvas:not(.csb-canvas-editable) .csb-card-hero-card.is-stacked .csb-hx-desktop.is-imac{width:100%}
+html:not(.csb-presenting) .csb-canvas:not(.csb-canvas-editable) .csb-card-hero-card.is-stacked h1{font-size:clamp(34px,4.2vw,84px);line-height:1.04;text-wrap:balance}
