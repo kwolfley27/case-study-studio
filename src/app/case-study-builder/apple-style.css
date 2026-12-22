@@ -5579,3 +5579,14 @@ html.csb-presenting .csb-more-bar,html.csb-presenting .csb-more-end{display:none
 .csb-hx-desktop.is-imac .csb-hx-stand{background:linear-gradient(180deg,var(--imac-shade) 0,var(--imac-deep) 10%,var(--imac) 45%,var(--imac-deep) 100%)!important}
 .csb-hx-desktop.is-imac .csb-hx-foot{position:relative;height:clamp(3px,.4vw,5px)!important;background:var(--imac-deep)!important;box-shadow:none!important}
 .csb-hx-desktop.is-imac .csb-hx-foot::after{content:"";position:absolute;left:-12%;right:-12%;top:100%;height:clamp(8px,1vw,14px);border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.2),rgba(0,0,0,0));transform:translateY(-35%)}
+/* iMac, true to the real 24" (Dec 21), measured from Apple's green product photo: silver-white bezel (2.4% of the
+   width) with a thin black glass edge, a white band under the screen, a flat chin in Apple's own pastel (9.4% tall),
+   a slab stand 23% wide and 14% tall that is shaded under the chin and lightens toward the bottom, with a darker
+   lip and a slightly wider, lighter foot plate. Colours come from --imac-real (nearest real iMac colour). */
+.csb-hx-desktop.is-imac{--imac:var(--imac-real,#bcdac9);--imac-deep:color-mix(in srgb,var(--imac) 86%,#4a5a50);--imac-shade:color-mix(in srgb,var(--imac) 82%,#3c4a42);--imac-foot:color-mix(in srgb,var(--imac) 78%,#fff)}
+.csb-hx-desktop.is-imac .csb-hx-monitor{padding:2.4% 2.4% 0;border-radius:clamp(8px,1.9vw,20px);background:#edeef0;box-shadow:0 0 0 1px #d6d7da,inset 0 1px 0 #ffffffb3,0 40px 60px -36px #00000033!important}
+.csb-hx-desktop.is-imac .csb-hx-screen{border-radius:1px;box-shadow:0 0 0 clamp(1px,.14vw,1.5px) #131718}
+.csb-hx-desktop.is-imac .csb-hx-chin{padding-bottom:9.4%;margin:2.2% -2.5% 0;background:linear-gradient(180deg,color-mix(in srgb,var(--imac) 55%,#fff) 0,var(--imac) 3%,var(--imac) 100%);box-shadow:none}
+.csb-hx-desktop.is-imac .csb-hx-stand{width:23.3%;padding-bottom:13.4%;background:linear-gradient(180deg,var(--imac-shade) 0,var(--imac-deep) 18%,var(--imac) 55%,color-mix(in srgb,var(--imac) 90%,#fff) 92%,var(--imac-shade) 96%,var(--imac-shade) 100%)!important;box-shadow:inset 6px 0 8px -6px #0000001f,inset -6px 0 8px -6px #0000001f}
+.csb-hx-desktop.is-imac .csb-hx-foot{width:24.4%;height:clamp(4px,1vw,10px)!important;border-radius:0 0 clamp(3px,.5vw,6px) clamp(3px,.5vw,6px);background:linear-gradient(180deg,var(--imac-foot),var(--imac) 70%,var(--imac-deep))!important;box-shadow:none!important}
+.csb-hx-desktop.is-imac .csb-hx-monitor::before{content:"";position:absolute;z-index:2;left:50%;top:.95%;width:clamp(3px,.6%,7px);aspect-ratio:1;border-radius:50%;transform:translateX(-50%);background:#1d2022;box-shadow:0 0 0 1px #00000014}

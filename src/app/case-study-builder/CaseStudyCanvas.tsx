@@ -429,7 +429,7 @@ export function CaseStudyCanvas({ editZoom = null, hideNav = false, layoutTarget
   useHoverFocus(articleRef, !editorMode && !bare);
   useReadingFocus(articleRef, !editorMode && !bare && study.focusMode !== false);
   usePageScale(articleRef, editorMode, editZoom);
-  return <StudyMeta.Provider value={{ slug: study.slug, published: !!(study as { publishedAt?: string }).publishedAt || !editorMode, title: study.title }}><MotionPrefs.Provider value={{ force: forceMotion, level: study.motion ?? "expressive" }}><article ref={articleRef} data-devices-page={study.deviceStyle === "frameless" ? "frameless" : undefined} className={`csb-motion-${study.motion ?? "expressive"} csb-canvas csb-theme-${study.theme ?? "editorial"} ${editorMode ? "csb-canvas-editable" : ""} ${showNav ? "has-side-nav" : ""}`} data-brand={study.brand ? "" : undefined} data-grad={study.accentGradient && study.accent2 ? "" : undefined} data-nograd={study.accentGradient && study.gradientOff?.length ? study.gradientOff.join(" ") : undefined} style={{ ...brandStyleVars(study.brand), "--csb-accent": study.accent, "--csb-accent-ink": accentInk(study.accent), "--csb-accent-2": study.accent2 || study.accent, ...(study.accentGradient && study.accent2 ? { "--csb-accent-fill": `linear-gradient(120deg, ${study.accent}, ${study.accent2})`, "--csb-accent-grad-v": `linear-gradient(to top, ${study.accent}, ${study.accent2})` } : {}) } as React.CSSProperties}>
+  return <StudyMeta.Provider value={{ slug: study.slug, published: !!(study as { publishedAt?: string }).publishedAt || !editorMode, title: study.title }}><MotionPrefs.Provider value={{ force: forceMotion, level: study.motion ?? "expressive" }}><article ref={articleRef} data-devices-page={study.deviceStyle === "frameless" ? "frameless" : undefined} className={`csb-motion-${study.motion ?? "expressive"} csb-canvas csb-theme-${study.theme ?? "editorial"} ${editorMode ? "csb-canvas-editable" : ""} ${showNav ? "has-side-nav" : ""}`} data-brand={study.brand ? "" : undefined} data-grad={study.accentGradient && study.accent2 ? "" : undefined} data-nograd={study.accentGradient && study.gradientOff?.length ? study.gradientOff.join(" ") : undefined} style={{ ...brandStyleVars(study.brand), "--csb-accent": study.accent, "--csb-accent-ink": accentInk(study.accent), "--imac-real": imacColor(study.accent), "--csb-accent-2": study.accent2 || study.accent, ...(study.accentGradient && study.accent2 ? { "--csb-accent-fill": `linear-gradient(120deg, ${study.accent}, ${study.accent2})`, "--csb-accent-grad-v": `linear-gradient(to top, ${study.accent}, ${study.accent2})` } : {}) } as React.CSSProperties}>
     {study.accentGradient && study.accent2 && <svg className="csb-grad-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs><linearGradient id="csb-accent-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style={{ stopColor: "var(--csb-accent)" }} /><stop offset="1" style={{ stopColor: "var(--csb-accent-2)" }} /></linearGradient></defs></svg>}
     {headSpace > 0 && <div className="csb-embed-head" style={{ height: headSpace }} aria-hidden="true" />}
     {showNav && <SideNav study={study} editorMode={editorMode} onEditSection={onEditSection} onBack={onBack} />}
@@ -565,6 +565,18 @@ export function studyPictures(study: BuilderStudy): string[] {
 
 /* A bright accent (like Cricut's #00c08b) stays as it is for shapes and fills; text in the accent uses a darker
    shade of the same hue so it still reads at 4.5:1 on the light page (Dec 18). Dark sections use the accent itself. */
+/** The real iMac 24" colour closest to the study's accent (Dec 21): the device frame wears Apple's own pastel, not a mix. */
+function imacColor(hex?: string) {
+  const m = /^#?([0-9a-f]{6})$/i.exec((hex || '').trim()); if (!m) return undefined;
+  const n = parseInt(m[1], 16), r = (n >> 16 & 255) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255;
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+  if (d < .12) return '#e3e4e6'; // silver
+  let h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h = (h * 60 + 360) % 360;
+  // Apple's chin colours, sampled from product photos: green is exact (#bcdac9); the others are close matches.
+  const set: [number, string][] = [[25, '#f3c9ad'], [48, '#f2dfa4'], [140, '#bcdac9'], [205, '#bcd3e6'], [265, '#cdc6e4'], [335, '#f1c6cb']];
+  let best = set[0]; for (const c of set) { const dd = Math.min(Math.abs(c[0] - h), 360 - Math.abs(c[0] - h)); const bd = Math.min(Math.abs(best[0] - h), 360 - Math.abs(best[0] - h)); if (dd < bd) best = c; }
+  return best[1];
+}
 function accentInk(hex?: string) {
   const m = /^#?([0-9a-f]{6})$/i.exec(hex?.trim() ?? ''); if (!m) return undefined;
   let [r, g, b] = [0, 2, 4].map(i => parseInt(m[1].slice(i, i + 2), 16));

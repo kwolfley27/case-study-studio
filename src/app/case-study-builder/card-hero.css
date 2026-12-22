@@ -151,3 +151,6 @@ html:not(.csb-presenting) .csb-canvas:not(.csb-canvas-editable) .csb-card-hero-c
 html:not(.csb-presenting) .csb-canvas:not(.csb-canvas-editable) .csb-card-hero-card.is-stacked .csb-card-hero-copy{max-width:min(100%,1120px)}
 html:not(.csb-presenting) .csb-canvas:not(.csb-canvas-editable) .csb-card-hero-card.is-stacked .csb-hx-desktop.is-imac{width:100%}
 html:not(.csb-presenting) .csb-canvas:not(.csb-canvas-editable) .csb-card-hero-card.is-stacked h1{font-size:clamp(34px,4.2vw,84px);line-height:1.04;text-wrap:balance}
+/* Facts under a centered device read centered (Dec 21): each label and value sits in the middle of its column, so the
+   row balances under the iMac instead of leaning left. Phones keep the left-aligned two by two grid. */
+@media (min-width:701px){.csb-card-hero-card.is-stacked .csb-card-hero-facts>div{text-align:center}}
