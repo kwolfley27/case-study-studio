@@ -13,11 +13,11 @@ import './inline-pics.css';
 */
 export type PicsLayout = 'one' | 'two' | 'three' | 'bento' | 'steps' | 'pairs';
 type Pic = { image?: string; caption?: string; note?: string; fit?: string; /** A step added in the editor that has no picture yet. */ blank?: boolean };
-type Pics = { layout: PicsLayout; items: Pic[]; /** How wide the pictures sit: full (default), medium or small. */ size?: 'm' | 's'; /** Steps: the words sit on the left of the picture instead of under it. */ side?: boolean; /** Steps with words beside: a title at the top of the words column. */ title?: string; /** Before / after: the labels over the two columns. */ a?: string; b?: string };
+type Pics = { layout: PicsLayout; items: Pic[]; /** How wide the pictures sit: full (default), medium or small. */ size?: 'm' | 's'; /** Steps: the words sit on the left of the picture instead of under it. */ side?: boolean; /** Steps with words beside: a title at the top of the words column. */ title?: string; /** Before / after: the labels over the two columns. */ a?: string; b?: string; /** A soft accent backdrop behind the picture, like the recordings, so a cropped window reads as floating. */ stage?: boolean };
 export const PIC_COUNT: Record<PicsLayout, number> = { one: 1, two: 2, three: 3, bento: 5, steps: 12, pairs: 16 };
 export const readPics = (section: Pick<CaseStudySection, 'options'>): Pics | null => {
   const raw = section.options?.pics; if (typeof raw !== 'string' || !raw) return null;
-  try { const p = JSON.parse(raw) as Pics; return p && PIC_COUNT[p.layout] ? { layout: p.layout, items: Array.isArray(p.items) ? p.items : [], ...(p.size === 'm' || p.size === 's' ? { size: p.size } : {}), ...(p.side ? { side: true } : {}), ...(typeof p.title === 'string' && p.title ? { title: p.title } : {}), ...(typeof p.a === 'string' && p.a ? { a: p.a } : {}), ...(typeof p.b === 'string' && p.b ? { b: p.b } : {}) } : null; } catch { return null; }
+  try { const p = JSON.parse(raw) as Pics; return p && PIC_COUNT[p.layout] ? { layout: p.layout, items: Array.isArray(p.items) ? p.items : [], ...(p.size === 'm' || p.size === 's' ? { size: p.size } : {}), ...(p.side ? { side: true } : {}), ...(typeof p.title === 'string' && p.title ? { title: p.title } : {}), ...(typeof p.a === 'string' && p.a ? { a: p.a } : {}), ...(typeof p.b === 'string' && p.b ? { b: p.b } : {}), ...(p.stage ? { stage: true } : {}) } : null; } catch { return null; }
 };
 /** The new options.pics value after changing the layout (pictures already added are kept, in order). */
 export const picsWithLayout = (section: Pick<CaseStudySection, 'options'>, layout: PicsLayout | null) => {
@@ -49,6 +49,8 @@ export function InlinePics({ section, editorMode, selected }: { section: CaseStu
       {([[false, 'Below'], [true, 'Left']] as const).map(([v, l]) => <button key={l} type="button" aria-pressed={!!pics.side === v} onClick={() => outer.edit?.('options.pics', JSON.stringify({ ...pics, side: v || undefined }))}>{l}</button>)}</>}
     {pics && <><i className="csb-pics-picker-sep" aria-hidden="true" /><span>Size</span>
       {([[undefined, 'Full'], ['m', 'Medium'], ['s', 'Small']] as const).map(([v, l]) => <button key={l} type="button" aria-pressed={(pics.size ?? undefined) === v} onClick={() => outer.edit?.('options.pics', JSON.stringify({ ...pics, size: v }))}>{l}</button>)}</>}
+    {pics && pics.layout !== 'steps' && pics.layout !== 'pairs' && <><i className="csb-pics-picker-sep" aria-hidden="true" /><span>Backdrop</span>
+      {([[false, 'None'], [true, 'Accent']] as const).map(([v, l]) => <button key={l} type="button" aria-pressed={!!pics.stage === v} onClick={() => outer.edit?.('options.pics', JSON.stringify({ ...pics, stage: v || undefined }))}>{l}</button>)}</>}
   </div>;
   const picker = pickerEl && host ? createPortal(pickerEl, host) : pickerEl;
   if (!pics) return picker || null;
@@ -115,7 +117,7 @@ export function InlinePics({ section, editorMode, selected }: { section: CaseStu
   return <>
     {picker}
     <EditingContext.Provider value={{ ...outer, edit }}>
-      <div className={`csb-pics is-${pics.layout} n-${shown.length}`} data-size={pics.size}>
+      <div className={`csb-pics is-${pics.layout} n-${shown.length}${pics.stage ? ' has-stage' : ''}`} data-size={pics.size}>
         {shown.map(({ p, k }) => <figure key={k} className={`csb-pic p-${k}`}>
           <div className={`csb-pic-frame ${p.image ? '' : 'is-empty'}`} data-image-slot={editorMode ? picSlot(section.id, k) : undefined}>
             {p.image ? <FramedMedia src={p.image} alt={p.caption || ''} fit={p.fit} natural={pics.layout === 'one'} onFit={editorMode && edit ? v => edit(`pic.${k}.fit`, v) : undefined} /> : <span>Add a picture</span>}
