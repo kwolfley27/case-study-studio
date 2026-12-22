@@ -130,3 +130,15 @@ html.csb-landing .csb-card-hero-card,html.csb-landing .csb-card-hero-copy,html.c
   .csb-canvas:not(.csb-canvas-editable) .csb-card-hero-card{border-radius:20px;padding-top:72px}
 }
 .csb-preview-wrap.is-mobile .csb-canvas:not(.csb-canvas-editable) .csb-card-hero{width:calc(100cqw - 16px);padding-top:0;margin-top:-4px}
+
+/* Gray to the top (Dec 21): the card runs up to the window's top edge (square top corners, side margins kept) and the
+   title gets more room: more space above it, and more between the summary and the device, so the line under the title
+   isn't squeezed as the device scrolls up over it. */
+html:not(.csb-presenting) .csb-canvas:not(.csb-canvas-editable) .csb-card-hero{margin-top:-12px}
+html:not(.csb-presenting) .csb-canvas:not(.csb-canvas-editable) .csb-card-hero-card{border-top-left-radius:0;border-top-right-radius:0;padding-top:clamp(112px,11cqw,152px)}
+html:not(.csb-presenting) .csb-canvas:not(.csb-canvas-editable) .csb-card-hero-card.is-stacked .csb-card-hero-copy{margin-bottom:clamp(20px,2.4cqw,40px)}
+@media (max-width:700px){
+  html:not(.csb-presenting) .csb-canvas:not(.csb-canvas-editable) .csb-card-hero{margin-top:-12px}
+  html:not(.csb-presenting) .csb-canvas:not(.csb-canvas-editable) .csb-card-hero-card{padding-top:84px}
+}
+html:not(.csb-presenting) .csb-preview-wrap.is-mobile .csb-canvas:not(.csb-canvas-editable) .csb-card-hero{margin-top:-12px}
