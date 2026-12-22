@@ -203,6 +203,7 @@ export const brandStyleVars = (brand?: Partial<Brand>): Record<string, string> =
   if (!brand) return {};
   const v: Record<string, string> = {};
   if (brand.ink) Object.assign(v, { '--t-ink': brand.ink, '--csb-text': brand.ink, '--csb-ink': brand.ink, '--t-graphite': mix(brand.ink, brand.paper || '#ffffff', 0.25) });
+  if (brand.ink) v['--t-read'] = mix(brand.ink, brand.paper || '#ffffff', 0.18);
   if (brand.body) Object.assign(v, { '--t-body': brand.body, '--csb-secondary': brand.body, '--csb-muted': brand.body, '--t-muted': mix(brand.body, brand.paper || '#ffffff', 0.3), '--t-dim': mix(brand.body, brand.paper || '#ffffff', 0.3) });
   if (brand.paper) Object.assign(v, { '--t-paper': brand.paper, '--csb-white': brand.paper });
   if (brand.surface) Object.assign(v, { '--t-surface': brand.surface, '--csb-gray': brand.surface });

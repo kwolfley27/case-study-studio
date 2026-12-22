@@ -344,3 +344,10 @@
 .csb-canvas .csb-doc-main .csb-ev-rank-head p{line-height:var(--ts-body-lh)!important;color:var(--t-body,#67615a)!important}
 .csb-canvas .csb-doc-main :is(.csb-ev-table thead th,.csb-ev-table thead th *,.csb-ev-sr,.csb-ev-kicker,.csb-ev-key,.csb-ev-key *,.csb-ev-colhead,.csb-ev-colhead *,.csb-pair-label){font-size:var(--ts-caption)!important;letter-spacing:0!important}
 }
+
+/* Reading colours (Dec 21): paragraphs in graphite on warm off-white (about 10:1), headings in a warm near-black
+   (about 16.5:1) instead of pure black. Captions, labels and the side menu keep the lighter body grey, so supporting
+   text still sits a step below the paragraphs. Dark sections switch --t-read to a light warm grey. */
+@layer csb-system{
+.csb-canvas .csb-doc-main :is(.csb-section-body,.csb-editorial-statement p,.csb-research-card p,.csb-abf-summary,.csb-flow-step p,.csb-comparison-panel p,.csb-metric p,.csb-findings p,p.csb-sb-text[data-size=body],p.csb-sb-text:not([data-size]),.csb-steps-note,.csb-narrative-body p,.csb-text-block p,.csb-ev-rank-head p){color:var(--t-read,#44403b)!important}
+}
