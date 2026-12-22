@@ -224,7 +224,7 @@ export function ScreenRecording({ section, editorMode, onChange }: { section: Ca
   return <div className={`csb-rec csb-rec-bg-${rec.background} csb-rec-frame-${rec.frame}`} style={{ '--rec-pad': `${rec.background === 'none' ? 0 : rec.padding}px`, '--rec-radius': `${rec.radius}px` } as React.CSSProperties}>
     <div ref={stage} className="csb-rec-stage" style={bgStyle}>
       <div className="csb-rec-device">
-        {(rec.frame === 'browser' || rec.frame === 'mac') && <div className="csb-rec-bar" aria-hidden="true"><i /><i /><i />{rec.frame === 'browser' && <span>{(section.items[0]?.title || 'yourproduct.com').slice(0, 40)}</span>}</div>}
+        {(rec.frame === 'browser' || rec.frame === 'mac') && <div className="csb-rec-bar" aria-hidden="true"><i /><i /><i />{rec.frame === 'browser' && (() => { const url = section.items[0]?.title?.trim(); /* The starter's placeholder address only shows while editing. */ const real = url && url !== 'yourproduct.com'; return real || editorMode ? <span>{(real ? url : 'yourproduct.com').slice(0, 40)}</span> : null; })()}</div>}
         {rec.frame === 'phone' && <span className="csb-rec-island" aria-hidden="true" />}
         <div data-video-drop={editorMode ? section.id : undefined} className={`csb-rec-viewport ${editorMode && !demo && adding ? 'is-markable' : ''} ${cropping ? 'is-cropping' : ''}`} style={{ aspectRatio: String(viewAspect) }} onClick={addClick} onPointerDown={startCrop}>
           <div ref={cam} className="csb-rec-cam" style={{ aspectRatio: String(demo ? 16 / 10 : aspect) }}>

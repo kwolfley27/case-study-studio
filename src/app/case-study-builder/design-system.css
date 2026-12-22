@@ -8,6 +8,7 @@
 
    Title      24 / 650 / -0.012em   section titles (bold reads faster at this size)
    Lead       24 / 300 / -0.015em   statements, quotes, big item titles
+   Display    40-56 / 300           chapter openers and display lines
    Head       30-40 / 300           big headlines inside a section
    Subtitle   18 / 400 / -0.01em    card, step, row and item titles
    Body       16-18 / 400 / 1.65    paragraphs (16 on phones, 17 on laptops, 18 on big screens)
@@ -27,6 +28,7 @@
   --ts-lead:clamp(20px,1.3cqw + 13px,24px);   --ts-lead-w:300; --ts-lead-ls:-.015em; --ts-lead-lh:1.35;
   --ts-sub:18px;     --ts-sub-w:400;  --ts-sub-ls:-.01em; --ts-sub-lh:1.35;
   --ts-body:clamp(16px,.4cqw + 13.5px,18px); --ts-body-w:400; --ts-body-lh:1.65;
+  --ts-display:clamp(40px,3.2cqw + 24px,60px); --ts-display-ls:-.03em; --ts-display-lh:1.04;
   --ts-head:clamp(30px,1.1cqw + 22px,40px); --ts-head-w:300; --ts-head-ls:-.02em; --ts-head-lh:1.12;
   --ts-caption:14px; --ts-caption-w:400; --ts-caption-lh:1.5;
   --ts-label:13px;   --ts-label-w:500; --ts-label-lh:1.35;
@@ -332,3 +334,13 @@
 }
 /* Side menu: body grey (5.9:1) instead of the muted grey (3.1:1). */
 .csb-canvas .csb-side-nav a:not(.is-active):not(:hover):not([aria-current]){color:var(--t-body,#67615a)!important}
+
+/* Reading pass, part 2 (Dec 21): charts, tables and chapter openers on the same scale.
+   Names, row labels, values and chart notes read at Body size; column heads, keys and kickers are Captions; no
+   negative tracking on small text; chapter titles and display lines share one Display size. */
+@layer csb-system{
+.csb-canvas .csb-doc-main :is(.csb-phase-open h2,p.csb-sb-text[data-size=display]){font-size:var(--ts-display)!important;font-weight:300!important;letter-spacing:var(--ts-display-ls)!important;line-height:var(--ts-display-lh)!important}
+.csb-canvas .csb-doc-main :is(.csb-ev-table tbody th,.csb-ev-table tbody th *,.csb-ev-table tfoot :is(th,td),.csb-ev-table tfoot :is(th,td) *,.csb-ev-who,.csb-ev-who *,.csb-ev-table td,.csb-ev-table td *,.csb-ev-val,.csb-ev-rank-label,.csb-ev-rank-val,.csb-ev-rank-val *,.csb-ev-rank-head p){font-size:var(--ts-body)!important;letter-spacing:0!important;font-variant-numeric:tabular-nums}
+.csb-canvas .csb-doc-main .csb-ev-rank-head p{line-height:var(--ts-body-lh)!important;color:var(--t-body,#67615a)!important}
+.csb-canvas .csb-doc-main :is(.csb-ev-table thead th,.csb-ev-table thead th *,.csb-ev-sr,.csb-ev-kicker,.csb-ev-key,.csb-ev-key *,.csb-ev-colhead,.csb-ev-colhead *,.csb-pair-label){font-size:var(--ts-caption)!important;letter-spacing:0!important}
+}
