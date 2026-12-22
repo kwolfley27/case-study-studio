@@ -4241,7 +4241,7 @@ html.csb-presenting :is(.csb-embed-back,.csb-portfolio-link){display:none!import
 
 .csb-readtime{font-weight:400;color:var(--t-body,#67615a)}
 /* Big screens, read at arm's length: body text one step up */
-@media (min-width:1600px){.csb-canvas .csb-doc-main{--ts-body:17px}}
+/* (Dec 21: the 17px cap on wide screens was removed; --ts-body grows with the window in design-system.css.) */
 /* Phones: a thin reading-progress line at the top stands in for the side menu */
 .csb-progress{position:fixed;z-index:30;top:0;left:0;right:0;height:3px;transform-origin:0 50%;background:var(--csb-accent-fill,var(--csb-accent,#5ca3ff));pointer-events:none}
 @media (min-width:1241px){.csb-progress{display:none}}
