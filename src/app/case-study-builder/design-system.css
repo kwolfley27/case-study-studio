@@ -392,8 +392,8 @@
 .csb-canvas:not(.csb-canvas-editable) .csb-doc-main :is(.csb-pair-title,.csb-steps-title){line-height:round(nearest,calc(var(--ts-sub) * 1.35),4px)!important}
 .csb-canvas:not(.csb-canvas-editable) .csb-doc-main :is(figcaption,.csb-rec-caption,.csb-pair-label){line-height:round(nearest,calc(var(--ts-caption) * 1.5),4px)!important}
 }
-.csb-canvas:not(.csb-canvas-editable) .csb-doc-main>.csb-story-section,.csb-canvas:not(.csb-canvas-editable) .csb-doc-main .csb-phase-body>.csb-story-section,.csb-canvas:not(.csb-canvas-editable) .csb-doc-main .csb-more-body>.csb-story-section{padding-top:64px!important;padding-bottom:64px!important}
-@media (max-width:700px){.csb-canvas:not(.csb-canvas-editable) .csb-doc-main>.csb-story-section,.csb-canvas:not(.csb-canvas-editable) .csb-doc-main .csb-phase-body>.csb-story-section,.csb-canvas:not(.csb-canvas-editable) .csb-doc-main .csb-more-body>.csb-story-section{padding-top:48px!important;padding-bottom:48px!important}}
+html body .csb-canvas:not(.csb-canvas-editable) .csb-doc-main .csb-story-section.csb-story-section.csb-story-section.csb-story-section{padding-top:64px!important;padding-bottom:64px!important}
+@media (max-width:700px){html body .csb-canvas:not(.csb-canvas-editable) .csb-doc-main .csb-story-section.csb-story-section.csb-story-section.csb-story-section{padding-top:48px!important;padding-bottom:48px!important}}
 .csb-canvas:not(.csb-canvas-editable) .csb-doc-main .csb-section-inner>:has(>.csb-section-intro):has(+ :is(.csb-editorial-statement,.csb-section-body)) .csb-section-intro{margin-bottom:16px!important}
 .csb-canvas:not(.csb-canvas-editable) .csb-doc-main .csb-section-inner>:is(.csb-editorial-statement,.csb-section-body)+:not(.csb-free){margin-top:32px!important}
 .csb-canvas:not(.csb-canvas-editable) .csb-doc-main .csb-col{row-gap:16px!important}
