@@ -8,8 +8,9 @@
 
    Title      24 / 650 / -0.012em   section titles (bold reads faster at this size)
    Lead       24 / 300 / -0.015em   statements, quotes, big item titles
-   Subtitle   17 / 500 / -0.01em    card, step and item titles
-   Body       16 / 400 / 1.75       paragraphs
+   Head       30-40 / 300           big headlines inside a section
+   Subtitle   18 / 400 / -0.01em    card, step, row and item titles
+   Body       16-18 / 400 / 1.65    paragraphs (16 on phones, 17 on laptops, 18 on big screens)
    Caption    14 / 400 / 1.5        supporting text, notes, list items in cards
    Label      13 / 500              small labels, tags, eyebrows, axis names
    Stat       44 / 300 / -0.03em    big numbers, always left aligned
@@ -24,8 +25,9 @@
   --ts-font:var(--brand-body,"Inter",-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif);
   --ts-title:clamp(22px,.6cqw + 19px,24px); --ts-title-w:var(--brand-weight,650); --ts-title-ls:-.012em; --ts-title-lh:1.25;
   --ts-lead:clamp(20px,1.3cqw + 13px,24px);   --ts-lead-w:300; --ts-lead-ls:-.015em; --ts-lead-lh:1.35;
-  --ts-sub:17px;     --ts-sub-w:500;  --ts-sub-ls:-.01em; --ts-sub-lh:1.35;
-  --ts-body:16px;    --ts-body-w:400; --ts-body-lh:1.75;
+  --ts-sub:18px;     --ts-sub-w:400;  --ts-sub-ls:-.01em; --ts-sub-lh:1.35;
+  --ts-body:clamp(16px,.4cqw + 13.5px,18px); --ts-body-w:400; --ts-body-lh:1.65;
+  --ts-head:clamp(30px,1.1cqw + 22px,40px); --ts-head-w:300; --ts-head-ls:-.02em; --ts-head-lh:1.12;
   --ts-caption:14px; --ts-caption-w:400; --ts-caption-lh:1.5;
   --ts-label:13px;   --ts-label-w:500; --ts-label-lh:1.35;
   --ts-stat:clamp(40px,2.4cqw + 28px,52px); --ts-stat-w:300; --ts-stat-ls:-.03em; --ts-stat-lh:1.05;
@@ -317,3 +319,16 @@
 .csb-canvas .csb-doc-main .csb-ivc-card:not(.is-quote) .csb-ivc-note,.csb-canvas .csb-doc-main .csb-ivc-card.is-quote .csb-ivc-text{font-size:var(--ts-sub)!important;font-weight:var(--ts-sub-w)!important;line-height:var(--ts-sub-lh)!important;letter-spacing:var(--ts-sub-ls)!important;color:var(--t-ink,#0f0e0d)!important}
 .csb-canvas .csb-doc-main .csb-ivc-card:not(.is-quote) .csb-ivc-text,.csb-canvas .csb-doc-main .csb-ivc-card.is-quote .csb-ivc-note{font-size:var(--ts-caption)!important;font-weight:var(--ts-caption-w)!important;line-height:1.6!important;letter-spacing:0!important;color:var(--t-body,#67615a)!important}
 }
+
+/* Reading pass (Dec 21): every paragraph uses Body, every in-section headline uses Head, every row or card title uses
+   Subtitle, and a heading sits close to its own text with more room before the picture that follows. */
+@layer csb-system{
+.csb-canvas .csb-doc-main :is(p.csb-sb-text[data-size=body],p.csb-sb-text:not([data-size]),.csb-steps-note,.csb-narrative-body p,.csb-text-block p){font-size:var(--ts-body)!important;font-weight:var(--ts-body-w)!important;line-height:var(--ts-body-lh)!important;letter-spacing:0!important}
+.csb-canvas .csb-doc-main p.csb-sb-text[data-size=head]{font-size:var(--ts-head)!important;font-weight:var(--ts-head-w)!important;letter-spacing:var(--ts-head-ls)!important;line-height:var(--ts-head-lh)!important}
+.csb-canvas .csb-doc-main :is(.csb-steps-heading,.csb-ev-rank-head h3){font-size:var(--ts-title)!important;font-weight:var(--brand-weight,300)!important;letter-spacing:var(--ts-title-ls)!important;line-height:var(--ts-title-lh)!important}
+.csb-canvas .csb-doc-main :is(.csb-pair-title,.csb-ev-card-head h3,.csb-steps-title){font-size:var(--ts-sub)!important;font-weight:var(--ts-sub-w)!important;letter-spacing:var(--ts-sub-ls)!important;line-height:var(--ts-sub-lh)!important}
+.csb-canvas .csb-doc-main .csb-section-inner>:has(>.csb-section-intro):has(+ :is(.csb-editorial-statement,.csb-section-body)) .csb-section-intro{margin-bottom:12px!important}
+.csb-canvas .csb-doc-main .csb-section-inner>:is(.csb-editorial-statement,.csb-section-body)+:not(.csb-free){margin-top:clamp(24px,2.6cqw,40px)!important}
+}
+/* Side menu: body grey (5.9:1) instead of the muted grey (3.1:1). */
+.csb-canvas .csb-side-nav a:not(.is-active):not(:hover):not([aria-current]){color:var(--t-body,#67615a)!important}
