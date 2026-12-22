@@ -181,7 +181,7 @@
 .csb-pair-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,1.6cqw,20px);align-items:start}
 .csb-pair .csb-pic{margin:0;display:grid;gap:8px}
 .csb-pair-label{order:-1;font-size:13px;line-height:1.4;color:var(--csb-secondary,#67615a)}
-.csb-pair .is-after .csb-pair-label{color:var(--csb-accent-ink,var(--csb-accent,#1c1917))}
+.csb-pair .is-after .csb-pair-label{color:var(--t-graphite,#44403b)}
 .csb-pair .csb-pic-frame{border-radius:14px;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.06),0 10px 30px -18px rgba(0,0,0,.25);background:#fff}
 .csb-pair .csb-pic-frame.is-empty{aspect-ratio:4/3;display:grid;place-items:center;background:#f5f3f1;color:#a59f97;font-size:13px;box-shadow:inset 0 0 0 1px #e3dfda}
 .csb-variant-dark .csb-pair-title{color:#fdfcfc}.csb-variant-dark .csb-pair-label{color:#b8b2ab}
