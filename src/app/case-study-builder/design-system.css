@@ -547,9 +547,9 @@ button.csb-glance-btn[aria-expanded="true"] svg{transform:rotate(180deg)}
 /* Phones side by side (Dec 24, after Daydream): two to four phones on a soft stage in the study's own colour, one caption
    under the picture. The stage runs on the wide column (columns 3 to 12) like other pictures. */
 .csb-canvas .csb-doc-main .csb-sc-trio{margin:32px 0 0;display:grid;gap:16px}
-.csb-canvas .csb-doc-main .csb-sc-trio-stage{display:grid;grid-template-columns:repeat(var(--row-n,3),minmax(0,1fr));justify-items:center;align-items:center;gap:clamp(16px,3cqw,48px);padding:clamp(28px,5cqw,72px) clamp(20px,5cqw,80px);border-radius:20px;
+.csb-canvas .csb-doc-main .csb-sc-trio-stage{display:grid;grid-template-columns:repeat(var(--row-n,3),minmax(0,400px));justify-content:center;justify-items:center;align-items:center;gap:clamp(16px,2.4%,40px);padding:clamp(32px,5%,88px) clamp(24px,7%,140px);border-radius:20px;
   background:radial-gradient(120% 90% at 30% 10%,color-mix(in oklab,var(--trio-c,var(--csb-accent,#8a9a5b)) 22%,#fff) 0%,color-mix(in oklab,var(--trio-c,var(--csb-accent,#8a9a5b)) 46%,var(--t-paper,#faf8f5)) 75%)}
-.csb-canvas .csb-doc-main .csb-sc-trio-phone{width:100%;max-width:240px}
+.csb-canvas .csb-doc-main .csb-sc-trio-phone{width:100%;max-width:400px}
 .csb-canvas .csb-doc-main .csb-sc-trio-phone .csb-sc-device{width:100%;box-shadow:0 30px 60px -30px color-mix(in oklab,var(--csb-accent,#3a2328) 50%,transparent)}
 .csb-canvas .csb-doc-main .csb-sc-trio figcaption{font-size:var(--ts-caption)!important;line-height:1.5;color:var(--t-body,#67615a);text-align:center}
 @container csbview (min-width:1241px){
@@ -558,4 +558,11 @@ button.csb-glance-btn[aria-expanded="true"] svg{transform:rotate(180deg)}
 @container csbview (max-width:700px){
   .csb-canvas .csb-doc-main .csb-sc-trio-stage{grid-template-columns:repeat(var(--row-n,3),68%);justify-content:start;overflow-x:auto;scroll-snap-type:x mandatory;padding:24px;gap:16px;border-radius:16px}
   .csb-canvas .csb-doc-main .csb-sc-trio-phone{scroll-snap-align:center}
+}
+
+/* To the right edge (Dec 24): on the grid, pictures, recordings, before / after rows and phones side by side run from the
+   text's left edge to the window's right margin (the same margin as the left of the page), up to 1800px wide. */
+.csb-canvas{--g-bleed:min(1800px,calc(var(--csb-vw,100vw) - var(--g-x) - var(--g-m)))}
+@container csbview (min-width:1241px){
+  html:not(.csb-presenting) .csb-canvas.has-side-nav:not(.csb-canvas-editable) .csb-story-section :is(.csb-pair-grid,.csb-pics:not(.is-steps),.csb-rec,.csb-section-inner>.csb-photo:not(.csb-photo-n1),.csb-pairs,.csb-sc-trio){--csb-wide:var(--g-bleed)!important;width:var(--g-bleed)!important;max-width:none!important}
 }
