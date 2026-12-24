@@ -578,3 +578,34 @@ button.csb-glance-btn[aria-expanded="true"] svg{transform:rotate(180deg)}
   background:radial-gradient(120% 90% at 30% 10%,color-mix(in oklab,var(--trio-c,var(--csb-accent,#8a9a5b)) 14%,#fff) 0%,color-mix(in oklab,var(--trio-c,var(--csb-accent,#8a9a5b)) 30%,var(--t-paper,#faf8f5)) 75%)}
 .csb-canvas .csb-doc-main .csb-sc-row{gap:clamp(16px,3%,48px)}
 @container csbview (max-width:700px){.csb-canvas .csb-doc-main .csb-sc-row,.csb-canvas .csb-doc-main .csb-apple-annotated{padding:20px 16px;border-radius:16px}}
+/* Footer revealed at the end (Dec 24). The case study sits on top as a card with 32px bottom corners and a soft shadow;
+   the footer is pinned to the bottom of the window behind it, so it appears as the page scrolls past its end. */
+.csb-published.has-foot{isolation:isolate}
+.csb-published.has-foot > .csb-canvas{position:relative;z-index:1;overflow:clip;background:var(--t-paper,#faf8f5);border-radius:0 0 32px 32px;box-shadow:0 24px 48px -24px rgba(40,32,24,.22);padding-bottom:12px}
+.csb-published.has-foot .csb-canvas .csb-doc-main>.csb-canvas-end{border-radius:28px!important;margin-bottom:0!important}
+.csb-site-foot{position:sticky;bottom:0;z-index:0;box-sizing:border-box;margin-top:-32px;padding:clamp(96px,12vh,160px) clamp(20px,4vw,48px) 28px;display:grid;gap:clamp(48px,8vh,96px);
+  background:color-mix(in oklab,var(--foot-c) 26%,var(--t-paper,#faf8f5));color:var(--t-ink,#1c1917);font-family:Inter,system-ui,sans-serif}
+.csb-site-foot-bio{max-width:880px;margin:0 auto;text-align:center;display:grid;gap:16px}
+.csb-site-foot-bio p{margin:0;font-size:clamp(24px,2.4vw,40px);font-weight:300;line-height:1.28;letter-spacing:-.02em;text-wrap:balance}
+.csb-site-foot-bio a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.18em;text-decoration-color:color-mix(in srgb,currentColor 35%,transparent);white-space:nowrap}
+.csb-site-foot-bio a:hover{text-decoration-color:currentColor}
+.csb-foot-logo{display:inline-grid;place-items:center;width:1.1em;height:1.1em;margin:0 .22em 0 .06em;vertical-align:-.18em;border-radius:.26em;overflow:hidden}
+.csb-foot-logo img{width:100%;height:100%;object-fit:contain}
+.csb-foot-logo.is-tile img{object-fit:cover}
+.csb-foot-logo.is-round{border-radius:50%;background:#fff}
+.csb-foot-logo.is-ink{background:#1c1917;padding:.18em;box-sizing:border-box}
+.csb-foot-logo.is-ink img{object-fit:cover;object-position:left center;filter:invert(1)}
+.csb-foot-logo.is-byu{display:inline-block;width:auto;height:auto;border-radius:0;overflow:visible;vertical-align:baseline;margin:0 .04em}
+.csb-foot-logo.is-byu img{display:inline-block;width:auto;height:.74em;vertical-align:baseline}
+.csb-site-foot-nav{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 32px;padding:20px 0;border-top:1px solid color-mix(in srgb,currentColor 16%,transparent);border-bottom:1px solid color-mix(in srgb,currentColor 16%,transparent)}
+.csb-site-foot-nav a,.csb-site-foot-base{font-size:16px;color:inherit}
+.csb-site-foot-nav a{min-height:24px;display:inline-flex;align-items:center;text-decoration:none}
+.csb-site-foot-nav a:hover{text-decoration:underline;text-underline-offset:4px}
+.csb-site-foot :is(a):focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:4px}
+.csb-site-foot-base{margin:0;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;color:color-mix(in srgb,currentColor 72%,transparent)!important;font-size:14px}
+html.csb-presenting .csb-site-foot{display:none}
+@media (max-width:700px){
+  .csb-site-foot{padding:72px 20px 20px;gap:48px}
+  .csb-site-foot-nav{justify-content:flex-start;gap:12px 24px}
+  .csb-published.has-foot > .csb-canvas{border-radius:0 0 24px 24px}
+}
