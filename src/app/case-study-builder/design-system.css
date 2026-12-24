@@ -358,7 +358,7 @@
    take two columns each. Under 1241px, where the side menu hides, the page keeps its centered single column. */
 .csb-canvas:not(.csb-canvas-editable){--g-m:clamp(20px,4vw,64px);--g-g:clamp(16px,1.6vw,32px);--g-w:min(100vw,1680px);--g-off:calc((100vw - var(--g-w)) / 2);--g-c:calc((var(--g-w) - 2 * var(--g-m) - 11 * var(--g-g)) / 12);--g-text:calc(6 * var(--g-c) + 5 * var(--g-g));--g-media:calc(8 * var(--g-c) + 7 * var(--g-g));--g-x:calc(var(--g-off) + var(--g-m) + 2 * var(--g-c) + 2 * var(--g-g))}
 @media (min-width:1241px){
-  html:not(.csb-presenting) .csb-canvas.has-side-nav:not(.csb-canvas-editable) .csb-side-nav > ol{left:var(--g-m)!important;width:max(calc(2 * var(--g-c) + var(--g-g)),min(280px,calc(var(--g-x) - 2 * var(--g-m))))!important}
+  html:not(.csb-presenting) .csb-canvas.has-side-nav:not(.csb-canvas-editable) .csb-side-nav > ol{left:max(24px,calc(var(--g-x) - 48px - 280px))!important;width:min(280px,calc(var(--g-x) - 48px - 24px))!important}
   html:not(.csb-presenting) .csb-canvas.has-side-nav:not(.csb-canvas-editable) .csb-doc-main{box-sizing:border-box!important;width:auto!important;max-width:none!important;margin:0!important;padding-left:var(--g-x)!important;padding-right:calc(var(--g-off) + var(--g-m) + 2 * var(--g-c) + 2 * var(--g-g))!important}
   html:not(.csb-presenting) .csb-canvas.has-side-nav:not(.csb-canvas-editable) .csb-doc-main .csb-story-section{padding-left:0!important;padding-right:0!important}
   html:not(.csb-presenting) .csb-canvas.has-side-nav:not(.csb-canvas-editable) .csb-doc-main .csb-section-inner{max-width:var(--g-media)!important;margin-left:0!important;margin-right:auto!important}
@@ -420,4 +420,4 @@ html body .csb-canvas:not(.csb-canvas-editable) .csb-doc-main .csb-story-section
   html:not(.csb-presenting) .csb-canvas:not(.csb-canvas-editable) .csb-story-section :is(p.csb-section-body,p.csb-editorial-statement,p.csb-sb-text,.csb-section-intro,.csb-section-intro > p,.csb-rec-caption,.csb-narrative-body p,.csb-text-block p,.csb-editorial-statement,.csb-section-intro h2,.csb-pair-title):not(.csb-free *){max-width:100%!important}
   html:not(.csb-presenting) .csb-canvas:not(.csb-canvas-editable) .csb-story-section :is(.csb-pair-grid,.csb-pics:not(.is-steps),.csb-rec,.csb-section-inner>.csb-photo:not(.csb-photo-n1)){width:100%!important;max-width:100%!important;margin-left:0!important}
 }
-/* (Dec 23: on windows wider than the 1680px grid, the side menu sits at the window's left margin instead of the grid's, and may grow to 280px, so it never crowds the content column.) */
+/* (Dec 23: the side menu ends 48px before the content column at every width, up to 280px wide, sliding toward the window edge (never closer than 24px) to make that room.) */
