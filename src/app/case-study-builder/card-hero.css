@@ -154,3 +154,7 @@ html:not(.csb-presenting) .csb-canvas:not(.csb-canvas-editable) .csb-card-hero-c
 /* Facts under a centered device read centered (Dec 21): each label and value sits in the middle of its column, so the
    row balances under the iMac instead of leaning left. Phones keep the left-aligned two by two grid. */
 @media (min-width:701px){.csb-card-hero-card.is-stacked .csb-card-hero-facts>div{text-align:center}}
+/* Header facts on the type scale (Dec 23): labels at Caption (14 to 16px) and values at Subtitle (18 to 22px), so they
+   grow with the window like the rest of the page instead of staying at 13 and 16px. */
+.csb-canvas .csb-card-hero-facts dt{font-size:var(--ts-caption,15px)!important;line-height:1.5!important}
+.csb-canvas .csb-card-hero-facts dd{margin-top:8px!important;font-size:var(--ts-sub,20px)!important;line-height:1.35!important;font-weight:400!important;color:var(--t-ink,#1c1917)!important}
