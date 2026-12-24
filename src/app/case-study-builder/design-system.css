@@ -29,7 +29,7 @@
   --ts-sub:clamp(18px,.25vw + 14.5px,22px);     --ts-sub-w:400;  --ts-sub-ls:-.01em; --ts-sub-lh:1.35;
   --ts-body:clamp(16px,.35vw + 12px,21px); --ts-body-w:400; --ts-body-lh:1.65;
   --ts-display:clamp(40px,3.2cqw + 24px,60px); --ts-display-ls:-.03em; --ts-display-lh:1.04;
-  --ts-head:clamp(30px,1.1cqw + 22px,40px); --ts-head-w:300; --ts-head-ls:-.02em; --ts-head-lh:1.12;
+  --ts-head:clamp(30px,1.1cqw + 22px,40px); --ts-head-w:400; --ts-head-ls:-.018em; --ts-head-lh:1.12;
   --ts-caption:clamp(14px,.12vw + 12.3px,16px); --ts-caption-w:400; --ts-caption-lh:1.5;
   --ts-label:13px;   --ts-label-w:500; --ts-label-lh:1.35;
   --ts-stat:clamp(40px,2.4cqw + 28px,52px); --ts-stat-w:300; --ts-stat-ls:-.03em; --ts-stat-lh:1.05;
