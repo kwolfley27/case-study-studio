@@ -106,3 +106,5 @@
 .csb-canvas .csb-ev-rank-list{gap:16px!important}
 .csb-canvas .csb-ev-row{padding:24px 0!important}
 .csb-canvas .csb-ev-effort .csb-ev-key{background:transparent!important;padding:0!important;border-radius:0!important;margin-bottom:32px!important}
+/* Task results cards fill the content column like the other data cards; the arrows move between tasks. */
+.csb-ev-card{flex-basis:100%!important}
