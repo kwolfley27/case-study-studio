@@ -5610,10 +5610,10 @@ html.csb-presenting .csb-more-bar,html.csb-presenting .csb-more-end{display:none
 .csb-canvas .csb-side-num{font-size:clamp(13px,.15vw + 10.8px,15px)}
 /* Light ending (Dec 21): the end card matches the header card instead of a near-black block. Light gray, full width with
    the 12px window margin, 28px top corners and square bottom where it meets the window, ink title, graphite meta. */
-.csb-canvas .csb-doc-main>.csb-canvas-end{background:linear-gradient(180deg,#f3f0ec 0%,#ebe7e2 100%)!important;color:var(--t-ink,#1c1917)!important;width:calc(100vw - 24px)!important;margin-left:calc(50% - 50vw + 12px)!important;border-radius:28px 28px 0 0!important}
+.csb-canvas .csb-doc-main>.csb-canvas-end{background:linear-gradient(180deg,#f3f0ec 0%,#ebe7e2 100%)!important;color:var(--t-ink,#1c1917)!important;width:calc(var(--csb-vw,100vw) - 24px)!important;margin-left:calc(50% - calc(var(--csb-vw,100vw) / 2) + 12px)!important;border-radius:28px 28px 0 0!important}
 .csb-canvas .csb-doc-main>.csb-canvas-end .csb-end-thanks{color:var(--t-ink,#1c1917)!important}
 .csb-canvas .csb-doc-main>.csb-canvas-end .csb-end-meta,.csb-canvas .csb-doc-main>.csb-canvas-end>span:last-child{color:#5f5a54!important}
 .csb-canvas .csb-doc-main>.csb-canvas-end .csb-end-line{background:rgba(0,0,0,.14)!important;border-color:rgba(0,0,0,.14)!important}
 .csb-canvas .csb-doc-main>.csb-canvas-end .csb-more-label.csb-more-label.csb-more-label,.csb-canvas .csb-doc-main>.csb-canvas-end .csb-more-text small{color:#5f5a54!important}
 .csb-canvas .csb-doc-main>.csb-canvas-end .csb-more-text strong{color:var(--t-ink,#1c1917)!important}
-@media (max-width:700px){.csb-canvas .csb-doc-main>.csb-canvas-end{width:calc(100vw - 16px)!important;margin-left:calc(50% - 50vw + 8px)!important;border-radius:20px 20px 0 0!important}}
+@media (max-width:700px){.csb-canvas .csb-doc-main>.csb-canvas-end{width:calc(var(--csb-vw,100vw) - 16px)!important;margin-left:calc(50% - calc(var(--csb-vw,100vw) / 2) + 8px)!important;border-radius:20px 20px 0 0!important}}

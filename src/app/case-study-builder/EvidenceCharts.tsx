@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { CaseStudySection } from './model';
 import { useReducedMotion } from './MotionKit';
+import { DataFold } from './DataFold';
 import './evidence-charts.css';
 
 /*
@@ -44,7 +45,7 @@ export function TaskMatrix({ section }: { section: CaseStudySection }) {
   if (!data?.tasks?.length) return null;
   const go = (d: number) => { const el = track.current; if (!el) return; const card = el.querySelector<HTMLElement>('.csb-ev-card'); el.scrollBy({ left: d * ((card?.offsetWidth ?? el.clientWidth) + 20), behavior: reduce ? 'auto' : 'smooth' }); };
   const n = data.tasks.length;
-  return <div className="csb-ev-matrix" role="group" aria-roledescription="carousel" aria-label="Tasks"
+  return <DataFold section={section}><div className="csb-ev-matrix" role="group" aria-roledescription="carousel" aria-label="Tasks"
     onKeyDown={e => { if (e.key === 'ArrowRight') { e.preventDefault(); go(1); } if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); } }}>
     <div className="csb-ev-track" ref={track}>
       {data.tasks.map((t, ti) => <section key={ti} className="csb-ev-card" aria-label={`Task ${ti + 1} of ${n}: ${t.title}`}>
@@ -60,7 +61,7 @@ export function TaskMatrix({ section }: { section: CaseStudySection }) {
       <button type="button" className="csb-ev-arrow is-prev" aria-label="Previous task" hidden={edge.start} onClick={() => go(-1)}><Chev dir="prev" /></button>
       <button type="button" className="csb-ev-arrow is-next" aria-label="Next task" hidden={edge.end} onClick={() => go(1)}><Chev dir="next" /></button>
     </>}
-  </div>;
+  </div></DataFold>;
 }
 
 const secs = (t: string) => { const [m, s] = t.split(':').map(Number); return (m || 0) * 60 + (s || 0); };
@@ -79,7 +80,7 @@ export function EffortBars({ section }: { section: CaseStudySection }) {
   const bars = (vals: Array<string | number>, frac: number[], done: [boolean, boolean]) => <div className="csb-ev-pair">
     {vals.map((v, k) => <div key={k} className="csb-ev-bar"><span className="csb-ev-val">{v}</span><span className="csb-ev-lane"><i className={k ? 'is-b' : 'is-a'} style={{ width: `calc((100% - 26px) * ${Math.max(.01, frac[k]).toFixed(4)})` }} /><Finish ok={done[k]} /></span></div>)}
   </div>;
-  return <figure className="csb-ev-effort">
+  return <DataFold section={section}><figure className="csb-ev-effort">
     <div className="csb-ev-key" aria-label="Key">
       <b>Key</b>
       <span><i className="is-a" />{data.tools[0]}</span>
@@ -97,5 +98,5 @@ export function EffortBars({ section }: { section: CaseStudySection }) {
         <div className="csb-ev-cell"><span className="csb-ev-mini">{data.t.label}</span>{bars(p.time, p.time.map(t => secs(t) / maxT), p.done)}</div>
       </div>)}
     </div>
-  </figure>;
+  </figure></DataFold>;
 }

@@ -42,7 +42,7 @@ import { AEIOUBoard } from "./AEIOU";
 import { AffinityDiagram } from "./AffinityDiagram";
 import { FocusCarousel, ScreenFilmstrip, ScreenStory } from "./Screens";
 import { ComponentShowcase } from "./Showcase";
-import { Fragment, useContext, useEffect, useRef, useState } from "react";
+import { Fragment, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { motion, useInView, useScroll, useTransform } from "motion/react";
 import { MotionPrefs, useExpressive, useReducedMotion, useScrollProgress } from "./MotionKit";
 import { ArrowDownRight, ArrowUpRight, FileUp, MoveRight } from "lucide-react";
@@ -339,6 +339,7 @@ function SideNav({ study, editorMode, onEditSection, onBack }: { study: BuilderS
   const items = study.sections.filter(section => !section.hideFromNav && !section.hidden && !isTucked(section));
   const [active, setActive] = useState<string | null>(null);
   const [revealed, setRevealed] = useState(false);
+  const lock = useRef<string | null>(null); const lockT = useRef(0);
   useEffect(() => {
     const nav = ref.current; if (!nav) return;
     const root = (nav.closest(".csb-preview-viewport") as HTMLElement | null);
@@ -352,6 +353,9 @@ function SideNav({ study, editorMode, onEditSection, onBack }: { study: BuilderS
       const sc = root ?? document.scrollingElement; const atEnd = !!sc && sc.scrollTop > 0 && sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 4;
       if (atEnd && current !== null) current = items[items.length - 1].id;
       // Nothing is highlighted, and the menu stays hidden, until you reach the first section.
+      // While a click is scrolling to its section, keep that section highlighted, so the menu doesn't flick through every
+      // section it passes (and open and close chapters on the way). Released once scrolling has been still for 160ms.
+      if (lock.current) { window.clearTimeout(lockT.current); lockT.current = window.setTimeout(() => { lock.current = null; update(); }, 160); setActive(lock.current); setRevealed(true); return; }
       setActive(current);
       setRevealed(current !== null);
     };
@@ -362,7 +366,15 @@ function SideNav({ study, editorMode, onEditSection, onBack }: { study: BuilderS
   // Sections in a chapter show as one entry (the chapter's name); it opens to its sections while you're reading it.
   const entries: Array<{ chapter?: string; sections: CaseStudySection[] }> = [];
   for (const section of items) { const g = String(section.options?.group ?? "").replace(/\*/g, "").trim(); const last = entries[entries.length - 1]; if (g && last?.chapter === g) last.sections.push(section); else entries.push(g ? { chapter: g, sections: [section] } : { sections: [section] }); }
-  const go = (id: string) => document.getElementById(`builder-section-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  const go = (id: string) => { lock.current = id; setActive(id); window.clearTimeout(lockT.current); lockT.current = window.setTimeout(() => { lock.current = null; }, 1200); document.getElementById(`builder-section-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" }); };
+  // One marker per chapter list that glides to the section being read, instead of a bar blinking from link to link.
+  useLayoutEffect(() => {
+    ref.current?.querySelectorAll<HTMLElement>(".csb-side-sub").forEach(list => {
+      const a = list.querySelector<HTMLElement>("a.is-active");
+      if (a) { list.style.setProperty("--mk-y", `${a.offsetTop + 4}px`); list.style.setProperty("--mk-h", `${a.offsetHeight - 8}px`); list.dataset.mark = ""; }
+      else delete list.dataset.mark;
+    });
+  }, [active]);
   const link = (section: CaseStudySection) => <EditingContext.Provider value={{ edit: editorMode ? (field, value) => onEditSection?.(section.id, field, value) : undefined, styles: section.textStyles }}>
     <a href={`#builder-section-${section.id}`} aria-current={active === section.id ? "true" : undefined} className={active === section.id ? "is-active" : ""} onClick={event => { if ((event.target as HTMLElement).isContentEditable) { event.preventDefault(); return; } event.preventDefault(); go(section.id); }}>
       <EditableText field="navLabel" value={navLabelFor(section)} />
@@ -374,7 +386,7 @@ function SideNav({ study, editorMode, onEditSection, onBack }: { study: BuilderS
     <p className="csb-side-nav-title">{study.client}</p>
     <ol>{entries.map(entry => entry.chapter ? <li key={`ch-${entry.sections[0].id}`} className={`csb-side-chapter ${entry.sections.some(x => x.id === active) ? "is-open" : ""}`}>
       <a href={`#builder-section-${entry.sections[0].id}`} className={entry.sections.some(x => x.id === active) ? "is-active" : ""} onClick={event => { event.preventDefault(); go(entry.sections[0].id); }}><b className="csb-side-num" aria-hidden="true">{String(entries.filter(x => x.chapter).indexOf(entry) + 1).padStart(2, "0")}</b>{entry.chapter}</a>
-      {(editorMode || entry.sections.some(x => x.id === active)) && <ol className="csb-side-sub">{entry.sections.map(section => <li key={section.id}>{link(section)}</li>)}</ol>}
+      {(() => { const open = editorMode || entry.sections.some(x => x.id === active); return <div className={`csb-side-subwrap ${open ? "is-open" : ""}`} {...(open ? {} : { inert: "" as unknown as boolean, "aria-hidden": true })}><div><ol className="csb-side-sub">{entry.sections.map(section => <li key={section.id}>{link(section)}</li>)}</ol></div></div>; })()}
     </li> : <li key={entry.sections[0].id}>{link(entry.sections[0])}</li>)}</ol>
   </nav>;
 }
@@ -389,7 +401,7 @@ function HeroFacts({ study, editorMode }: { study: BuilderStudy; editorMode: boo
 /* What you see is what gets published: while editing, the page is laid out at the published column width
    (so every line breaks exactly where it will on the page) and scaled down to fit between the panels.
    Skipped in the phone preview. */
-const PAGE_COLUMN = 920;
+const PAGE_COLUMN = 928;
 function usePageScale(ref: React.RefObject<HTMLElement | null>, on: boolean, fixed: number | null = null) {
   useEffect(() => {
     const el = ref.current; if (!el) return;

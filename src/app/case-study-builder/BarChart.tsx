@@ -4,6 +4,7 @@ import { Plus, Trash2 } from 'lucide-react';
 import { EditableText } from './EditableText';
 import { CountUp, useExpressive, useReducedMotion } from './MotionKit';
 import type { CaseStudySection } from './model';
+import { DataFold } from './DataFold';
 import { Swatches } from './ProjectSettings';
 
 /*
@@ -25,7 +26,7 @@ function RankBars({ section }: { section: CaseStudySection }) {
   const of = num(String(section.options?.of ?? '')); const max = of || Math.max(1, ...vals);
   const unit = String(section.options?.unit ?? '');
   const o = section.options ?? {};
-  return <figure className="csb-ev-rank" ref={ref}>
+  return <DataFold section={section}><figure className="csb-ev-rank" ref={ref}>
     {(o.heading || o.sub) && <header className="csb-ev-rank-head">
       {o.heading && <h3><EditableText field="options.heading" value={String(o.heading)} /></h3>}
       {o.sub && <p><EditableText field="options.sub" value={String(o.sub)} /></p>}
@@ -34,11 +35,11 @@ function RankBars({ section }: { section: CaseStudySection }) {
       {items.map((it, i) => <li key={i} aria-label={`${it.title}: ${of ? `${fmt(vals[i])} of ${fmt(of)}` : `${fmt(vals[i])}${unit}`}`}>
         <span className="csb-ev-rank-label"><EditableText field={`items.${i}.title`} value={it.title} /></span>
         <span className="csb-ev-rank-lane" aria-hidden="true"><motion.i style={{ width: `${Math.max(2, (vals[i] / max) * 100)}%` }} initial={false} animate={{ scaleX: seen ? 1 : 0 }} transition={{ duration: expressive ? .7 : .25, delay: expressive ? i * .06 : 0, ease: [.32, .72, 0, 1] }} /></span>
-        <span className="csb-ev-rank-val" aria-hidden="true">{of ? `${fmt(vals[i])} of ${fmt(of)}` : `${fmt(vals[i])}${unit}`}</span>
+        <span className="csb-ev-rank-val" aria-hidden="true">{of ? <><b>{fmt(vals[i])}</b> of {fmt(of)}</> : `${fmt(vals[i])}${unit}`}</span>
       </li>)}
     </ol>
     {o.note && <figcaption><EditableText field="options.note" value={String(o.note)} /></figcaption>}
-  </figure>;
+  </figure></DataFold>;
 }
 
 export function BarChart({ section }: { section: CaseStudySection }) {

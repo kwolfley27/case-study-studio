@@ -191,7 +191,7 @@
    centered on it, up to 900px (one width for pictures, recordings and before / after rows, so the page has one rhythm and
    1600px screenshots stay sharp on retina screens), while staying clear of the side menu (280px each side). Text keeps its reading width.
    Narrow windows fall back to the column width. */
-.csb-canvas:not(.csb-canvas-editable) .csb-story-section :is(.csb-pair-grid,.csb-pics:not(.is-steps),.csb-rec,.csb-section-inner>.csb-photo:not(.csb-photo-n1)){--csb-wide:max(100%,min(900px,calc(100vw - 560px)));width:var(--csb-wide);max-width:none;margin-left:0}
+.csb-canvas:not(.csb-canvas-editable) .csb-story-section :is(.csb-pair-grid,.csb-pics:not(.is-steps),.csb-rec,.csb-section-inner>.csb-photo:not(.csb-photo-n1)){--csb-wide:max(100%,min(900px,calc(var(--csb-vw,100vw) - 560px)));width:var(--csb-wide);max-width:none;margin-left:0}
 /* (Dec 21: the wide pictures line up with the text's left edge and run past it on the right.) */
 /* (The before / after row title stays in the reading column: only its picture grid goes wide.) */
 /* Accent backdrop (Dec 21): the picture floats on the same light accent wash as the recordings, with room around it,
