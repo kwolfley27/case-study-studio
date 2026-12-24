@@ -566,3 +566,15 @@ button.csb-glance-btn[aria-expanded="true"] svg{transform:rotate(180deg)}
 @container csbview (min-width:1241px){
   html:not(.csb-presenting) .csb-canvas.has-side-nav:not(.csb-canvas-editable) .csb-story-section :is(.csb-pair-grid,.csb-pics:not(.is-steps),.csb-rec,.csb-section-inner>.csb-photo:not(.csb-photo-n1),.csb-pairs,.csb-sc-trio){--csb-wide:var(--g-bleed)!important;width:var(--g-bleed)!important;max-width:none!important}
 }
+/* Every visual to the right edge (Dec 24). Phone rows, annotated phones, showcases, brand boards, single photos and
+   stacked sections (which hold recordings and pictures) also run from the text edge to the window's right margin, like
+   pictures and phones side by side. Text inside a stack keeps its own reading width. Phone rows and annotated phones
+   sit on the same soft stage as phones side by side. */
+@container csbview (min-width:1241px){
+  html:not(.csb-presenting) .csb-canvas.has-side-nav:not(.csb-canvas-editable) .csb-story-section :is(.csb-sc-row,.csb-apple-annotated,.csb-show,.csb-brand,.csb-section-inner>.csb-photo,.csb-stack){--csb-wide:var(--g-bleed)!important;width:var(--g-bleed)!important;max-width:none!important}
+  html:not(.csb-presenting) .csb-canvas.has-side-nav:not(.csb-canvas-editable) .csb-story-section .csb-stack :is(.csb-sb.is-text,p.csb-sb-text){max-width:var(--g-media)}
+}
+.csb-canvas .csb-doc-main .csb-sc-row,.csb-canvas .csb-doc-main .csb-apple-annotated{box-sizing:border-box;border-radius:20px;padding:clamp(28px,4%,72px) clamp(20px,5%,96px);
+  background:radial-gradient(120% 90% at 30% 10%,color-mix(in oklab,var(--trio-c,var(--csb-accent,#8a9a5b)) 14%,#fff) 0%,color-mix(in oklab,var(--trio-c,var(--csb-accent,#8a9a5b)) 30%,var(--t-paper,#faf8f5)) 75%)}
+.csb-canvas .csb-doc-main .csb-sc-row{gap:clamp(16px,3%,48px)}
+@container csbview (max-width:700px){.csb-canvas .csb-doc-main .csb-sc-row,.csb-canvas .csb-doc-main .csb-apple-annotated{padding:20px 16px;border-radius:16px}}
