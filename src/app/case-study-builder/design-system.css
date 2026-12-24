@@ -609,3 +609,20 @@ html.csb-presenting .csb-site-foot{display:none}
   .csb-site-foot-nav{justify-content:flex-start;gap:12px 24px}
   .csb-published.has-foot > .csb-canvas{border-radius:0 0 24px 24px}
 }
+/* How might we, as a statement (Dec 24): the problem as a quiet lead line, then the question large on the study's soft
+   stage, running to the right edge like the other visuals. */
+.csb-canvas .csb-doc-main .csb-psx{margin:0;box-sizing:border-box;border-radius:20px;padding:clamp(40px,6%,96px) clamp(28px,6%,112px);display:grid;gap:clamp(24px,3vw,40px);
+  background:radial-gradient(120% 90% at 30% 10%,color-mix(in oklab,var(--trio-c,var(--csb-accent,#8a9a5b)) 14%,#fff) 0%,color-mix(in oklab,var(--trio-c,var(--csb-accent,#8a9a5b)) 30%,var(--t-paper,#faf8f5)) 75%)}
+.csb-canvas .csb-doc-main .csb-psx-lead{margin:0;max-width:34em;font-size:var(--ts-sub)!important;line-height:1.45!important;font-weight:400;color:var(--t-body,#67615a)!important}
+.csb-canvas .csb-doc-main .csb-psx-lead mark{background:none;color:inherit}
+.csb-canvas .csb-doc-main .csb-psx-q{display:grid;gap:12px;max-width:22em}
+.csb-canvas .csb-doc-main .csb-psx-ask{font-size:var(--ts-caption);color:var(--t-body,#67615a)}
+.csb-canvas .csb-doc-main .csb-psx-q p{margin:0;font-size:var(--ts-display)!important;font-weight:300!important;line-height:1.08!important;letter-spacing:-.025em!important;color:var(--t-ink,#1c1917)!important;text-wrap:balance}
+@container csbview (min-width:1241px){
+  html:not(.csb-presenting) .csb-canvas.has-side-nav:not(.csb-canvas-editable) .csb-story-section .csb-psx{width:var(--g-bleed)!important;max-width:none!important}
+}
+@container csbview (max-width:700px){.csb-canvas .csb-doc-main .csb-psx{padding:32px 24px;border-radius:16px}}
+/* The side-by-side comparison (gallery "sc" rows) also runs to the right edge on the grid. */
+@container csbview (min-width:1241px){
+  html:not(.csb-presenting) .csb-canvas.has-side-nav:not(.csb-canvas-editable) .csb-story-section .csb-section-inner > div > .sc{width:var(--g-bleed)!important;max-width:none!important}
+}
