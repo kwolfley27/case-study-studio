@@ -531,3 +531,6 @@ button.csb-glance-btn[aria-expanded="true"] svg{transform:rotate(180deg)}
   .csb-gl-people{gap:8px}.csb-gl-dot{width:28px;height:28px}
   .csb-gl-metrics{grid-template-columns:1fr;gap:32px}
 }
+/* Effort glance headline (Dec 24): the ratio of the medians, big and light like the "1 of 5" counts. */
+.csb-gl-ratio{margin:0 0 8px!important;font-size:var(--ts-body)!important;color:var(--t-body,#67615a)!important;line-height:1.2!important}
+.csb-gl-ratio b{font-size:var(--ts-head);font-weight:300;letter-spacing:-.02em;color:var(--t-ink,#1c1917);margin-right:6px}
