@@ -1,10 +1,11 @@
-import { useRef } from 'react';
+import { useContext, useRef, useState } from 'react';
+import { ChevronDown } from 'lucide-react';
+import { EditingContext } from './EditableText';
 import { motion, useInView } from 'motion/react';
 import { Plus, Trash2 } from 'lucide-react';
 import { EditableText } from './EditableText';
 import { CountUp, useExpressive, useReducedMotion } from './MotionKit';
 import type { CaseStudySection } from './model';
-import { DataFold } from './DataFold';
 import { Swatches } from './ProjectSettings';
 
 /*
@@ -26,20 +27,22 @@ function RankBars({ section }: { section: CaseStudySection }) {
   const of = num(String(section.options?.of ?? '')); const max = of || Math.max(1, ...vals);
   const unit = String(section.options?.unit ?? '');
   const o = section.options ?? {};
-  return <DataFold section={section}><figure className="csb-ev-rank" ref={ref}>
+  const editing = !!useContext(EditingContext).edit; const [all, setAll] = useState(false); const SHOW = 3; const foldRows = !editing && section.options?.fold !== false && items.length > SHOW + 1;
+  return <figure className={`csb-ev-rank ${foldRows ? 'has-more' : ''} ${foldRows && all ? 'is-all' : ''}`} ref={ref}>
     {(o.heading || o.sub) && <header className="csb-ev-rank-head">
       {o.heading && <h3><EditableText field="options.heading" value={String(o.heading)} /></h3>}
       {o.sub && <p><EditableText field="options.sub" value={String(o.sub)} /></p>}
     </header>}
     <ol className="csb-ev-rank-list" aria-label={String(o.heading || section.title)}>
-      {items.map((it, i) => <li key={i} aria-label={`${it.title}: ${of ? `${fmt(vals[i])} of ${fmt(of)}` : `${fmt(vals[i])}${unit}`}`}>
+      {items.map((it, i) => <li key={i} className={foldRows && i >= SHOW ? 'is-extra' : undefined} {...(foldRows && i >= SHOW && !all ? { 'aria-hidden': true } : {})} style={{ ['--i' as string]: i - SHOW }} aria-label={`${it.title}: ${of ? `${fmt(vals[i])} of ${fmt(of)}` : `${fmt(vals[i])}${unit}`}`}>
         <span className="csb-ev-rank-label"><EditableText field={`items.${i}.title`} value={it.title} /></span>
         <span className="csb-ev-rank-lane" aria-hidden="true"><motion.i style={{ width: `${Math.max(2, (vals[i] / max) * 100)}%` }} initial={false} animate={{ scaleX: seen ? 1 : 0 }} transition={{ duration: expressive ? .7 : .25, delay: expressive ? i * .06 : 0, ease: [.32, .72, 0, 1] }} /></span>
         <span className="csb-ev-rank-val" aria-hidden="true">{of ? <><b>{fmt(vals[i])}</b> of {fmt(of)}</> : `${fmt(vals[i])}${unit}`}</span>
       </li>)}
     </ol>
+    {foldRows && <button type="button" className="csb-glance-btn" aria-expanded={all} onClick={e => { e.stopPropagation(); setAll(a => !a); }}><span>{all ? 'Show the top 3' : `See all ${items.length} places`}</span><ChevronDown size={15} strokeWidth={1.75} aria-hidden="true" /></button>}
     {o.note && <figcaption><EditableText field="options.note" value={String(o.note)} /></figcaption>}
-  </figure></DataFold>;
+  </figure>;
 }
 
 export function BarChart({ section }: { section: CaseStudySection }) {
