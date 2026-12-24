@@ -194,6 +194,12 @@ export function ScreenStory({ section }: { section: CaseStudySection }) {
     pick(); scroller.addEventListener('scroll', on, { passive: true }); window.addEventListener('resize', on);
     return () => { scroller.removeEventListener('scroll', on); window.removeEventListener('resize', on); if (raf) cancelAnimationFrame(raf); };
   }, [steps.length]);
+  // Trio (Dec 24, after jpkoudstaal.com/work/daydream): two to four phones side by side on a soft stage, with one short
+  // caption under the picture. The section's heading and text say what the feature does; the phones just show it.
+  if (section.options?.layout === 'trio') return <figure className="csb-sc-trio" style={{ '--row-n': Math.min(4, Math.max(1, section.items.length)), ...(/^#[0-9a-f]{6}$/i.test(String(section.options?.stageColor ?? '')) ? { '--trio-c': String(section.options?.stageColor) } : {}) } as React.CSSProperties}>
+    <div className="csb-sc-trio-stage">{section.items.map((_, i) => <div key={i} className="csb-sc-trio-phone"><Screen section={section} index={i} spot={-1} side="below" outlines={!!edit} /></div>)}</div>
+    {(section.options?.caption || edit) && <figcaption><EditableText field="options.caption" value={String(section.options?.caption ?? '')} /></figcaption>}
+  </figure>;
   // Row: every screen side by side with its step underneath, so a short flow reads in one glance instead of a long scroll.
   if (section.options?.layout === 'row') return <ol className="csb-sc-row" style={{ '--row-n': Math.min(4, Math.max(2, section.items.length)) } as React.CSSProperties}>
     {section.items.map((item, i) => <li key={i} className="csb-sc-row-item">
@@ -255,6 +261,9 @@ export function ScreensControls({ section, onChange }: { section: CaseStudySecti
   return <div className="csb-items csb-sc-ctl">
     <div className="csb-field"><span className="csb-field-label">Device</span><div className="csb-segment" role="group" aria-label="Device">
       {([['phone', 'Phone'], ['browser', 'Browser']] as const).map(([v, l]) => <button key={v} type="button" aria-pressed={(section.options?.device ?? 'phone') === v} onClick={() => onChange({ options: { ...(section.options ?? {}), device: v } })}>{l}</button>)}
+    </div></div>
+    <div className="csb-field"><span className="csb-field-label">Layout</span><div className="csb-segment" role="group" aria-label="Layout">
+      {([['', 'Story'], ['row', 'Row'], ['trio', 'Side by side']] as const).map(([v, l]) => <button key={v || 'story'} type="button" aria-pressed={String(section.options?.layout ?? '') === v} onClick={() => onChange({ options: { ...(section.options ?? {}), layout: v || undefined } })}>{l}</button>)}
     </div></div>
     <p className="csb-panel-kicker">Screens · {items.length}</p>
     <ol>{items.map((it, i) => <li key={i} className="csb-sc-ctl-row">
