@@ -28,12 +28,12 @@
 
 .csb-canvas{
   --ts-font:var(--brand-body,"Inter",-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif);
-  --ts-title:clamp(22px,.5vw + 16px,30px); --ts-title-w:var(--brand-weight,650); --ts-title-ls:-.012em; --ts-title-lh:1.25;
+  --ts-title:clamp(22px,.5vw + 16px,30px); --ts-title-w:500; --ts-title-ls:-.018em; --ts-title-lh:1.15;
   --ts-lead:clamp(20px,1.3cqw + 13px,24px);   --ts-lead-w:300; --ts-lead-ls:-.015em; --ts-lead-lh:1.35;
   --ts-sub:clamp(18px,.25vw + 14.5px,22px);     --ts-sub-w:400;  --ts-sub-ls:-.01em; --ts-sub-lh:1.35;
   --ts-body:clamp(16px,.35vw + 12px,21px); --ts-body-w:400; --ts-body-lh:1.65;
   --ts-display:clamp(40px,3.2cqw + 24px,60px); --ts-display-ls:-.03em; --ts-display-lh:1.04;
-  --ts-head:clamp(30px,1.1cqw + 22px,40px); --ts-head-w:400; --ts-head-ls:-.018em; --ts-head-lh:1.12;
+  --ts-head:clamp(30px,1.1cqw + 22px,40px); --ts-head-w:500; --ts-head-ls:-.022em; --ts-head-lh:1.1;
   --ts-caption:clamp(14px,.12vw + 12.3px,16px); --ts-caption-w:400; --ts-caption-lh:1.5;
   --ts-label:13px;   --ts-label-w:500; --ts-label-lh:1.35;
   --ts-stat:clamp(40px,2.4cqw + 28px,52px); --ts-stat-w:300; --ts-stat-ls:-.03em; --ts-stat-lh:1.05;
@@ -391,8 +391,8 @@
 .csb-canvas{--u:8px}
 @layer csb-system{
 .csb-canvas .csb-doc-main :is(.csb-section-body,.csb-editorial-statement p,p.csb-sb-text[data-size=body],p.csb-sb-text:not([data-size]),.csb-steps-note,.csb-narrative-body p,.csb-text-block p){line-height:round(nearest,calc(var(--ts-body) * 1.65),4px)!important}
-.csb-canvas .csb-doc-main .csb-story-section .csb-section-intro h2{line-height:round(nearest,calc(var(--ts-title) * 1.25),4px)!important}
-.csb-canvas .csb-doc-main p.csb-sb-text[data-size=head]{line-height:round(nearest,calc(var(--ts-head) * 1.12),4px)!important}
+.csb-canvas .csb-doc-main .csb-story-section .csb-section-intro h2{line-height:round(nearest,calc(var(--ts-title) * 1.15),4px)!important}
+.csb-canvas .csb-doc-main p.csb-sb-text[data-size=head]{line-height:round(nearest,calc(var(--ts-head) * 1.1),4px)!important}
 .csb-canvas .csb-doc-main :is(.csb-pair-title,.csb-steps-title){line-height:round(nearest,calc(var(--ts-sub) * 1.35),4px)!important}
 .csb-canvas .csb-doc-main :is(figcaption,.csb-rec-caption,.csb-pair-label){line-height:round(nearest,calc(var(--ts-caption) * 1.5),4px)!important}
 }
@@ -534,3 +534,13 @@ button.csb-glance-btn[aria-expanded="true"] svg{transform:rotate(180deg)}
 /* Effort glance headline (Dec 24): the ratio of the medians, big and light like the "1 of 5" counts. */
 .csb-gl-ratio{margin:0 0 8px!important;font-size:var(--ts-body)!important;color:var(--t-body,#67615a)!important;line-height:1.2!important}
 .csb-gl-ratio b{font-size:var(--ts-head);font-weight:300;letter-spacing:-.02em;color:var(--t-ink,#1c1917);margin-right:6px}
+
+/* Wide visuals (Dec 24, after jpkoudstaal.com): on the grid, text and headings stay on columns 3 to 10 (paragraphs stop
+   at about 75 characters), while pictures, recordings and before / after rows run on to the grid's right edge
+   (columns 3 to 12), so the eye reads down the left edge and the visuals fill the space beside it. The side menu keeps
+   columns 1 to 2. Data cards stay on the text columns. */
+.csb-canvas{--g-wide:calc(10 * var(--g-c) + 9 * var(--g-g))}
+@container csbview (min-width:1241px){
+  html:not(.csb-presenting) .csb-canvas.has-side-nav:not(.csb-canvas-editable) .csb-story-section :is(.csb-pair-grid,.csb-pics:not(.is-steps),.csb-rec,.csb-section-inner>.csb-photo:not(.csb-photo-n1)){--csb-wide:var(--g-wide)!important;width:var(--g-wide)!important;max-width:none!important}
+  html:not(.csb-presenting) .csb-canvas.has-side-nav:not(.csb-canvas-editable) .csb-story-section .csb-pairs{width:var(--g-wide)!important;max-width:none!important}
+}
