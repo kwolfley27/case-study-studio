@@ -1,3 +1,7 @@
+/* The page's width (Dec 23): the width of the window on a published page, or of the preview area in Studio, measured
+   once at the canvas and passed down as a fixed length, so full-bleed cards and the grid size the same in both. */
+@property --csb-vw{syntax:'<length>';inherits:true;initial-value:100vw}
+.csb-canvas{--csb-vw:100cqw}
 /* ══════════════════════════════════════════════════════════════════════════
    Case Study Studio design system
    One type scale, one set of warm neutrals and one rhythm for every section.
@@ -356,13 +360,13 @@
    characters); headings may run to column 11. Pictures, recordings and before / after rows: columns 4 to 11 (eight columns). The header card bleeds
    to the window edges, but its title, device and facts span the centered eight columns (3 to 10), and the four facts
    take two columns each. Under 1241px, where the side menu hides, the page keeps its centered single column. */
-.csb-canvas:not(.csb-canvas-editable){--g-m:clamp(20px,4vw,64px);--g-g:clamp(16px,1.6vw,32px);--g-w:min(100vw,1680px);--g-off:calc((100vw - var(--g-w)) / 2);--g-c:calc((var(--g-w) - 2 * var(--g-m) - 11 * var(--g-g)) / 12);--g-text:calc(6 * var(--g-c) + 5 * var(--g-g));--g-media:calc(8 * var(--g-c) + 7 * var(--g-g));--g-x:calc(var(--g-off) + var(--g-m) + 2 * var(--g-c) + 2 * var(--g-g))}
-@media (min-width:1241px){
+.csb-canvas:not(.csb-canvas-editable){--g-m:clamp(20px,calc(var(--csb-vw,100vw) * .04),64px);--g-g:clamp(16px,calc(var(--csb-vw,100vw) * .016),32px);--g-w:min(var(--csb-vw,100vw),1680px);--g-off:calc((var(--csb-vw,100vw) - var(--g-w)) / 2);--g-c:calc((var(--g-w) - 2 * var(--g-m) - 11 * var(--g-g)) / 12);--g-text:calc(6 * var(--g-c) + 5 * var(--g-g));--g-media:calc(8 * var(--g-c) + 7 * var(--g-g));--g-x:calc(var(--g-off) + var(--g-m) + 2 * var(--g-c) + 2 * var(--g-g))}
+@container csbview (min-width:1241px){
   html:not(.csb-presenting) .csb-canvas.has-side-nav:not(.csb-canvas-editable) .csb-side-nav > ol{left:max(32px,calc(var(--g-x) - 40px - 280px))!important;width:min(280px,calc(var(--g-x) - 40px - 32px))!important}
   html:not(.csb-presenting) .csb-canvas.has-side-nav:not(.csb-canvas-editable) .csb-doc-main{box-sizing:border-box!important;width:auto!important;max-width:none!important;margin:0!important;padding-left:var(--g-x)!important;padding-right:calc(var(--g-off) + var(--g-m) + 2 * var(--g-c) + 2 * var(--g-g))!important}
   html:not(.csb-presenting) .csb-canvas.has-side-nav:not(.csb-canvas-editable) .csb-doc-main .csb-story-section{padding-left:0!important;padding-right:0!important}
   html:not(.csb-presenting) .csb-canvas.has-side-nav:not(.csb-canvas-editable) .csb-doc-main .csb-section-inner{max-width:var(--g-media)!important;margin-left:0!important;margin-right:auto!important}
-  html:not(.csb-presenting) .csb-canvas.has-side-nav:not(.csb-canvas-editable) .csb-story-section :is(p.csb-section-body,p.csb-editorial-statement,p.csb-sb-text:is([data-size=body],:not([data-size])),.csb-section-intro > p,.csb-rec-caption,.csb-narrative-body p,.csb-text-block p,.csb-editorial-statement):not(.csb-free *){max-width:min(100%,var(--g-text),68ch)!important}
+  html:not(.csb-presenting) .csb-canvas.has-side-nav:not(.csb-canvas-editable) .csb-story-section :is(p.csb-section-body,p.csb-editorial-statement,p.csb-sb-text:is([data-size=body],:not([data-size])),.csb-section-intro > p,.csb-rec-caption,.csb-narrative-body p,.csb-text-block p,.csb-editorial-statement):not(.csb-free *){max-width:min(100%,var(--g-text),58ch)!important}
   html:not(.csb-presenting) .csb-canvas.has-side-nav:not(.csb-canvas-editable) .csb-story-section :is(.csb-pair-grid,.csb-pics:not(.is-steps),.csb-rec,.csb-section-inner>.csb-photo:not(.csb-photo-n1)){--csb-wide:var(--g-media)!important;width:var(--g-media)!important;max-width:100%!important;margin-left:0!important}
   /* Header card: bleeds to the window, content on the centered eight columns. */
   html:not(.csb-presenting) .csb-canvas.has-side-nav:not(.csb-canvas-editable) .csb-card-hero{left:0!important;translate:calc(12px - var(--g-x)) 0!important}
@@ -384,36 +388,36 @@
    Line heights round to 4px; heading to its paragraph 16px; paragraph to a picture 32px; caption 16px under its
    picture; repeated rows 48px apart; sections 64px of padding top and bottom (48px on phones), so 128px apart;
    chapter openers add 64px above, with no rule line. */
-.csb-canvas:not(.csb-canvas-editable){--u:8px}
+.csb-canvas{--u:8px}
 @layer csb-system{
-.csb-canvas:not(.csb-canvas-editable) .csb-doc-main :is(.csb-section-body,.csb-editorial-statement p,p.csb-sb-text[data-size=body],p.csb-sb-text:not([data-size]),.csb-steps-note,.csb-narrative-body p,.csb-text-block p){line-height:round(nearest,calc(var(--ts-body) * 1.65),4px)!important}
-.csb-canvas:not(.csb-canvas-editable) .csb-doc-main .csb-story-section .csb-section-intro h2{line-height:round(nearest,calc(var(--ts-title) * 1.25),4px)!important}
-.csb-canvas:not(.csb-canvas-editable) .csb-doc-main p.csb-sb-text[data-size=head]{line-height:round(nearest,calc(var(--ts-head) * 1.12),4px)!important}
-.csb-canvas:not(.csb-canvas-editable) .csb-doc-main :is(.csb-pair-title,.csb-steps-title){line-height:round(nearest,calc(var(--ts-sub) * 1.35),4px)!important}
-.csb-canvas:not(.csb-canvas-editable) .csb-doc-main :is(figcaption,.csb-rec-caption,.csb-pair-label){line-height:round(nearest,calc(var(--ts-caption) * 1.5),4px)!important}
+.csb-canvas .csb-doc-main :is(.csb-section-body,.csb-editorial-statement p,p.csb-sb-text[data-size=body],p.csb-sb-text:not([data-size]),.csb-steps-note,.csb-narrative-body p,.csb-text-block p){line-height:round(nearest,calc(var(--ts-body) * 1.65),4px)!important}
+.csb-canvas .csb-doc-main .csb-story-section .csb-section-intro h2{line-height:round(nearest,calc(var(--ts-title) * 1.25),4px)!important}
+.csb-canvas .csb-doc-main p.csb-sb-text[data-size=head]{line-height:round(nearest,calc(var(--ts-head) * 1.12),4px)!important}
+.csb-canvas .csb-doc-main :is(.csb-pair-title,.csb-steps-title){line-height:round(nearest,calc(var(--ts-sub) * 1.35),4px)!important}
+.csb-canvas .csb-doc-main :is(figcaption,.csb-rec-caption,.csb-pair-label){line-height:round(nearest,calc(var(--ts-caption) * 1.5),4px)!important}
 }
-html body .csb-canvas:not(.csb-canvas-editable) .csb-doc-main .csb-story-section.csb-story-section.csb-story-section.csb-story-section{padding-top:64px!important;padding-bottom:64px!important}
-@media (max-width:700px){html body .csb-canvas:not(.csb-canvas-editable) .csb-doc-main .csb-story-section.csb-story-section.csb-story-section.csb-story-section{padding-top:48px!important;padding-bottom:48px!important}}
-.csb-canvas:not(.csb-canvas-editable) .csb-doc-main .csb-section-inner>:has(>.csb-section-intro):has(+ :is(.csb-editorial-statement,.csb-section-body)) .csb-section-intro{margin-bottom:16px!important}
-.csb-canvas:not(.csb-canvas-editable) .csb-doc-main .csb-section-inner>:is(.csb-editorial-statement,.csb-section-body)+:not(.csb-free){margin-top:32px!important}
-.csb-canvas:not(.csb-canvas-editable) .csb-doc-main .csb-col{row-gap:16px!important}
-.csb-canvas:not(.csb-canvas-editable) .csb-doc-main .csb-col>.csb-sb.is-pics,.csb-canvas:not(.csb-canvas-editable) .csb-doc-main .csb-col>.csb-sb.is-text+.csb-sb:not(.is-text){margin-top:16px!important}
-.csb-canvas:not(.csb-canvas-editable) .csb-doc-main :is(.csb-pic figcaption,.csb-rec-caption){margin-top:16px!important}
-.csb-canvas:not(.csb-canvas-editable) .csb-doc-main .csb-pairs{row-gap:48px!important;margin-top:32px!important}
-.csb-canvas:not(.csb-canvas-editable) .csb-doc-main .csb-pair{row-gap:16px!important}
-.csb-canvas:not(.csb-canvas-editable) .csb-doc-main .csb-pair .csb-pic{row-gap:8px!important}
-.csb-canvas:not(.csb-canvas-editable) .csb-doc-main .csb-phase-open{margin:64px 0 0!important;padding-top:64px!important;padding-bottom:0!important;border-top:0!important}
-.csb-canvas:not(.csb-canvas-editable) .csb-doc-main .csb-phase-open::before{display:none!important}
+html body .csb-canvas .csb-doc-main .csb-story-section.csb-story-section.csb-story-section.csb-story-section{padding-top:64px!important;padding-bottom:64px!important}
+@container csbview (max-width:700px){html body .csb-canvas .csb-doc-main .csb-story-section.csb-story-section.csb-story-section.csb-story-section{padding-top:48px!important;padding-bottom:48px!important}}
+.csb-canvas .csb-doc-main .csb-section-inner>:has(>.csb-section-intro):has(+ :is(.csb-editorial-statement,.csb-section-body)) .csb-section-intro{margin-bottom:16px!important}
+.csb-canvas .csb-doc-main .csb-section-inner>:is(.csb-editorial-statement,.csb-section-body)+:not(.csb-free){margin-top:32px!important}
+.csb-canvas .csb-doc-main .csb-col{row-gap:16px!important}
+.csb-canvas .csb-doc-main .csb-col>.csb-sb.is-pics,.csb-canvas .csb-doc-main .csb-col>.csb-sb.is-text+.csb-sb:not(.is-text){margin-top:16px!important}
+.csb-canvas .csb-doc-main :is(.csb-pic figcaption,.csb-rec-caption){margin-top:16px!important}
+.csb-canvas .csb-doc-main .csb-pairs{row-gap:48px!important;margin-top:32px!important}
+.csb-canvas .csb-doc-main .csb-pair{row-gap:16px!important}
+.csb-canvas .csb-doc-main .csb-pair .csb-pic{row-gap:8px!important}
+.csb-canvas .csb-doc-main .csb-phase-open{margin:64px 0 0!important;padding-top:64px!important;padding-bottom:0!important;border-top:0!important}
+.csb-canvas .csb-doc-main .csb-phase-open::before{display:none!important}
 .csb-canvas .csb-doc-main .csb-phase-open{border-top:0}.csb-canvas .csb-doc-main .csb-phase-open::before{display:none}
 /* Cards on the 8px unit (Dec 21): task results cards get the same space below the total row as above the title, 40px on
    laptops (32px on phones), with 48px at the sides. */
-.csb-canvas:not(.csb-canvas-editable) .csb-ev-card{padding:40px 48px 48px!important}
-@media (max-width:700px){.csb-canvas:not(.csb-canvas-editable) .csb-ev-card{padding:32px 24px 40px!important}}
+.csb-canvas .csb-ev-card{padding:40px 48px 48px!important}
+@container csbview (max-width:700px){.csb-canvas .csb-ev-card{padding:32px 24px 40px!important}}
 
 /* One centered column (Dec 23): text, headings, pictures and charts all share the same eight columns, centered on the
    page (columns 3 to 10, the same as the header's title and device), with text left aligned. Under 1241px the column
    is centered at up to 880px and everything in it shares that width too. */
-@media (max-width:1240px){
+@container csbview (max-width:1240px){
   html:not(.csb-presenting) .csb-canvas:not(.csb-canvas-editable) .csb-doc-main{max-width:min(100%,928px)!important;margin-inline:auto!important;padding-inline:24px!important;box-sizing:border-box!important}
   html:not(.csb-presenting) .csb-canvas:not(.csb-canvas-editable) .csb-doc-main .csb-story-section{padding-left:0!important;padding-right:0!important}
   html:not(.csb-presenting) .csb-canvas:not(.csb-canvas-editable) .csb-doc-main .csb-section-inner{max-width:none!important;margin-inline:0!important}
@@ -426,5 +430,49 @@ html body .csb-canvas:not(.csb-canvas-editable) .csb-doc-main .csb-story-section
    edge as headings and pictures, so the eye doesn't travel the full picture width on every line. Headings and media
    keep the eight columns. */
 @layer csb-system{
-.csb-canvas .csb-doc-main .csb-story-section :is(p.csb-section-body,p.csb-editorial-statement,p.csb-sb-text:is([data-size=body],:not([data-size])),.csb-section-intro > p,.csb-narrative-body p,.csb-text-block p,.csb-steps-note):not(.csb-free *){max-width:min(100%,68ch)!important}
+.csb-canvas .csb-doc-main .csb-story-section :is(p.csb-section-body,p.csb-editorial-statement,p.csb-sb-text:is([data-size=body],:not([data-size])),.csb-section-intro > p,.csb-narrative-body p,.csb-text-block p,.csb-steps-note):not(.csb-free *){max-width:min(100%,58ch)!important}
 }
+/* Data fold (Dec 23): the "See …" pill sits 32px under the section text, left aligned on the content edge; the card
+   glides open below it on the Read more curve. Reduced motion: no glide. */
+.csb-fold{margin-top:32px}
+.csb-fold-btn{margin:0}
+.csb-fold-wrap{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .44s cubic-bezier(.2,.8,.2,1),opacity .2s ease-out}
+.csb-fold-wrap.is-open{grid-template-rows:1fr;opacity:1;transition:grid-template-rows .44s cubic-bezier(.2,.8,.2,1),opacity .26s ease-out .06s}
+.csb-fold-body{min-height:0;overflow:hidden}
+.csb-fold-body>:first-child{margin-top:24px!important}
+.csb-fold-btn[aria-expanded="true"] svg{transform:rotate(180deg)}
+@media (prefers-reduced-motion:reduce){.csb-fold-wrap,.csb-fold-wrap.is-open{transition:opacity .15s linear}}
+/* Ranked-bar card header (Dec 23): the line above the title is a small caption, like "Task 1 of 2", so the question is
+   the card's one title. */
+.csb-canvas .csb-doc-main .csb-ev-rank-head{display:flex;flex-direction:column-reverse;gap:8px}
+.csb-canvas .csb-doc-main .csb-ev-rank-head p{font-size:var(--ts-caption)!important;line-height:1.5!important;color:var(--t-body,#67615a)!important;margin:0!important}
+.csb-fold-wrap.is-open .csb-fold-body{animation:csb-fold-show 0s linear .46s forwards}
+@keyframes csb-fold-show{to{overflow:visible}}
+
+/* Editor matches the page (Dec 23): the editing canvas lays out like the published page's single centered column (928px
+   with 24px edges, scaled to fit between the panels), with the same spacing, type and widths. */
+html:not(.csb-presenting) .csb-canvas.csb-canvas-editable[data-page-scale] .csb-doc-main{width:928px!important;padding-inline:24px!important}
+html:not(.csb-presenting) .csb-canvas.csb-canvas-editable .csb-doc-main .csb-story-section{padding-left:0!important;padding-right:0!important}
+html:not(.csb-presenting) .csb-canvas.csb-canvas-editable .csb-doc-main .csb-section-inner{max-width:none!important;margin-inline:0!important}
+html:not(.csb-presenting) .csb-canvas.csb-canvas-editable .csb-story-section :is(.csb-pair-grid,.csb-pics:not(.is-steps),.csb-rec,.csb-section-inner>.csb-photo:not(.csb-photo-n1)){width:100%!important;max-width:100%!important;margin-left:0!important}
+/* Side menu motion (Dec 23). A chapter's list glides open and closed on a spring (no jump in the menu), its links fade
+   in a beat behind the height, and one marker slides to the section being read. Colours ease over 200ms. Reduced
+   motion: lists and marker change with a short fade only. */
+.csb-side-nav{--mk-spring:linear(0,.027,.094,.183,.282,.382,.477,.565,.644,.712,.771,.82,.861,.894,.921,.942,.959,.972,.981,.988,.994,.997,1)}
+.csb-side-subwrap{display:grid;grid-template-rows:0fr;transition:grid-template-rows .44s cubic-bezier(.2,.8,.2,1)}
+.csb-side-subwrap{transition-timing-function:var(--mk-spring)}
+.csb-side-subwrap>div{min-height:0;overflow:hidden}
+.csb-side-subwrap.is-open{grid-template-rows:1fr}
+.csb-side-nav .csb-side-subwrap .csb-side-sub{opacity:0;translate:0 -4px;transition:opacity .16s ease-out,translate .2s ease-out}
+.csb-side-nav .csb-side-subwrap.is-open .csb-side-sub{opacity:1;translate:0 0;transition:opacity .24s ease-out .08s,translate .32s cubic-bezier(.32,.72,0,1) .08s}
+.csb-side-nav .csb-side-sub{position:relative}
+.csb-side-nav .csb-side-sub a::before{display:none!important}
+.csb-side-nav .csb-side-sub::after{content:"";position:absolute;left:-1px;top:0;width:2px;height:var(--mk-h,0);border-radius:2px;background:var(--csb-accent-fill,var(--csb-accent,#1c1917));transform:translateY(var(--mk-y,0));opacity:0;transition:transform .44s var(--mk-spring),height .44s var(--mk-spring),opacity .2s ease-out}
+.csb-side-nav .csb-side-sub[data-mark]::after{opacity:1}
+.csb-side-nav a{transition:color .2s ease-out}
+@media (prefers-reduced-motion:reduce){.csb-side-subwrap,.csb-side-nav .csb-side-subwrap .csb-side-sub,.csb-side-nav .csb-side-subwrap.is-open .csb-side-sub{transition:opacity .15s linear!important;translate:none!important}.csb-side-nav .csb-side-sub::after{transition:opacity .15s linear!important}}
+/* Ranked bars (Dec 23): thinner 8px bars, and in "4 of 5" the count is ink while "of 5" steps back to body grey, so the
+   eye reads the numbers down the column. */
+.csb-canvas .csb-doc-main .csb-ev-rank-lane{height:8px}
+.csb-canvas .csb-doc-main .csb-ev-rank-val{color:var(--t-body,#67615a)!important}
+.csb-canvas .csb-doc-main .csb-ev-rank-val b{font-weight:500;color:var(--t-ink,#1c1917)}
