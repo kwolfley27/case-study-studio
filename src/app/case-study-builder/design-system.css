@@ -362,7 +362,7 @@
   html:not(.csb-presenting) .csb-canvas.has-side-nav:not(.csb-canvas-editable) .csb-doc-main{box-sizing:border-box!important;width:auto!important;max-width:none!important;margin:0!important;padding-left:var(--g-x)!important;padding-right:calc(var(--g-off) + var(--g-m) + 2 * var(--g-c) + 2 * var(--g-g))!important}
   html:not(.csb-presenting) .csb-canvas.has-side-nav:not(.csb-canvas-editable) .csb-doc-main .csb-story-section{padding-left:0!important;padding-right:0!important}
   html:not(.csb-presenting) .csb-canvas.has-side-nav:not(.csb-canvas-editable) .csb-doc-main .csb-section-inner{max-width:var(--g-media)!important;margin-left:0!important;margin-right:auto!important}
-  html:not(.csb-presenting) .csb-canvas.has-side-nav:not(.csb-canvas-editable) .csb-story-section :is(p.csb-section-body,p.csb-editorial-statement,p.csb-sb-text:is([data-size=body],:not([data-size])),.csb-section-intro > p,.csb-rec-caption,.csb-narrative-body p,.csb-text-block p,.csb-editorial-statement):not(.csb-free *){max-width:min(100%,var(--g-media))!important}
+  html:not(.csb-presenting) .csb-canvas.has-side-nav:not(.csb-canvas-editable) .csb-story-section :is(p.csb-section-body,p.csb-editorial-statement,p.csb-sb-text:is([data-size=body],:not([data-size])),.csb-section-intro > p,.csb-rec-caption,.csb-narrative-body p,.csb-text-block p,.csb-editorial-statement):not(.csb-free *){max-width:min(100%,var(--g-text),68ch)!important}
   html:not(.csb-presenting) .csb-canvas.has-side-nav:not(.csb-canvas-editable) .csb-story-section :is(.csb-pair-grid,.csb-pics:not(.is-steps),.csb-rec,.csb-section-inner>.csb-photo:not(.csb-photo-n1)){--csb-wide:var(--g-media)!important;width:var(--g-media)!important;max-width:100%!important;margin-left:0!important}
   /* Header card: bleeds to the window, content on the centered eight columns. */
   html:not(.csb-presenting) .csb-canvas.has-side-nav:not(.csb-canvas-editable) .csb-card-hero{left:0!important;translate:calc(12px - var(--g-x)) 0!important}
@@ -421,3 +421,10 @@ html body .csb-canvas:not(.csb-canvas-editable) .csb-doc-main .csb-story-section
   html:not(.csb-presenting) .csb-canvas:not(.csb-canvas-editable) .csb-story-section :is(.csb-pair-grid,.csb-pics:not(.is-steps),.csb-rec,.csb-section-inner>.csb-photo:not(.csb-photo-n1)){width:100%!important;max-width:100%!important;margin-left:0!important}
 }
 /* (Dec 23: the side menu ends 48px before the content column at every width, up to 280px wide, sliding toward the window edge (never closer than 24px) to make that room.) */
+
+/* Reading measure (Dec 23): paragraphs stop at about 68 characters (six columns at most), starting on the same left
+   edge as headings and pictures, so the eye doesn't travel the full picture width on every line. Headings and media
+   keep the eight columns. */
+@layer csb-system{
+.csb-canvas .csb-doc-main .csb-story-section :is(p.csb-section-body,p.csb-editorial-statement,p.csb-sb-text:is([data-size=body],:not([data-size])),.csb-section-intro > p,.csb-narrative-body p,.csb-text-block p,.csb-steps-note):not(.csb-free *){max-width:min(100%,68ch)!important}
+}
