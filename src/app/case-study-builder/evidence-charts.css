@@ -89,3 +89,20 @@
    mark next to the bars instead of a bold stamp. The grey keeps 3:1 against the page so the mark is still seen. */
 .csb-ev-finish.is-fail circle{stroke:#8f8a85;stroke-width:1.1}
 .csb-ev-finish.is-fail path{stroke:#8f8a85;stroke-width:1.3;opacity:1}
+
+/* One data card (Dec 23): task results, actions and time, and ranked bars all sit in the same card: the same taupe,
+   20px corners and padding (40px top, 48px sides and bottom; 32 / 24 / 40 on phones), the same card title (Subtitle,
+   regular) and caption-size kicker or note, rows on the 8px grid, and 32px above each card. The key moves inside the
+   actions and time card without a card of its own. In the editor too. */
+.csb-ev-effort{--ev-card:color-mix(in srgb,currentColor 3.5%,transparent)}
+:is(.csb-ev-card,.csb-ev-effort,.csb-ev-rank).csb-ev-card,:is(.csb-ev-effort,.csb-ev-rank),.csb-ev-card{background:var(--ev-card)!important;border-radius:20px!important;padding:40px 48px 48px!important;box-sizing:border-box}
+.csb-ev-effort,.csb-ev-rank{margin-top:32px!important}
+@media (max-width:700px){.csb-ev-card,.csb-ev-effort,.csb-ev-rank{padding:32px 24px 40px!important}}
+.csb-canvas :is(.csb-ev-card h3,.csb-ev-rank-head h3){font-size:var(--ts-sub,20px)!important;font-weight:400!important;line-height:1.35!important;letter-spacing:-.01em!important;margin:0!important}
+.csb-canvas :is(.csb-ev-kicker,.csb-ev-rank-head p){font-size:var(--ts-caption,14px)!important;margin:0 0 8px!important}
+.csb-canvas .csb-ev-rank-head p{margin:8px 0 0!important}
+.csb-canvas .csb-ev-rank-head{padding-bottom:32px!important}
+.csb-canvas .csb-ev-table tbody :is(th,td){height:64px!important}
+.csb-canvas .csb-ev-rank-list{gap:16px!important}
+.csb-canvas .csb-ev-row{padding:24px 0!important}
+.csb-canvas .csb-ev-effort .csb-ev-key{background:transparent!important;padding:0!important;border-radius:0!important;margin-bottom:32px!important}
