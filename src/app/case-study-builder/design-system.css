@@ -476,3 +476,58 @@ html:not(.csb-presenting) .csb-canvas.csb-canvas-editable .csb-story-section :is
 .csb-canvas .csb-doc-main .csb-ev-rank-lane{height:8px}
 .csb-canvas .csb-doc-main .csb-ev-rank-val{color:var(--t-body,#67615a)!important}
 .csb-canvas .csb-doc-main .csb-ev-rank-val b{font-weight:500;color:var(--t-ink,#1c1917)}
+/* At a glance (Dec 23). The closed state of a research chart is a small, calm picture of its headline result on the
+   data card: person dots for task results (a filled accent check for done, a thin ring for not), paired median bars for
+   actions and time, the top three ranked bars. The button sits in the card; the full chart glides open below.
+   Dots pop in one after another and bars grow from the left when the card scrolls into view; reduced motion shows
+   them finished. */
+.csb-fold.has-glance{--ev-card:color-mix(in srgb,currentColor 3.5%,transparent);--ev-a:color-mix(in srgb,currentColor 22%,transparent);--ev-b:var(--csb-accent,#1a8163);margin-top:32px}
+.csb-glance{background:var(--ev-card);border-radius:20px;padding:40px 48px;display:grid;gap:32px;font-variant-numeric:tabular-nums}
+.csb-gl-kicker{margin:0 0 16px!important;font-size:var(--ts-caption)!important;line-height:1.5;color:var(--t-body,#67615a)!important}
+.csb-gl-dots{display:grid;gap:20px}
+.csb-gl-dotrow,.csb-gl-bar{display:grid;grid-template-columns:minmax(120px,190px) 1fr auto;align-items:center;column-gap:24px}
+.csb-gl-tool{font-size:var(--ts-body);color:var(--t-body,#67615a)}
+.csb-gl-dotrow.is-after .csb-gl-tool,.csb-gl-bar.is-after .csb-gl-tool{color:var(--t-ink,#1c1917)}
+.csb-gl-people{display:flex;gap:12px}
+.csb-gl-dot{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;box-sizing:border-box}
+.csb-gl-dot svg{width:20px;height:20px;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.csb-gl-dot.is-done{background:var(--ev-b)}.csb-gl-dot.is-done svg{stroke:#fff;stroke-width:2.2}
+.csb-gl-dot:not(.is-done){border:1.5px solid color-mix(in srgb,currentColor 22%,transparent)}.csb-gl-dot:not(.is-done) svg{stroke:#8f8a85;stroke-width:1.6;width:16px;height:16px}
+.csb-gl-big{font-size:var(--ts-body);color:var(--t-body,#67615a);white-space:nowrap}
+.csb-gl-big b{font-size:var(--ts-head);font-weight:300;letter-spacing:-.02em;color:var(--t-ink,#1c1917);margin-right:4px}
+.csb-gl-metrics{display:grid;grid-template-columns:1fr 1fr;gap:48px}
+.csb-gl-metric{display:grid;gap:12px}.csb-gl-metric .csb-gl-kicker{margin-bottom:4px!important}
+.csb-gl-bar{grid-template-columns:minmax(96px,120px) 1fr minmax(52px,auto);column-gap:16px}
+.csb-gl-lane{height:8px;border-radius:4px;background:color-mix(in srgb,currentColor 7%,transparent);overflow:hidden}
+.csb-gl-lane i{display:block;height:100%;border-radius:4px;background:var(--ev-a);transform-origin:left center}
+.csb-gl-bar.is-after .csb-gl-lane i{background:var(--ev-b)}
+.csb-gl-num{font-size:var(--ts-body);text-align:right;color:var(--t-body,#67615a)}
+.csb-gl-bar.is-after .csb-gl-num{color:var(--t-ink,#1c1917);font-weight:500}
+.csb-gl-note{margin:16px 0 0!important;font-size:var(--ts-caption)!important;color:var(--t-body,#67615a)!important}
+button.csb-glance-btn{justify-self:start;width:fit-content;max-width:100%;white-space:nowrap;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px 0 18px;border:1px solid color-mix(in srgb,currentColor 12%,transparent);border-radius:999px;background:var(--t-paper,#faf8f5);color:var(--t-ink,#1c1917);font:inherit;font-size:15px;font-weight:450;cursor:pointer;transition:background .16s ease-out,transform .16s ease-out}
+button.csb-glance-btn:hover{background:#fff}
+button.csb-glance-btn:active{transform:scale(.97)}
+button.csb-glance-btn:focus-visible{outline:2px solid var(--t-ink,#1c1917);outline-offset:3px}
+button.csb-glance-btn svg{transition:transform .26s cubic-bezier(.32,.72,0,1)}
+button.csb-glance-btn[aria-expanded="true"] svg{transform:rotate(180deg)}
+/* Entrances, only before the card has been seen. */
+@media (prefers-reduced-motion:no-preference){
+  .csb-gl .csb-gl-dot{opacity:0;scale:.6;transition:opacity .2s ease-out var(--d,0ms),scale .36s cubic-bezier(.32,.72,0,1) var(--d,0ms)}
+  .csb-gl.is-seen .csb-gl-dot{opacity:1;scale:1}
+  .csb-gl .csb-gl-lane i{scale:0 1;transition:scale .7s cubic-bezier(.32,.72,0,1) calc(var(--d,0ms) + 120ms)}
+  .csb-gl.is-seen .csb-gl-lane i{scale:1 1}
+}
+/* Ranked bars: the top three show; the rest glide open inside the same card. */
+.csb-ev-rank.has-more .csb-ev-rank-list{display:grid}
+.csb-ev-rank.has-more li.is-extra{display:none}
+.csb-ev-rank.has-more.is-all li.is-extra{display:grid;animation:csb-gl-row .32s cubic-bezier(.32,.72,0,1) both;animation-delay:calc(var(--i,0) * 40ms)}
+@keyframes csb-gl-row{from{opacity:0;translate:0 6px}}
+.csb-ev-rank.has-more .csb-glance-btn{margin-top:32px}
+@media (prefers-reduced-motion:reduce){.csb-ev-rank.has-more.is-all li.is-extra{animation:none}}
+@container csbview (max-width:700px){
+  .csb-glance{padding:32px 24px;gap:24px}
+  .csb-gl-dotrow{grid-template-columns:1fr auto;row-gap:12px}
+  .csb-gl-dotrow .csb-gl-people{grid-column:1/-1;grid-row:2}
+  .csb-gl-people{gap:8px}.csb-gl-dot{width:28px;height:28px}
+  .csb-gl-metrics{grid-template-columns:1fr;gap:32px}
+}

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { CaseStudySection } from './model';
 import { useReducedMotion } from './MotionKit';
 import { DataFold } from './DataFold';
@@ -33,6 +33,45 @@ function Mark({ o }: { o: Outcome }) {
 
 const Chev = ({ dir }: { dir: 'prev' | 'next' }) => <svg width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d={dir === 'next' ? 'M6 3.5L10.5 8 6 12.5' : 'M10 3.5L5.5 8l4.5 4.5'} stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 
+
+/* At a glance (Dec 23): the closed state of each research chart draws its headline result small and calm. Everything
+   shown is read straight from the chart's own data (counts, medians); nothing is typed in separately. */
+function useSeen<T extends HTMLElement>() {
+  const ref = useRef<T>(null); const [seen, setSeen] = useState(false);
+  useEffect(() => { const el = ref.current; if (!el) return; if (!('IntersectionObserver' in window)) { setSeen(true); return; }
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setSeen(true); io.disconnect(); } }, { threshold: .35 }); io.observe(el); return () => io.disconnect(); }, []);
+  return [ref, seen] as const;
+}
+function Glance({ children, label }: { children: ReactNode; label: string }) {
+  const [ref, seen] = useSeen<HTMLDivElement>();
+  return <div ref={ref} className={`csb-gl ${seen ? 'is-seen' : ''}`} role="group" aria-label={label}>{children}</div>;
+}
+function MatrixGlance({ data }: { data: Matrix }) {
+  const t = data.tasks[0]; const n = data.people.length;
+  return <Glance label={`${t.title}: ${t.heads.map((h, ci) => `${h}, ${t.cols[ci].filter(x => x === 'done').length} of ${n}`).join('; ')}`}>
+    <p className="csb-gl-kicker">{t.title}</p>
+    <div className="csb-gl-dots">{t.cols.map((col, ci) => { const done = col.filter(x => x === 'done').length; return <div key={ci} className={`csb-gl-dotrow ${ci === t.cols.length - 1 ? 'is-after' : ''}`} aria-hidden="true">
+      <span className="csb-gl-tool">{t.heads[ci]}</span>
+      <span className="csb-gl-people">{col.map((o, pi) => <i key={pi} className={`csb-gl-dot is-${o}`} style={{ ['--d' as string]: `${(ci * n + pi) * 55}ms` }} title={`${data.people[pi]?.name}: ${WORD[o]}`}>{o === 'done' ? <svg viewBox="0 0 20 20"><path d="M6 10.4l2.6 2.6L14 7.4" /></svg> : <svg viewBox="0 0 20 20"><path d="M7.75 7.75l4.5 4.5M12.25 7.75l-4.5 4.5" /></svg>}</i>)}</span>
+      <span className="csb-gl-big"><b>{done}</b> of {n}</span>
+    </div>; })}</div>
+  </Glance>;
+}
+const median = (xs: number[]) => { const a = [...xs].sort((x, y) => x - y); const m = a.length >> 1; return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2; };
+const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
+function EffortGlance({ data }: { data: Effort }) {
+  const acts = [0, 1].map(k => median(data.people.map(p => p.actions[k])));
+  const tims = [0, 1].map(k => median(data.people.map(p => secs(p.time[k]))));
+  const metric = (label: string, vals: number[], show: (v: number) => string) => { const max = Math.max(...vals, 1); return <div className="csb-gl-metric">
+    <p className="csb-gl-kicker">{label}</p>
+    {vals.map((v, k) => <div key={k} className={`csb-gl-bar ${k ? 'is-after' : ''}`}><span className="csb-gl-tool">{data.tools[k]}</span><span className="csb-gl-lane"><i style={{ width: `${Math.max(3, v / max * 100)}%`, ['--d' as string]: `${k * 120}ms` }} /></span><span className="csb-gl-num">{show(v)}</span></div>)}
+  </div>; };
+  return <Glance label={`Median of ${data.people.length} people. ${data.a.label}: ${data.tools[0]} ${acts[0]}, ${data.tools[1]} ${acts[1]}. ${data.t.label}: ${data.tools[0]} ${mmss(tims[0])}, ${data.tools[1]} ${mmss(tims[1])}.`}>
+    <div className="csb-gl-metrics" aria-hidden="true">{metric(data.a.label, acts, v => String(Math.round(v)))}{metric(data.t.label, tims, mmss)}</div>
+    <p className="csb-gl-note" aria-hidden="true">Median of {data.people.length} people</p>
+  </Glance>;
+}
+
 export function TaskMatrix({ section }: { section: CaseStudySection }) {
   const data = parse<Matrix>(section); const track = useRef<HTMLDivElement>(null); const reduce = useReducedMotion();
   const [edge, setEdge] = useState({ start: true, end: false });
@@ -45,7 +84,7 @@ export function TaskMatrix({ section }: { section: CaseStudySection }) {
   if (!data?.tasks?.length) return null;
   const go = (d: number) => { const el = track.current; if (!el) return; const card = el.querySelector<HTMLElement>('.csb-ev-card'); el.scrollBy({ left: d * ((card?.offsetWidth ?? el.clientWidth) + 20), behavior: reduce ? 'auto' : 'smooth' }); };
   const n = data.tasks.length;
-  return <DataFold section={section}><div className="csb-ev-matrix" role="group" aria-roledescription="carousel" aria-label="Tasks"
+  return <DataFold section={section} summary={<MatrixGlance data={data} />}><div className="csb-ev-matrix" role="group" aria-roledescription="carousel" aria-label="Tasks"
     onKeyDown={e => { if (e.key === 'ArrowRight') { e.preventDefault(); go(1); } if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); } }}>
     <div className="csb-ev-track" ref={track}>
       {data.tasks.map((t, ti) => <section key={ti} className="csb-ev-card" aria-label={`Task ${ti + 1} of ${n}: ${t.title}`}>
@@ -80,7 +119,7 @@ export function EffortBars({ section }: { section: CaseStudySection }) {
   const bars = (vals: Array<string | number>, frac: number[], done: [boolean, boolean]) => <div className="csb-ev-pair">
     {vals.map((v, k) => <div key={k} className="csb-ev-bar"><span className="csb-ev-val">{v}</span><span className="csb-ev-lane"><i className={k ? 'is-b' : 'is-a'} style={{ width: `calc((100% - 26px) * ${Math.max(.01, frac[k]).toFixed(4)})` }} /><Finish ok={done[k]} /></span></div>)}
   </div>;
-  return <DataFold section={section}><figure className="csb-ev-effort">
+  return <DataFold section={section} summary={<EffortGlance data={data} />}><figure className="csb-ev-effort">
     <div className="csb-ev-key" aria-label="Key">
       <b>Key</b>
       <span><i className="is-a" />{data.tools[0]}</span>
