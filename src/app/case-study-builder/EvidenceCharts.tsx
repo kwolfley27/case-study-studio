@@ -62,12 +62,14 @@ const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).
 function EffortGlance({ data }: { data: Effort }) {
   const acts = [0, 1].map(k => median(data.people.map(p => p.actions[k])));
   const tims = [0, 1].map(k => median(data.people.map(p => secs(p.time[k]))));
-  const metric = (label: string, vals: number[], show: (v: number) => string) => { const max = Math.max(...vals, 1); return <div className="csb-gl-metric">
+  // The headline for each measure is the ratio of the two medians, rounded to a whole number, shown only when it's at least 2×.
+  const metric = (label: string, vals: number[], show: (v: number) => string, word: string) => { const max = Math.max(...vals, 1); const r = vals[1] > 0 ? vals[0] / vals[1] : 0; return <div className="csb-gl-metric">
     <p className="csb-gl-kicker">{label}</p>
+    {r >= 2 && <p className="csb-gl-ratio"><b>{Math.round(r)}×</b> {word}</p>}
     {vals.map((v, k) => <div key={k} className={`csb-gl-bar ${k ? 'is-after' : ''}`}><span className="csb-gl-tool">{data.tools[k]}</span><span className="csb-gl-lane"><i style={{ width: `${Math.max(3, v / max * 100)}%`, ['--d' as string]: `${k * 120}ms` }} /></span><span className="csb-gl-num">{show(v)}</span></div>)}
   </div>; };
-  return <Glance label={`Median of ${data.people.length} people. ${data.a.label}: ${data.tools[0]} ${acts[0]}, ${data.tools[1]} ${acts[1]}. ${data.t.label}: ${data.tools[0]} ${mmss(tims[0])}, ${data.tools[1]} ${mmss(tims[1])}.`}>
-    <div className="csb-gl-metrics" aria-hidden="true">{metric(data.a.label, acts, v => String(Math.round(v)))}{metric(data.t.label, tims, mmss)}</div>
+  return <Glance label={`Median of ${data.people.length} people, ${data.tools[1]} against ${data.tools[0]}: ${Math.round(acts[0] / Math.max(acts[1], 1))} times fewer actions, ${Math.round(tims[0] / Math.max(tims[1], 1))} times faster. ${data.a.label}: ${data.tools[0]} ${acts[0]}, ${data.tools[1]} ${acts[1]}. ${data.t.label}: ${data.tools[0]} ${mmss(tims[0])}, ${data.tools[1]} ${mmss(tims[1])}.`}>
+    <div className="csb-gl-metrics" aria-hidden="true">{metric(data.a.label, acts, v => String(Math.round(v)), 'fewer actions')}{metric(data.t.label, tims, mmss, 'faster')}</div>
     <p className="csb-gl-note" aria-hidden="true">Median of {data.people.length} people</p>
   </Glance>;
 }
