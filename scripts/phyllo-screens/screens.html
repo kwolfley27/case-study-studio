@@ -3,7 +3,7 @@
 <style>
 /* Phyllo screens rebuilt in HTML for the case study, from the Swift code (PhylloChatView, PhylloMealTray,
    PhylloFoodDetail, PhylloGroceryModel) and the App Atlas Simulator shots. 402 x 874 pt = iPhone 16 Pro.
-   Inter stands in for SF Pro. Food pictures are the app's own drawings on their macro tint. */
+   Inter stands in for SF Pro. Food pictures are the app's own drawings on the cream food tile (#F3EEE6), whole foods on green (#E4E8B8), as in the app since Dec 15. */
 :root{--bg:#F6F3EC;--ink:#3A2328;--ink2:#6D5A5E;--ink3:#776468;--fill:#F3F0EB;--wash:#E8E3DC;
  --p:#F0A8B8;--c:#D8C4A6;--f:#B99A90;--fb:#C9CF6E;--marigold:#E8913A;--blue:#8EAFC9;
  --t-p:#F9DCE3;--t-c:#EFE7DB;--t-f:#E3D7D3;--t-fb:#E9ECC5;--t-o:#F3F0EB}
@@ -93,7 +93,7 @@ const FOODS=[
  {name:'Diet Coke',chat:'Diet Coke',detail:'Small',cal:'0',pic:'diet-cola',tint:'--t-o'},
  {name:'Mac & Cheese',chat:'Mac & cheese',detail:'≈ ¼ of a medium',cal:'≈113',pic:'mac-and-cheese',tint:'--t-f'}];
 const TOT={cal:'≈823',p:37,c:87,f:37,fb:8};
-const tile=(f,s)=>`<span class="tile" style="width:${s}px;height:${s}px;border-radius:${(s*.26).toFixed(1)}px;background:var(${f.tint})"><img src="food/food-${f.pic}.svg" alt=""></span>`;
+const tile=(f,s)=>`<span class="tile" style="width:${s}px;height:${s}px;border-radius:${(s*.26).toFixed(1)}px;background:${f.tint==='--t-whole'?'#E4E8B8':'#F3EEE6'}"><img src="food/food-${f.pic}.svg" alt=""></span>`;
 const ringSvg=(frac,col,d=70,w=7)=>{const r=(d-w)/2,c=2*Math.PI*r;return `<svg width="${d}" height="${d}" viewBox="0 0 ${d} ${d}"><circle cx="${d/2}" cy="${d/2}" r="${r}" fill="none" stroke="rgba(58,35,40,.08)" stroke-width="${w}"/><circle cx="${d/2}" cy="${d/2}" r="${r}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${(c*frac).toFixed(2)} ${c}" transform="rotate(-90 ${d/2} ${d/2})"/></svg>`};
 const nested=(vals,d=32,w=3,g=1.5)=>{let s='';vals.forEach(([fr,col],i)=>{const r=d/2-w/2-i*(w+g);if(r<=w){s+=`<circle cx="${d/2}" cy="${d/2}" r="${w*.75}" fill="${col}"/>`;return}const c=2*Math.PI*r;s+=`<circle cx="${d/2}" cy="${d/2}" r="${r}" fill="none" stroke="rgba(58,35,40,.08)" stroke-width="${w}"/>`+(fr>0?`<circle cx="${d/2}" cy="${d/2}" r="${r}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${(c*fr).toFixed(2)} ${c}" transform="rotate(-90 ${d/2} ${d/2})"/>`:`<circle cx="${d/2}" cy="${d/2-r}" r="${w*.6}" fill="${col}"/>`)});return `<svg width="${d}" height="${d}" viewBox="0 0 ${d} ${d}">${s}</svg>`};
 const pillOn=()=>`<div class="pill">${nested([[.16,'#E8913A'],[.12,'#F0A8B8'],[0,'#8EAFC9']])}On track</div>`;
@@ -121,7 +121,7 @@ const C={
  'c-amount':`<div class="comp" id="c-amount" style="width:370px;background:#fff;border-radius:24px;padding:10px">${openRow(FOODS[3])}</div>`,
  'c-tray':`<div class="comp" id="c-tray" style="position:relative;width:402px;height:700px">${trayCard(-1).replace('class="tray"','class="tray" style="bottom:auto;top:0"')}</div>`,
  'c-bars':`<div class="comp" id="c-bars" style="display:flex;align-items:center;gap:36px;padding:16px 22px 22px"><div style="display:flex;align-items:center;gap:10px"><span class="cbtn">${I.menu}</span>${pillLeft()}<span class="cbtn">${I.person}</span></div>${composer('').replace('class="composer"','class="composer" style="position:relative;left:auto;right:auto;bottom:auto;width:370px"')}</div>`,
- 'c-drawings':`<div class="comp" id="c-drawings">${[['grilled-chicken-sandwich','--t-c'],['waffle-fries','--t-f'],['diet-cola','--t-o'],['mac-and-cheese','--t-f'],['acai-bowl','--t-c'],['birria-tacos','--t-p'],['elote','--t-c'],['banh-mi','--t-c'],['boba','--t-c'],['matcha-latte','--t-o'],['dumplings','--t-c'],['scrambled-eggs','--t-f'],['avocado-toast','--t-f'],['poke-bowl','--t-p'],['protein-shake','--t-p'],['overnight-oats','--t-c'],['bibimbap','--t-c'],['falafel-wrap','--t-fb']].map(([p,t])=>tile({pic:p,tint:t},56)).join('')}</div>`
+ 'c-drawings':`<div class="comp" id="c-drawings">${[['grilled-chicken-sandwich','--t-c'],['waffle-fries','--t-f'],['diet-cola','--t-o'],['mac-and-cheese','--t-f'],['acai-bowl','--t-c'],['birria-tacos','--t-p'],['elote','--t-c'],['banh-mi','--t-c'],['strawberries','--t-whole'],['salmon','--t-whole'],['dumplings','--t-c'],['scrambled-eggs','--t-f'],['avocado-toast','--t-f'],['poke-bowl','--t-p'],['produce-avocado','--t-whole'],['overnight-oats','--t-c'],['bibimbap','--t-c'],['falafel-wrap','--t-fb']].map(([p,t])=>tile({pic:p,tint:t},56)).join('')}</div>`
 };
 document.getElementById('out').innerHTML=Object.values(S).join('')+Object.values(C).join('');
 </script></body></html>
