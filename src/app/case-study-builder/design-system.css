@@ -624,5 +624,10 @@ html.csb-presenting .csb-site-foot{display:none}
 @container csbview (max-width:700px){.csb-canvas .csb-doc-main .csb-psx{padding:32px 24px;border-radius:16px}}
 /* The side-by-side comparison (gallery "sc" rows) also runs to the right edge on the grid. */
 @container csbview (min-width:1241px){
-  html:not(.csb-presenting) .csb-canvas.has-side-nav:not(.csb-canvas-editable) .csb-story-section .csb-section-inner > div > .sc{width:var(--g-bleed)!important;max-width:none!important}
+  html:not(.csb-presenting) .csb-canvas.has-side-nav:not(.csb-canvas-editable) .csb-story-section .csb-section-inner .sc{width:var(--g-bleed)!important;max-width:none!important}
 }
+
+/* A long question sets at the Heading size and runs wider, so it reads as a sentence, not a column of words. */
+.csb-canvas .csb-doc-main .csb-psx-q.is-long{max-width:32em}
+.csb-canvas .csb-doc-main .csb-psx-q.is-long p{font-size:var(--ts-head)!important;line-height:1.15!important;font-weight:400!important;letter-spacing:-.02em!important}
+.csb-canvas .csb-doc-main .csb-psx-q p{max-width:none!important;width:auto!important}
