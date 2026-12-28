@@ -15,4 +15,6 @@ language sql stable security definer set search_path = public as $$
   from public.learning_posts p where p.published order by p.learned_on desc, p.created_at desc;
 $$;
 revoke all on function public.learning_feed() from public;
-grant execute on function public.learning_feed() to anon, authenticated;
+-- Private for now (Dec 28): only Katelyn, signed in, can call it. To open it to the public Learning page, grant it to anon again.
+revoke execute on function public.learning_feed() from anon;
+grant execute on function public.learning_feed() to authenticated;
