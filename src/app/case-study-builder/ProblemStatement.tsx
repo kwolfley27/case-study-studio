@@ -84,7 +84,7 @@ export function ProblemStatement({ section }: { section: CaseStudySection }) {
       {mark(2, why?.detail || '')}.
     </>;
   // With a "How might we" question the statement sits on a card that turns over as you scroll.
-  if (hmw && !hmw.hidden && section.options?.flip !== false) return <FlipStatement picture={picture} bubbleBg={section.options?.bubble ? String(section.options.bubble) : undefined} bubbleInk={section.options?.bubbleInk ? String(section.options.bubbleInk) : undefined} sentence={sentence} sticker={section.options?.hmwStyle === 'sticker'} hmwTitle={hmw.title || 'How might we'} hmwDetail={hmw.detail} success={success && !success.hidden ? success : undefined} />;
+  if (hmw && !hmw.hidden && section.options?.flip !== false) return <FlipStatement statement={section.options?.psStyle === 'statement'} picture={picture} bubbleBg={section.options?.bubble ? String(section.options.bubble) : undefined} bubbleInk={section.options?.bubbleInk ? String(section.options.bubbleInk) : undefined} sentence={sentence} sticker={section.options?.hmwStyle === 'sticker'} hmwTitle={hmw.title || 'How might we'} hmwDetail={hmw.detail} success={success && !success.hidden ? success : undefined} />;
   return <div className="csb-ps">
     <motion.p className="csb-ps-sentence" initial={reduce ? false : { opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .5 }} transition={{ duration: .7, ease: [0.22, 1, 0.36, 1] }}>
       {sentence}
@@ -97,7 +97,7 @@ export function ProblemStatement({ section }: { section: CaseStudySection }) {
 /* The flip: a tall scroll scene with a sticky card. Front = the problem statement,
    back = a speech bubble asking "How might we…?". Rotation follows the scroll, so it
    turns back if you scroll up. Reduced motion shows the two faces one after the other. */
-function FlipStatement({ picture, bubbleBg, bubbleInk, sentence, sticker, hmwTitle, hmwDetail, success }: { picture?: React.ReactNode; bubbleBg?: string; bubbleInk?: string; sentence: React.ReactNode; sticker?: boolean; hmwTitle: string; hmwDetail: string; success?: { title: string; detail: string } }) {
+function FlipStatement({ picture, bubbleBg, bubbleInk, sentence, sticker, statement, hmwTitle, hmwDetail, success }: { statement?: boolean; picture?: React.ReactNode; bubbleBg?: string; bubbleInk?: string; sentence: React.ReactNode; sticker?: boolean; hmwTitle: string; hmwDetail: string; success?: { title: string; detail: string } }) {
   // While editing, both faces stay still and fully visible so the text can be typed into; the flip plays in Preview and on the page.
   const editing = !!useContext(EditingContext).edit;
   const reduce = useReducedMotion() || editing;
@@ -159,7 +159,7 @@ function FlipStatement({ picture, bubbleBg, bubbleInk, sentence, sticker, hmwTit
   const successRow = success && <div className="csb-psf-success"><span><EditableText field="items.4.title" value={success.title || "We'll know it worked when"} /></span><p><EditableText field="items.4.detail" value={success.detail} /></p></div>;
   // Statement (Dec 24): no card and no tilted bubble. The problem sits as a quiet lead line, and the question is the big
   // moment on the study's soft stage, left aligned like the rest of the page. The question rises in after the lead.
-  if (section.options?.psStyle === 'statement') return <figure className="csb-psx">
+  if (statement) return <figure className="csb-psx">
     <motion.p className="csb-psx-lead" initial={reduce ? false : { opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .6 }} transition={{ duration: .6, ease: [0.32, 0.72, 0, 1] }}>{sentence}</motion.p>
     <motion.div className="csb-psx-q" initial={reduce ? false : { opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .6 }} transition={{ duration: .7, delay: reduce ? 0 : .18, ease: [0.32, 0.72, 0, 1] }}>
       <span className="csb-psx-ask"><EditableText field="items.3.title" value={/\?$/.test(hmwTitle.trim()) ? hmwTitle : hmwTitle.replace(/[.…]*$/, '…')} /></span>
