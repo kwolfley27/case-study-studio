@@ -631,3 +631,21 @@ html.csb-presenting .csb-site-foot{display:none}
 .csb-canvas .csb-doc-main .csb-psx-q.is-long{max-width:32em}
 .csb-canvas .csb-doc-main .csb-psx-q.is-long p{font-size:var(--ts-head)!important;line-height:1.15!important;font-weight:400!important;letter-spacing:-.02em!important}
 .csb-canvas .csb-doc-main .csb-psx-q p{max-width:none!important;width:auto!important}
+
+/* Tiles (Photo section, photoLayout "tiles"): a visual-first mosaic of big rounded tiles.
+   Each picture carries its own background, so the tile is just a rounded window onto it. */
+.csb-tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(10px,1.4cqw,20px)}
+.csb-tile{margin:0;grid-column:span 3;display:grid;gap:10px;align-content:start;min-width:0}
+.csb-tile.is-full{grid-column:1/-1}
+.csb-tile.is-third{grid-column:span 2}
+.csb-tile .csb-photo-frame{border-radius:clamp(16px,1.8cqw,28px);background:var(--t-surface,#f5f3f1)}
+.csb-tile .csb-photo-frame :is(img,video){display:block;width:100%;height:auto;max-height:none;object-fit:cover}
+.csb-tile .csb-photo-caption{padding-inline:2px}
+.csb-tile .csb-photo-empty{aspect-ratio:4/3}
+.csb-tile.is-full .csb-photo-empty{aspect-ratio:16/9}
+@container csbview (max-width:700px){
+  .csb-tiles{gap:10px}
+  .csb-tile{grid-column:1/-1}
+  .csb-tile.is-third{grid-column:span 2}
+  .csb-tile .csb-photo-frame{border-radius:16px}
+}
