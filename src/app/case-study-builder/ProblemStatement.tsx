@@ -161,7 +161,7 @@ function FlipStatement({ picture, bubbleBg, bubbleInk, sentence, sticker, statem
   // moment on the study's soft stage, left aligned like the rest of the page. The question rises in after the lead.
   if (statement) return <figure className="csb-psx">
     <motion.p className="csb-psx-lead" initial={reduce ? false : { opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .6 }} transition={{ duration: .6, ease: [0.32, 0.72, 0, 1] }}>{sentence}</motion.p>
-    <motion.div className="csb-psx-q" initial={reduce ? false : { opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .6 }} transition={{ duration: .7, delay: reduce ? 0 : .18, ease: [0.32, 0.72, 0, 1] }}>
+    <motion.div className={`csb-psx-q ${hmwDetail.length > 80 ? "is-long" : ""}`} initial={reduce ? false : { opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .6 }} transition={{ duration: .7, delay: reduce ? 0 : .18, ease: [0.32, 0.72, 0, 1] }}>
       <span className="csb-psx-ask"><EditableText field="items.3.title" value={/\?$/.test(hmwTitle.trim()) ? hmwTitle : hmwTitle.replace(/[.…]*$/, '…')} /></span>
       <p><EditableText field="items.3.detail" value={hmwDetail} /></p>
     </motion.div>
