@@ -6,6 +6,7 @@ Katelyn's rules for every case study in Studio and on katelynwolfley.design. Fol
 
 ## Layout
 
+- **The Phyllo case study is the reference** ("From four searches to one message" on katelynwolfley.design). Every case study uses its page color (#fdfcfc), section titles (light, 26 to 36px, 22px on phones), paragraphs (16px on a 1.65 line, #67615a), small text (13 to 14px) and side menu (232px wide, chapters in small spaced letters, sections at 13px on a hairline, no chapter numbers). In the code (design-system.css, "Match the Phyllo case study"). Set Dec 29, 2026; it replaces the Dec 21 graphite paragraphs and the larger menu text.
 - **One left edge.** Titles, paragraphs, pictures and painted boxes start on the same grid line at laptop, mid and phone widths. In the code (design-system.css, "one left edge").
 - **The header stays centered.** Its picture runs the full section width so its edges line up with the sections below. No client or project name above the title. In the code. Don't left-align the header: Katelyn tried it and said no (Dec 29, 2026).
 - **Even spacing in rows.** The header facts (Role, Platform, Year) have the same space between each one, whatever the length of the words. In the code.

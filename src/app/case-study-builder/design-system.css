@@ -702,3 +702,38 @@ html:not(.csb-presenting) .csb-canvas .csb-doc-main .sc-source{margin-left:0;mar
    smaller section titles, so the chapter title looked a couple of pixels indented. Pull it back
    so the letters themselves line up. */
 .csb-canvas .csb-doc-main .csb-phase-open h2{margin-left:-.03em!important}
+
+/* ══ Match the Phyllo case study (Dec 29) ═══════════════════════════════════
+   "From four searches to one message" on katelynwolfley.design is the reference
+   for every case study: the same page color, section titles, paragraph size,
+   small text and side menu. The values below are measured from that page. */
+.csb-canvas,.csb-canvas.csb-theme-editorial{
+  --t-paper:#fdfcfc; --csb-white:#fdfcfc;
+  --ts-title:clamp(26px,2.1vw,36px); --ts-title-w:300; --ts-title-ls:-.022em; --ts-title-lh:1.15;
+  --ts-head-w:300;
+  --ts-body:16px;
+  --ts-caption:14px;
+  --t-ink:#000; --t-read:#67615a;
+}
+/* Phones: section titles at 22px, as on Phyllo. */
+@container csbview (max-width:700px){.csb-canvas .csb-doc-main{--ts-title:22px}}
+@layer csb-system{
+/* Side menu: 232px wide, starting 80px down, chapters in small spaced letters, sections at 13px on a hairline. */
+html:not(.csb-presenting) .csb-canvas.has-side-nav:not(.csb-canvas-editable) .csb-side-nav > ol{left:24px!important;top:80px!important;width:208px!important;gap:0!important}
+.csb-canvas:not(.csb-canvas-editable) .csb-side-nav > ol > li:not(.csb-side-chapter){border-left:1px solid #e5e5e0}
+.csb-canvas:not(.csb-canvas-editable) .csb-side-nav > ol > li:not(.csb-side-chapter) + .csb-side-chapter{margin-top:8px}
+.csb-canvas:not(.csb-canvas-editable) .csb-side-nav > ol > li:not(.csb-side-chapter) > a{display:block!important;padding:4px 12px 4px 14px!important;font-size:13px!important;font-weight:400!important;line-height:1.35!important;letter-spacing:0!important}
+.csb-canvas:not(.csb-canvas-editable) .csb-side-nav > ol > li:not(.csb-side-chapter) > a::before{left:-1.5px!important;top:4px!important;bottom:4px!important;width:2px!important}
+.csb-canvas:not(.csb-canvas-editable) .csb-side-nav .csb-side-chapter > a{display:flex!important;align-items:center!important;min-height:30px;padding:0 12px 0 0!important;font-size:12px!important;font-weight:400!important;letter-spacing:.06em!important;line-height:1.2!important}
+.csb-canvas:not(.csb-canvas-editable) .csb-side-nav .csb-side-num{display:none!important}
+.csb-canvas:not(.csb-canvas-editable) .csb-side-nav .csb-side-sub{margin:2px 0 8px!important;padding:2px 0!important;border-left:1px solid #e5e5e0!important}
+.csb-canvas:not(.csb-canvas-editable) .csb-side-nav .csb-side-sub a{padding:4px 12px 4px 14px!important;font-size:13px!important;font-weight:400!important;line-height:1.35!important;letter-spacing:0!important}
+.csb-canvas:not(.csb-canvas-editable) .csb-side-nav a:not(.is-active):not(:hover):not([aria-current]){color:#76716a!important}
+.csb-canvas:not(.csb-canvas-editable) .csb-side-nav a:is(.is-active,[aria-current],:hover){color:#252523!important;font-weight:400!important}
+/* Paragraphs: 16px on a 1.65 line, as on Phyllo (they were rounded up to 28px). */
+.csb-canvas .csb-doc-main :is(.csb-section-body,.csb-editorial-statement p,p.csb-sb-text[data-size=body],p.csb-sb-text:not([data-size]),.csb-steps-note,.csb-narrative-body p,.csb-text-block p){line-height:1.65!important}
+/* One left edge: titles above full width pictures were set in 35px from every other title. */
+html:not(.csb-presenting) .csb-canvas .csb-doc-main .csb-full-media-section .csb-section-intro{padding-inline:0!important}
+/* All work: the same spot and size as Phyllo's. */
+html:not(.csb-presenting) .csb-canvas:not(.csb-canvas-editable) .csb-side-nav-back{top:20px!important;left:14px!important;min-height:40px!important;font-size:14px!important;font-weight:400!important;color:#76716a!important}
+}
