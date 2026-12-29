@@ -693,3 +693,7 @@ html:not(.csb-presenting) .csb-canvas .csb-doc-main .sc-source{margin-left:0;mar
 .csb-iphone-icons{width:38cqw;display:flex;align-items:center;justify-content:center;gap:1.4cqw;padding-right:2cqw}
 .csb-iphone-icons svg{height:2.75cqw;width:auto;fill:currentColor}
 .csb-iphone-icons svg.is-battery{height:3cqw}
+
+/* Header facts (Dec 29): the same space between every fact. A minimum width made short values
+   like "2026" carry extra space around them, so the gaps looked uneven. */
+.csb-hero-facts>div:not(.is-empty){min-width:0}
