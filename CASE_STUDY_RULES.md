@@ -20,6 +20,8 @@ Katelyn's rules for every case study in Studio and on katelynwolfley.design. Fol
 - **Nothing near empty, nothing unnecessarily big.** A tile is sized to what's in it; a mostly blank tile or a giant single drawing goes. When building.
 - **Building blocks first:** color, then the type scale, then components, then the screens they make. When building.
 - **Whisper shadows only.** Soft, light and warm; never a muddy grey smudge. When building.
+- **Show the motion.** When motion is part of the design, show components as short silent loops (MP4, not GIF) that follow the product's own motion rules. Frame one is the finished state, since that's the still people with reduced motion see. When building.
+- **Small tiles go full width on phones** so nothing shrinks to a thumbnail. In the code.
 - **A real prototype beats a video** of the same flow, when one exists. When building.
 
 ## Words
