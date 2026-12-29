@@ -16,7 +16,8 @@ const BLANK: MoreStudy[] = [{ title: '' }, { title: '' }, { title: '' }];
 export function EndMore({ study, editorMode, selected, onSelect }: { study: BuilderStudy; editorMode?: boolean; selected?: boolean; onSelect?: () => void }) {
   const { edit } = useContext(EditingContext);
   const cards = study.moreStudies ?? BLANK;
-  const shown = study.showMore === false ? [] : editorMode ? cards : cards.filter(c => c.title.trim());
+  // Dec 29: two suggestions at most, each just a picture and the case study's title.
+  const shown = study.showMore === false ? [] : (editorMode ? cards : cards.filter(c => c.title.trim())).slice(0, 2);
   const [library, setLibrary] = useState<SavedStudy[]>([]);
   useEffect(() => { if (editorMode) void listStudies().then(all => setLibrary(all.filter(s => s.id !== study.id))).catch(() => undefined); }, [editorMode, study.id]);
   const save = (next: MoreStudy[]) => edit?.('moreStudies', JSON.stringify(next));
