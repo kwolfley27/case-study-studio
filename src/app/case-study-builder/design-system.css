@@ -649,3 +649,26 @@ html.csb-presenting .csb-site-foot{display:none}
   .csb-tile.is-third{grid-column:span 2}
   .csb-tile .csb-photo-frame{border-radius:16px}
 }
+
+/* Chapter titles: keep descenders (the "y" in "The system") above the next section's background. */
+.csb-canvas .csb-doc-main .csb-phase-open{position:relative;z-index:1}
+.csb-canvas .csb-doc-main .csb-phase-open h2{padding-bottom:.1em}
+
+/* Standard header on the grid (Dec 28: a centred header above left-aligned chapters broke the reading line).
+   Title, summary and facts start on the text edge like every chapter below; the header visual bleeds right
+   like the other visuals. */
+@container csbview (min-width:1241px){
+  html:not(.csb-presenting) .csb-canvas.has-side-nav:not(.csb-canvas-editable) .csb-doc-main>.csb-hero{text-align:left!important;padding-left:0!important;padding-right:0!important;margin-left:0!important;align-items:flex-start!important;justify-items:start!important}
+  html:not(.csb-presenting) .csb-canvas.has-side-nav:not(.csb-canvas-editable) .csb-doc-main>.csb-hero>*{align-self:flex-start!important;justify-self:start!important}
+  html:not(.csb-presenting) .csb-canvas.has-side-nav:not(.csb-canvas-editable) .csb-doc-main>.csb-hero .csb-hero-copy{max-width:min(100%,var(--g-media))!important;margin:0!important}
+  html:not(.csb-presenting) .csb-canvas.has-side-nav:not(.csb-canvas-editable) .csb-doc-main>.csb-hero .csb-hero-copy>*{margin-left:0!important;margin-right:0!important}
+  html:not(.csb-presenting) .csb-canvas.has-side-nav:not(.csb-canvas-editable) .csb-doc-main>.csb-hero .csb-hero-copy>p:last-child{max-width:min(100%,var(--g-text))!important}
+  html:not(.csb-presenting) .csb-canvas.has-side-nav:not(.csb-canvas-editable) .csb-doc-main>.csb-hero :is(.csb-hero-art,.csb-hero-visual){width:var(--g-bleed)!important;max-width:none!important;margin-left:0!important;margin-right:0!important}
+  html:not(.csb-presenting) .csb-canvas.has-side-nav:not(.csb-canvas-editable) .csb-doc-main>.csb-hero .csb-hero-visual .csb-hero-art{width:100%!important}
+  html:not(.csb-presenting) .csb-canvas.has-side-nav:not(.csb-canvas-editable) .csb-doc-main>.csb-hero .csb-hero-facts{justify-content:flex-start!important;column-gap:var(--g-g)!important}
+}
+@container csbview (max-width:1240px){
+  html:not(.csb-presenting) .csb-canvas.has-side-nav:not(.csb-canvas-editable) .csb-doc-main>.csb-hero{text-align:left!important}
+  html:not(.csb-presenting) .csb-canvas.has-side-nav:not(.csb-canvas-editable) .csb-doc-main>.csb-hero .csb-hero-copy>*{margin-left:0!important;margin-right:0!important}
+  html:not(.csb-presenting) .csb-canvas.has-side-nav:not(.csb-canvas-editable) .csb-doc-main>.csb-hero .csb-hero-facts{justify-content:flex-start!important}
+}
