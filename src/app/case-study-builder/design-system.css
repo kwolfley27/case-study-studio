@@ -653,3 +653,27 @@ html.csb-presenting .csb-site-foot{display:none}
 /* Chapter titles: keep descenders (the "y" in "The system") above the next section's background. */
 .csb-canvas .csb-doc-main .csb-phase-open{position:relative;z-index:1}
 .csb-canvas .csb-doc-main .csb-phase-open h2{padding-bottom:.1em}
+
+/* Header (standard) on side-menu pages: the picture widens to line up with the text edge of the chapters
+   (centred, so both edges sit on the grid), and the small client line above the title is dropped. */
+@container csbview (min-width:1241px){
+  html:not(.csb-presenting) .csb-canvas.has-side-nav:not(.csb-canvas-editable) .csb-hero .csb-hero-art{width:calc(var(--csb-vw) - 2 * var(--g-x))!important;max-width:none!important;margin-left:calc(50% - (var(--csb-vw) / 2 - var(--g-x)))!important;margin-right:0!important}
+}
+html:not(.csb-presenting) .csb-canvas.has-side-nav:not(.csb-canvas-editable) .csb-hero .csb-hero-copy>.csb-eyebrow{display:none}
+
+/* Mid widths (no side menu): one left edge for chapter titles, section text, visuals and the header picture. */
+@container csbview (max-width:1240px){
+  html:not(.csb-presenting) .csb-canvas:not(.csb-canvas-editable) .csb-doc-main .csb-phase-open{padding-left:0!important;padding-right:0!important}
+  html:not(.csb-presenting) .csb-canvas.has-side-nav:not(.csb-canvas-editable) .csb-doc-main>.csb-hero{padding-left:0!important;padding-right:0!important}
+  html:not(.csb-presenting) .csb-canvas.has-side-nav:not(.csb-canvas-editable) .csb-doc-main>.csb-hero .csb-hero-art{width:100%!important;max-width:none!important;margin-left:0!important;margin-right:0!important}
+}
+@container csbview (min-width:701px) and (max-width:1240px){
+  html:not(.csb-presenting) .csb-canvas:not(.csb-canvas-editable) .csb-doc-main .csb-story-section{padding-left:0!important;padding-right:0!important}
+}
+/* Compared rows: text starts on the grid edge (the highlighted row keeps its inner padding). */
+.csb-canvas .csb-doc-main .sc-row:not(.is-mine){padding-left:0;padding-right:0}
+@container csbview (min-width:701px){
+  html:not(.csb-presenting) .csb-canvas:not(.csb-canvas-editable) .csb-doc-main .csb-story-section.csb-kind-problem:has(.csb-psf:not(.is-static)){padding-inline:0!important}
+}
+html:not(.csb-presenting) .csb-canvas .csb-doc-main .sc-row.is-mine{margin-left:0;margin-right:0}
+html:not(.csb-presenting) .csb-canvas .csb-doc-main .sc-source{margin-left:0;margin-right:0}
