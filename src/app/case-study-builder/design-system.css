@@ -659,7 +659,7 @@ html.csb-presenting .csb-site-foot{display:none}
 @container csbview (min-width:1241px){
   html:not(.csb-presenting) .csb-canvas.has-side-nav:not(.csb-canvas-editable) .csb-hero .csb-hero-art{width:calc(var(--csb-vw) - 2 * var(--g-x))!important;max-width:none!important;margin-left:calc(50% - (var(--csb-vw) / 2 - var(--g-x)))!important;margin-right:0!important}
 }
-html:not(.csb-presenting) .csb-canvas.has-side-nav:not(.csb-canvas-editable) .csb-hero .csb-hero-copy>.csb-eyebrow{display:none}
+html:not(.csb-presenting) .csb-canvas:not(.csb-canvas-editable) .csb-hero .csb-hero-copy>.csb-eyebrow{display:none}
 
 /* Mid widths (no side menu): one left edge for chapter titles, section text, visuals and the header picture. */
 @container csbview (max-width:1240px){
@@ -677,3 +677,19 @@ html:not(.csb-presenting) .csb-canvas.has-side-nav:not(.csb-canvas-editable) .cs
 }
 html:not(.csb-presenting) .csb-canvas .csb-doc-main .sc-row.is-mine{margin-left:0;margin-right:0}
 html:not(.csb-presenting) .csb-canvas .csb-doc-main .sc-source{margin-left:0;margin-right:0}
+
+/* More case studies (Dec 29): two cards, picture and title only, with more room between them. */
+.csb-canvas-end .csb-more-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:clamp(24px,4cqw,56px)!important}
+.csb-canvas:not(.csb-canvas-editable) .csb-canvas-end .csb-more-text small{display:none}
+.csb-canvas:not(.csb-canvas-editable) .csb-canvas-end .csb-more-arrow{bottom:.25em}
+@container csbview (max-width:700px){.csb-canvas-end .csb-more-grid{grid-template-columns:1fr!important}}
+
+/* iPhone status bar (Dec 29): drawn over screenshots that have a plain top strip. Sizes follow the
+   screen width so it matches the Dynamic Island at any size. */
+.csb-iphone-screen{container-type:inline-size}
+.csb-iphone-screen>.csb-iphone-status{position:absolute!important;inset:0 0 auto 0!important;width:auto!important;height:15.2cqw!important;z-index:1;display:flex;align-items:center;justify-content:space-between;pointer-events:none;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',Inter,system-ui,sans-serif;line-height:1}
+.csb-iphone-status.is-dark{color:#111}.csb-iphone-status.is-light{color:#fff}
+.csb-iphone-time{width:38cqw;text-align:center;font-size:4.3cqw;font-weight:600;letter-spacing:-.01em;padding-left:2cqw}
+.csb-iphone-icons{width:38cqw;display:flex;align-items:center;justify-content:center;gap:1.4cqw;padding-right:2cqw}
+.csb-iphone-icons svg{height:2.75cqw;width:auto;fill:currentColor}
+.csb-iphone-icons svg.is-battery{height:3cqw}
