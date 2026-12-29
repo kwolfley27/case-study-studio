@@ -646,7 +646,7 @@ html.csb-presenting .csb-site-foot{display:none}
 @container csbview (max-width:700px){
   .csb-tiles{gap:10px}
   .csb-tile{grid-column:1/-1}
-  .csb-tile.is-third{grid-column:span 2}
+  .csb-tile.is-third{grid-column:1/-1}
   .csb-tile .csb-photo-frame{border-radius:16px}
 }
 
