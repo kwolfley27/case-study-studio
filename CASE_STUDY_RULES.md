@@ -8,6 +8,7 @@ Katelyn's rules for every case study in Studio and on katelynwolfley.design. Fol
 
 - **One left edge.** Titles, paragraphs, pictures and painted boxes start on the same grid line at laptop, mid and phone widths. In the code (design-system.css, "one left edge").
 - **The header stays centered.** Its picture runs the full section width so its edges line up with the sections below. No client or project name above the title. In the code. Don't left-align the header: Katelyn tried it and said no (Dec 29, 2026).
+- **Even spacing in rows.** The header facts (Role, Platform, Year) have the same space between each one, whatever the length of the words. In the code.
 - **Chapter titles never clip** a descender (y, g, p). In the code.
 - **The ending** is "Thank you for reading." and two suggested case studies, each just its picture and title, no client or role, with room between them. In the code (EndMore.tsx).
 
