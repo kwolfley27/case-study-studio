@@ -38,6 +38,15 @@ export default function PublishedCaseStudy({ slug, embed = false }: { slug: stri
       const px = Number(d.px); if (px > 0 && px <= 2400) setHead(Math.round(px)); if (d.facts) setFactsAbove(true); };
     window.addEventListener("message", on); return () => window.removeEventListener("message", on);
   }, [embed, !!head]);
+  // Inside the site: report the scroll position, so the site can show its menu when the reader scrolls back up.
+  useEffect(() => {
+    if (!embed) return;
+    let frame = 0;
+    const send = () => { frame = 0; window.parent.postMessage({ type: "csb-y", y: window.scrollY }, "*"); };
+    const on = () => { if (!frame) frame = requestAnimationFrame(send); };
+    window.addEventListener("scroll", on, { passive: true });
+    return () => { window.removeEventListener("scroll", on); if (frame) cancelAnimationFrame(frame); };
+  }, [embed]);
   useEffect(() => {
     if (!head) return;
     let frame = 0;

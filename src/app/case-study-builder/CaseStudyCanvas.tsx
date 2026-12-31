@@ -382,7 +382,7 @@ function SideNav({ study, editorMode, onEditSection, onBack }: { study: BuilderS
   </EditingContext.Provider>;
   if (!items.length) return null;
   return <nav ref={ref} className={`csb-side-nav ${revealed || editorMode ? "is-revealed" : ""}`} aria-label="Case study sections">
-    {onBack && <button type="button" className="csb-side-nav-back" onClick={onBack}><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7" /></svg><span>All work</span></button>}
+    {onBack && <button type="button" className="csb-side-nav-back" onClick={onBack}><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 4.5 7.5 12l7.5 7.5" /></svg><span>All work</span></button>}
     <p className="csb-side-nav-title">{study.client}</p>
     <ol>{entries.map(entry => entry.chapter ? <li key={`ch-${entry.sections[0].id}`} className={`csb-side-chapter ${entry.sections.some(x => x.id === active) ? "is-open" : ""}`}>
       <a href={`#builder-section-${entry.sections[0].id}`} className={entry.sections.some(x => x.id === active) ? "is-active" : ""} onClick={event => { event.preventDefault(); go(entry.sections[0].id); }}><b className="csb-side-num" aria-hidden="true">{String(entries.filter(x => x.chapter).indexOf(entry) + 1).padStart(2, "0")}</b>{entry.chapter}</a>
