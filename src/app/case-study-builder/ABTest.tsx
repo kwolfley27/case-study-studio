@@ -26,7 +26,9 @@ export type ABFull = { on: boolean; title: string; axis: string; arms: [ABArm, A
   observedAs?: 'percent' | 'per100' | 'raw'; observedLabel?: string;
   /** Show a button that opens the full table and longer explanation (off unless turned on). */
   showDetails?: boolean };
-export type ABTestData = { mode?: 'wipe' | 'side'; markers: ABMarker[]; metrics: ABMetric[]; result?: 'b' | 'a' | 'none'; resultLabel?: string; divider?: 'white' | 'ink' | 'accent'; method?: string; showMarkers?: boolean; full?: ABFull };
+export type ABTestData = { mode?: 'wipe' | 'side';
+  /** Before and after: just the two versions with their names and a caption, no A and B, changes or results. */
+  plain?: boolean; caption?: string; markers: ABMarker[]; metrics: ABMetric[]; result?: 'b' | 'a' | 'none'; resultLabel?: string; divider?: 'white' | 'ink' | 'accent'; method?: string; showMarkers?: boolean; full?: ABFull };
 export const blankFull = (a = 'A', b = 'B'): ABFull => ({ on: true, title: 'What the test measured', axis: 'Per user average', arms: [{ name: `${a} (control)`, users: '', observed: '', posterior: '', spread: '0.02' }, { name: b, users: '', observed: '', posterior: '', spread: '0.02' }], lift: '', win: '', low: '', high: '', explain: 'Explain in a sentence or two what the curves and numbers mean.', summary: 'One sentence: what the result means.' });
 
 export const defaultABTest = (): ABTestData => ({
@@ -132,10 +134,10 @@ function Markers({ data, active, setActive, editable }: { data: ABTestData; acti
   </div>)}</div>;
 }
 
-function Screen({ section, index, label }: { section: CaseStudySection; index: 0 | 1; label: string }) {
+function Screen({ section, index, label, plain = false }: { section: CaseStudySection; index: 0 | 1; label: string; plain?: boolean }) {
   const item = section.items[index];
   return <div className="csb-ab-layer" data-image-slot={`${section.id}:${index}`}>
-    {item?.image ? <img src={item.image} alt={`${label}: ${item.title}`} draggable={false} /> : <div className="csb-ab-empty"><strong>Add screen {label}</strong><span>Drop a screenshot or paste a Figma frame link</span></div>}
+    {item?.image ? <img src={item.image} alt={plain ? item.title : `${label}: ${item.title}`} draggable={false} /> : <div className="csb-ab-empty"><strong>{plain ? item?.title || 'Add a screen' : `Add screen ${label}`}</strong><span>Drop a screenshot or paste a Figma frame link</span></div>}
   </div>;
 }
 
@@ -151,39 +153,45 @@ function Wipe({ section, data, editorMode, active, setActive }: { section: CaseS
   useEffect(() => {
     if (!inView || reduce || editorMode) return;
     // Sweep to show both versions, settle in the middle, then a small nudge so it's clear the handle can be dragged.
-    const run = async () => { await animate(pos, 0, { duration: 1.4, ease: [0.65, 0, 0.35, 1], delay: .3 }); await animate(pos, 50, { duration: .9, ease: [0.22, 1, 0.36, 1], delay: .5 });
+    // A drag or key press stops the sweep where it is, so nothing fights the reader.
+    const run = async () => { if (touched.current) return; await animate(pos, 0, { duration: 1.4, ease: [0.65, 0, 0.35, 1], delay: .3 }); if (touched.current) return; await animate(pos, 50, { duration: .9, ease: [0.22, 1, 0.36, 1], delay: .5 });
       if (touched.current) return; setHint(true); await animate(pos, 43, { duration: .45, ease: [0.4, 0, 0.2, 1], delay: .5 }); if (!touched.current) await animate(pos, 50, { duration: .55, ease: [0.22, 1, 0.36, 1] }); setTimeout(() => setHint(false), 1400); };
     void run();
   }, [inView]);
   const choose = (next: 'a' | 'b' | 'compare') => { setView(next); animate(pos, next === 'a' ? 100 : next === 'b' ? 0 : 50, { duration: reduce ? 0 : .6, ease: [0.22, 1, 0.36, 1] }); };
   const dragHandle = (event: React.PointerEvent) => {
-    event.preventDefault(); event.stopPropagation(); touched.current = true; setHint(false);
+    event.preventDefault(); event.stopPropagation(); touched.current = true; pos.stop(); setHint(false);
     const rect = ref.current!.getBoundingClientRect(); setView('compare');
     const move = (e: PointerEvent) => pos.set(Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100)));
-    move(event.nativeEvent); const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); };
-    window.addEventListener('pointermove', move); window.addEventListener('pointerup', up);
+    // A finger that turns out to be scrolling the page gets cancelled, so a touch only moves the divider once it slides.
+    if (event.pointerType !== 'touch') move(event.nativeEvent);
+    const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); };
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
   };
   const [a, b] = section.items;
   const ratio = useRatio(a?.image, b?.image);
-  const showMarkers = data.showMarkers !== false && data.markers.length > 0 && p < 99;
+  const plain = !!data.plain;
+  const names = [a?.title || (plain ? 'Before' : 'A'), b?.title || (plain ? 'After' : 'B')];
+  const edge = plain ? 20 : 12; // how close the handle gets before a corner name steps out of the way
+  const showMarkers = !plain && data.showMarkers !== false && data.markers.length > 0 && p < 99;
   return <div className="csb-ab-wipe">
-    <div className="csb-ab-switch" role="group" aria-label="Show version">
+    {!plain && <div className="csb-ab-switch" role="group" aria-label="Show version">
       {(['a', 'compare', 'b'] as const).map(v => <button key={v} type="button" aria-pressed={view === v} onClick={e => { e.stopPropagation(); choose(v); }}>{v === 'a' ? (a?.title || 'A') : v === 'b' ? (b?.title || 'B') : 'Compare'}</button>)}
-    </div>
-    <div className="csb-ab-screen" ref={ref} style={{ '--ab-ar': ratio } as React.CSSProperties}>
-      <Screen section={section} index={0} label="A" />
-      <div className="csb-ab-top" style={{ clipPath: `inset(0 0 0 ${p}%)` }}><Screen section={section} index={1} label="B" />{showMarkers && <Markers data={data} active={active} setActive={setActive} editable={editorMode} />}</div>
+    </div>}
+    <div className={`csb-ab-screen${editorMode ? '' : ' is-draggable'}`} ref={ref} style={{ '--ab-ar': ratio } as React.CSSProperties} onPointerDown={editorMode ? undefined : dragHandle}>
+      <Screen section={section} index={0} label="A" plain={plain} />
+      <div className="csb-ab-top" style={{ clipPath: `inset(0 0 0 ${p}%)` }}><Screen section={section} index={1} label="B" plain={plain} />{showMarkers && <Markers data={data} active={active} setActive={setActive} editable={editorMode} />}</div>
       <div className="csb-ab-divider" style={{ left: `${p}%`, opacity: p <= .5 || p >= 99.5 ? 0 : 1 }} aria-hidden="true" />
-      <div className={`csb-ab-handle ${hint ? 'is-hinting' : ''}`} data-no-slot role="slider" tabIndex={0} aria-label="Drag to compare A and B" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(100 - p)} style={{ left: `${p}%`, opacity: p <= .5 || p >= 99.5 ? 0 : 1 }}
-        onPointerDown={dragHandle} onClick={e => e.stopPropagation()} onKeyDown={e => { if (e.key === 'ArrowLeft') pos.set(Math.max(0, p - 5)); if (e.key === 'ArrowRight') pos.set(Math.min(100, p + 5)); }}>
+      <div className={`csb-ab-handle ${hint ? 'is-hinting' : ''}`} data-no-slot role="slider" tabIndex={0} aria-label={plain ? `Drag to compare ${names[0]} and ${names[1]}` : 'Drag to compare A and B'} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(p)} style={{ left: `${p}%`, opacity: p <= .5 || p >= 99.5 ? 0 : 1 }}
+        onPointerDown={dragHandle} onClick={e => e.stopPropagation()} onKeyDown={e => { const to = e.key === 'ArrowLeft' ? p - 5 : e.key === 'ArrowRight' ? p + 5 : e.key === 'Home' ? 0 : e.key === 'End' ? 100 : null; if (to === null) return; e.preventDefault(); touched.current = true; pos.stop(); setHint(false); pos.set(Math.max(0, Math.min(100, to))); }}>
         <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
       </div>
-      <span className="csb-ab-tag is-a" style={{ opacity: p > 12 ? 1 : 0 }}>A</span>
-      <span className="csb-ab-tag is-b" style={{ opacity: p < 88 ? 1 : 0 }}>B</span>
+      <span className={`csb-ab-tag is-a${plain ? ' is-name' : ''}`} style={{ opacity: p > edge ? 1 : 0 }} data-no-slot onClick={e => e.stopPropagation()} onPointerDown={e => e.stopPropagation()}>{plain ? <EditableText field="items.0.title" value={names[0]} /> : 'A'}</span>
+      <span className={`csb-ab-tag is-b${plain ? ' is-name' : ''}`} style={{ opacity: p < 100 - edge ? 1 : 0 }} data-no-slot onClick={e => e.stopPropagation()} onPointerDown={e => e.stopPropagation()}>{plain ? <EditableText field="items.1.title" value={names[1]} /> : 'B'}</span>
       {/* While editing, an empty screen gets a clear spot of its own: left half for A, right half for B. */}
       {editorMode && (!a?.image || !b?.image) && <div className="csb-ab-adders">
-        {([0, 1] as const).map(i => { const it = section.items[i]; const label = i ? 'B' : 'A'; return <div key={i} className={`csb-ab-adder ${it?.image ? 'has-image' : ''}`} data-image-slot={`${section.id}:${i}`} role="button" tabIndex={0} aria-label={`${it?.image ? 'Change' : 'Add'} screen ${label}`} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); (e.currentTarget as HTMLElement).click(); } }}>
-          <strong>{it?.image ? `Change screen ${label}` : `Add screen ${label}`}</strong><span>{i ? (b?.title || 'New design') : (a?.title || 'Original')} · click, paste or drop</span>
+        {([0, 1] as const).map(i => { const it = section.items[i]; const label = plain ? names[i] : i ? 'B' : 'A'; return <div key={i} className={`csb-ab-adder ${it?.image ? 'has-image' : ''}`} data-image-slot={`${section.id}:${i}`} role="button" tabIndex={0} aria-label={`${it?.image ? 'Change' : 'Add'} screen ${label}`} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); (e.currentTarget as HTMLElement).click(); } }}>
+          <strong>{it?.image ? `Change ${plain ? label : `screen ${label}`}` : `Add ${plain ? label : `screen ${label}`}`}</strong><span>{plain ? 'Click, paste or drop' : `${i ? (b?.title || 'New design') : (a?.title || 'Original')} · click, paste or drop`}</span>
         </div>; })}
       </div>}
     </div>
@@ -194,7 +202,7 @@ function Side({ section, data, editorMode, active, setActive }: { section: CaseS
   const style = { '--ab-ar': useRatio(section.items[0]?.image, section.items[1]?.image) } as React.CSSProperties;
   return <div className="csb-ab-side">
     {[0, 1].map(i => <figure key={i}>
-      <div className="csb-ab-screen" style={style}><Screen section={section} index={i as 0 | 1} label={i ? 'B' : 'A'} />{i === 1 && data.showMarkers !== false && <Markers data={data} active={active} setActive={setActive} editable={editorMode} />}<span className={`csb-ab-tag ${i ? 'is-b' : 'is-a'}`}>{i ? 'B' : 'A'}</span></div>
+      <div className="csb-ab-screen" style={style}><Screen section={section} index={i as 0 | 1} label={i ? 'B' : 'A'} plain={data.plain} />{i === 1 && !data.plain && data.showMarkers !== false && <Markers data={data} active={active} setActive={setActive} editable={editorMode} />}{!data.plain && <span className={`csb-ab-tag ${i ? 'is-b' : 'is-a'}`}>{i ? 'B' : 'A'}</span>}</div>
       <figcaption><strong><EditableText field={`items.${i}.title`} value={section.items[i]?.title || ''} /></strong><span><EditableText field={`items.${i}.detail`} value={section.items[i]?.detail || ''} /></span></figcaption>
     </figure>)}
   </div>;
@@ -330,6 +338,10 @@ export function ABTest({ section, editorMode }: { section: CaseStudySection; edi
   const resultLabel = data.resultLabel?.trim() || defaultLabel;
   // The result pill and method: above the bars, or under the chart's title when the full results are shown.
   const verdict = <div className="csb-ab-verdict"><span className={`csb-ab-pill is-${result}`}><EditableText field="abtest.resultLabel" value={resultLabel} /></span><small><EditableText field="abtest.method" value={data.method || ''} /></small></div>;
+  if (data.plain) return <div className={`csb-ab is-plain is-${data.mode ?? 'wipe'} has-divider-${data.divider ?? 'white'}`}>
+    {data.mode === 'side' ? <Side section={section} data={data} editorMode={editorMode} active={active} setActive={setActive} /> : <Wipe section={section} data={data} editorMode={editorMode} active={active} setActive={setActive} />}
+    {(editorMode || data.caption?.trim()) && data.mode !== 'side' && <p className="csb-ab-caption"><EditableText field="abtest.caption" value={data.caption || ''} /></p>}
+  </div>;
   return <div className={`csb-ab is-${data.mode ?? 'wipe'} has-divider-${data.divider ?? 'white'}`}>
     {data.mode === 'side' ? <Side section={section} data={data} editorMode={editorMode} active={active} setActive={setActive} /> : <Wipe section={section} data={data} editorMode={editorMode} active={active} setActive={setActive} />}
     {(data.markers.length > 0 && data.showMarkers !== false) && <ol className="csb-ab-changes">{data.markers.map((m, i) => <li key={i} className={active === i ? 'is-active' : ''} onPointerEnter={() => setActive(i)} onPointerLeave={() => setActive(null)}><span className="csb-ab-num">{i + 1}</span><EditableText field={`abtest.markers.${i}.note`} value={m.note} /></li>)}</ol>}
@@ -361,10 +373,12 @@ export function ABTestControls({ section, onChange }: { section: CaseStudySectio
     } catch (error) { setNote({ text: error instanceof Error ? error.message : 'Could not compare the screenshots.', error: true }); }
     finally { setBusy(false); }
   };
+  const layout = <div className="csb-field"><span className="csb-field-label">Show versions</span><div className="csb-segment" role="group" aria-label="Show versions">
+    {([['wipe', data.plain ? 'Drag' : 'Wipe'], ['side', 'Side by side']] as const).map(([v, l]) => <button key={v} type="button" aria-pressed={(data.mode ?? 'wipe') === v} onClick={() => set({ mode: v })}>{l}</button>)}
+  </div></div>;
+  if (data.plain) return <>{layout}<p className="csb-field-note">Add the old screen on the left and yours on the right. Name each one and write the caption on the page.</p></>;
   return <>
-    <div className="csb-field"><span className="csb-field-label">Show versions</span><div className="csb-segment" role="group" aria-label="A/B layout">
-      {([['wipe', 'Wipe'], ['side', 'Side by side']] as const).map(([v, l]) => <button key={v} type="button" aria-pressed={(data.mode ?? 'wipe') === v} onClick={() => set({ mode: v })}>{l}</button>)}
-    </div></div>
+    {layout}
     <div className="csb-inspector-divider" /><p className="csb-panel-kicker">What changed</p>
     <button type="button" className="csb-quiet-button" disabled={busy} onClick={() => void find()}>{busy ? 'Comparing…' : data.markers.length ? 'Find changes again' : 'Find changes automatically'}</button>
     {note && <p className={`csb-field-note ${note.error ? 'is-error' : ''}`} role="status">{note.text}</p>}

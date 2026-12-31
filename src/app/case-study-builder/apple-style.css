@@ -5617,3 +5617,13 @@ html.csb-presenting .csb-more-bar,html.csb-presenting .csb-more-end{display:none
 .csb-canvas .csb-doc-main>.csb-canvas-end .csb-more-label.csb-more-label.csb-more-label,.csb-canvas .csb-doc-main>.csb-canvas-end .csb-more-text small{color:#5f5a54!important}
 .csb-canvas .csb-doc-main>.csb-canvas-end .csb-more-text strong{color:var(--t-ink,#1c1917)!important}
 @media (max-width:700px){.csb-canvas .csb-doc-main>.csb-canvas-end{width:calc(var(--csb-vw,100vw) - 16px)!important;margin-left:calc(50% - calc(var(--csb-vw,100vw) / 2) + 8px)!important;border-radius:20px 20px 0 0!important}}
+
+/* Before and after: each version is named in its corner, in sentence case, with one caption underneath */
+.csb-canvas .csb-ab .csb-ab-tag.is-name{font:500 13px/1.2 Inter,system-ui,sans-serif!important;letter-spacing:0!important;text-transform:none!important;padding:8px 14px;background:rgba(0,0,0,.76);color:#fff!important}
+.csb-ab-caption{margin:14px 0 0;text-align:center;font:400 14px/1.6 Inter,system-ui,sans-serif;color:var(--t-muted,#6f6961)}
+.csb-variant-dark .csb-ab-caption{color:#b9b3ab}
+.csb-ab-screen.is-draggable{cursor:ew-resize;touch-action:pan-y}
+.csb-ab-tag.is-name:has(.csb-editable-text){pointer-events:auto}
+@media (max-width:600px){.csb-canvas .csb-ab .csb-ab-tag.is-name{font-size:12px!important;padding:5px 10px;bottom:8px;min-height:0}.csb-ab-tag.is-name.is-a{left:8px}.csb-ab-tag.is-name.is-b{right:8px}}
+.csb-canvas .csb-ab .csb-ab-caption,.csb-canvas .csb-ab .csb-ab-caption *{color:#67615a!important}
+.csb-canvas .csb-variant-dark .csb-ab .csb-ab-caption,.csb-canvas .csb-variant-dark.csb-ab .csb-ab-caption{color:#b9b3ab!important}
