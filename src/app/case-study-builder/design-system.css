@@ -740,3 +740,12 @@ html:not(.csb-presenting) .csb-canvas:not(.csb-canvas-editable) .csb-side-nav-ba
 /* Menu type: DM Sans (OFL, dm-sans.LICENSE.txt), as on the Phyllo study. */
 @font-face{font-family:"DM Sans";src:url("./dm-sans.woff2") format("woff2");font-weight:100 1000;font-display:swap}
 .csb-canvas:not(.csb-canvas-editable) :is(.csb-side-nav,.csb-side-nav a){font-family:"DM Sans",Inter,system-ui,sans-serif!important}
+
+/* Framed pictures (Dec 30): every picture sits in a soft, slightly grainy panel in the case study's own accent color,
+   with an even margin, so screenshots read as one set and are never stretched edge to edge. */
+.csb-canvas:not(.csb-canvas-editable){--csb-mat:clamp(14px,3.2cqw,40px);--csb-mat-bg:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.3'/%3E%3C/svg%3E"),radial-gradient(80% 90% at 8% 6%,color-mix(in srgb,var(--csb-accent,#8a837a) 30%,#fff),transparent 72%),radial-gradient(70% 90% at 96% 96%,color-mix(in srgb,var(--csb-accent,#8a837a) 22%,#f3e9e2),transparent 72%),color-mix(in srgb,var(--csb-accent,#8a837a) 13%,#f4f2ef)}
+.csb-canvas:not(.csb-canvas-editable) .csb-pics:not(.is-steps) .csb-pic-frame:not(.is-empty),
+.csb-canvas:not(.csb-canvas-editable) .csb-pairs .csb-pic-frame:not(.is-empty){box-sizing:border-box!important;padding:var(--csb-mat)!important;background:var(--csb-mat-bg)!important;border:0!important;border-radius:20px!important;box-shadow:none!important}
+.csb-canvas:not(.csb-canvas-editable) :is(.csb-pics:not(.is-steps),.csb-pairs) .csb-pic-frame:not(.is-empty)>.csb-fm{border-radius:10px!important;box-shadow:0 18px 40px -28px rgba(28,25,23,.4)}
+.csb-canvas:not(.csb-canvas-editable) .csb-steps-stage:not(.is-empty){background:var(--csb-mat-bg)!important;border:0!important;border-radius:20px!important;box-shadow:none!important}
+.csb-canvas:not(.csb-canvas-editable) .csb-steps-stage:not(.is-empty) .csb-steps-shot{inset:var(--csb-mat)!important;width:auto!important;height:auto!important;border-radius:10px;overflow:hidden}

@@ -33,12 +33,30 @@ export function FramedMedia({ src, alt, fit, onFit, natural, eager }: { src: str
   const cutW = cut ? 100 - cut[1] - cut[3] : 100, cutH = cut ? 100 - cut[0] - cut[2] : 100;
   const style: React.CSSProperties = cut ? {
     position: 'absolute', maxWidth: 'none', width: `${10000 / cutW}%`, height: `${10000 / cutH}%`, left: `${-cut[3] * 100 / cutW}%`, top: `${-cut[0] * 100 / cutH}%`, objectFit: 'fill',
-    transform: f.zoom !== 100 ? `scale(${f.zoom / 100})` : undefined, transformOrigin: `${f.x}% ${f.y}%`,
+    transform: zoom !== 1 ? `scale(${zoom})` : undefined, transformOrigin: `${f.x}% ${f.y}%`,
   } : styled ? {
     objectFit: f.mode === 'fit' ? 'contain' : 'cover', objectPosition: `${f.x}% ${f.y}%`,
-    transform: f.zoom !== 100 ? `scale(${f.zoom / 100})` : undefined, transformOrigin: `${f.x}% ${f.y}%`,
+    transform: zoom !== 1 ? `scale(${zoom})` : undefined, transformOrigin: `${f.x}% ${f.y}%`,
     ...(natural ? { width: '100%', height: '100%' } : {}),
   } : {};
+  // Never stretch a picture past what stays sharp: on the published page, a zoom is eased back as far as needed.
+  const [maxZoom, setMaxZoom] = useState(3);
+  useEffect(() => {
+    const el = wrap.current;
+    if (!el || onFit || f.zoom === 100) return;
+    const check = () => {
+      const img = el.querySelector('img'), box = el.getBoundingClientRect();
+      if (!img?.naturalWidth || !box.width) return;
+      const w = img.naturalWidth * cutW / 100, h = img.naturalHeight * cutH / 100;
+      const fitted = f.mode === 'fit' ? Math.min(box.width / w, box.height / h) : Math.max(box.width / w, box.height / h);
+      setMaxZoom(Math.max(1, 0.8 / fitted));
+    };
+    check();
+    const ro = new ResizeObserver(check); ro.observe(el);
+    el.addEventListener('load', check, true);
+    return () => { ro.disconnect(); el.removeEventListener('load', check, true); };
+  }, [src, f.zoom, f.mode, cutW, cutH, !!onFit]);
+  const zoom = onFit ? f.zoom / 100 : Math.min(f.zoom / 100, maxZoom);
   const set = (p: Partial<Framing>) => onFit?.(writeFit({ ...f, ...p }));
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!onFit || e.button !== 0 || (e.target as HTMLElement).closest('.csb-fm-bar')) return;
