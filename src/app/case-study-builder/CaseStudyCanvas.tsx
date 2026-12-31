@@ -366,6 +366,12 @@ function SideNav({ study, editorMode, onEditSection, onBack }: { study: BuilderS
   // Sections in a chapter show as one entry (the chapter's name); it opens to its sections while you're reading it.
   const entries: Array<{ chapter?: string; sections: CaseStudySection[] }> = [];
   for (const section of items) { const g = String(section.options?.group ?? "").replace(/\*/g, "").trim(); const last = entries[entries.length - 1]; if (g && last?.chapter === g) last.sections.push(section); else entries.push(g ? { chapter: g, sections: [section] } : { sections: [section] }); }
+  // The published menu lists main sections only. Loose sections ahead of the first chapter read as one "Overview".
+  const firstChapter = entries.findIndex(e => e.chapter);
+  const main: Array<{ label: string; ids: string[] }> = [
+    ...(firstChapter > 0 ? [{ label: "Overview", ids: entries.slice(0, firstChapter).flatMap(e => e.sections.map(x => x.id)) }] : []),
+    ...entries.slice(Math.max(firstChapter, 0)).map(e => ({ label: e.chapter ?? navLabelFor(e.sections[0]).replace(/\*/g, ""), ids: e.sections.map(x => x.id) })),
+  ];
   const go = (id: string) => { lock.current = id; setActive(id); window.clearTimeout(lockT.current); lockT.current = window.setTimeout(() => { lock.current = null; }, 1200); document.getElementById(`builder-section-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" }); };
   // One marker per chapter list that glides to the section being read, instead of a bar blinking from link to link.
   useLayoutEffect(() => {
@@ -384,7 +390,7 @@ function SideNav({ study, editorMode, onEditSection, onBack }: { study: BuilderS
   return <nav ref={ref} className={`csb-side-nav ${revealed || editorMode ? "is-revealed" : ""}`} aria-label="Case study sections">
     {onBack && <button type="button" className="csb-side-nav-back" onClick={onBack}><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 4.5 7.5 12l7.5 7.5" /></svg><span>All work</span></button>}
     <p className="csb-side-nav-title">{study.client}</p>
-    <ol>{entries.map(entry => entry.chapter ? <li key={`ch-${entry.sections[0].id}`} className={`csb-side-chapter ${entry.sections.some(x => x.id === active) ? "is-open" : ""}`}>
+    <ol>{!editorMode ? main.map(m => <li key={m.ids[0]}><a href={`#builder-section-${m.ids[0]}`} aria-current={m.ids.includes(active ?? "") ? "true" : undefined} className={m.ids.includes(active ?? "") ? "is-active" : ""} onClick={event => { event.preventDefault(); go(m.ids[0]); }}>{m.label}</a></li>) : entries.map(entry => entry.chapter ? <li key={`ch-${entry.sections[0].id}`} className={`csb-side-chapter ${entry.sections.some(x => x.id === active) ? "is-open" : ""}`}>
       <a href={`#builder-section-${entry.sections[0].id}`} className={entry.sections.some(x => x.id === active) ? "is-active" : ""} onClick={event => { event.preventDefault(); go(entry.sections[0].id); }}><b className="csb-side-num" aria-hidden="true">{String(entries.filter(x => x.chapter).indexOf(entry) + 1).padStart(2, "0")}</b>{entry.chapter}</a>
       {(() => { const open = editorMode || entry.sections.some(x => x.id === active); return <div className={`csb-side-subwrap ${open ? "is-open" : ""}`} {...(open ? {} : { inert: "" as unknown as boolean, "aria-hidden": true })}><div><ol className="csb-side-sub">{entry.sections.map(section => <li key={section.id}>{link(section)}</li>)}</ol></div></div>; })()}
     </li> : <li key={entry.sections[0].id}>{link(entry.sections[0])}</li>)}</ol>
